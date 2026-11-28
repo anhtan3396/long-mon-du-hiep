@@ -2,11 +2,11 @@
 // rig Character with a body and a mind. Also the skills (what each type of skill does when cast) and taking damage.
 import * as THREE from 'three';
 import { Character } from './rig/rig.js?v=1';
-import { weaponDef, WEAPONS } from './rig/weapons.js?v=1';
-import { becomeMonster, MONSTERS } from './rig/monsters.js?v=1';
+import { weaponDef, WEAPONS } from './rig/weapons.js?v=2';
+import { becomeMonster, MONSTERS } from './rig/monsters.js?v=2';
 import { CLASSES, xpFor, skillDef, passiveMods } from './data/classes.js?v=2';
-import { ENEMIES, AFFIXES } from './data/enemies.js?v=1';
-import { totals, rollDrops } from './items.js?v=1';
+import { ENEMIES, AFFIXES } from './data/enemies.js?v=2';
+import { totals, rollDrops } from './items.js?v=2';
 
 export const RANGED = new Set(['anqi', 'shan']);
 const dur = (g, clip) => (g.lib.clips[clip] || g.lib.clips.Idle_Loop).duration;
@@ -45,7 +45,8 @@ export class Player extends Actor {
   }
   // everything added up: the school's stats and points, the items, the passive skills, the buffs running
   recalc() {
-    const C = this.C, items = totals(this.equip), pm = passiveMods(this.cls, this.skills || {}), bm = {};
+    const C = this.C, items = totals(this.equip), all = Math.floor(items.allSkills || 0), eff = {}; for (const [k, v] of Object.entries(this.skills || {})) if (v) eff[k] = v + all;
+    const pm = passiveMods(this.cls, eff), bm = {};
     for (const b of Object.values(this.buffs || {})) for (const [k, v] of Object.entries(b.mods)) bm[k] = (bm[k] || 0) + v;
     const t = (this.t = {}); for (const src of [items, pm, bm]) for (const [k, v] of Object.entries(src)) t[k] = (t[k] || 0) + v;
     for (const k of ['str', 'dex', 'vit', 'ene']) this[k] = C.stats[k] + this.alloc[k] + (items[k] || 0);
@@ -79,7 +80,7 @@ export class Player extends Actor {
   }
   get ranged() { return RANGED.has(this.kind); }
   basicRange() { return this.ranged ? 12 : this.kind === 'qiang' ? 2.6 : 1.9; }
-  lvl(id) { return (this.skills && this.skills[id]) || 0; }
+  lvl(id) { const b = (this.skills && this.skills[id]) || 0; return b ? b + Math.floor((this.t && this.t.allSkills) || 0) : 0; }   // (items can add to every learned skill)
   update(dt) {
     this.tick(dt); if (!this.alive) return;
     const t = this.t;
@@ -220,7 +221,7 @@ export function castSkill(g, pl, S, mult, lvl, tx, tz, d) {
 const LOOKHUE = [0.02, 0.06, 0.1, 0.55, 0.62];
 async function dressPerson(ch, L, weapon) { // a person: random clothes from a list, dyed, a weapon
   const pre = ch.sex === 'female' ? 'Female_' : 'Male_', pick = (a) => a[Math.floor(Math.random() * a.length)];
-  for (const slot of ['head', 'body', 'arms', 'legs', 'feet']) { let f = L[slot] ? pick(L[slot]) : null; if (f && ch.sex === 'female') f = f.replace('Ranger_Feet_Boots', 'Ranger_Feet'); await ch.wear(slot, f ? [pre + f] : []); }
+  for (const slot of ['head', 'body', 'acc', 'arms', 'legs', 'feet']) { let f = L[slot] ? pick(L[slot]) : null; if (f && ch.sex === 'female') f = f.replace('Ranger_Feet_Boots', 'Ranger_Feet').replace('Acc_Pauldron', 'Acc_Pauldrons'); await ch.wear(slot, f ? [pre + f] : []); }
   for (const s of ['body', 'legs', 'head', 'arms']) ch.dyes[s].value.set(L.dark ? 2 : Math.random() < 0.25 ? 2 : 1, pick(L.hue || LOOKHUE), 0.55);
   await ch.setHair(pick(['Hair_Buzzed', 'Hair_SimpleParted', 'Hair_Beard', 'Hair_Long'])); ch.hairDye.value.set(2, 0, 1);
   ch.setSkin(pick(['#e8bc98', '#c48a62', '#d8a880'])); ch.setWeapon(weaponDef(weapon));
@@ -228,7 +229,7 @@ async function dressPerson(ch, L, weapon) { // a person: random clothes from a l
 export async function makeEnemy(g, id, level, { champion = 0, boss = false, x, z }) {
   const D = ENEMIES[id], M = D.monster ? MONSTERS[D.monster] : null, ch = new Character(g.lib, M ? M.sex : Math.random() < 0.85 ? 'male' : 'female');
   if (M) await becomeMonster(ch, D.monster, weaponDef);
-  else { await dressPerson(ch, D.looks, D.weapon); Object.assign(ch.shape, { build: 0.9 + Math.random() * 0.4, height: 0.95 + Math.random() * 0.1 }); }
+  else { await dressPerson(ch, D.looks, D.weapon); Object.assign(ch.shape, D.shape || { build: 0.9 + Math.random() * 0.4, height: 0.95 + Math.random() * 0.1 }); }
   const e = new Enemy(g, ch, id, level, { champion, boss });
   e.p.set(x, 0, z); e.home = { x, z }; e.face = Math.random() * 6.28; e.root.rotation.y = e.face;
   return e;
@@ -243,7 +244,8 @@ export class Enemy extends Actor {
       this.maxLife *= 2.5; this.xp *= 3; this.name = '精英' + D.name;
       for (const k of this.affixes) { const A = AFFIXES[k]; if (A.life) this.maxLife *= A.life; if (A.speed) this.speedBase *= A.speed; if (A.aspd) this.aspd *= A.aspd; if (A.dmg) { this.dmg[0] *= A.dmg; this.dmg[1] *= A.dmg; } if (A.slow) this.slowOnHit = A.slow; if (A.fire) this.fireDmg = A.fire * df; if (A.armor) this.armor = A.armor; }
       ch.shape.height *= 1.12; this.aura = g.fx.aura(AFFIXES[this.affixes[0]].color || 0x6c8cff, 1.0); }
-    if (this.boss) { this.aura = g.fx.aura(0xc8963a, 1.6); this.special = 4; this.radius = 0.9; }
+    if (this.boss) { this.aura = g.fx.aura(0xc8963a, 1.6); this.radius = 0.9; }
+    this.special = D.special ? 3 + Math.random() * 3 : 1e9; if (D.monster === 'troll') this.radius = 0.75;
     this.maxLife = Math.round(this.maxLife); this.life = this.maxLife; this.state = 'idle'; this.think = Math.random(); this.atkCd = 0;
     const M = D.monster ? MONSTERS[D.monster] : null; this.stance = M ? M.stance : (WEAPONS[D.weapon] || WEAPONS.none).stance; this.walkClip = M ? M.walk : 'Walk_Loop'; this.runClip = M ? M.walk : 'Jog_Fwd_Loop';
     this.anim(this.stance);
@@ -273,12 +275,13 @@ export class Enemy extends Actor {
     } else if (this.state === 'home') { if (!this.path) this.path = this.g.world.path(this.p.x, this.p.z, this.home.x, this.home.z) || []; moving = !this.follow(sp, dt); if (!moving) { this.state = 'idle'; this.life = this.maxLife; } }
     else if (this.state === 'hunt') {
       const rng = this.D.range + P.radius + this.radius;
-      if (this.boss && this.special <= 0 && d < 12 && P === this.g.player) { this.bossMove(P, d); return; }
+      if (this.special <= 0 && d < (this.boss ? 12 : 7) && P === this.g.player) { this.bossMove(P, d); return; }
       this.special -= dt;
       if (ai === 'ranged' && d < 4.5) { this.lookAt(P.p.x, P.p.z); const ax = this.p.x - (P.p.x - this.p.x), az = this.p.z - (P.p.z - this.p.z); moving = !this.stepTo(ax, az, sp, dt); this.face += Math.PI; }
       else if (d <= rng && (ai !== 'ranged' || this.g.world.clear(this.p.x, this.p.z, P.p.x, P.p.z))) { if (this.atkCd <= 0) this.attack(P); else this.lookAt(P.p.x, P.p.z); }
       else { this.re = (this.re || 0) - dt; if (!this.path || this.re <= 0) { this.path = this.g.world.path(this.p.x, this.p.z, P.p.x, P.p.z, 2500) || [{ x: P.p.x, z: P.p.z }]; this.re = 0.5 + Math.random() * 0.3; }
         if (ai === 'hopper') sp *= Math.max(0.15, Math.sin(this.g.time * 5 + this.home.x)) * 1.6;   // it moves in hops
+        if (ai === 'flyer') sp *= 1 + 0.6 * Math.sin(this.g.time * 6 + this.home.z);   // in swoops
         moving = !this.follow(sp, dt); }
     }
     this.ch.walking = moving;
@@ -294,20 +297,28 @@ export class Enemy extends Actor {
     });
   }
   roll() { return Math.round(this.dmg[0] + Math.random() * (this.dmg[1] - this.dmg[0])); }
-  // the boss: a stomp (a red circle, then the ground shakes) or a charge
+  // a big move, one of the enemy's specials: a charge, a stomp (a red circle, then the ground shakes), a ring of shots, minions called up
   bossMove(P, d) {
-    this.special = 5 + Math.random() * 3; this.lookAt(P.p.x, P.p.z);
-    if (d > 5 && Math.random() < 0.6) { // charge
+    const moves = this.D.special || ['charge', 'stomp']; let m = moves[Math.floor(Math.random() * moves.length)]; if (m === 'charge' && d <= 5) m = moves.find((x) => x !== 'charge') || 'stomp';
+    this.special = (this.boss ? 5 : 7) + Math.random() * 3; this.lookAt(P.p.x, P.p.z); const g = this.g, x = this.p.x, z = this.p.z;
+    if (m === 'charge') {
       const dd = this.act('Sword_Dash', 0.8, 1); const fx = Math.sin(this.face), fz = Math.cos(this.face); let left = Math.min(14, d + 2), hit = false;
-      this.g.fx.warn(this.p.x + fx * left / 2, this.p.z + fz * left / 2, 1.6, 0.4, 0xff8020);
-      const step = () => { const s = Math.min(left, 0.55); left -= s; const ok = this.g.world.slide(this.p, fx * s, fz * s, 0.5); this.g.fx.dust(this.p.x, this.p.z, 0xc8a878, 1, 0.6);
-        if (!hit && P.alive && dist(this, P) < 1.8) { hit = true; P.hurt(this.roll() * 1.3, this); P.stun = 0.6; this.g.shake(0.5); }
+      g.fx.warn(x + fx * left / 2, z + fz * left / 2, 1.6, 0.4, 0xff8020);
+      const step = () => { const s = Math.min(left, 0.55); left -= s; const ok = g.world.slide(this.p, fx * s, fz * s, 0.5); g.fx.dust(this.p.x, this.p.z, 0xc8a878, 1, 0.6);
+        if (!hit && P.alive && dist(this, P) < 1.8) { hit = true; P.hurt(this.roll() * 1.3, this); P.stun = 0.6; g.shake(0.5); }
         if (left > 0 && ok) this.after(0.016, step); };
       this.after(0.35, step); this.busy = dd * 0.8;
-    } else { // stomp
-      const x = this.p.x, z = this.p.z; this.g.fx.warn(x, z, 5, 1.0); this.act('Sword_Heavy_Combo', 0.9, 1);
-      this.after(1.0, () => { this.g.fx.ring(x, z, 5.5, 0xff8040, 0.6); this.g.fx.dust(x, z, 0xc8a878, 14, 0.8); this.g.shake(0.7);
-        for (const T of [P, ...this.g.allies]) if (T.alive && Math.hypot(T.p.x - x, T.p.z - z) < 5 + T.radius) T.hurt(this.roll() * 1.5, this); });
+    } else if (m === 'stomp') {
+      const r = this.boss ? 5 : 3.5; g.fx.warn(x, z, r, 1.0); this.act(this.boss ? 'Sword_Heavy_Combo' : 'Melee_Hook', 0.9, 1);
+      this.after(1.0, () => { g.fx.ring(x, z, r + 0.5, 0xff8040, 0.6); g.fx.dust(x, z, 0xc8a878, 14, 0.8); g.shake(this.boss ? 0.7 : 0.35);
+        for (const T of [P, ...g.allies]) if (T.alive && Math.hypot(T.p.x - x, T.p.z - z) < r + T.radius) T.hurt(this.roll() * (this.boss ? 1.5 : 1.2), this); });
+    } else if (m === 'nova') {
+      this.act(this.D.attack[0], 0.8, 1); const pr = this.D.proj || { fx: 'wind', color: 0xc080ff, speed: 11 };
+      g.fx.warn(x, z, 2, 0.5, pr.color);
+      this.after(0.55, () => { for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2; g.shoot({ from: this, x, z, tx: x + Math.sin(a) * 10, tz: z + Math.cos(a) * 10, speed: pr.speed, range: 12, radius: 0.5, team: 'enemy', fx: pr.fx, color: pr.color, dmg: () => ({ d: Math.round(this.roll() * 0.7) }) }); } });
+    } else if (m === 'summon') {
+      this.act('Spell_Simple_Shoot', 0.9, 1); g.fx.ring(x, z, 3, 0xa0ff80, 0.8);
+      this.after(0.6, () => { for (let k = 0; k < 3; k++) { const a = Math.random() * 6.28; g.spawnEnemy(this.D.summon, Math.max(1, this.level - 1), x + Math.cos(a) * 2.5, z + Math.sin(a) * 2.5); } });
     }
   }
   hurt(n, src, opts = {}) {
@@ -328,6 +339,7 @@ export class Enemy extends Actor {
     const P = this.g.player; P.gainXp(Math.round(this.xp * Math.max(0.2, 1 - Math.max(0, P.level - this.level - 3) * 0.15)));
     for (const dr of rollDrops(this.level, { boss: this.boss, champion: this.champion, find: P.t.find || 0 })) this.g.drop(dr, this.p.x, this.p.z);
     if (this.boss) this.g.bossDown(this);
+    if (this.pack && --this.pack.left <= 0) this.pack.cleared = true;
   }
 }
 

@@ -92,6 +92,7 @@ export const WEAPONS = {
     pose(B, clip) { if (clip === 'Sword_Idle') { B.upperarm_l.rotateY(-0.5); B.lowerarm_l.rotateZ(0.6); } } },
   gong: { name: '弓', stance: 'Pistol_Idle_Loop', attacks: ['Pistol_Shoot'], heavy: 'Pistol_Shoot', block: 'Roll', aim: 'Pistol_Aim_Neutral', shoot: 'arrow', parts: [['hand_r', 'gong'], ['back', 'quiver']] },
   anqi: { name: '暗器', stance: 'Idle_Loop', attacks: ['OverhandThrow'], heavy: 'OverhandThrow', block: 'Roll', shoot: 'dart', parts: [['hand_r', 'dart'], ['hip', 'pouch']] },
+  fist: { name: '拳套', stance: 'Idle_Loop', attacks: ['Punch_Jab', 'Punch_Cross'], heavy: 'Melee_Hook', block: 'Idle_Shield_Loop', parts: [] },
   shan: { name: '扇', stance: 'Spell_Simple_Idle_Loop', attacks: ['Spell_Simple_Shoot'], heavy: 'Spell_Simple_Shoot', block: 'Roll', shoot: 'wind', parts: [['hand_r', 'shan']] },
 };
 // where a piece that is not in a hand sits: on which bone, how far up / forward / right of it (rig.js attach)

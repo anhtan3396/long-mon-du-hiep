@@ -1,6 +1,6 @@
 // Items: making them (rarity, affixes, names, dye), what they add up to on a character, what they are worth, and how
 // they read in a tooltip.
-import { BASES, AFFIX, STATS, RARE_A, RARE_B, UNIQUES, POTIONS, SLOTS } from './data/items.js?v=1';
+import { BASES, AFFIX, STATS, RARE_A, RARE_B, UNIQUES, POTIONS, SLOTS } from './data/items.js?v=2';
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -16,7 +16,8 @@ export function makeItem(level, { rarity = null, base = null, find = 0 } = {}) {
   const n = rarity === 1 ? ri(1, 2) : rarity === 2 ? ri(3, 4) : 0, pool = AFFIX.filter((a) => a.slots.includes(B.slot)), used = new Set(); let pre = null, suf = null;
   for (let i = 0; i < n && pool.length > used.size; i++) {
     let a; do a = pick(pool); while (used.has(a.id)); used.add(a.id);
-    const v = Math.round((a.r[0] + Math.random() * (a.r[1] - a.r[0])) * (1 + level * 0.08));
+    if (a.rare && Math.random() > a.rare) { used.delete(a.id); if (used.size >= pool.length - 1) break; i--; continue; }   // (some affixes seldom roll)
+    const v = Math.round((a.r[0] + Math.random() * (a.r[1] - a.r[0])) * (a.flat ? 1 : 1 + level * 0.08));
     it.mods[a.stat] = (it.mods[a.stat] || 0) + v; if (a.pre && !pre) pre = a.name; else if (!a.pre && !suf) suf = a.name;
   }
   it.name = rarity === 2 ? pick(RARE_A) + pick(RARE_A) + pick(RARE_B[B.slot] || ['器']) : (pre ? pre + '的' : '') + B.name + (suf ? '·' + suf : '');
@@ -53,8 +54,14 @@ export function describe(it, { price = null, compare = null } = {}) {
   return rows.join('');
 }
 // what drops when something dies
-export function rollDrops(level, { boss = false, champion = false, find = 0 }) {
+export function rollDrops(level, { boss = false, champion = false, find = 0, chest = 0 }) {
   const out = [];
+  if (chest) { // a chest: gold, a potion, and one to five things, the boss's chest the better
+    out.push({ gold: Math.round((10 + level * 8) * (0.7 + Math.random()) * chest) }); if (Math.random() < 0.6) out.push({ item: potion(Math.random() < 0.6 ? 'hp' : 'mp') });
+    const n = chest === 2 ? 3 + Math.floor(Math.random() * 3) : 1 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < n; i++) out.push({ item: makeItem(level + (chest === 2 ? 1 : 0), { rarity: chest === 2 && i === 0 ? (Math.random() < 0.4 ? 3 : 2) : null, find: find + (chest === 2 ? 60 : 20) }) });
+    return out;
+  }
   if (Math.random() < 0.55 || boss) out.push({ gold: Math.round((4 + level * 4) * (0.6 + Math.random()) * (boss ? 12 : champion ? 3 : 1)) });
   if (Math.random() < (boss ? 1 : 0.14)) out.push({ item: potion(Math.random() < 0.6 ? 'hp' : 'mp') });
   if (Math.random() < 0.025) out.push({ item: potion('tp') });

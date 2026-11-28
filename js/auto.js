@@ -1,14 +1,15 @@
 // 自動練功、自動撿寶: the hero plays itself. Each moment it decides, in order: drink a potion if low; go back to town to
 // sell and restock if the pack is full or the red potions are gone; fight the nearest enemy in range (skills by the
 // situation: area skills on crowds, ranged skills at a distance, poison on the unpoisoned); pick up the loot the
-// settings want; otherwise walk on to the next camp within range of where it was switched on. A click on the ground
-// takes the hero back by hand.
-import { POTIONS } from './data/items.js?v=1';
-import { potion } from './items.js?v=1';
-import { RANGED } from './actors.js?v=3';
+// settings want; open chests; otherwise walk on to the next camp within range of where it was switched on, and when a
+// map is cleared, on to the next place - caves and maps not yet been to first, none too far above its level. A click on
+// the ground takes the hero back by hand.
+import { POTIONS } from './data/items.js?v=2';
+import { potion } from './items.js?v=2';
+import { RANGED } from './actors.js?v=4';
 import { skillDef } from './data/classes.js?v=2';
 
-export const AUTO_DEFAULT = { ver: 2, range: 28, hp: 45, mp: 25, skills: [true, true, true, true], avoidBoss: true, advance: true, stash: true,
+export const AUTO_DEFAULT = { ver: 2, range: 28, travel: true, gap: 2, hp: 45, mp: 25, skills: [true, true, true, true], avoidBoss: true, advance: true, stash: true,
   loot: { gold: true, potion: true, r0: true, r1: true, r2: true, r3: true }, sellFull: true, refill: true, sell: { r0: true, r1: true } };
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -18,9 +19,11 @@ export class Auto {
     if (s.ver !== 2) { this.set.loot = { ...AUTO_DEFAULT.loot }; this.set.stash = true; this.set.ver = 2; } }   // (older saves: pick up everything)
   toggle(v = !this.on) {
     const g = this.g, P = g.player; this.on = v && P && P.alive; this.state = g.inTown && g.returnPortal ? 'leave' : 'field';
-    if (this.on) { this.anchor = { x: P.p.x, z: P.p.z }; if (g.inTown && !g.returnPortal) this.anchor = null; g.say('自動練功：開'); } else { g.say('自動練功：關'); }
+    this.travelTo = null; if (this.on) { this.anchor = { x: P.p.x, z: P.p.z }; if (g.inTown && !g.returnPortal) this.anchor = null; g.say('自動練功：開'); } else { g.say('自動練功：關'); }
     g.ui.autoState(this.on);
   }
+  // just arrived on a map (by an exit or a portal): start afresh where we stand
+  arrive() { this.travelTo = null; this.skip.clear(); this.chase = null; if (this.on && this.state === 'field') this.anchor = { x: this.g.player.p.x, z: this.g.player.p.z }; }
   stop(why) { if (!this.on) return; this.on = false; this.g.ui.autoState(false); if (why) this.g.say(why); }
   update(dt) {
     const g = this.g, P = g.player, S = this.set; if (!this.on || !P || !g.ready) return;
@@ -45,6 +48,8 @@ export class Auto {
       if (life !== c.life) { c.life = life; c.t = g.time; return false; } if (g.time - c.t > limit) { this.skip.set(obj, g.time + 20); this.chase = null; P.order = null; return true; } return false; };
     // loot lying right here first, even in a fight (a step or two)
     const close = this.lootTarget(4); if (close && !giveUp(close, 0, 4)) { if (!(P.order && P.order.loot === close)) { g.walkUse(close, () => g.pickUp(close), 1.2); P.order.loot = close; } return; }
+    // a chest close by
+    const ch = this.chestTarget(this.set.range + 6); if (ch && !this.fighting(5) && !giveUp(ch, 0, 8)) { if (!(P.order && P.order.chest === ch)) { g.walkUse(ch, () => g.openChest(ch), 1.6); P.order.chest = ch; } return; }
     // fight
     const e = this.pick();
     if (e && !giveUp(e, e.life, 8)) return this.fight(e);
@@ -95,10 +100,24 @@ export class Auto {
       const d = near(it, P.p); if (d < bd && (!this.anchor || near(it, this.anchor) < this.set.range + 10)) { bd = d; best = it; } }
     return best;
   }
+  chestTarget(r) { const g = this.g, P = g.player, A = this.anchor || P.p; let best = null, bd = 1e9;
+    for (const c of g.world.chests) { if (c.opened || this.skip.has(c) || near(c, A) > r) continue; const d = near(c, P.p); if (d < bd) { bd = d; best = c; } } return best; }
+  // the way on from a cleared map: a place not yet been to, then one not cleared this time; not more than `gap` levels up
+  pickExit() {
+    const g = this.g, P = g.player, done = (id) => g.mapState[id] && g.mapState[id].done; let best = null, bs = 1e9;
+    const inside = !!g.world.def.style;   // (from a cave any way out will do: it leads back to more places)
+    for (const ex of g.world.exits) {
+      if (!inside && (ex.level || 0) > P.level + this.set.gap) continue;
+      const sc = !P.visited.includes(ex.to) ? 0 : !done(ex.to) ? 1000 : inside ? 1e5 : -1; if (sc < 0) continue;
+      if (sc + near(ex, P.p) < bs) { bs = sc + near(ex, P.p); best = ex; }
+    }
+    return best;
+  }
   beltRoom(kind) { return this.g.player.belt.some((b) => !b || !b.n || (b.kind === kind && b.n < 6)); }
   // nothing to fight or pick up: the nearest camp not yet visited in range, else somewhere new in range
   explore(dt) {
     const g = this.g, P = g.player, A = this.anchor || P.p, R = this.set.range;
+    if (this.travelTo && !(P.order && P.order.travel)) { P.order = { type: 'move', x: this.travelTo.x, z: this.travelTo.z, dirty: true, explore: true, travel: true }; P.path = null; return; }
     const o = P.order; if (o && o.type === 'move' && o.explore) { // keep going, unless stuck
       this.stuck.t += 0.2; if (near(P.p, this.stuck) > 0.8) { this.stuck = { t: 0, x: P.p.x, z: P.p.z }; } if (this.stuck.t < 3) return; }
     this.stuck = { t: 0, x: P.p.x, z: P.p.z };
@@ -106,8 +125,14 @@ export class Auto {
     for (const pk of g.world.packs) { if (pk.spawned || (pk.boss && this.set.avoidBoss) || near(pk, A) > R) continue; const d = near(pk, P.p); if (d < bd) { bd = d; goal = pk; } }
     if (!goal && this.set.advance) { // all clear here: on to the nearest camp left anywhere on the map
       for (const pk of g.world.packs) { if (pk.spawned || (pk.boss && this.set.avoidBoss)) continue; const d = near(pk, P.p); if (d < bd) { bd = d; goal = pk; } }
-      if (goal) { this.anchor = { x: goal.x, z: goal.z }; g.say('這裡清完了，往下一處推進'); }
-      else if (!g.enemies.some((e) => e.alive && !(e.boss && this.set.avoidBoss))) return this.stop(this.set.avoidBoss ? '這張地圖的小怪都清完了（首領留給你）' : '這張地圖清完了');
+      if (!goal) { const c = this.chestTarget(1e9); if (c) goal = c; }   // chests left anywhere
+      if (goal) { this.anchor = { x: goal.x, z: goal.z }; if (!goal.chest) g.say('這裡清完了，往下一處推進'); }
+      else if (!g.enemies.some((e) => e.alive && !(e.boss && this.set.avoidBoss))) {
+        (g.mapState[g.mapId] = g.mapState[g.mapId] || {}).done = true;
+        const ex = this.set.travel && this.pickExit();
+        if (!ex) return this.stop(this.set.avoidBoss ? '這張地圖的小怪都清完了（首領留給你），附近也沒有能去的新地方' : '這張地圖清完了，附近也沒有能去的新地方');
+        this.travelTo = ex; g.say(`這裡清完了，前往${ex.name}`); P.order = { type: 'move', x: ex.x, z: ex.z, dirty: true, explore: true, travel: true }; P.path = null; return;
+      }
     }
     if (!goal) for (let t = 0; t < 20; t++) { const a = Math.random() * 6.28, r = Math.random() * R, x = A.x + Math.cos(a) * r, z = A.z + Math.sin(a) * r; if (g.world.walk(x, z) && !g.world.inTown[Math.floor(z) * g.world.W + Math.floor(x)]) { goal = { x, z }; break; } }
     if (goal) { P.order = { type: 'move', x: goal.x, z: goal.z, dirty: true, explore: true }; P.path = null; }

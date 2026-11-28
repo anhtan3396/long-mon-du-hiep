@@ -34,20 +34,28 @@ const PROPS = {
   tent: { r: 1.6, size: [1, 1.2], geo: () => mergeGeometries([painted(at(new THREE.ConeGeometry(1.9, 2.4, 6), 0, 1.2, 0), 0x8a5a3a), painted(at(new THREE.CylinderGeometry(0.05, 0.05, 2.9, 4), 0, 1.45, 0), 0x4a3020)]) },
   crate: { r: 0.6, size: [0.8, 1.1], geo: () => mergeGeometries([painted(at(new THREE.BoxGeometry(0.9, 0.9, 0.9), 0, 0.45, 0), 0x8a6a40), painted(at(new THREE.BoxGeometry(0.95, 0.1, 0.95), 0, 0.9, 0), 0x6a4a28)]) },
   grave: { r: 0.8, size: [0.9, 1.2], geo: () => mergeGeometries([painted(at(new THREE.SphereGeometry(0.9, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.55, 1.4), 0, 0, 0), 0x8a7050), painted(at(new THREE.BoxGeometry(0.5, 0.8, 0.12), 0, 0.5, -1.0), 0x7a7468)]) },
+  pine: { r: 0.6, size: [0.9, 1.5], geo: () => mergeGeometries([painted(at(new THREE.CylinderGeometry(0.12, 0.18, 1.6, 6), 0, 0.8, 0), 0x4a3424), painted(at(new THREE.ConeGeometry(1.2, 1.8, 7), 0, 2.0, 0), 0x2e5a3a), painted(at(new THREE.ConeGeometry(0.9, 1.5, 7), 0, 2.8, 0), 0x386a42), painted(at(new THREE.ConeGeometry(0.55, 1.1, 7), 0, 3.5, 0), 0x42784a)]) },
+  stalag: { r: 0.5, size: [0.7, 1.6], geo: () => mergeGeometries([painted(at(new THREE.ConeGeometry(0.45, 2.2, 6), 0, 1.1, 0), 0x5a5048), painted(at(new THREE.ConeGeometry(0.25, 1.2, 5), 0.4, 0.6, 0.2), 0x6a6058)]) },
+  coffin: { r: 0.8, size: [0.9, 1.1], geo: () => mergeGeometries([painted(at(new THREE.BoxGeometry(0.9, 0.6, 2), 0, 0.3, 0), 0x3a2418), painted(at(new THREE.BoxGeometry(1, 0.12, 2.1), 0, 0.66, 0), 0x2a1810)]) },
+  urn: { r: 0.4, size: [0.7, 1], geo: () => mergeGeometries([painted(at(new THREE.SphereGeometry(0.35, 8, 6).scale(1, 1.2, 1), 0, 0.42, 0), 0x6a5a48), painted(at(new THREE.CylinderGeometry(0.18, 0.22, 0.2, 8), 0, 0.85, 0), 0x5a4a38)]) },
+  shroom: { r: 0, size: [0.6, 1.2], glow: true, geo: () => mergeGeometries([0, 1, 2].map((i) => painted(at(new THREE.SphereGeometry(0.14, 6, 5, 0, Math.PI * 2, 0, Math.PI / 2), Math.cos(i * 2.1) * 0.22, 0.14 + i * 0.05, Math.sin(i * 2.1) * 0.22), 0x60e0c0))) },
   cliff: { r: 2.4, size: [1.6, 2.6], geo: () => mergeGeometries([painted(at(new THREE.DodecahedronGeometry(2, 0).scale(1, 1.4, 1), 0, 1.4, 0), 0x6a5844), painted(at(new THREE.DodecahedronGeometry(1.4, 0).scale(1, 1.2, 1), 1.2, 0.8, 0.8), 0x7a6650)]) },
 };
 const PROP_MAT = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: GRAD });
+const GLOW_MAT = new THREE.MeshBasicMaterial({ vertexColors: true });
 
 export class World {
   constructor(scene, def) { this.scene = scene; this.def = def; this.group = new THREE.Group(); scene.add(this.group); }
   build() {
+    if (this.def.style === 'cave' || this.def.style === 'tomb') return this.buildInterior();
     const D = this.def, [W, H] = D.size, R = rng(D.seed); this.W = W; this.H = H; this.R = R;
     this.block = new Uint8Array(W * H); this.seen = new Uint8Array(W * H); this.inTown = new Uint8Array(W * H);
     const N = noise2(D.seed), N2 = noise2(D.seed + 7);
     // the road: each cell's distance to it
     this.roadD = new Float32Array(W * H).fill(1e9);
     const segD = (px, pz, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = dx * dx + dz * dz; let t = l ? ((px - a[0]) * dx + (pz - a[1]) * dz) / l : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - a[0] - t * dx, pz - a[1] - t * dz); };
-    for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) { let d = 1e9; for (let i = 0; i + 1 < D.road.length; i++) d = Math.min(d, segD(x + 0.5, z + 0.5, D.road[i], D.road[i + 1])); this.roadD[z * W + x] = d; }
+    const roads = [D.road, ...(D.branches || [])];   // the main road and the side roads (to caves and the like)
+    for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) { let d = 1e9; for (const rd of roads) for (let i = 0; i + 1 < rd.length; i++) d = Math.min(d, segD(x + 0.5, z + 0.5, rd[i], rd[i + 1])); this.roadD[z * W + x] = d; }
     const T = D.town; for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) if (Math.hypot(x + 0.5 - T.at[0], z + 0.5 - T.at[1]) < T.radius) this.inTown[z * W + x] = 1;
     // the ground: noise-mixed colours, the road worn into it, the edge darker
     const geo = new THREE.PlaneGeometry(W, H, W, H); geo.rotateX(-Math.PI / 2); geo.translate(W / 2, 0, H / 2);
@@ -67,6 +75,7 @@ export class World {
     // cliffs all round: the edge cells blocked, big rocks along them
     const inst = {}; const put = (kind, x, z, s, ry) => (inst[kind] = inst[kind] || []).push([x, z, s, ry]);
     for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) { const e = Math.min(x, z, W - 1 - x, H - 1 - z); if (e < 4 + N(x * 0.15, z * 0.15) * 4) this.block[z * W + x] = 1; }
+    for (const e of D.exits || []) for (let dz = -3; dz <= 3; dz++) for (let dx = -3; dx <= 3; dx++) this.block[Math.floor(e.at[1] + dz) * W + Math.floor(e.at[0] + dx)] = 0;   // (an exit is always reachable)
     for (let i = 0; i < (W + H) * 2 / 2.6; i++) {
       const t = i * 2.6; let x, z; if (t < W) { x = t; z = 1.5; } else if (t < W + H) { x = W - 1.5; z = t - W; } else if (t < 2 * W + H) { x = t - W - H; z = H - 1.5; } else { x = 1.5; z = t - 2 * W - H; }
       put('cliff', x + (R() - 0.5) * 2, z + (R() - 0.5) * 2, 1 + R() * 0.8, R() * 6);
@@ -98,7 +107,7 @@ export class World {
     // the instanced meshes
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
     for (const [kind, list] of Object.entries(inst)) {
-      const im = new THREE.InstancedMesh(PROPS[kind].geo(), PROP_MAT, list.length); im.castShadow = kind !== 'shrub' && kind !== 'bones'; im.receiveShadow = true;
+      const im = new THREE.InstancedMesh(PROPS[kind].geo(), PROPS[kind].glow ? GLOW_MAT : PROP_MAT, list.length); im.castShadow = !['shrub', 'bones', 'shroom'].includes(kind); im.receiveShadow = true;
       list.forEach(([x, z, s, ry], i) => { e.set(0, ry, 0); q.setFromEuler(e); m4.compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(s, s * (kind === 'rock' ? 0.8 + (i % 3) * 0.2 : 1), s)); im.setMatrixAt(i, m4); });
       this.group.add(im);
     }
@@ -112,7 +121,89 @@ export class World {
     }
     if (B) this.packs.push({ x: B.at[0], z: B.at[1], level: B.level, zone: '巢穴', members: [B.kind, ...B.guards], boss: true });
     this.zones = D.zones;
+    // chests: one or two in each zone, one by the boss
+    this.chests = [];
+    for (const Z of D.zones) for (let k = 0, tries = 0; k < (Z.chests ?? 1) && tries < 200; tries++) { const a = R() * 6.28, r = Math.sqrt(R()) * Z.radius, x = Z.at[0] + Math.cos(a) * r, z = Z.at[1] + Math.sin(a) * r; if (free(x, z, 1)) { this.chest(x, z, 1, Z.level); k++; } }
+    if (B) this.chest(B.at[0] + 3, B.at[1] - 3, 2, B.level);
     return this;
+  }
+  // ---------------------------------------------------------------- a cave or a tomb: walls all round, dark, torchlit
+  buildInterior() {
+    const D = this.def, [W, H] = D.size, R = rng(D.seed); this.W = W; this.H = H; this.R = R;
+    this.block = new Uint8Array(W * H).fill(1); this.seen = new Uint8Array(W * H); this.inTown = new Uint8Array(W * H); this.roadD = new Float32Array(W * H).fill(1e9);
+    const floor = new Uint8Array(W * H), idx = (x, z) => z * W + x, edge = (x, z) => x < 3 || z < 3 || x >= W - 3 || z >= H - 3;
+    if (D.style === 'cave') { // cellular automata: noise settling into caverns
+      let g = new Uint8Array(W * H); for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) g[idx(x, z)] = edge(x, z) || R() < 0.45 ? 1 : 0;
+      for (let it = 0; it < 5; it++) { const n = new Uint8Array(W * H); for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) { if (edge(x, z)) { n[idx(x, z)] = 1; continue; } let c = 0; for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) c += g[idx(x + dx, z + dz)]; n[idx(x, z)] = c >= 5 ? 1 : 0; } g = n; }
+      for (let i = 0; i < W * H; i++) floor[i] = g[i] ? 0 : 1;
+    } else { // a tomb: halls joined by passages
+      const rooms = [];
+      for (let t = 0; t < 400 && rooms.length < (D.rooms || 12); t++) { const w = 8 + Math.floor(R() * 8), h = 8 + Math.floor(R() * 8), x = 4 + Math.floor(R() * (W - w - 8)), z = 4 + Math.floor(R() * (H - h - 8));
+        if (rooms.some((r) => x < r.x + r.w + 4 && x + w + 4 > r.x && z < r.z + r.h + 4 && z + h + 4 > r.z)) continue; rooms.push({ x, z, w, h, cx: x + (w >> 1), cz: z + (h >> 1) }); }
+      rooms.sort((a, b) => a.cx - b.cx); this.rooms = rooms;
+      const carve = (x0, z0, x1, z1) => { for (let z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) if (!edge(x, z)) floor[idx(x, z)] = 1; };
+      for (const r of rooms) carve(r.x, r.z, r.x + r.w - 1, r.z + r.h - 1);
+      for (let i = 1; i < rooms.length; i++) { const a = rooms[i - 1], b = rooms[i]; carve(a.cx - 1, a.cz - 1, b.cx + 1, a.cz + 1); carve(b.cx - 1, a.cz - 1, b.cx + 1, b.cz + 1); }
+      for (let k = 0; k < 3; k++) { const a = rooms[Math.floor(R() * rooms.length)], b = rooms[Math.floor(R() * rooms.length)]; carve(a.cx - 1, a.cz - 1, b.cx + 1, a.cz + 1); carve(b.cx - 1, a.cz - 1, b.cx + 1, b.cz + 1); }
+    }
+    // keep the largest open region; the entrance at its west end, the boss as far as can be walked
+    const reg = new Int32Array(W * H).fill(-1); let best = -1, bestN = 0;
+    for (let i = 0; i < W * H; i++) if (floor[i] && reg[i] < 0) { const q = [i]; reg[i] = i; let n = 0; while (q.length) { const c = q.pop(); n++; const x = c % W, z = (c / W) | 0; for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const j = idx(x + dx, z + dz); if (floor[j] && reg[j] < 0) { reg[j] = i; q.push(j); } } } if (n > bestN) { bestN = n; best = i; } }
+    for (let i = 0; i < W * H; i++) this.block[i] = reg[i] === best ? 0 : 1;
+    let ent = -1; for (let x = 0; x < W && ent < 0; x++) { let bz = -1, bd = 1e9; for (let z = 0; z < H; z++) if (!this.block[idx(x, z)] && Math.abs(z - H / 2) < bd) { bd = Math.abs(z - H / 2); bz = z; } if (bz >= 0) ent = idx(x, bz); }
+    const dist = new Int32Array(W * H).fill(-1), q = [ent]; dist[ent] = 0; let far = ent;
+    for (let k = 0; k < q.length; k++) { const c = q[k], x = c % W, z = (c / W) | 0; if (dist[c] > dist[far]) far = c; for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const j = idx(x + dx, z + dz); if (!this.block[j] && dist[j] < 0) { dist[j] = dist[c] + 1; q.push(j); } } }
+    this.entrance = { x: (ent % W) + 0.5, z: ((ent / W) | 0) + 0.5 }; this.bossAt = { x: (far % W) + 0.5, z: ((far / W) | 0) + 0.5 }; const maxD = dist[far];
+    const clearAt = (cx, cz, r) => { for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) { const x = Math.floor(cx + dx), z = Math.floor(cz + dz); if (dx * dx + dz * dz <= r * r && !edge(x, z)) this.block[idx(x, z)] = 0; } };
+    clearAt(this.bossAt.x, this.bossAt.z, 5); clearAt(this.entrance.x, this.entrance.z, 2);
+    // the floor and the walls (only those facing open ground), lit by torches and glowing things
+    const C = D.ground.colors.map((c) => new THREE.Color(c)), N = noise2(D.seed), geo = new THREE.PlaneGeometry(W, H, W / 2, H / 2); geo.rotateX(-Math.PI / 2); geo.translate(W / 2, 0, H / 2);
+    const pos = geo.attributes.position, cols = new Float32Array(pos.count * 3), tmp = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) { const n = N(pos.getX(i) * 0.08, pos.getZ(i) * 0.08), k = Math.min(C.length - 1.001, n * C.length); tmp.copy(C[Math.floor(k)]).lerp(C[Math.ceil(k) % C.length], k % 1).toArray(cols, i * 3); }
+    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3)); const gm = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true })); gm.receiveShadow = true; this.group.add(gm);
+    const walls = []; for (let z = 1; z < H - 1; z++) for (let x = 1; x < W - 1; x++) { if (!this.block[idx(x, z)]) continue; let n = false; for (let dz = -1; dz <= 1 && !n; dz++) for (let dx = -1; dx <= 1; dx++) if (!this.block[idx(x + dx, z + dz)]) { n = true; break; } if (n) walls.push([x, z]); }
+    const tomb = D.style === 'tomb', wg = tomb ? new THREE.BoxGeometry(1, 1.8, 1) : new THREE.DodecahedronGeometry(0.7, 0);   // (low walls: the camera looks over them)
+    const wm = new THREE.InstancedMesh(wg, new THREE.MeshLambertMaterial({ color: 0xffffff }), walls.length), m4 = new THREE.Matrix4(), wc = new THREE.Color(D.wall || (tomb ? 0x7a7068 : 0x6a5a4a)), qq = new THREE.Quaternion(), ee = new THREE.Euler();
+    walls.forEach(([x, z], i) => { const h = tomb ? 1 : 1.3 + R() * 1.1; ee.set(R() * 0.5, R() * 6.28, R() * 0.5); qq.setFromEuler(ee);
+      m4.compose(new THREE.Vector3(x + 0.5 + (tomb ? 0 : (R() - 0.5) * 0.3), tomb ? 0.9 : h * 0.4, z + 0.5 + (tomb ? 0 : (R() - 0.5) * 0.3)), tomb ? new THREE.Quaternion() : qq, new THREE.Vector3(tomb ? 1 : 1.15, tomb ? 1 : h * 0.7, tomb ? 1 : 1.15)); wm.setMatrixAt(i, m4);
+      wm.setColorAt(i, tmp.copy(wc).multiplyScalar(0.75 + R() * 0.45)); });
+    wm.castShadow = true; wm.receiveShadow = true; this.group.add(wm);
+    const inst = {}; const put = (kind, x, z, s, ry) => (inst[kind] = inst[kind] || []).push([x, z, s, ry]);
+    const freeCell = (x, z, r = 1) => { for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) if (this.block[idx(Math.floor(x + dx), Math.floor(z + dz))]) return false; return Math.hypot(x - this.entrance.x, z - this.entrance.z) > 6 && Math.hypot(x - this.bossAt.x, z - this.bossAt.z) > 7; };
+    for (const [kind, dens] of Object.entries(D.props || {})) for (let n = 0, t = 0, want = Math.round(dens * bestN / 100); n < want && t < want * 20; t++) { const x = 3 + R() * (W - 6), z = 3 + R() * (H - 6); if (!freeCell(x, z, Math.ceil(PROPS[kind].r) || 0)) continue;
+      put(kind, x, z, PROPS[kind].size[0] + R() * (PROPS[kind].size[1] - PROPS[kind].size[0]), R() * 6.28); n++; if (PROPS[kind].r) this.block[idx(Math.floor(x), Math.floor(z))] = 1; }
+    for (const [kind, list] of Object.entries(inst)) { const im = new THREE.InstancedMesh(PROPS[kind].geo(), PROPS[kind].glow ? GLOW_MAT : PROP_MAT, list.length); im.castShadow = !PROPS[kind].glow; list.forEach(([x, z, s2, ry], i) => { ee.set(0, ry, 0); qq.setFromEuler(ee); m4.compose(new THREE.Vector3(x, 0, z), qq, new THREE.Vector3(s2, s2, s2)); im.setMatrixAt(i, m4); }); this.group.add(im); }
+    // torches on walls (a few real lights), more in a tomb
+    const torchCells = walls.filter(() => R() < (tomb ? 0.03 : 0.012)).slice(0, tomb ? 14 : 8);
+    for (const [x, z] of torchCells) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.45, 6), new THREE.MeshBasicMaterial({ color: D.torch || 0xff8030 })); f.position.set(x + 0.5, 1.6, z + 0.5); this.group.add(f); const l = new THREE.PointLight(D.torch || 0xff8030, 5, 12, 1.4); l.position.set(x + 0.5, 2.3, z + 0.5); this.group.add(l); }
+    // the packs, by how far in they are; the boss and his guards at the end
+    this.packs = []; this.zones = [{ name: D.name, at: [this.entrance.x, this.entrance.z], radius: 9999, level: D.level }];
+    for (const Bd of D.bands) for (let p = 0, t = 0; p < Bd.packs && t < 400; t++) {
+      const c = Math.floor(R() * W * H); if (this.block[c] || dist[c] < 0) continue; const f = dist[c] / maxD; if (f < Bd.at[0] || f > Bd.at[1]) continue;
+      const x = (c % W) + 0.5, z = ((c / W) | 0) + 0.5; if (!freeCell(x, z, 1) || this.packs.some((k) => Math.hypot(k.x - x, k.z - z) < 6)) continue;
+      const n = Bd.size[0] + Math.floor(R() * (Bd.size[1] - Bd.size[0] + 1)); this.packs.push({ x, z, level: Bd.level, zone: D.name, members: Array.from({ length: n }, () => Bd.enemies[Math.floor(R() * Bd.enemies.length)]), champion: R() < (D.champions || 0.2) ? 1 : 0 }); p++;
+    }
+    if (D.boss) this.packs.push({ x: this.bossAt.x, z: this.bossAt.z, level: D.boss.level, zone: '深處', members: [D.boss.kind, ...D.boss.guards], boss: true });
+    this.def = { ...D, boss: D.boss && { ...D.boss, at: [this.bossAt.x, this.bossAt.z], clear: 5 } };
+    // chests in the far half, the boss's beside him
+    this.chests = [];
+    for (let k = 0, t = 0; k < (D.chests || 4) && t < 600; t++) { const c = Math.floor(R() * W * H); if (this.block[c] || dist[c] < maxD * 0.3) continue; const x = (c % W) + 0.5, z = ((c / W) | 0) + 0.5; if (!freeCell(x, z, 1)) continue; this.chest(x, z, 1, D.level); k++; }
+    if (D.boss) { const a = R() * 6.28; this.chest(this.bossAt.x + Math.cos(a) * 3, this.bossAt.z + Math.sin(a) * 3, 2, D.boss.level); }
+    // the way out, at the entrance
+    let ins = ent; for (const c of q) if (dist[c] === 4) { ins = c; break; }   // a spot a few steps in, where one arrives
+    this.def.exits = (D.exits || []).map((e) => e.at === 'entrance' ? { ...e, at: [this.entrance.x - 0.2, this.entrance.z], back: [(ins % W) + 0.5, ((ins / W) | 0) + 0.5] } : e);
+    this.portals();
+    return this;
+  }
+  // a treasure chest (tier 2: a boss's), blocking its cell; opened by main
+  chest(x, z, tier, level) {
+    const g = new THREE.Group(), wood = toon(tier === 2 ? 0x7a2a1a : 0x6a4424), trim = toon(tier === 2 ? 0xe8c040 : 0xa08850);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(1, 0.55, 0.65), wood); box.position.y = 0.28; box.castShadow = true; g.add(box);
+    const lid = new THREE.Group(), lm = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1, 10, 1, false, 0, Math.PI), wood); lm.rotation.z = Math.PI / 2; lm.rotation.y = Math.PI / 2; lid.add(lm); lid.position.set(0, 0.55, -0.32); lm.position.z = 0.32; g.add(lid);
+    for (const xx of [-0.38, 0.38]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.6, 0.7), trim); b.position.set(xx, 0.3, 0); g.add(b); }
+    if (tier === 2) { const l = new THREE.PointLight(0xffd060, 3, 6); l.position.y = 1.2; g.add(l); }
+    g.position.set(x, 0, z); g.rotation.y = this.R() * 6.28; this.group.add(g); this.block[Math.floor(z) * this.W + Math.floor(x)] = 1;
+    this.chests.push({ x, z, tier, level, obj: g, lid, opened: false, chest: true });
   }
   // the town: the inn (a walled building with a tiled roof and its sign), lanterns, a well, barrels; the NPCs are added by main
   town(inst, put) {
@@ -124,7 +215,7 @@ export class World {
     const ridge = new THREE.Mesh(new THREE.BoxGeometry(9, 0.3, 0.5), toon(0x3a2a2a)); ridge.position.y = 5.8; inn.add(ridge);
     const door = new THREE.Mesh(new THREE.BoxGeometry(2, 2.4, 0.1), toon(0x5a2a14)); door.position.set(0, 1.2, 3.02); inn.add(door);
     const c = document.createElement('canvas'); c.width = 256; c.height = 72; const x = c.getContext('2d'); x.fillStyle = '#2a1408'; x.fillRect(0, 0, 256, 72); x.strokeStyle = '#c9a45a'; x.lineWidth = 4; x.strokeRect(4, 4, 248, 64);
-    x.fillStyle = '#e8c870'; x.font = '900 46px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('龍門客棧', 128, 38);
+    x.fillStyle = '#e8c870'; x.font = '900 46px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(T.sign || '龍門客棧', 128, 38);
     const st = new THREE.CanvasTexture(c); st.colorSpace = THREE.SRGBColorSpace; const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1), new THREE.MeshBasicMaterial({ map: st })); sign.position.set(0, 3.0, 3.06); inn.add(sign);
     g.add(inn);
     for (let z = -3; z <= 3; z++) for (let xx = -6; xx <= 6; xx++) this.block[Math.floor(cz - 9 + z) * W + Math.floor(cx - 3 + xx)] = 1;
@@ -150,11 +241,24 @@ export class World {
   portals() {
     this.exits = [];
     for (const e of this.def.exits || []) {
-      const g = new THREE.Group(); g.position.set(e.at[0], 0, e.at[1]);
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.14, 8, 30), new THREE.MeshBasicMaterial({ color: 0x6ab0ff })); ring.position.y = 1.6; ring.rotation.y = Math.PI / 2; g.add(ring);
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(1.3, 30), new THREE.MeshBasicMaterial({ color: 0x2a5aa0, transparent: true, opacity: 0.6, side: THREE.DoubleSide })); disc.position.y = 1.6; disc.rotation.y = Math.PI / 2; g.add(disc);
-      const pl = new THREE.PointLight(0x6ab0ff, 4, 10); pl.position.y = 1.6; g.add(pl);
-      this.group.add(g); this.exits.push({ ...e, obj: g, x: e.at[0], z: e.at[1] });
+      const g = new THREE.Group(); g.position.set(e.at[0], 0, e.at[1]); let spin = null;
+      if (e.kind === 'cave') { // a dark mouth in a heap of rocks
+        for (let i = 0; i < 7; i++) { const a = Math.PI * (i / 6), r = new THREE.Mesh(new THREE.DodecahedronGeometry(0.9 + (i % 3) * 0.25, 0), toon(0x6a5a48)); r.position.set(Math.cos(a) * 2, Math.sin(a) * 2.2, -0.6); r.castShadow = true; g.add(r); }
+        const hole = new THREE.Mesh(new THREE.CircleGeometry(1.7, 24, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x050302, side: THREE.DoubleSide })); hole.position.set(0, 0, -0.55); g.add(hole);
+        g.rotation.y = e.face || 0;
+      } else if (e.kind === 'tomb') { // a stone gate with a dark door
+        const st = toon(0x8a8478); for (const x of [-1.6, 1.6]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.7, 3.4, 0.7), st); p.position.set(x, 1.7, 0); p.castShadow = true; g.add(p); }
+        const top = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.6, 1.1), st); top.position.y = 3.6; g.add(top); const door = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 3.2), new THREE.MeshBasicMaterial({ color: 0x050302 })); door.position.set(0, 1.6, -0.1); g.add(door);
+        g.rotation.y = e.face || 0;
+      } else if (e.kind === 'out') { // inside, the way out: a shaft of daylight
+        const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 1.1, 5, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); beam.position.y = 3; g.add(beam);
+        const pl = new THREE.PointLight(0xfff0c0, 6, 12); pl.position.y = 3; g.add(pl);
+      } else {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.14, 8, 30), new THREE.MeshBasicMaterial({ color: 0x6ab0ff })); ring.position.y = 1.6; ring.rotation.y = Math.PI / 2; g.add(ring); spin = ring;
+        const disc = new THREE.Mesh(new THREE.CircleGeometry(1.3, 30), new THREE.MeshBasicMaterial({ color: 0x2a5aa0, transparent: true, opacity: 0.6, side: THREE.DoubleSide })); disc.position.y = 1.6; disc.rotation.y = Math.PI / 2; g.add(disc);
+        const pl = new THREE.PointLight(0x6ab0ff, 4, 10); pl.position.y = 1.6; g.add(pl);
+      }
+      this.group.add(g); this.exits.push({ ...e, obj: g, spin, x: e.at[0], z: e.at[1] });
     }
   }
   // ---------------------------------------------------------------- walking
@@ -170,7 +274,7 @@ export class World {
   // can one see (walk) straight from a to b
   clear(ax, az, bx, bz) { const d = Math.hypot(bx - ax, bz - az), n = Math.ceil(d * 2); for (let i = 1; i < n; i++) { const t = i / n; if (!this.walk(ax + (bx - ax) * t, az + (bz - az) * t)) return false; } return true; }
   // A* on the grid (eight ways, no corner cutting), the path smoothed to the corners that matter
-  path(ax, az, bx, bz, max = 9000) {
+  path(ax, az, bx, bz, max = 60000) {
     const W = this.W, H = this.H, s = Math.floor(az) * W + Math.floor(ax); let g = Math.floor(bz) * W + Math.floor(bx);
     if (this.clear(ax, az, bx, bz)) return [{ x: bx, z: bz }];
     if (this.block[g]) { // aim at the nearest open cell to the goal
@@ -197,6 +301,7 @@ export class World {
     while (k < pts.length) { let j = pts.length - 1; while (j > k && !this.clear(cx, cz, pts[j].x, pts[j].z)) j--; out.push(pts[j]); cx = pts[j].x; cz = pts[j].z; k = j + 1; }
     return out;
   }
-  reveal(x, z, r = 14) { const W = this.W; for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) if (dx * dx + dz * dz <= r * r) { const cx = Math.floor(x + dx), cz = Math.floor(z + dz); if (cx >= 0 && cz >= 0 && cx < W && cz < this.H) this.seen[cz * W + cx] = 1; } }
+  reveal(x, z, r = 14) {
+    if (this.def.style === 'cave' || this.def.style === 'tomb') r = Math.min(r, 10); const W = this.W; for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) if (dx * dx + dz * dz <= r * r) { const cx = Math.floor(x + dx), cz = Math.floor(z + dz); if (cx >= 0 && cz >= 0 && cx < W && cz < this.H) this.seen[cz * W + cx] = 1; } }
   dispose() { this.scene.remove(this.group); this.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
 }

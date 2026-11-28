@@ -3,8 +3,8 @@
 // automap; and the screen where a new hero is made.
 import * as THREE from 'three';
 import { CLASSES, STAT, xpFor, skillDef, prereq, MAX_SKILL } from './data/classes.js?v=2';
-import { SLOTS, POTIONS } from './data/items.js?v=1';
-import { describe, value, makeItem, potion } from './items.js?v=1';
+import { SLOTS, POTIONS } from './data/items.js?v=2';
+import { describe, value, makeItem, potion } from './items.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -134,6 +134,7 @@ export class UI {
     const row = (title, opts, cur, set) => { box.append(el('h4', null, title)); const r = el('div', 'toggles'); for (const [v, t] of opts) { const b = el('button', 'tg' + (v === cur ? ' on' : ''), t); b.onclick = () => { set(v); this.g.save(); this.render(); }; r.append(b); } box.append(r); };
     const flags = (title, list) => { box.append(el('h4', null, title)); const r = el('div', 'toggles'); for (const [get, setv, t] of list) { const b = el('button', 'tg' + (get() ? ' on' : ''), t); b.onclick = () => { setv(!get()); this.g.save(); this.render(); }; r.append(b); } box.append(r); };
     row('練功範圍（從開始的地方算起）', [[15, '小'], [28, '中'], [45, '大'], [80, '整張地圖']], S.range, (v) => (S.range = v));
+    row('清完地圖後', [[0, '停下'], [1, '去下一處（只去不超過自己 1 級的）'], [2, '去下一處（2 級內）'], [4, '去下一處（4 級內）']], S.travel ? S.gap : 0, (v) => { S.travel = v > 0; if (v) S.gap = v; });
     row('生命低於多少喝金創藥', [[30, '30%'], [45, '45%'], [60, '60%'], [75, '75%']], S.hp, (v) => (S.hp = v));
     row('內力低於多少喝回氣丹', [[0, '不喝'], [25, '25%'], [40, '40%'], [60, '60%']], S.mp, (v) => (S.mp = v));
     flags('使用技能欄上的武學', P.bar.map((id, i) => [() => S.skills[i] !== false, (v) => (S.skills[i] = v), `${'QWER'[i]}　${id ? skillDef(P.cls, id).name : '（空）'}`]));
@@ -172,7 +173,8 @@ export class UI {
     c.width = innerWidth; c.height = innerHeight; const x = c.getContext('2d'), s = Math.min(innerWidth / W, innerHeight / H) * 0.8, ox = (innerWidth - W * s) / 2, oy = (innerHeight - H * s) / 2;
     const sw = g.world.seen, bl = g.world.block;
     for (let z = 0; z < H; z++) for (let xx = 0; xx < W; xx++) { const i = z * W + xx; if (!sw[i]) continue; x.fillStyle = bl[i] ? 'rgba(140,110,70,.75)' : g.world.roadD[i] < g.world.def.roadWidth ? 'rgba(200,170,110,.3)' : 'rgba(80,60,40,.25)'; x.fillRect(ox + xx * s, oy + z * s, s + 0.5, s + 0.5); }
-    const T = g.world.def.town; x.fillStyle = '#e8c870'; x.font = '14px serif'; x.fillText('龍門客棧', ox + T.at[0] * s - 24, oy + T.at[1] * s);
+    const T = g.world.def.town; x.font = '14px serif'; if (T) { x.fillStyle = '#e8c870'; x.fillText(T.sign || '龍門客棧', ox + T.at[0] * s - 24, oy + T.at[1] * s); }
+    for (const c of g.world.chests) if (!c.opened && sw[Math.floor(c.z) * W + Math.floor(c.x)]) { x.fillStyle = c.tier === 2 ? '#ffd040' : '#d0a050'; x.fillRect(ox + c.x * s - 3, oy + c.z * s - 3, 6, 6); }
     for (const e of g.world.exits) if (sw[Math.floor(e.z) * W + Math.floor(e.x)]) { x.fillStyle = '#6ab0ff'; x.fillText(e.name, ox + e.x * s - 20, oy + e.z * s); }
     x.fillStyle = '#ff5040'; x.beginPath(); x.arc(ox + g.player.p.x * s, oy + g.player.p.z * s, 4, 0, 7); x.fill();
   }

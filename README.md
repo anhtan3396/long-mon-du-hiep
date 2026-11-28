@@ -23,6 +23,14 @@ An action RPG in the manner of Diablo II, set in the wuxia world of 龍門, play
   - fox spirits that cast from afar;
   - at the end, the 牛魔王 (charges and stomps).
   - Champions roll affixes (強壯、迅捷、狂暴、冰寒、烈焰、石膚).
+- Five maps, linked by exits:
+  - 黃沙古道 (240×170 m), with side roads down to two dungeons: 風蝕洞窟 (bats, wolves, the 蝠王) and 古戰場墓穴
+    (a tomb of halls and passages; 屍王 calls up 殭屍).
+  - 龍門關 beyond the 牛魔王, levels 6–10, with its own town (龍門驛): the 黑風寨 camps, 山魅 that stomp, 血刀門,
+    and the 黑風寨主. In the cliffs above it is 白骨洞, where 白骨夫人 throws rings of bone and summons skeletons.
+  - Caves and tombs are generated (cellular caverns, or rooms joined by passages), dark and torchlit. The boss waits
+    at the far end, and monsters get stronger the further in you go.
+- Treasure chests in every area, and a boss chest beside each boss.
 - Loot drops white, blue, yellow and gold (unique), with random affixes. Whatever you wear shows on your body: the
   armour's garment and dye, the weapon in hand.
 - Also: a 60-slot pack and a 120-slot storehouse (the chest beside the inn), a potion belt, a town shop and smith, the 回城符 (town portal), levels with stat and skill
@@ -31,7 +39,9 @@ An action RPG in the manner of Diablo II, set in the wuxia world of 龍門, play
   the situation (area skills on crowds, ranged ones at a distance, poison on the unpoisoned). It drinks potions below
   the set thresholds and picks up the rarities you choose. When the pack is full or the red potions run out, it uses a
   回城符, sells white and blue gear, puts yellow and gold gear in the storehouse, restocks potions and charms, and walks back through the portal. When an area is
-  clear it pushes on to the next camp. A click on the ground takes back control.
+  clear it pushes on to the next camp and opens the chests. When the whole map is clear it walks to a place it has not
+  been to yet (a cave, a tomb, the next map), no more than a set number of levels above its own, and carries on there.
+  A click on the ground takes back control.
 
 **Controls:**
 
@@ -83,7 +93,10 @@ An action RPG in the manner of Diablo II, set in the wuxia world of 龍門, play
 2. Import it in `js/data/maps/index.js`.
 3. Point an exit of another map at its id.
 
-The first map's exit already leads to `longmen_pass`.
+A dungeon is simpler: copy `wind_cave.js`. `style: 'cave'` or `'tomb'` picks the generator, `bands` place packs by how
+far in they are (0 = the entrance, 1 = the far end), and `home` is the map whose town the 回城符 takes you to.
+An exit can have `kind: 'cave'` or `'tomb'` (how its entrance looks), a `level` (auto-play won't go more than a set
+number of levels above its own), and `back` (where you stand when you come out of it).
 
 Adding the other content works the same way:
 
