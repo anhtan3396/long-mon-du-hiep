@@ -1,7 +1,7 @@
 // A region of the 江湖圖 made into a map: the town (a sect's gate if a sect lives there), roads out to every
 // neighbouring region (an exit on the side it lies), areas of monsters and of the local gangs, a gang chief at the far
 // end, chests, and a cave or a tomb with a monster boss. The same def world.js builds for hand-made maps.
-import { REGIONS, SECTS, rng, hash, gangFoes, smallSchools } from './jianghu.js?v=1';
+import { REGIONS, SECTS, rng, hash, gangFoes, smallSchools } from './jianghu.js?v=2';
 
 const BIOMES = {
   desert: { colors: ['#c8a46a', '#b8915a', '#d4b47c', '#a8865a'], road: '#9c7a4c', sky: { bg: 0x3a2618, fog: 0x4a3220, sun: 0xffd8a0, sunI: 1.7, hemi: [0xffe8c8, 0x5a3a20, 0.9] },

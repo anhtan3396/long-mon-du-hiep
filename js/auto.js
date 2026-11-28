@@ -6,7 +6,7 @@
 // the ground takes the hero back by hand.
 import { POTIONS } from './data/items.js?v=3';
 import { potion } from './items.js?v=3';
-import { RANGED } from './actors.js?v=5';
+import { RANGED } from './actors.js?v=10';
 import { skillDef } from './data/classes.js?v=2';
 
 export const AUTO_DEFAULT = { ver: 2, range: 28, travel: true, gap: 2, hp: 45, mp: 25, skills: [true, true, true, true], avoidBoss: true, advance: true, stash: true,

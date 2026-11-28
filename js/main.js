@@ -1,19 +1,19 @@
 // 龍門武林 - an action RPG in the manner of Diablo II, on the rig3d character system. This file is the game: the scene
 // and camera, input, the map and everyone on it, projectiles and drops, the shop, saving, and moving between maps.
 import * as THREE from 'three';
-import { Library } from './rig/rig.js?v=1';
-import { World } from './world.js?v=7';
-import { FX } from './fx.js?v=3';
-import { UI } from './ui.js?v=8';
-import { Player, makeEnemy, makeNPC, makeAlly } from './actors.js?v=5';
-import { Character } from './rig/rig.js?v=1';
-import { MAPS, FIRST_MAP } from './data/maps/index.js?v=5';
+import { Library } from './rig/rig.js?v=3';
+import { World } from './world.js?v=9';
+import { FX } from './fx.js?v=5';
+import { UI } from './ui.js?v=13';
+import { Player, makeEnemy, makeNPC, makeAlly } from './actors.js?v=10';
+import { Character } from './rig/rig.js?v=3';
+import { MAPS, FIRST_MAP } from './data/maps/index.js?v=6';
 import { CLASSES, skillDef, prereq } from './data/classes.js?v=2';
-import { AFFIXES } from './data/enemies.js?v=2';
+import { AFFIXES } from './data/enemies.js?v=3';
 import { POTIONS, BASES } from './data/items.js?v=3';
 import { makeItem, potion, value, rollDrops } from './items.js?v=3';
-import { Auto } from './auto.js?v=8';
-import { HEROES, REGIONS, heroName, title } from './data/jianghu.js?v=1';
+import { Auto } from './auto.js?v=13';
+import { HEROES, REGIONS, heroName, title } from './data/jianghu.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const SAVE = 'lmwl_save';
@@ -44,6 +44,7 @@ class Game {
   // ---------------------------------------------------------------- a hero into the world
   async start(s) {
     $('title').hidden = true; $('loading').hidden = false;
+    const fresh = !!s.fresh;
     if (s.fresh) { const C = CLASSES[s.cls], first = C.tree[0].skills[0].id; s = { cls: s.cls, name: s.name, sex: s.sex, hair: C.look.hair === 'bald' && s.sex === 'male' ? null : s.hair, hairDye: [2, 0, 1], skin: '#e8bc98', level: 1, xp: 0, alloc: { str: 0, dex: 0, vit: 0, ene: 0 }, points: 0, spoints: 1, skills: { [first]: 1 }, bar: [first, null, null, null], tree: 2,
       gold: 30, inv: Array(INV).fill(null), stash: Array(STASH).fill(null), equip: C.start ? { weapon: makeItem(1, { rarity: 0, base: C.start }) } : {}, belt: [{ kind: 'hp', n: 4 }, { kind: 'hp', n: 3 }, { kind: 'mp', n: 3 }, { kind: 'mp', n: 2 }], tp: 2, map: FIRST_MAP }; }
     if (s.tree !== 2) { // a hero from before the skill trees: the three skills it had, learned and on the bar, its unspent points kept
@@ -63,6 +64,7 @@ class Game {
     this.ui.buildSkills(); $('hud').hidden = false;
     await this.loadMap(s.map && MAPS[s.map] ? s.map : FIRST_MAP);
     $('loading').hidden = true; this.save();
+    if (fresh) { this.ui.open.L = 'look'; this.ui.render(); this.say('先打扮一下自己（V 隨時可以再改）'); }
   }
   async loadMap(id, at = null) {
     this.ready = false;
@@ -191,7 +193,7 @@ class Game {
   }
   updateCamera(dt) {
     const P = this.player; this.camT.lerp(P.p, 1 - Math.pow(0.0005, dt));
-    const k = this.zoom, sh = this.shakeT > 0 ? (Math.random() - 0.5) * this.shakeT * 0.6 : 0; this.shakeT = Math.max(0, this.shakeT - dt);
+    const k = this.ui.open.L === 'look' ? 0.3 : this.zoom, sh = this.shakeT > 0 ? (Math.random() - 0.5) * this.shakeT * 0.6 : 0; this.shakeT = Math.max(0, this.shakeT - dt);
     this.camera.position.set(this.camT.x + 9 * k + sh, 17 * k, this.camT.z + 13 * k + sh); this.camera.lookAt(this.camT.x, 0.6, this.camT.z);
     this.sun.position.set(P.p.x - 14, 30, P.p.z + 8); this.sun.target.position.copy(P.p);
   }
@@ -248,6 +250,7 @@ class Game {
     else if (k === 'Z') this.auto.toggle();
     else if (k === 'O') this.ui.toggle('autoPane', 'R');
     else if (k === 'J' || k === 'M') this.ui.toggle('jianghu', 'R');
+    else if (k === 'V') this.ui.toggle('look', 'L');
     else if (k === 'Escape' || k === ' ') { this.ui.close(); $('automap').hidden = true; }
   }
   mouseGround() { this.ray.setFromCamera(this.mouse, this.camera); const p = new THREE.Vector3(); return this.ray.ray.intersectPlane(this.ground, p) ? p : null; }
@@ -386,7 +389,7 @@ class Game {
   }
   save() {
     const P = this.player; if (!P) return; this.lastSave = this.time;
-    const s = { cls: P.cls, name: P.name, sex: P.sex, hair: P.hair, hairDye: P.hairDye, skin: P.skin, level: P.level, xp: P.xp, alloc: P.alloc, points: P.points, spoints: P.spoints, skills: P.skills, bar: P.bar, tree: 2, gold: P.gold, inv: P.inv, equip: P.equip, belt: P.belt, tp: P.tp, stash: P.stash, visited: P.visited, rep: P.rep, prof: P.prof, jh: this.jh, map: this.mapId, life: P.life, mana: P.mana, auto: this.auto.set };
+    const s = { cls: P.cls, name: P.name, sex: P.sex, hair: P.hair, hairDye: P.hairDye, skin: P.skin, level: P.level, xp: P.xp, alloc: P.alloc, points: P.points, spoints: P.spoints, skills: P.skills, bar: P.bar, tree: 2, gold: P.gold, inv: P.inv, equip: P.equip, belt: P.belt, tp: P.tp, stash: P.stash, look: P.look, visited: P.visited, rep: P.rep, prof: P.prof, jh: this.jh, map: this.mapId, life: P.life, mana: P.mana, auto: this.auto.set };
     try { localStorage.setItem(SAVE, JSON.stringify(s)); } catch (e) {}
   }
 }

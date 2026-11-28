@@ -6,8 +6,8 @@ import wind_cave from './wind_cave.js?v=1';
 import old_tomb from './old_tomb.js?v=1';
 import longmen_pass from './longmen_pass.js?v=2';
 import bone_cave from './bone_cave.js?v=1';
-import { REGIONS } from '../jianghu.js?v=1';
-import { genRegion, genDungeon } from '../gen.js?v=1';
+import { REGIONS } from '../jianghu.js?v=2';
+import { genRegion, genDungeon } from '../gen.js?v=2';
 
 export const MAPS = { desert_road, wind_cave, old_tomb, longmen_pass, bone_cave };
 for (const [id, R] of Object.entries(REGIONS)) if (!R.made) {

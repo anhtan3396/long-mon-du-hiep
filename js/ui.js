@@ -5,8 +5,9 @@ import * as THREE from 'three';
 import { CLASSES, STAT, xpFor, skillDef, prereq, MAX_SKILL } from './data/classes.js?v=2';
 import { SLOTS, POTIONS } from './data/items.js?v=3';
 import { describe, value, makeItem, potion } from './items.js?v=3';
-import { SECTS, REGIONS, CHINA, HEROES, heroName, title, smallSchools, PROF_NAMES, profBonus, profTier } from './data/jianghu.js?v=1';
-import { MAPS } from './data/maps/index.js?v=5';
+import { SECTS, REGIONS, CHINA, HEROES, heroName, title, smallSchools, PROF_NAMES, profBonus, profTier } from './data/jianghu.js?v=2';
+import { MAPS } from './data/maps/index.js?v=6';
+import { LOOK_SHAPE, LOOK_HAIR, LOOK_HC, LOOK_BEARD, LOOK_SKINS, LOOK_GEAR, LOOK_DEFAULT, randomLook } from './rig/looks.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -74,6 +75,31 @@ export class UI {
     for (const [k, n] of Object.entries(PROF_NAMES)) { const v = (P.prof || {})[k] || 0; box.append(el('div', 'row2', `<span>${n}　${profTier(v)}</span><span>${v.toLocaleString()}　<b class="cg">傷害 +${profBonus(v)}%</b></span>`)); }
     box.append(el('h3', null, '武學')); box.append(el('div', 'row2', `<span>${P.C.name}．掌門 ${P.C.leader}</span><span>可用武學點數 <b class="cg">${P.spoints}</b></span>`));
     const tb = el('button', 'btn', '打開武學樹（K）'); tb.onclick = () => { this.open.R = 'tree'; this.render(); }; box.append(tb);
+    const lb = el('button', 'btn', '紙娃娃・外觀（V）'); lb.onclick = () => { this.open.L = 'look'; this.render(); }; box.append(lb);
+  }
+  // ---------------------------------------------------------------- 紙娃娃: the hero's own look, changed as you watch
+  look(box) {
+    const g = this.g, P = g.player, old = P.look || {};
+    const L = (P.look = { ...LOOK_DEFAULT, ...old, shape: { ...(old.shape || {}) }, gear: { ...(old.gear || {}) } });
+    box.append(el('h3', null, '紙娃娃・外觀'));
+    const redo = async () => { await P.dress(); g.save(); this.render(); };
+    const btns = (title, opts, cur, set) => { box.append(el('h4', null, title)); const r = el('div', 'toggles');
+      for (const [v, t] of opts) { const b = el('button', 'tg' + (v === cur ? ' on' : ''), t); b.onclick = () => { set(v); redo(); }; r.append(b); } box.append(r); };
+    const top = el('div', 'toggles'), dice = el('button', 'tg', '🎲 隨機'), reset = el('button', 'tg', '還原');
+    dice.onclick = () => { const r = randomLook(P.sex); P.hair = r.hair; P.skin = r.skin; delete r.hair; delete r.skin; P.look = r; redo(); };
+    reset.onclick = () => { P.look = structuredClone(LOOK_DEFAULT); redo(); }; top.append(dice, reset); box.append(top);
+    box.append(el('h4', null, '身形與臉'));
+    for (const [k, name, lo, hi] of LOOK_SHAPE) { const r = el('div', 'slider', `<span>${name}</span>`), inp = el('input'); Object.assign(inp, { type: 'range', min: lo, max: hi, step: 0.01, value: L.shape[k] ?? (k === 'hunch' ? 0 : 1) });
+      inp.oninput = () => { L.shape[k] = +inp.value; P.ch.shape[k] = +inp.value; }; inp.onchange = () => g.save(); r.append(inp); box.append(r); }
+    btns('髮型', LOOK_HAIR[P.sex], P.hair ?? null, (v) => (P.hair = v));
+    btns('髮色', LOOK_HC, L.hc, (v) => (L.hc = v));
+    if (P.sex !== 'female') btns('鬍子', LOOK_BEARD, L.beard, (v) => (L.beard = v));
+    box.append(el('h4', null, '膚色')); const sk = el('div', 'toggles');
+    for (const c of LOOK_SKINS) { const b = el('button', 'tg swatch' + (P.skin === c ? ' on' : '')); b.style.background = c; b.onclick = () => { P.skin = c; redo(); }; sk.append(b); } box.append(sk);
+    for (const [k, title, opts] of LOOK_GEAR) { if (k === 'pin' && P.sex !== 'female') continue; btns(title, opts, L.gear[k] ?? null, (v) => (L.gear[k] = v)); }
+    const r = el('div', 'slider', '<span>飾品顏色</span>'), hue = el('input'); Object.assign(hue, { type: 'range', min: 0, max: 1, step: 0.01, value: L.hue }); hue.style.background = 'linear-gradient(90deg,#f33,#ff3,#3f3,#3ff,#33f,#f3f,#f33)';
+    hue.onchange = () => { L.hue = +hue.value; redo(); }; r.append(hue); box.append(r);
+    box.append(el('p', 'row2', '<span>穿上的裝備會蓋在外觀上（戴了帽子就看不到頭飾與髮簪）。開著這個面板時，鏡頭會拉近你的角色。</span>'));
   }
   // ---------------------------------------------------------------- 江湖: the map of China, the 江湖榜, the sects
   jianghu(box) {

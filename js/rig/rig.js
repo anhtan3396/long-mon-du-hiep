@@ -38,7 +38,7 @@ export function toonMat(src, { dye = null, tint = null, inflate = null, all = fa
       sh.uniforms.uDye = dye;
       sh.fragmentShader = 'uniform vec3 uDye;\n' + HSV + '\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
         if (uDye.x > 0.5) { vec3 h = rgb2hsv(diffuseColor.rgb); bool skin = h.x > 0.02 && h.x < 0.11 && h.y < 0.62 && h.z > 0.4;
-          if ((h.y > 0.12 && !skin) || ${all ? 'true' : 'false'}) { if (uDye.x < 1.5) { h.x = uDye.y; h.y = clamp(max(h.y, 0.4) * uDye.z, 0.0, 1.0); } else if (uDye.x < 2.5) { h.y *= 0.12; h.z *= 0.3; } else { h.y *= 0.06; h.z = 0.6 + h.z * 0.4; }
+          if ((h.y > 0.12 && !skin) || ${all ? 'true' : 'false'}) { if (uDye.x < 1.5) { h.x = uDye.y; h.y = clamp(max(h.y, 0.4) * uDye.z, 0.0, 1.0); } else if (uDye.x < 2.5) { h.y *= 0.12; h.z *= 0.2; } else { h.y *= 0.06; h.z = mix(0.6 + h.z * 0.4, 0.25 + h.z * 0.4, uDye.y); }   // (mode 3: white, greyer as hue goes up)
             diffuseColor.rgb = hsv2rgb(h); } }`);
     };
     m.customProgramCacheKey = () => (dye ? 'dye' : '') + (all ? 'all' : '') + (inflate ? 'inf' : '') + (skin ? 'skin' : '');
@@ -159,6 +159,13 @@ export class Character {
   async setHair(file) {
     if (this.hair) this.hair.forEach((o) => o.parent.remove(o)); this.hair = [];
     if (!file) return;
+    const g = await this.lib.gltf('hair/' + file + '.gltf');
+    g.scene.traverse((o) => { if (!o.isSkinnedMesh) return;
+      const m = new THREE.SkinnedMesh(o.geometry, toonMat(o.material, { dye: this.hairDye, all: true })); m.bind(new THREE.Skeleton(o.skeleton.bones.map((b) => this.bones[b.name]), o.skeleton.boneInverses), o.bindMatrix);
+      m.castShadow = true; m.frustumCulled = false; this.body.parent.add(m); this.hair.push(m); });
+  }
+  // a second piece of hair over the first (a beard with any hair); gone with the next setHair
+  async addHair(file) {
     const g = await this.lib.gltf('hair/' + file + '.gltf');
     g.scene.traverse((o) => { if (!o.isSkinnedMesh) return;
       const m = new THREE.SkinnedMesh(o.geometry, toonMat(o.material, { dye: this.hairDye, all: true })); m.bind(new THREE.Skeleton(o.skeleton.bones.map((b) => this.bones[b.name]), o.skeleton.boneInverses), o.bindMatrix);

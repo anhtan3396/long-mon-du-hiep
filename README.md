@@ -43,6 +43,13 @@ An action RPG in the manner of Diablo II, set in the wuxia world of 龍門, play
   - **The 108 heroes:** they gain renown as you play, and their deeds appear as news. You meet them in the field (red
     aura). Beat one and you take part of their renown; they recover after a few minutes.
   - **Post stations:** ride from one town you have been to to another.
+- **紙娃娃 (appearance, V):** sliders for height, build, shoulders, head, face width and length, arms, legs and hunch;
+  hairstyle and colour; beard; skin; and things you wear (斗笠、頭巾、髮髻、髮冠、方巾、面巾、眼罩、刀疤、披風、包袱、腰帶、酒葫蘆、佛珠、髮簪)
+  with a colour, or 🎲 for a random look. It opens when you make a hero. The camera closes in while the panel is open.
+  Gear you equip shows over it.
+- **Everyone looks different:** enemies, gangs and the 108 heroes get a build (lean, stocky, burly, old and bent, young),
+  a face of their own, hair, beards and skin, clothes dyed slot by slot, and gear that suits them (bandits' masks and
+  headbands, monks' beads, heroes' capes and crowns). Each hero always looks the same (`js/rig/looks.js`).
 - **兵器熟練 (weapon proficiency):** every blow with a kind of weapon (劍、刀、槍、暗器、扇、拳掌) raises its proficiency, with
   no cap. The damage bonus grows as its square root, through ranks from 初學 to 返璞歸真.
 - Loot drops white, blue, yellow and gold (unique), with random affixes. Whatever you wear shows on your body: the
@@ -67,6 +74,7 @@ An action RPG in the manner of Diablo II, set in the wuxia world of 龍門, play
 | Potions | 1–4 |
 | Inventory / character / automap | I / C / Tab |
 | 江湖 (map of China, 江湖榜, sects, news) | J |
+| 紙娃娃 (appearance) | V |
 | Town portal | T |
 | Auto-play on/off, settings | Z, O |
 | Close panels | Esc |

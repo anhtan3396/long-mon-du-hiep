@@ -1,12 +1,13 @@
 // The living things: the player, the enemies (with their AI), the player's summoned allies and the townsfolk, each a
 // rig Character with a body and a mind. Also the skills (what each type of skill does when cast) and taking damage.
 import * as THREE from 'three';
-import { Character } from './rig/rig.js?v=1';
-import { weaponDef, WEAPONS } from './rig/weapons.js?v=2';
-import { becomeMonster, MONSTERS } from './rig/monsters.js?v=2';
+import { Character } from './rig/rig.js?v=3';
+import { weaponDef, WEAPONS } from './rig/weapons.js?v=4';
+import { becomeMonster, MONSTERS } from './rig/monsters.js?v=4';
+import { dressAny, applyLook } from './rig/looks.js?v=5';
 import { CLASSES, xpFor, skillDef, passiveMods } from './data/classes.js?v=2';
-import { ENEMIES, AFFIXES } from './data/enemies.js?v=2';
-import { profKind, profBonus } from './data/jianghu.js?v=1';
+import { ENEMIES, AFFIXES } from './data/enemies.js?v=3';
+import { profKind, profBonus } from './data/jianghu.js?v=2';
 import { totals, rollDrops } from './items.js?v=3';
 
 export const RANGED = new Set(['anqi', 'shan']);
@@ -77,6 +78,7 @@ export class Player extends Actor {
     }
     await ch.setHair(this.equip.head || L.head ? null : this.hair); ch.hairDye.value.set(...(this.hairDye || [2, 0, 1]));
     ch.setSkin(this.skin || null);
+    await applyLook(ch, this.look, { hooded: !!(this.equip.head || L.head) });   // (the 紙娃娃: build, face, beard, things worn)
     ch.setWeapon(weaponDef(this.kind === 'none' ? 'none' : this.kind));
     this.stance = (WEAPONS[this.kind] || WEAPONS.none).stance; this.animName = null;
   }
@@ -224,17 +226,12 @@ export function castSkill(g, pl, S, mult, lvl, tx, tz, d) {
 
 // ---------------------------------------------------------------- enemies
 const LOOKHUE = [0.02, 0.06, 0.1, 0.55, 0.62];
-async function dressPerson(ch, L, weapon) { // a person: random clothes from a list, dyed, a weapon
-  const pre = ch.sex === 'female' ? 'Female_' : 'Male_', pick = (a) => a[Math.floor(Math.random() * a.length)];
-  for (const slot of ['head', 'body', 'acc', 'arms', 'legs', 'feet']) { let f = L[slot] ? pick(L[slot]) : null; if (f && ch.sex === 'female') f = f.replace('Ranger_Feet_Boots', 'Ranger_Feet').replace('Acc_Pauldron', 'Acc_Pauldrons'); await ch.wear(slot, f ? [pre + f] : []); }
-  for (const s of ['body', 'legs', 'head', 'arms']) ch.dyes[s].value.set(L.dark ? 2 : Math.random() < 0.25 ? 2 : 1, pick(L.hue || LOOKHUE), 0.55);
-  await ch.setHair(pick(['Hair_Buzzed', 'Hair_SimpleParted', 'Hair_Beard', 'Hair_Long'])); ch.hairDye.value.set(2, 0, 1);
-  ch.setSkin(pick(['#e8bc98', '#c48a62', '#d8a880'])); ch.setWeapon(weaponDef(weapon));
-}
+// a person: build, face, hair, skin, clothes and the little things they wear, all varied (rig/looks.js)
+const dressPerson = (ch, D) => dressAny(ch, { looks: D.looks, weapon: D.weapon, role: D.role || (D.ai === 'boss' || D.boss ? 'hero' : 'bandit'), seed: D.seed, bald: D.bald, age: D.age, shape: D.shape }, weaponDef);
 export async function makeEnemy(g, id, level, { champion = 0, boss = false, x, z }) {
   const D = ENEMIES[id], M = D.monster ? MONSTERS[D.monster] : null, ch = new Character(g.lib, M ? M.sex : D.sex || (Math.random() < 0.85 ? 'male' : 'female'));
   if (M) await becomeMonster(ch, D.monster, weaponDef);
-  else { await dressPerson(ch, D.looks, D.weapon); Object.assign(ch.shape, D.shape || { build: 0.9 + Math.random() * 0.4, height: 0.95 + Math.random() * 0.1 }); }
+  else await dressPerson(ch, D);
   const e = new Enemy(g, ch, id, level, { champion, boss });
   e.p.set(x, 0, z); e.home = { x, z }; e.face = Math.random() * 6.28; e.root.rotation.y = e.face;
   return e;
