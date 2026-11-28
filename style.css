@@ -60,7 +60,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color:
 .equip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
 .eq { height: 58px; border: 1px solid #4a3a28; background: #0c0806; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; color: var(--dim); cursor: pointer; text-align: center; padding: 2px; }
 .eq b { font-size: 13px; font-weight: 700; }
-.grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
+.grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.grid.stash { grid-template-columns: repeat(12, 1fr); margin-bottom: 8px; }
+.grid.stash .cell { font-size: 14px; }
 .cell { aspect-ratio: 1; border: 1px solid #3a2a1a; background: #0a0604; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; position: relative; }
 .cell:hover, .eq:hover { border-color: var(--gold); }
 .cell .q { position: absolute; inset: 0; opacity: .22; }

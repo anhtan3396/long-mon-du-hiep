@@ -4,18 +4,19 @@ import * as THREE from 'three';
 import { Library } from './rig/rig.js?v=1';
 import { World } from './world.js?v=1';
 import { FX } from './fx.js?v=1';
-import { UI } from './ui.js?v=3';
-import { Player, makeEnemy, makeNPC } from './actors.js?v=1';
+import { UI } from './ui.js?v=4';
+import { Player, makeEnemy, makeNPC } from './actors.js?v=2';
 import { Character } from './rig/rig.js?v=1';
-import { MAPS, FIRST_MAP } from './data/maps/index.js?v=1';
+import { MAPS, FIRST_MAP } from './data/maps/index.js?v=2';
 import { CLASSES } from './data/classes.js?v=1';
 import { AFFIXES } from './data/enemies.js?v=1';
 import { POTIONS, BASES } from './data/items.js?v=1';
 import { makeItem, potion, value } from './items.js?v=1';
-import { Auto } from './auto.js?v=3';
+import { Auto } from './auto.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const SAVE = 'lmwl_save';
+export const INV = 60, STASH = 120;   // backpack and storehouse slots
 
 class Game {
   constructor() {
@@ -42,8 +43,9 @@ class Game {
   async start(s) {
     $('title').hidden = true; $('loading').hidden = false;
     if (s.fresh) { const C = CLASSES[s.cls]; s = { cls: s.cls, name: s.name, sex: s.sex, hair: s.hair, hairDye: [2, 0, 1], skin: '#e8bc98', level: 1, xp: 0, alloc: { str: 0, dex: 0, vit: 0, ene: 0 }, points: 0, spoints: 0, skills: {},
-      gold: 30, inv: Array(40).fill(null), equip: { weapon: makeItem(1, { rarity: 0, base: C.start }) }, belt: [{ kind: 'hp', n: 4 }, { kind: 'hp', n: 3 }, { kind: 'mp', n: 3 }, { kind: 'mp', n: 2 }], tp: 2, map: FIRST_MAP }; }
-    s.inv = s.inv || Array(40).fill(null); while (s.inv.length < 40) s.inv.push(null);
+      gold: 30, inv: Array(INV).fill(null), stash: Array(STASH).fill(null), equip: { weapon: makeItem(1, { rarity: 0, base: C.start }) }, belt: [{ kind: 'hp', n: 4 }, { kind: 'hp', n: 3 }, { kind: 'mp', n: 3 }, { kind: 'mp', n: 2 }], tp: 2, map: FIRST_MAP }; }
+    s.inv = s.inv || []; while (s.inv.length < INV) s.inv.push(null);
+    s.stash = s.stash || []; while (s.stash.length < STASH) s.stash.push(null);
     this.auto.load(s.auto);
     const ch = new Character(this.lib, s.sex); this.player = new Player(this, ch, s); await this.player.dress(); this.scene.add(ch.root);
     this.ui.buildSkills(); $('hud').hidden = false;
@@ -95,7 +97,7 @@ class Game {
     this.auto.update(dt); P.update(dt); P.ch.update(dt, this.time);
     this.wakePacks();
     for (const e of this.enemies) { const d = Math.hypot(e.p.x - P.p.x, e.p.z - P.p.z), near = d < 48; e.root.visible = near; if (near || e.state === 'hunt') { e.update(dt); if (near) e.ch.update(dt, this.time); } }
-    for (const n of this.npcs) { n.ch.update(dt, this.time); const d = Math.hypot(n.p.x - P.p.x, n.p.z - P.p.z); if (d < 5) { const f = Math.atan2(P.p.x - n.p.x, P.p.z - n.p.z); let k = f - n.root.rotation.y; k = Math.atan2(Math.sin(k), Math.cos(k)); n.root.rotation.y += k * Math.min(1, dt * 5); } }
+    for (const n of this.npcs) { if (!n.ch) continue; n.ch.update(dt, this.time); const d = Math.hypot(n.p.x - P.p.x, n.p.z - P.p.z); if (d < 5) { const f = Math.atan2(P.p.x - n.p.x, P.p.z - n.p.z); let k = f - n.root.rotation.y; k = Math.atan2(Math.sin(k), Math.cos(k)); n.root.rotation.y += k * Math.min(1, dt * 5); } }
     this.updateShots(dt); this.fx.update(dt);
     // gold underfoot is picked up by walking over it
     for (const it of [...this.items]) if (it.gold && Math.hypot(it.x - P.p.x, it.z - P.p.z) < 1.1) this.pickUp(it);
@@ -241,7 +243,11 @@ class Game {
   addStat(k) { const P = this.player; if (!P.points) return; P.points--; P.alloc[k]++; P.recalc(); this.ui.render(); }
   addSkill(id) { const P = this.player; if (!P.spoints) return; P.spoints--; P.skills[id] = (P.skills[id] || 1) + 1; this.ui.render(); }
   // ---------------------------------------------------------------- people, portals, exits
-  useNpc(n) { if (n.role === 'shop' || n.role === 'smith') this.ui.shop(n); else this.ui.talk(n); }
+  useNpc(n) { if (n.role === 'shop' || n.role === 'smith') this.ui.shop(n); else if (n.role === 'stash') this.ui.stash(); else this.ui.talk(n); }
+  // the storehouse: an item from the pack into it, or back
+  toStash(i) { const P = this.player, j = P.stash.indexOf(null); if (j < 0) { this.say('倉庫滿了'); return false; } P.stash[j] = P.inv[i]; P.inv[i] = null; this.ui.render(); return true; }
+  fromStash(j) { const P = this.player, i = P.inv.indexOf(null); if (i < 0) { this.say('行囊滿了'); return; } P.inv[i] = P.stash[j]; P.stash[j] = null; this.ui.render(); }
+  stashRare() { const P = this.player; let n = 0; P.inv.forEach((it, i) => { if (it && !it.potion && it.rarity >= 2 && this.toStash(i)) n++; }); return n; }
   townPortal() {
     const P = this.player; if (this.inTown) { this.say('已在城中'); return; } if (P.tp <= 0) { this.say('沒有回城符'); return; }
     P.tp--; const zone = (this.world.zones.find((z) => Math.hypot(z.at[0] - P.p.x, z.at[1] - P.p.z) < z.radius + 8) || { name: '古道' }).name;
@@ -269,7 +275,7 @@ class Game {
   }
   save() {
     const P = this.player; if (!P) return; this.lastSave = this.time;
-    const s = { cls: P.cls, name: P.name, sex: P.sex, hair: P.hair, hairDye: P.hairDye, skin: P.skin, level: P.level, xp: P.xp, alloc: P.alloc, points: P.points, spoints: P.spoints, skills: P.skills, gold: P.gold, inv: P.inv, equip: P.equip, belt: P.belt, tp: P.tp, map: this.mapId, life: P.life, mana: P.mana, auto: this.auto.set };
+    const s = { cls: P.cls, name: P.name, sex: P.sex, hair: P.hair, hairDye: P.hairDye, skin: P.skin, level: P.level, xp: P.xp, alloc: P.alloc, points: P.points, spoints: P.spoints, skills: P.skills, gold: P.gold, inv: P.inv, equip: P.equip, belt: P.belt, tp: P.tp, stash: P.stash, map: this.mapId, life: P.life, mana: P.mana, auto: this.auto.set };
     try { localStorage.setItem(SAVE, JSON.stringify(s)); } catch (e) {}
   }
 }

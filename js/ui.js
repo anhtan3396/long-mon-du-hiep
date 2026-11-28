@@ -49,12 +49,12 @@ export class UI {
       c.onclick = () => { if (it) { this.g.unequip(s); } }; this.hoverItem(c, it, () => (it ? '點一下卸下' : '')); eq.append(c); }
     box.append(eq);
     const grid = el('div', 'grid');
-    for (let i = 0; i < 40; i++) { const it = P.inv[i], c = el('div', 'cell', it ? `<span class="c${it.rarity}">${it.icon}</span>` : '');
+    for (let i = 0; i < P.inv.length; i++) { const it = P.inv[i], c = el('div', 'cell', it ? `<span class="c${it.rarity}">${it.icon}</span>` : '');
       if (it) { c.prepend(el('div', 'q', '')); c.firstChild.style.background = ['', '#3050c0', '#c0a030', '#a06020'][it.rarity] || ''; }
-      c.onclick = (e) => { if (!it) return; if (this.open.R === 'shopPane') this.g.sell(i); else if (e.shiftKey) this.g.dropFromInv(i); else if (it.potion) this.g.beltPotion(i); else this.g.equip(i); };
+      c.onclick = (e) => { if (!it) return; if (this.open.R === 'shopPane') this.g.sell(i); else if (this.open.R === 'stashPane') this.g.toStash(i); else if (e.shiftKey) this.g.dropFromInv(i); else if (it.potion) this.g.beltPotion(i); else this.g.equip(i); };
       c.oncontextmenu = (e) => { e.preventDefault(); if (it && this.open.R === 'shopPane') this.g.sell(i); };
-      this.hoverItem(c, it, () => (this.open.R === 'shopPane' ? `點一下賣出：${value(it)} 兩` : it && it.potion ? '點一下放進腰帶' : '點一下裝備．Shift＋點一下丟棄'), true); grid.append(c); }
-    box.append(grid); box.append(el('div', 'gold', `銀兩 ${P.gold}　回城符 ${P.tp}`));
+      this.hoverItem(c, it, () => (this.open.R === 'shopPane' ? `點一下賣出：${value(it)} 兩` : this.open.R === 'stashPane' ? '點一下存進倉庫' : it && it.potion ? '點一下放進腰帶' : '點一下裝備．Shift＋點一下丟棄'), true); grid.append(c); }
+    box.append(grid); box.append(el('div', 'gold', `行囊 ${P.inv.filter(Boolean).length} / ${P.inv.length}　銀兩 ${P.gold}　回城符 ${P.tp}`));
   }
   char(box) {
     const P = this.g.player; box.append(el('h3', null, P.name));
@@ -82,6 +82,17 @@ export class UI {
     const p = el('p', null, lines[this.talkI % lines.length]); p.style.lineHeight = '2'; p.style.color = '#d8ccb4'; box.append(p);
     const b = el('button', 'btn', '再聊聊'); b.onclick = () => { this.talkI++; this.render(); }; box.append(b);
   }
+  stashPane(box) {
+    const g = this.g, P = g.player; box.append(el('h3', null, '倉庫'));
+    const grid = el('div', 'grid stash');
+    P.stash.forEach((it, j) => { const c = el('div', 'cell', it ? `<span class="c${it.rarity}">${it.icon}</span>` : '');
+      if (it) { c.prepend(el('div', 'q', '')); c.firstChild.style.background = ['', '#3050c0', '#c0a030', '#a06020'][it.rarity] || ''; c.onclick = () => g.fromStash(j); this.hoverItem(c, it, () => '點一下取回行囊'); }
+      grid.append(c); });
+    box.append(grid);
+    const b = el('button', 'btn', '把行囊裡的黃色、金色裝備全部存入'); b.onclick = () => { const n = g.stashRare(); g.say(`存入 ${n} 件`); }; box.append(b);
+    box.append(el('div', 'gold', `倉庫 ${P.stash.filter(Boolean).length} / ${P.stash.length}．點行囊裡的東西就能存進來`));
+  }
+  stash() { this.open.R = 'stashPane'; this.open.L = 'inv'; this.render(); }
   shop(npc) { this.shopNpc = npc; this.open.R = 'shopPane'; this.open.L = 'inv'; this.render(); }
   talk(npc) { this.talkNpc = npc; this.talkI = 0; this.open.R = 'talkPane'; this.render(); }
   // the auto-play settings: on/off, range, potions, skills, what to pick up, the trip home
@@ -95,8 +106,8 @@ export class UI {
     row('內力低於多少喝回氣丹', [[0, '不喝'], [25, '25%'], [40, '40%'], [60, '60%']], S.mp, (v) => (S.mp = v));
     flags('使用的武學', P.C.skills.map((sk, i) => [() => S.skills[i], (v) => (S.skills[i] = v), sk.name]));
     flags('撿哪些東西', [['gold', '銀兩'], ['potion', '藥品'], ['r0', '白色'], ['r1', '藍色'], ['r2', '黃色'], ['r3', '金色']].map(([k, t]) => [() => S.loot[k], (v) => (S.loot[k] = v), t]));
-    flags('回城補給', [[() => S.sellFull, (v) => (S.sellFull = v), '背包滿了就回城'], [() => S.refill, (v) => (S.refill = v), '紅藥用完就回城'], [() => S.sell.r0, (v) => (S.sell.r0 = v), '賣白色'], [() => S.sell.r1, (v) => (S.sell.r1 = v), '賣藍色'], [() => S.avoidBoss, (v) => (S.avoidBoss = v), '避開首領'], [() => S.advance, (v) => (S.advance = v), '清完往前推進']]);
-    box.append(el('p', 'row2', '<span>回城會用掉一張回城符，補給時自動賣裝、補藥、補符，再從傳送門回到原處繼續。黃色和金色的裝備不會賣。手動點地面移動就會停止自動。</span>'));
+    flags('回城補給', [[() => S.stash, (v) => (S.stash = v), '黃金裝備存倉庫'], [() => S.sellFull, (v) => (S.sellFull = v), '背包滿了就回城'], [() => S.refill, (v) => (S.refill = v), '紅藥用完就回城'], [() => S.sell.r0, (v) => (S.sell.r0 = v), '賣白色'], [() => S.sell.r1, (v) => (S.sell.r1 = v), '賣藍色'], [() => S.avoidBoss, (v) => (S.avoidBoss = v), '避開首領'], [() => S.advance, (v) => (S.advance = v), '清完往前推進']]);
+    box.append(el('p', 'row2', '<span>回城會用掉一張回城符，補給時自動賣裝、把黃色和金色的裝備存進倉庫、補藥、補符，再從傳送門回到原處繼續。黃色和金色的裝備不會賣。手動點地面移動就會停止自動。</span>'));
   }
   autoState(on) { document.getElementById('autobtn').classList.toggle('on', on); document.getElementById('autotag').hidden = !on; if (this.open.R === 'autoPane') this.render(); }
   // ---------------------------------------------------------------- tooltips

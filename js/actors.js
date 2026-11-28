@@ -273,6 +273,16 @@ export class Enemy extends Actor {
 
 // ---------------------------------------------------------------- townsfolk
 export async function makeNPC(g, def) {
+  if (def.role === 'stash') { // a great iron-bound chest, not a person
+    const root = new THREE.Group(), wood = new THREE.MeshToonMaterial({ color: 0x6a3a1a }), iron = new THREE.MeshToonMaterial({ color: 0x3a3a40 });
+    const box = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.8, 0.9), wood); box.position.y = 0.4; box.castShadow = true; root.add(box);
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.5, 12, 1, false, 0, Math.PI), wood); lid.rotation.z = Math.PI / 2; lid.rotation.y = Math.PI / 2; lid.position.y = 0.8; lid.castShadow = true; root.add(lid);
+    for (const x of [-0.55, 0, 0.55]) { const band = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.86, 0.94), iron); band.position.set(x, 0.43, 0); root.add(band); }
+    const lock = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 0.06), new THREE.MeshToonMaterial({ color: 0xd4a83a })); lock.position.set(0, 0.62, 0.47); root.add(lock);
+    root.position.set(def.at[0], 0, def.at[1]); root.rotation.y = 0.6;
+    const W = g.world.W; for (let dz = -1; dz <= 0; dz++) for (let dx = -1; dx <= 0; dx++) g.world.block[Math.floor(def.at[1] + dz) * W + Math.floor(def.at[0] + dx)] = 1;
+    return { def, ch: null, root, p: root.position, name: def.name, role: 'stash', npc: true, radius: 0.8 };
+  }
   const L = def.look, ch = new Character(g.lib, L.sex || 'male'), pre = L.sex === 'female' ? 'Female_' : 'Male_';
   for (const slot of ['body', 'arms', 'legs', 'feet']) await ch.wear(slot, L[slot] ? [pre + L[slot]] : slot === 'body' ? [] : [pre + (slot === 'arms' ? 'Peasant_Arms' : slot === 'legs' ? 'Peasant_Legs' : 'Peasant_Feet')]);
   for (const [k, v] of Object.entries(L.dye || {})) ch.dyes[k].value.set(...v);

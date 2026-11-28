@@ -12,6 +12,7 @@ export default {
   props: { rock: 1.1, boulder: 0.25, deadtree: 0.35, shrub: 1.4, bones: 0.25, stele: 0.06, ruin: 0.08, grave: 0 },
   // the town: a safe circle with the inn, people, the way back in
   town: { at: [18, 66], radius: 15, npcs: [
+    { id: 'stash', name: '倉庫', role: 'stash', at: [9, 64] },
     { id: 'shop', name: '客棧掌櫃', role: 'shop', at: [14, 60], look: { sex: 'male', hair: 'Hair_Beard', body: 'Peasant_Body', dye: { body: [1, 0.08, 0.6] } } },
     { id: 'smith', name: '鐵匠老韓', role: 'smith', at: [24, 72], look: { sex: 'male', hair: 'Hair_Buzzed', body: 'Ranger_Body', arms: 'Peasant_Arms', dye: { body: [2, 0, 1] } }, weapon: 'dao' },
     { id: 'elder', name: '說書人', role: 'talk', at: [12, 72], look: { sex: 'female', hair: 'Hair_Buns', body: 'Peasant_Body', dye: { body: [1, 0.55, 0.7] } },

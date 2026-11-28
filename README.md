@@ -15,12 +15,12 @@ An action RPG in the manner of Diablo II, set in the wuxia world of 龍門, play
   - Champions roll affixes (強壯、迅捷、狂暴、冰寒、烈焰、石膚).
 - Loot drops white, blue, yellow and gold (unique), with random affixes. Whatever you wear shows on your body: the
   armour's garment and dye, the weapon in hand.
-- Also: an inventory, a potion belt, a town shop and smith, the 回城符 (town portal), levels with stat and skill
+- Also: a 60-slot pack and a 120-slot storehouse (the chest beside the inn), a potion belt, a town shop and smith, the 回城符 (town portal), levels with stat and skill
   points, an automap, and saving in the browser.
 - **自動練功 / 自動撿寶** (Z to switch on, O for settings): the hero fights the nearest enemies in range, using skills by
   the situation (area skills on crowds, ranged ones at a distance, poison on the unpoisoned). It drinks potions below
   the set thresholds and picks up the rarities you choose. When the pack is full or the red potions run out, it uses a
-  回城符, sells white and blue gear, restocks potions and charms, and walks back through the portal. When an area is
+  回城符, sells white and blue gear, puts yellow and gold gear in the storehouse, restocks potions and charms, and walks back through the portal. When an area is
   clear it pushes on to the next camp. A click on the ground takes back control.
 
 **Controls:**

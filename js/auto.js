@@ -5,15 +5,16 @@
 // takes the hero back by hand.
 import { POTIONS } from './data/items.js?v=1';
 import { potion } from './items.js?v=1';
-import { RANGED } from './actors.js?v=1';
+import { RANGED } from './actors.js?v=2';
 
-export const AUTO_DEFAULT = { range: 28, hp: 45, mp: 25, skills: [true, true, true], avoidBoss: true, advance: true,
-  loot: { gold: true, potion: true, r0: false, r1: true, r2: true, r3: true }, sellFull: true, refill: true, sell: { r0: true, r1: true } };
+export const AUTO_DEFAULT = { ver: 2, range: 28, hp: 45, mp: 25, skills: [true, true, true], avoidBoss: true, advance: true, stash: true,
+  loot: { gold: true, potion: true, r0: true, r1: true, r2: true, r3: true }, sellFull: true, refill: true, sell: { r0: true, r1: true } };
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export class Auto {
   constructor(g) { this.g = g; this.on = false; this.set = structuredClone(AUTO_DEFAULT); this.think = 0; this.drinkT = 0; this.state = 'field'; this.stuck = { t: 0, x: 0, z: 0 }; this.skip = new Map(); this.chase = null; }
-  load(s) { if (s) this.set = { ...structuredClone(AUTO_DEFAULT), ...s, loot: { ...AUTO_DEFAULT.loot, ...(s.loot || {}) }, sell: { ...AUTO_DEFAULT.sell, ...(s.sell || {}) } }; }
+  load(s) { if (!s) return; this.set = { ...structuredClone(AUTO_DEFAULT), ...s, loot: { ...AUTO_DEFAULT.loot, ...(s.loot || {}) }, sell: { ...AUTO_DEFAULT.sell, ...(s.sell || {}) } };
+    if (s.ver !== 2) { this.set.loot = { ...AUTO_DEFAULT.loot }; this.set.stash = true; this.set.ver = 2; } }   // (older saves: pick up everything)
   toggle(v = !this.on) {
     const g = this.g, P = g.player; this.on = v && P && P.alive; this.state = g.inTown && g.returnPortal ? 'leave' : 'field';
     if (this.on) { this.anchor = { x: P.p.x, z: P.p.z }; if (g.inTown && !g.returnPortal) this.anchor = null; g.say('自動練功：開'); } else { g.say('自動練功：關'); }
@@ -41,6 +42,8 @@ export class Auto {
     for (const [k, t] of this.skip) if (g.time > t) this.skip.delete(k);
     const giveUp = (obj, life, limit) => { const c = this.chase; if (!c || c.obj !== obj) { this.chase = { obj, t: g.time, life }; return false; }
       if (life !== c.life) { c.life = life; c.t = g.time; return false; } if (g.time - c.t > limit) { this.skip.set(obj, g.time + 20); this.chase = null; P.order = null; return true; } return false; };
+    // loot lying right here first, even in a fight (a step or two)
+    const close = this.lootTarget(4); if (close && !giveUp(close, 0, 4)) { if (!(P.order && P.order.loot === close)) { g.walkUse(close, () => g.pickUp(close), 1.2); P.order.loot = close; } return; }
     // fight
     const e = this.pick();
     if (e && !giveUp(e, e.life, 8)) return this.fight(e);
@@ -79,8 +82,8 @@ export class Auto {
     if (!(P.order && P.order.type === 'attack' && P.order.e === e)) { P.order = { type: 'attack', e }; P.path = null; }
   }
   wants(it) { const L = this.set.loot; if (it.gold) return L.gold; if (it.item.potion) return L.potion; return L['r' + it.item.rarity]; }
-  lootTarget() {
-    const g = this.g, P = g.player, full = P.inv.indexOf(null) < 0; let best = null, bd = 16;
+  lootTarget(within = null) {
+    const g = this.g, P = g.player, full = P.inv.indexOf(null) < 0; let best = null, bd = within || this.set.range + 12;
     for (const it of g.items) { if (!this.wants(it) || this.skip.has(it)) continue; if (full && it.item && !it.item.potion) continue; if (it.item && it.item.potion && it.item.potion !== 'tp' && !this.beltRoom(it.item.potion) && full) continue;
       const d = near(it, P.p); if (d < bd && (!this.anchor || near(it, this.anchor) < this.set.range + 10)) { bd = d; best = it; } }
     return best;
@@ -112,7 +115,12 @@ export class Auto {
       let bought = 0; for (let k = 0; k < 24 && P.gold >= POTIONS.hp.value && this.beltRoom('hp') && P.belt.filter((b) => b && b.kind === 'hp').reduce((s, b) => s + b.n, 0) < 12; k++) { g.buy(potion('hp'), POTIONS.hp.value); bought++; }
       for (let k = 0; k < 12 && P.gold >= POTIONS.mp.value && this.beltRoom('mp') && P.belt.filter((b) => b && b.kind === 'mp').reduce((s, b) => s + b.n, 0) < 6; k++) { g.buy(potion('mp'), POTIONS.mp.value); bought++; }
       while (P.tp < 2 && P.gold >= POTIONS.tp.value) g.buy(potion('tp'), POTIONS.tp.value);
-      g.say(`自動補給：賣出 ${sold} 件，買了 ${bought} 瓶藥`); this.state = 'leave'; return;
+      g.say(`自動補給：賣出 ${sold} 件，買了 ${bought} 瓶藥`); this.state = S.stash && P.inv.some((it) => it && !it.potion && it.rarity >= 2) ? 'stash' : 'leave'; return;
+    }
+    if (this.state === 'stash') {   // the good things into the storehouse
+      const chest = g.npcs.find((n) => n.role === 'stash'); if (!chest) { this.state = 'leave'; return; }
+      if (near(chest.p, P.p) > 2.2) { if (!(P.order && P.order.type === 'use')) g.walkUse(chest.p, () => {}, 2); return; }
+      const n = g.stashRare(); g.say(`存入倉庫 ${n} 件`); this.state = 'leave'; return;
     }
     if (this.state === 'leave') {
       const R = g.returnPortal; if (!R) { this.state = 'field'; if (!this.anchor) this.stop('請到野外再開始自動練功'); return; }
