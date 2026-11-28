@@ -12,7 +12,7 @@ import { CLASSES } from './data/classes.js?v=1';
 import { AFFIXES } from './data/enemies.js?v=1';
 import { POTIONS, BASES } from './data/items.js?v=1';
 import { makeItem, potion, value } from './items.js?v=1';
-import { Auto } from './auto.js?v=4';
+import { Auto } from './auto.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const SAVE = 'lmwl_save';

@@ -70,11 +70,12 @@ export class Auto {
       const crowd = g.enemies.filter((o) => o.alive && near(o.p, P.p) < 4).length;
       for (let i = 0; i < C.skills.length; i++) {
         const S = C.skills[i]; if (!this.set.skills[i] || (P.cds[S.id] || 0) > 0 || P.mana < S.mana + 2) continue;
-        let use = false;
+        // only when the skill can reach it: in its range, with nothing in the way (else just walk up first)
+        let use = false; const seen = g.world.clear(P.p.x, P.p.z, e.p.x, e.p.z);
         if (S.type === 'aoe' || S.type === 'cone') use = crowd >= 2 && d < (S.radius || 3) + 0.5;
-        else if (S.type === 'line') use = d < S.length;
-        else if (S.type === 'proj') use = S.poison ? !e.poison && d < S.range : d > 3 || RANGED.has(P.kind) || crowd >= 2;
-        else if (S.type === 'dash') use = d > 5 && d < S.dist + 2 && !e.boss;
+        else if (S.type === 'line') use = d < S.length && seen;
+        else if (S.type === 'proj') use = seen && d < S.range * 0.85 && (S.poison ? !e.poison : d > 3 || RANGED.has(P.kind) || crowd >= 2);
+        else if (S.type === 'dash') use = seen && d > 5 && d < S.dist + 1 && !e.boss;
         else if (S.type === 'blink') use = P.life < P.maxLife * 0.35 && crowd >= 2;
         if (use) { const tx = S.type === 'blink' ? P.p.x - (e.p.x - P.p.x) : e.p.x, tz = S.type === 'blink' ? P.p.z - (e.p.z - P.p.z) : e.p.z; if (P.cast(i, tx, tz)) return; }
       }
