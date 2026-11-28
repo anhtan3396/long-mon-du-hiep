@@ -3,16 +3,16 @@
 import * as THREE from 'three';
 import { Library } from './rig/rig.js?v=1';
 import { World } from './world.js?v=1';
-import { FX } from './fx.js?v=1';
-import { UI } from './ui.js?v=4';
-import { Player, makeEnemy, makeNPC } from './actors.js?v=2';
+import { FX } from './fx.js?v=2';
+import { UI } from './ui.js?v=5';
+import { Player, makeEnemy, makeNPC, makeAlly } from './actors.js?v=3';
 import { Character } from './rig/rig.js?v=1';
-import { MAPS, FIRST_MAP } from './data/maps/index.js?v=2';
-import { CLASSES } from './data/classes.js?v=1';
+import { MAPS, FIRST_MAP } from './data/maps/index.js?v=3';
+import { CLASSES, skillDef, prereq } from './data/classes.js?v=2';
 import { AFFIXES } from './data/enemies.js?v=1';
 import { POTIONS, BASES } from './data/items.js?v=1';
 import { makeItem, potion, value } from './items.js?v=1';
-import { Auto } from './auto.js?v=5';
+import { Auto } from './auto.js?v=6';
 
 const $ = (id) => document.getElementById(id);
 const SAVE = 'lmwl_save';
@@ -27,7 +27,7 @@ class Game {
     this.hemi = new THREE.HemisphereLight(0xffe8c8, 0x6a4a2a, 1.3); this.scene.add(this.hemi);
     this.sun = new THREE.DirectionalLight(0xffd8a0, 2.2); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048);
     Object.assign(this.sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 80 }); this.sun.shadow.bias = -0.0006; this.scene.add(this.sun, this.sun.target);
-    this.fx = new FX(this.scene); this.ui = new UI(this); this.auto = new Auto(this); this.enemies = []; this.npcs = []; this.items = []; this.shots = []; this.time = 0; this.shakeT = 0;
+    this.fx = new FX(this.scene); this.ui = new UI(this); this.auto = new Auto(this); this.enemies = []; this.npcs = []; this.items = []; this.shots = []; this.allies = []; this.timers = []; this.time = 0; this.shakeT = 0;
     this.mouse = new THREE.Vector2(); this.ray = new THREE.Raycaster(); this.ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     addEventListener('resize', () => this.resize()); this.resize();
   }
@@ -42,8 +42,15 @@ class Game {
   // ---------------------------------------------------------------- a hero into the world
   async start(s) {
     $('title').hidden = true; $('loading').hidden = false;
-    if (s.fresh) { const C = CLASSES[s.cls]; s = { cls: s.cls, name: s.name, sex: s.sex, hair: s.hair, hairDye: [2, 0, 1], skin: '#e8bc98', level: 1, xp: 0, alloc: { str: 0, dex: 0, vit: 0, ene: 0 }, points: 0, spoints: 0, skills: {},
-      gold: 30, inv: Array(INV).fill(null), stash: Array(STASH).fill(null), equip: { weapon: makeItem(1, { rarity: 0, base: C.start }) }, belt: [{ kind: 'hp', n: 4 }, { kind: 'hp', n: 3 }, { kind: 'mp', n: 3 }, { kind: 'mp', n: 2 }], tp: 2, map: FIRST_MAP }; }
+    if (s.fresh) { const C = CLASSES[s.cls], first = C.tree[0].skills[0].id; s = { cls: s.cls, name: s.name, sex: s.sex, hair: C.look.hair === 'bald' && s.sex === 'male' ? null : s.hair, hairDye: [2, 0, 1], skin: '#e8bc98', level: 1, xp: 0, alloc: { str: 0, dex: 0, vit: 0, ene: 0 }, points: 0, spoints: 1, skills: { [first]: 1 }, bar: [first, null, null, null], tree: 2,
+      gold: 30, inv: Array(INV).fill(null), stash: Array(STASH).fill(null), equip: C.start ? { weapon: makeItem(1, { rarity: 0, base: C.start }) } : {}, belt: [{ kind: 'hp', n: 4 }, { kind: 'hp', n: 3 }, { kind: 'mp', n: 3 }, { kind: 'mp', n: 2 }], tp: 2, map: FIRST_MAP }; }
+    if (s.tree !== 2) { // a hero from before the skill trees: the three skills it had, learned and on the bar, its unspent points kept
+      const C = CLASSES[s.cls], old = [C.tree[0].skills[0].id, C.tree[1].skills[0].id, C.tree[2].skills[0].id];
+      const keep = { jian: ['jianqi', 'xuanfeng', 'qinggong'], qiang: ['tuci', 'hengsao', 'chongfeng'], anqi: ['feibiao', 'dubiao', 'yandun'] }[s.cls] || old;
+      s.skills = s.skills || {}; for (const id of keep) s.skills[id] = Math.max(1, s.skills[id] || 0);
+      for (const id of keep) if (!skillDef(s.cls, id)) delete s.skills[id];
+      s.bar = [...keep, null]; s.tree = 2; s.spoints = (s.spoints || 0) + 1; }
+    s.bar = s.bar || [null, null, null, null]; while (s.bar.length < 4) s.bar.push(null);
     s.inv = s.inv || []; while (s.inv.length < INV) s.inv.push(null);
     s.stash = s.stash || []; while (s.stash.length < STASH) s.stash.push(null);
     this.auto.load(s.auto);
@@ -55,7 +62,7 @@ class Game {
   async loadMap(id, at = null) {
     this.ready = false; if (this.auto) this.auto.stop();
     for (const e of this.enemies) { this.scene.remove(e.root); if (e.aura) this.scene.remove(e.aura); }
-    for (const n of this.npcs) this.scene.remove(n.root); for (const it of this.items) this.scene.remove(it.obj); for (const s of this.shots) this.scene.remove(s.obj);
+    for (const n of this.npcs) this.scene.remove(n.root); for (const it of this.items) this.scene.remove(it.obj); for (const s of this.shots) this.scene.remove(s.obj); this.clearAllies();
     this.enemies = []; this.npcs = []; this.items = []; this.shots = []; this.ui.clearLabels(); this.returnPortal = null;
     if (this.world) this.world.dispose();
     const D = MAPS[id]; this.mapId = id; this.world = new World(this.scene, D).build();
@@ -97,6 +104,8 @@ class Game {
     this.auto.update(dt); P.update(dt); P.ch.update(dt, this.time);
     this.wakePacks();
     for (const e of this.enemies) { const d = Math.hypot(e.p.x - P.p.x, e.p.z - P.p.z), near = d < 48; e.root.visible = near; if (near || e.state === 'hunt') { e.update(dt); if (near) e.ch.update(dt, this.time); } }
+    for (const a of [...this.allies]) { a.update(dt); a.ch.update(dt, this.time); }
+    for (const t of this.timers) t.t -= dt; const due = this.timers.filter((t) => t.t <= 0); this.timers = this.timers.filter((t) => t.t > 0); for (const t of due) t.fn();
     for (const n of this.npcs) { if (!n.ch) continue; n.ch.update(dt, this.time); const d = Math.hypot(n.p.x - P.p.x, n.p.z - P.p.z); if (d < 5) { const f = Math.atan2(P.p.x - n.p.x, P.p.z - n.p.z); let k = f - n.root.rotation.y; k = Math.atan2(Math.sin(k), Math.cos(k)); n.root.rotation.y += k * Math.min(1, dt * 5); } }
     this.updateShots(dt); this.fx.update(dt);
     // gold underfoot is picked up by walking over it
@@ -129,8 +138,7 @@ class Game {
       const targets = s.team === 'player' ? this.enemies.filter((e) => e.alive) : this.player.alive ? [this.player] : [];
       for (const t of targets) {
         if (s.hit.has(t) || Math.hypot(t.p.x - s.x, t.p.z - s.z) > s.radius + t.radius) continue;
-        s.hit.add(t); const r = s.dmg(); t.hurt(r.d, s.from, { crit: r.crit, slow: s.slow }); this.fx.spark(s.x, 1.2, s.z, s.color);
-        if (s.poison && t.alive) t.poison = { dps: s.poison.dps, t: s.poison.t, acc: 0, src: s.from };
+        s.hit.add(t); const r = s.dmg(); if (s.onHit) s.onHit(t, r); else t.hurt(r.d, s.from, { crit: r.crit, slow: s.slow }); this.fx.spark(s.x, 1.2, s.z, s.color);
         if ((s.pierce || 0) < s.hit.size) { s.left = 0; break; }
       }
     }
@@ -158,7 +166,8 @@ class Game {
   }
   key(k) {
     if (!this.player) return;
-    if (k === 'Q' || k === 'W' || k === 'E') this.castAtMouse('QWE'.indexOf(k));
+    if ('QWER'.includes(k) && k.length === 1) this.castAtMouse('QWER'.indexOf(k));
+    else if (k === 'K') this.ui.toggle('tree', 'R');
     else if (k >= '1' && k <= '4') this.usePotion(+k - 1);
     else if (k === 'I') this.ui.toggle('inv', 'L');
     else if (k === 'C') this.ui.toggle('char', 'R');
@@ -241,7 +250,14 @@ class Game {
     const i = P.inv.indexOf(null); if (i < 0) { this.say('行囊滿了'); return; } P.inv[i] = item; P.gold -= price; if (unique) this.smithStock = this.smithStock.filter((x) => x !== it); this.ui.render();
   }
   addStat(k) { const P = this.player; if (!P.points) return; P.points--; P.alloc[k]++; P.recalc(); this.ui.render(); }
-  addSkill(id) { const P = this.player; if (!P.spoints) return; P.spoints--; P.skills[id] = (P.skills[id] || 1) + 1; this.ui.render(); }
+  addSkill(id) {
+    const P = this.player, S = skillDef(P.cls, id); if (!P.spoints || !S || P.level < S.req || (P.skills[id] || 0) >= 10) return;
+    const pre = prereq(P.cls, id); if (pre && !P.skills[pre]) return;
+    P.spoints--; P.skills[id] = (P.skills[id] || 0) + 1;
+    if (P.skills[id] === 1 && S.type !== 'passive') { const i = P.bar.indexOf(null); if (i >= 0) P.bar[i] = id; }   // a new active skill goes on the bar if there is room
+    P.recalc(); this.ui.buildSkills(); this.ui.render(); this.save();
+  }
+  bindSkill(i, id) { const P = this.player, j = P.bar.indexOf(id); if (j >= 0) P.bar[j] = P.bar[i]; P.bar[i] = id; this.ui.buildSkills(); this.ui.render(); this.save(); }
   // ---------------------------------------------------------------- people, portals, exits
   useNpc(n) { if (n.role === 'shop' || n.role === 'smith') this.ui.shop(n); else if (n.role === 'stash') this.ui.stash(); else this.ui.talk(n); }
   // the storehouse: an item from the pack into it, or back
@@ -265,17 +281,31 @@ class Game {
     $('loading').hidden = false; await this.loadMap(ex.to); $('loading').hidden = true; this.save();
   }
   bossDown(e) { this.say(`${e.name} 倒下了！`); this.shake(1); this.save(); }
+  after(t, fn) { this.timers.push({ t, fn }); }
+  // a summoning skill: its creatures by the hero (calling again replaces the last lot)
+  async summon(S, lvl, tx, tz) {
+    const P = this.player, n = Math.max(1, Math.floor(S.count[0] + S.count[1] * (lvl - 1) + (P.t.summonCount || 0) * (P.lvl('wanyao') || 0) * 0));
+    for (const a of this.allies.filter((a) => a.skill === S.id)) a.die();
+    this.fx.ring(P.p.x, P.p.z, 2.5, S.color, 0.8);
+    for (let i = 0; i < n + Math.floor(P.t.summonCount || 0); i++) {
+      const a = Math.random() * 6.28, x = P.p.x + Math.cos(a) * 1.8, z = P.p.z + Math.sin(a) * 1.8, ok = this.world.walk(x, z);
+      const al = await makeAlly(this, S.kind, lvl, ok ? x : P.p.x, ok ? z : P.p.z); al.skill = S.id; al.left = S.dur; this.scene.add(al.root); this.allies.push(al); this.fx.smoke(al.p.x, al.p.z, 0.8);
+    }
+  }
+  removeAlly(a) { this.scene.remove(a.root); if (a.ring) this.scene.remove(a.ring); this.allies = this.allies.filter((x) => x !== a); }
+  clearAllies() { for (const a of this.allies) { this.scene.remove(a.root); if (a.ring) this.scene.remove(a.ring); } this.allies = []; }
   removeEnemy(e) { this.scene.remove(e.root); this.enemies = this.enemies.filter((x) => x !== e); }
   died() { this.auto.stop(); this.say('你倒下了'); setTimeout(() => { $('dead').hidden = false; }, 1800); }
   revive() {
     const P = this.player, T = this.world.def.town.at; $('dead').hidden = true; P.alive = true; P.life = P.maxLife; P.mana = P.maxMana; P.gold = Math.floor(P.gold * 0.9); P.busy = 0; P.order = null; P.path = null; P.poison = null;
     P.p.set(T[0] + 2, 0, T[1] + 3); this.camT.copy(P.p); P.animName = null;
     for (const e of this.enemies) if (e.alive && e.state === 'hunt') { e.state = 'home'; e.path = null; }
+    this.clearAllies(); P.buffs = {}; P.shield = 0; P.recalc(); P.life = P.maxLife;
     this.save();
   }
   save() {
     const P = this.player; if (!P) return; this.lastSave = this.time;
-    const s = { cls: P.cls, name: P.name, sex: P.sex, hair: P.hair, hairDye: P.hairDye, skin: P.skin, level: P.level, xp: P.xp, alloc: P.alloc, points: P.points, spoints: P.spoints, skills: P.skills, gold: P.gold, inv: P.inv, equip: P.equip, belt: P.belt, tp: P.tp, stash: P.stash, map: this.mapId, life: P.life, mana: P.mana, auto: this.auto.set };
+    const s = { cls: P.cls, name: P.name, sex: P.sex, hair: P.hair, hairDye: P.hairDye, skin: P.skin, level: P.level, xp: P.xp, alloc: P.alloc, points: P.points, spoints: P.spoints, skills: P.skills, bar: P.bar, tree: 2, gold: P.gold, inv: P.inv, equip: P.equip, belt: P.belt, tp: P.tp, stash: P.stash, map: this.mapId, life: P.life, mana: P.mana, auto: this.auto.set };
     try { localStorage.setItem(SAVE, JSON.stringify(s)); } catch (e) {}
   }
 }

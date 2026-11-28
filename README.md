@@ -2,10 +2,20 @@
 
 An action RPG in the manner of Diablo II, set in the wuxia world of 龍門, playable in the browser (three.js).
 
-- Pick a class:
-  - **劍客**: sword-qi, whirlwind blade, lightfoot dash.
-  - **槍俠**: thrust, sweeping arc, charge.
-  - **暗器**: a fan of darts, poison darts, smoke escape.
+- Join one of six schools (流派) of the Longmen wulin, after the sects of 龍門江湖志. Each has a skill tree of three
+  branches of four skills (levels and prerequisites, up to ten ranks each):
+
+  | School | Leader | Weapon | Branches |
+  |---|---|---|---|
+  | 寒江閣 | 柳寒煙 | sword | 寒江劍法 (sword-qi, sword rain, ten thousand swords), 冰心訣 (frost and freezing), 踏雪身法 (dash, whirlwind, crit) |
+  | 暴龍崖 | 冷笑天 | spear | 暴龍槍法 (thrust, sweep, the fire-dragon charge), 龍炎 (fire and burning), 霸體 (charge, war-cry, damage cut) |
+  | 幽冥教 | 屠千秋 | darts and poison | 暗器 (fans of darts, piercing nails, 暴雨梨花, 閻王帖), 毒功 (poison), 鬼影 (smoke, dodging, shadow clones) |
+  | 龍門刀莊 | 奕叡 | sabre | 龍門刀法 (cleave, blade waves, 龍門斬), 刀盾 (shield bash, rattan shield, thorns), 刀莊心法 (fury, lifesteal) |
+  | 千佛寺 | 苦禪 | fists | 羅漢拳 (fists, golden palm, 如來神掌), 金鐘罩 (shields, toughness), 禪心 (lion's roar, healing, finger strikes) |
+  | 馭妖宗 | 墨無涯 | fan | 召妖 (summons 山魈, fox spirits, jiangshi, a bull demon), 妖術 (fox-fire, gusts, ghosts), 御妖 (stronger summons) |
+
+  Skill types: projectiles (fans, rings, piercing), area, cone, thrust, dash, blink, blows falling on a spot after a
+  warning, timed buffs and shields, healing, summons, passives; frost slows, freezing stops, fire burns, poison eats.
 - Fight through 黃沙古道:
   - bandit camps (sabres, spears, dart-throwers);
   - packs of 山魈;
@@ -28,7 +38,8 @@ An action RPG in the manner of Diablo II, set in the wuxia world of 龍門, play
 | Action | Keys |
 |---|---|
 | Move, attack, pick up, talk | Left click (hold to keep walking) |
-| Skills (aimed at the cursor) | Q W E, or right click for the selected one |
+| Skills (aimed at the cursor) | Q W E R, or right click for the selected one |
+| Skill tree | K |
 | Potions | 1–4 |
 | Inventory / character / automap | I / C / Tab |
 | Town portal | T |
@@ -78,7 +89,8 @@ Adding the other content works the same way:
 
 - **New enemies:** add a line in `enemies.js`. A monster can reuse a preset in `js/rig/monsters.js`, or be a person
   with random clothes.
-- **New skills:** add a line in `classes.js`, choosing one of the skill types (proj, aoe, cone, line, dash, blink).
+- **New skills or schools:** add them to a tree in `classes.js`, choosing one of the skill types (proj, aoe, cone, line,
+  dash, blink, rain, buff, heal, summon, passive).
 - **New items:** add lines in `items.js`.
 
 ## Licences

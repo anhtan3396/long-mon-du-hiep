@@ -2,7 +2,7 @@
 // skills sheet, the shop and the smith, a person's words; tooltips, item labels on the ground, damage numbers, the
 // automap; and the screen where a new hero is made.
 import * as THREE from 'three';
-import { CLASSES, STAT, xpFor } from './data/classes.js?v=1';
+import { CLASSES, STAT, xpFor, skillDef, prereq, MAX_SKILL } from './data/classes.js?v=2';
 import { SLOTS, POTIONS } from './data/items.js?v=1';
 import { describe, value, makeItem, potion } from './items.js?v=1';
 
@@ -21,9 +21,9 @@ export class UI {
   // ---------------------------------------------------------------- the bottom bar
   buildSkills() {
     const P = this.g.player, box = $('skills'); box.innerHTML = '';
-    P.C.skills.forEach((S, i) => { const s = el('div', 'slot skill', `<span class="k">${'QWE'[i]}</span>${S.icon}<div class="cd"></div>`);
-      s.onclick = () => { this.selSkill = i; if (this.g.touch) this.g.castAtNearest(i); this.refresh(); };
-      s.onmouseenter = () => this.tip(`<div class="nm cg">${S.name}　第 ${P.skills[S.id] || 1} 重</div><div class="ty">${S.desc}</div><div>內力 ${S.mana}　冷卻 ${S.cd} 秒</div><div class="hint">按 ${'QWE'[i]} 施展，或選中後按右鍵</div>`); s.onmouseleave = () => this.untip();
+    P.bar.forEach((id, i) => { const S = id && skillDef(P.cls, id), s = el('div', 'slot skill', `<span class="k">${'QWER'[i]}</span>${S ? S.icon : ''}<div class="cd"></div>`);
+      s.onclick = () => { this.selSkill = i; if (!S) { this.toggle('tree', 'R'); return; } if (this.g.touch) this.g.castAtNearest(i); this.refresh(); };
+      s.onmouseenter = () => this.tip(S ? this.skillTip(S, P.lvl(S.id), `按 ${'QWER'[i]} 施展，或選中後按右鍵`) : `<div class="hint">空格：按 K 打開武學樹，把武學放進來</div>`); s.onmouseleave = () => this.untip();
       box.append(s); });
     this.refresh();
   }
@@ -33,7 +33,7 @@ export class UI {
     document.querySelector('.orb.mana .fill').style.height = (100 * P.mana / P.maxMana) + '%'; document.querySelector('.orb.mana span').textContent = `${Math.floor(P.mana)} / ${P.maxMana}`;
     $('xp').firstChild.style.width = (100 * P.xp / xpFor(P.level)) + '%'; $('xp').title = `第 ${P.level} 級　經驗 ${P.xp} / ${xpFor(P.level)}`;
     [...$('belt').children].forEach((s, i) => { const b = P.belt[i]; s.querySelector('.i').textContent = b && b.n ? POTIONS[b.kind].icon : ''; s.querySelector('.n').textContent = b && b.n ? b.n : ''; s.querySelector('.i').style.color = b && b.kind === 'hp' ? '#ff6050' : '#6090ff'; });
-    [...$('skills').children].forEach((s, i) => { const S = P.C.skills[i]; s.classList.toggle('sel', i === this.selSkill); s.classList.toggle('nomana', P.mana < S.mana); s.querySelector('.cd').style.height = (100 * Math.max(0, (P.cds[S.id] || 0) / (S.cd / P.aspd))) + '%'; });
+    [...$('skills').children].forEach((s, i) => { const id = P.bar[i], S = id && skillDef(P.cls, id); s.classList.toggle('sel', i === this.selSkill); if (!S) return; s.classList.toggle('nomana', P.mana < S.mana); s.querySelector('.cd').style.height = (100 * Math.max(0, (P.cds[S.id] || 0) / (S.cd / ((S.type === 'buff' || S.type === 'summon') ? 1 : P.aspd)))) + '%'; });
   }
   area(name, sub) { $('area').innerHTML = `${name}<small>${sub || ''}</small>`; }
   // ---------------------------------------------------------------- panels
@@ -65,9 +65,41 @@ export class UI {
     const [a, b] = P.wdmg, m = 1 + P[P.C.basic.stat] * 0.012 + P.t.dmgPct / 100;
     for (const [k, v] of [['傷害', `${Math.round(a * m)}–${Math.round(b * m)}${P.t.fire ? ` ＋火 ${P.t.fire}` : ''}`], ['防禦', P.def], ['生命', `${Math.ceil(P.life)} / ${P.maxLife}`], ['內力', `${Math.floor(P.mana)} / ${P.maxMana}`],
       ['攻擊速度', `+${P.t.aspd}%`], ['移動速度', `+${P.t.move}%`], ['吸血', `${P.t.leech}%`], ['尋寶', `+${P.t.find}%`]]) box.append(el('div', 'row2', `<span>${k}</span><span>${v}</span>`));
-    box.append(el('h3', null, '武學')); box.append(el('div', 'row2', `<span>可用武學點數</span><span class="cg">${P.spoints}</span>`));
-    P.C.skills.forEach((S) => { const lv = P.skills[S.id] || 1, r = el('div', 'skillrow', `<div class="slot skill">${S.icon}</div><div><b>${S.name}</b>　第 ${lv} 重<br>${S.desc}<br>威力 ${Math.round((S.dmg[0] + S.dmg[1] * (lv - 1)) * 100)}%</div>`);
-      const b = el('button', 'btn', '＋'); b.disabled = !P.spoints; b.onclick = () => this.g.addSkill(S.id); r.append(b); box.append(r); });
+    for (const [k, v] of [['會心', `${Math.round(P.crit)}%`], ['閃避', `${Math.round(P.dodge)}%`], ['格擋', `${Math.round(P.block)}%`], ['減傷', `${Math.round(P.dr)}%`]]) box.append(el('div', 'row2', `<span>${k}</span><span>${v}</span>`));
+    const buffs = Object.values(P.buffs); if (buffs.length) box.append(el('div', 'row2', `<span>運功中</span><span class="cg">${buffs.map((b) => `${b.name} ${Math.ceil(b.t)}秒`).join('、')}</span>`));
+    box.append(el('h3', null, '武學')); box.append(el('div', 'row2', `<span>${P.C.name}．掌門 ${P.C.leader}</span><span>可用武學點數 <b class="cg">${P.spoints}</b></span>`));
+    const tb = el('button', 'btn', '打開武學樹（K）'); tb.onclick = () => { this.open.R = 'tree'; this.render(); }; box.append(tb);
+  }
+  skillTip(S, lv, hint = '') {
+    const n = Math.max(1, lv), rows = [`<div class="nm cg">${S.name}　${lv ? `第 ${lv} 重` : '未習得'}</div>`, `<div class="ty">${S.desc}</div>`];
+    if (S.type === 'passive') rows.push(`<div class="af">${Object.entries(S.mods).map(([k, v]) => `${{ manaRegen: '內力回復', frostDmg: '寒冰傷害', move: '移動速度%', dodge: '閃避%', fire: '火焰傷害', burnPct: '灼燒%', lifePct: '生命%', defPct: '防禦%', poisonPct: '毒性%', dmgPct: '傷害%', crit: '會心%', thorns: '反傷', block: '格擋%', leech: '吸血%', aspd: '攻速%', regen: '生命回復', mana: '內力', summonPct: '召喚物強度%', summonLeech: '召喚吸血%', summonCount: '召喚數' }[k] || k} +${+(v * n).toFixed(1)}`).join('、')}</div>`);
+    else { rows.push(`<div>內力 ${S.mana}　冷卻 ${S.cd} 秒</div>`); if (S.dmg && S.dmg[0]) rows.push(`<div>威力 ${Math.round((S.dmg[0] + S.dmg[1] * (n - 1)) * 100)}%（每重 +${Math.round(S.dmg[1] * 100)}%）</div>`);
+      if (S.type === 'buff') rows.push(`<div class="af">持續 ${S.dur} 秒：${Object.entries(S.mods).map(([k, v]) => `${{ def: '防禦', thornsFrost: '凍緩攻擊者', crit: '會心%', dmgPct: '傷害%', aspd: '攻速%', dr: '減傷%', shield: '護體', defPct: '防禦%', summonPct: '召喚物強度%' }[k] || k} ${Array.isArray(v) ? Math.round(v[0] + v[1] * (n - 1)) : v}`).join('、')}</div>`);
+      if (S.type === 'summon') rows.push(`<div class="af">召喚 ${Math.floor(S.count[0] + S.count[1] * (n - 1))} 隻，持續 ${S.dur} 秒</div>`);
+      if (S.type === 'heal') rows.push(`<div class="af">回復 ${Math.round((S.heal[0] + S.heal[1] * (n - 1)) * 100)}% 生命</div>`); }
+    rows.push(`<div class="hint">需要等級 ${S.req}${prereq(this.g.player.cls, S.id) ? `．需要先學「${skillDef(this.g.player.cls, prereq(this.g.player.cls, S.id)).name}」` : ''}${hint ? '<br>' + hint : ''}</div>`);
+    return rows.join('');
+  }
+  tree(box) {
+    const g = this.g, P = g.player, C = P.C; box.append(el('h3', null, `${C.name}武學`));
+    box.append(el('div', 'row2', `<span>掌門 ${C.leader}</span><span>武學點數 <b class="cg">${P.spoints}</b></span>`));
+    const cols = el('div', 'tree');
+    for (const br of C.tree) {
+      const col = el('div', 'branch', `<div class="bname">${br.name}</div>`);
+      for (const S of br.skills) {
+        const lv = P.lvl(S.id), pre = prereq(P.cls, S.id), open = P.level >= S.req && (!pre || P.lvl(pre) > 0), can = open && P.spoints > 0 && lv < MAX_SKILL;
+        const t = el('div', 'tnode' + (lv ? ' got' : open ? '' : ' locked') + (S.type === 'passive' ? ' pass' : ''), `<div class="ti">${S.icon}</div><div class="tn">${S.name}</div><div class="tl">${lv}/${MAX_SKILL}</div>`);
+        if (!open) t.append(el('div', 'treq', `${S.req}級`));
+        t.onmouseenter = () => this.tip(this.skillTip(S, lv, can ? '點「＋」學一重' : lv && S.type !== 'passive' ? '點 Q W E R 放上技能欄' : '')); t.onmouseleave = () => this.untip();
+        const btns = el('div', 'tbtns');
+        if (can) { const b = el('button', 'plus', '＋'); b.onclick = (e) => { e.stopPropagation(); g.addSkill(S.id); this.tip(this.skillTip(S, P.lvl(S.id))); }; btns.append(b); }
+        if (lv && S.type !== 'passive') for (let i = 0; i < 4; i++) { const b = el('button', 'key' + (P.bar[i] === S.id ? ' on' : ''), 'QWER'[i]); b.onclick = (e) => { e.stopPropagation(); g.bindSkill(i, S.id); }; btns.append(b); }
+        t.append(btns); col.append(t);
+      }
+      cols.append(col);
+    }
+    box.append(cols);
+    box.append(el('p', 'row2', '<span>每升一級得一點武學點數（每五級兩點）。學了的武學點 Q W E R 放上技能欄；被動武學學了就一直有效。</span>'));
   }
   shopPane(box) {
     const g = this.g, P = g.player, npc = this.shopNpc; box.append(el('h3', null, npc.name));
@@ -104,7 +136,7 @@ export class UI {
     row('練功範圍（從開始的地方算起）', [[15, '小'], [28, '中'], [45, '大'], [80, '整張地圖']], S.range, (v) => (S.range = v));
     row('生命低於多少喝金創藥', [[30, '30%'], [45, '45%'], [60, '60%'], [75, '75%']], S.hp, (v) => (S.hp = v));
     row('內力低於多少喝回氣丹', [[0, '不喝'], [25, '25%'], [40, '40%'], [60, '60%']], S.mp, (v) => (S.mp = v));
-    flags('使用的武學', P.C.skills.map((sk, i) => [() => S.skills[i], (v) => (S.skills[i] = v), sk.name]));
+    flags('使用技能欄上的武學', P.bar.map((id, i) => [() => S.skills[i] !== false, (v) => (S.skills[i] = v), `${'QWER'[i]}　${id ? skillDef(P.cls, id).name : '（空）'}`]));
     flags('撿哪些東西', [['gold', '銀兩'], ['potion', '藥品'], ['r0', '白色'], ['r1', '藍色'], ['r2', '黃色'], ['r3', '金色']].map(([k, t]) => [() => S.loot[k], (v) => (S.loot[k] = v), t]));
     flags('回城補給', [[() => S.stash, (v) => (S.stash = v), '黃金裝備存倉庫'], [() => S.sellFull, (v) => (S.sellFull = v), '背包滿了就回城'], [() => S.refill, (v) => (S.refill = v), '紅藥用完就回城'], [() => S.sell.r0, (v) => (S.sell.r0 = v), '賣白色'], [() => S.sell.r1, (v) => (S.sell.r1 = v), '賣藍色'], [() => S.avoidBoss, (v) => (S.avoidBoss = v), '避開首領'], [() => S.advance, (v) => (S.advance = v), '清完往前推進']]);
     box.append(el('p', 'row2', '<span>回城會用掉一張回城符，補給時自動賣裝、把黃色和金色的裝備存進倉庫、補藥、補符，再從傳送門回到原處繼續。黃色和金色的裝備不會賣。手動點地面移動就會停止自動。</span>'));
@@ -149,12 +181,12 @@ export class UI {
     const box = $('create'); box.innerHTML = ''; let cls = 'jian', sex = 'male', hair = 'Hair_SimpleParted';
     if (saved) { const c = el('button', null, `繼續：${saved.name}（${CLASSES[saved.cls].name}　第 ${saved.level} 級）`); c.onclick = () => onStart(saved); box.append(c); box.append(el('p', null, '— 或者，創造新的角色 —')); }
     const row = el('div', 'classes');
-    for (const [k, C] of Object.entries(CLASSES)) { const d = el('div', 'cls' + (k === cls ? ' on' : ''), `<b>${C.name}</b>${C.desc}<br><br>${C.skills.map((s) => s.name).join('、')}`); d.onclick = () => { cls = k; [...row.children].forEach((x) => x.classList.toggle('on', x === d)); }; row.append(d); }
+    for (const [k, C] of Object.entries(CLASSES)) { const d = el('div', 'cls' + (k === cls ? ' on' : ''), `<b>${C.icon}　${C.name}</b><i>掌門 ${C.leader}</i>${C.desc}<br><br>${C.tree.map((t) => t.name).join('・')}`); d.onclick = () => { cls = k; [...row.children].forEach((x) => x.classList.toggle('on', x === d)); }; row.append(d); }
     box.append(row);
     const opts = el('div', 'opts'); for (const [v, t] of [['male', '男'], ['female', '女']]) { const b = el('button', v === sex ? 'on' : '', t); b.onclick = () => { sex = v; hair = v === 'female' ? 'Hair_Buns' : 'Hair_SimpleParted'; [...opts.children].forEach((x) => x.classList.toggle('on', x === b)); }; opts.append(b); }
     box.append(opts);
     const name = el('input'); name.placeholder = '名號'; name.maxLength = 8; name.value = ['無名', '寒江', '孤鴻', '青衫', '燕雲'][Math.floor(Math.random() * 5)]; box.append(name);
     const go = el('button', null, '踏入江湖'); go.onclick = () => onStart({ fresh: true, cls, sex, hair, name: name.value.trim() || '無名' }); box.append(go);
-    box.append(el('p', null, '左鍵移動、攻擊、撿東西．Q W E 或右鍵施展武學．1–4 喝藥<br>I 行囊．C 角色．Tab 地圖．T 回城．Z 自動練功．O 自動設定．Esc 關閉'));
+    box.append(el('p', null, '左鍵移動、攻擊、撿東西．Q W E R 或右鍵施展武學．1–4 喝藥<br>I 行囊．C 角色．K 武學樹．Tab 地圖．T 回城．Z 自動練功．O 自動設定．Esc 關閉'));
   }
 }

@@ -1,19 +1,20 @@
-// The living things: the player, the enemies (with their AI) and the townsfolk, each a rig Character with a body and
-// a mind. Also the skills (what each type of skill does when cast) and taking damage.
+// The living things: the player, the enemies (with their AI), the player's summoned allies and the townsfolk, each a
+// rig Character with a body and a mind. Also the skills (what each type of skill does when cast) and taking damage.
 import * as THREE from 'three';
 import { Character } from './rig/rig.js?v=1';
 import { weaponDef, WEAPONS } from './rig/weapons.js?v=1';
 import { becomeMonster, MONSTERS } from './rig/monsters.js?v=1';
-import { CLASSES, xpFor } from './data/classes.js?v=1';
+import { CLASSES, xpFor, skillDef, passiveMods } from './data/classes.js?v=2';
 import { ENEMIES, AFFIXES } from './data/enemies.js?v=1';
 import { totals, rollDrops } from './items.js?v=1';
 
 export const RANGED = new Set(['anqi', 'shan']);
 const dur = (g, clip) => (g.lib.clips[clip] || g.lib.clips.Idle_Loop).duration;
 const dist = (a, b) => Math.hypot(a.p.x - b.p.x, a.p.z - b.p.z);
+const at = (v, lvl) => (Array.isArray(v) ? v[0] + v[1] * (lvl - 1) : v);   // a skill number at a level
 
 export class Actor {
-  constructor(g, ch) { this.g = g; this.ch = ch; this.root = ch.root; this.p = ch.root.position; this.alive = true; this.face = 0; this.radius = 0.45; this.busy = 0; this.events = []; this.stun = 0; this.slowT = 0; this.poison = null; this.animName = null; }
+  constructor(g, ch) { this.g = g; this.ch = ch; this.root = ch.root; this.p = ch.root.position; this.alive = true; this.face = 0; this.radius = 0.45; this.busy = 0; this.events = []; this.stun = 0; this.slowT = 0; this.poison = null; this.burn = null; this.animName = null; }
   anim(name, { once = false, speed = 1, force = false } = {}) { if (!force && !once && this.animName === name) return; this.animName = once ? null : name; this.ch.play(name, { once, speed, fade: 0.15 }); }
   lookAt(x, z) { this.face = Math.atan2(x - this.p.x, z - this.p.z); }
   after(t, fn) { this.events.push({ t, fn }); }
@@ -22,7 +23,8 @@ export class Actor {
   tick(dt) {
     for (const e of this.events) e.t -= dt; const due = this.events.filter((e) => e.t <= 0); this.events = this.events.filter((e) => e.t > 0); for (const e of due) if (this.alive) e.fn();
     this.busy -= dt; this.stun -= dt; this.slowT -= dt;
-    if (this.poison && this.alive) { const P = this.poison; P.t -= dt; P.acc += P.dps * dt; if (P.acc >= 1) { const n = Math.floor(P.acc); P.acc -= n; this.hurt(n, P.src, { poison: true }); } if (P.t <= 0) this.poison = null; }
+    // poison and burning: damage over time
+    for (const k of ['poison', 'burn']) { const D = this[k]; if (!D || !this.alive) continue; D.t -= dt; D.acc += D.dps * dt; if (D.acc >= 1) { const n = Math.floor(D.acc); D.acc -= n; this.hurt(n, D.src, { dot: k }); } if (D.t <= 0) this[k] = null; }
     let d = this.face - this.root.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); this.root.rotation.y += d * Math.min(1, dt * 14);
   }
   // a step towards (x, z); true once there
@@ -32,28 +34,36 @@ export class Actor {
   }
   // follow a path (list of points) at speed; true when its end is reached
   follow(speed, dt) { if (!this.path || !this.path.length) return true; const q = this.path[0]; if (this.stepTo(q.x, q.z, speed, dt)) this.path.shift(); return !this.path.length; }
+  dot(kind, dps, t, src) { if (!this.alive || dps <= 0) return; const D = this[kind]; if (D && D.dps > dps && D.t > 0.5) return; this[kind] = { dps, t, acc: D ? D.acc : 0, src }; }
 }
 
 // ---------------------------------------------------------------- the player
 export class Player extends Actor {
   constructor(g, ch, save) {
-    super(g, ch); Object.assign(this, save); this.C = CLASSES[this.cls]; this.combo = 0; this.cds = {}; this.order = null; this.regenAcc = 0;
+    super(g, ch); Object.assign(this, save); this.C = CLASSES[this.cls]; this.combo = 0; this.cds = {}; this.order = null; this.buffs = {}; this.shield = 0;
     this.recalc(); this.life = Math.min(save.life ?? this.maxLife, this.maxLife); this.mana = Math.min(save.mana ?? this.maxMana, this.maxMana); this.radius = 0.4;
   }
+  // everything added up: the school's stats and points, the items, the passive skills, the buffs running
   recalc() {
-    const t = (this.t = totals(this.equip)), C = this.C;
-    for (const k of ['str', 'dex', 'vit', 'ene']) this[k] = C.stats[k] + this.alloc[k] + (t[k] || 0);
-    this.maxLife = Math.round(C.life + this.vit * 3 + (this.level - 1) * 4 + t.life); this.maxMana = Math.round(C.mana + this.ene * 2 + (this.level - 1) * 1.5 + t.mana);
-    this.def = t.def + Math.floor(this.dex / 4); this.speed = 5.4 * (1 + t.move / 100); this.aspd = 1 + t.aspd / 100;
-    const w = this.equip.weapon; this.wdmg = w ? w.dmg : [1, 3]; this.kind = w ? w.kind : 'none';
+    const C = this.C, items = totals(this.equip), pm = passiveMods(this.cls, this.skills || {}), bm = {};
+    for (const b of Object.values(this.buffs || {})) for (const [k, v] of Object.entries(b.mods)) bm[k] = (bm[k] || 0) + v;
+    const t = (this.t = {}); for (const src of [items, pm, bm]) for (const [k, v] of Object.entries(src)) t[k] = (t[k] || 0) + v;
+    for (const k of ['str', 'dex', 'vit', 'ene']) this[k] = C.stats[k] + this.alloc[k] + (items[k] || 0);
+    this.maxLife = Math.round((C.life + this.vit * 3 + (this.level - 1) * 4 + (items.life || 0)) * (1 + (t.lifePct || 0) / 100));
+    this.maxMana = Math.round(C.mana + this.ene * 2 + (this.level - 1) * 1.5 + (t.mana || 0));
+    this.def = Math.round((items.def + Math.floor(this.dex / 4) + (pm.def || 0) + (bm.def || 0)) * (1 + ((pm.defPct || 0) + (bm.defPct || 0)) / 100));
+    this.speed = 5.4 * (1 + (t.move || 0) / 100); this.aspd = 1 + (t.aspd || 0) / 100;
+    this.crit = 5 + this.dex * 0.12 + (t.crit || 0); this.dodge = Math.min(40, t.dodge || 0); this.block = Math.min(40, t.block || 0); this.dr = Math.min(80, t.dr || 0);
+    const w = this.equip.weapon; this.kind = w ? w.kind : 'none';
+    this.wdmg = w ? w.dmg : C.fists ? [Math.round(2 + this.level * 0.8), Math.round(5 + this.level * 1.4)] : [1, 3];
     this.life = Math.min(this.life ?? this.maxLife, this.maxLife); this.mana = Math.min(this.mana ?? this.maxMana, this.maxMana);
   }
-  // a damage roll: weapon damage, the class's stat, the items, sometimes a critical
+  // a damage roll: weapon damage, the class's stat, the items and skills, sometimes a critical
   roll(mult = 1, stat = this.C.basic.stat) {
-    const [a, b] = this.wdmg; let d = (a + Math.random() * (b - a)) * (1 + this[stat] * 0.012 + this.t.dmgPct / 100) * mult + this.t.fire * mult * 0.6;
-    const crit = Math.random() < 0.05 + this.dex * 0.0012; if (crit) d *= 1.8; return { d: Math.max(1, Math.round(d)), crit };
+    const t = this.t, [a, b] = this.wdmg; let d = (a + Math.random() * (b - a)) * (1 + this[stat] * 0.012 + (t.dmgPct || 0) / 100) * mult + ((t.fire || 0) + (t.frostDmg || 0)) * mult * 0.6;
+    const crit = Math.random() * 100 < this.crit; if (crit) d *= 1.8; return { d: Math.max(1, Math.round(d)), crit };
   }
-  // the paper doll: the class's clothes, replaced by whatever is worn, dyed as the items are; the weapon in hand
+  // the paper doll: the school's clothes, replaced by whatever is worn, dyed as the items are; the weapon in hand
   async dress() {
     const L = this.C.look, ch = this.ch, pre = this.sex === 'female' ? 'Female_' : 'Male_';
     const fix = (f) => (f && this.sex === 'female' ? f.replace('Ranger_Feet_Boots', 'Ranger_Feet').replace('Acc_Pauldron', 'Acc_Pauldrons') : f);
@@ -69,12 +79,15 @@ export class Player extends Actor {
   }
   get ranged() { return RANGED.has(this.kind); }
   basicRange() { return this.ranged ? 12 : this.kind === 'qiang' ? 2.6 : 1.9; }
+  lvl(id) { return (this.skills && this.skills[id]) || 0; }
   update(dt) {
     this.tick(dt); if (!this.alive) return;
-    // regeneration: a little life always, mana by inner strength
-    this.life = Math.min(this.maxLife, this.life + (0.2 + this.t.regen + this.vit * 0.01) * dt * (this.g.inTown ? 6 : 1));
-    this.mana = Math.min(this.maxMana, this.mana + (0.9 + this.ene * 0.06) * dt * (this.g.inTown ? 4 : 1));
+    const t = this.t;
+    this.life = Math.min(this.maxLife, this.life + (0.2 + (t.regen || 0) + this.vit * 0.01) * dt * (this.g.inTown ? 6 : 1));
+    this.mana = Math.min(this.maxMana, this.mana + (0.9 + this.ene * 0.06 + (t.manaRegen || 0)) * dt * (this.g.inTown ? 4 : 1));
     for (const k in this.cds) this.cds[k] -= dt;
+    let ended = false; for (const [id, b] of Object.entries(this.buffs)) { b.t -= dt; if (b.t <= 0) { delete this.buffs[id]; ended = true; } }
+    if (ended) { this.recalc(); if (!Object.values(this.buffs).some((b) => b.mods.shield)) this.shield = 0; }
     if (this.busy > 0 || this.stun > 0) return;
     const o = this.order; let moving = false;
     if (o) {
@@ -94,64 +107,89 @@ export class Player extends Actor {
     }
     if (this.busy <= 0) this.anim(moving ? 'Jog_Fwd_Loop' : this.stance, { speed: moving ? this.speed / 5.4 : 1 });
   }
-  // the plain attack with whatever is in hand
+  // the plain attack with whatever is in hand (or the fists, for the monks)
   basic(e) {
     const W = WEAPONS[this.kind] || WEAPONS.none, clip = W.attacks[this.combo++ % W.attacks.length], d = this.act(clip, this.aspd * 1.15, 0.8);
     this.after(d * 0.42, () => {
-      if (this.ranged) this.g.shoot({ from: this, x: this.p.x, z: this.p.z, tx: e.p.x, tz: e.p.z, speed: 20, range: 13, radius: 0.5, team: 'player', fx: this.kind === 'shan' ? 'wind' : 'dart', color: this.kind === 'shan' ? 0xd8f0ff : 0xd0d8e0, dmg: () => this.roll(1, 'dex') });
-      else if (e.alive && dist(this, e) - e.radius <= this.basicRange() + 0.6) { const r = this.roll(); e.hurt(r.d, this, { crit: r.crit }); this.g.fx.spark(e.p.x, 1.1, e.p.z); }
+      if (this.ranged) this.g.shoot({ from: this, x: this.p.x, z: this.p.z, tx: e.p.x, tz: e.p.z, speed: 20, range: 13, radius: 0.5, team: 'player', fx: this.kind === 'shan' ? 'wind' : 'dart', color: this.kind === 'shan' ? 0xd8f0ff : 0xd0d8e0, dmg: () => this.roll(1, 'dex'), onHit: (t, r) => this.strike(t, r) });
+      else if (e.alive && dist(this, e) - e.radius <= this.basicRange() + 0.6) { this.strike(e, this.roll()); this.g.fx.spark(e.p.x, 1.1, e.p.z); }
     });
   }
-  // a skill at a point: checks, the clip, then what the skill does a moment in
+  // a blow landing: damage, and what the skill or the hero's passives carry with it
+  strike(e, r, S = null, lvl = 1) {
+    const o = { crit: r.crit, from: this }, t = this.t;
+    if (S) { if (S.knock) o.knock = S.knock; if (S.stun) o.stun = S.stun;
+      if (S.elem === 'frost') o.slow = 2.5; if (S.elem === 'freeze') o.stun = 1.4; if (S.elem === 'stun') o.stun = Math.max(o.stun || 0, 1.1); }
+    if (t.frostDmg && Math.random() < 0.3) o.slow = Math.max(o.slow || 0, 1.5);
+    e.hurt(r.d, this, o);
+    if (!e.alive) return;
+    if (S && (S.elem === 'fire' || S.burn)) e.dot('burn', r.d * 0.2 * (1 + (t.burnPct || 0) / 100), 3, this);
+    else if (t.fire && Math.random() < 0.25) e.dot('burn', t.fire * 0.6 * (1 + (t.burnPct || 0) / 100), 2.5, this);
+    if (S && S.poison) e.dot('poison', at(S.poison, lvl) * (1 + this.level * 0.15) * (1 + (t.poisonPct || 0) / 100), 4, this);
+  }
+  // a skill from the bar (slot 0-3) at a point: checks, the clip, then what the skill does a moment in
   cast(i, tx, tz) {
-    const S = this.C.skills[i]; if (!S || !this.alive || this.busy > 0.05 || this.stun > 0) return false;
+    const id = this.bar && this.bar[i], S = id && skillDef(this.cls, id), lvl = id ? this.lvl(id) : 0;
+    if (!S || !lvl || S.type === 'passive' || !this.alive || this.busy > 0.05 || this.stun > 0) return false;
     if ((this.cds[S.id] || 0) > 0) return false;
     if (this.mana < S.mana) { this.g.say('內力不足'); return false; }
-    this.mana -= S.mana; this.cds[S.id] = S.cd / this.aspd; this.order = null; this.path = null; this.lookAt(tx, tz);
-    const lvl = this.skills[S.id] || 1, mult = S.dmg[0] + S.dmg[1] * (lvl - 1), d = this.act(S.clip, this.aspd * 1.2, S.type === 'dash' || S.type === 'blink' ? 0.3 : 0.7);
+    this.mana -= S.mana; this.cds[S.id] = S.cd / (S.type === 'buff' || S.type === 'summon' ? 1 : this.aspd); this.order = null; this.path = null; this.lookAt(tx, tz);
+    const mult = S.dmg ? S.dmg[0] + S.dmg[1] * (lvl - 1) : 0, d = this.act(S.clip, this.aspd * 1.2, ['dash', 'blink'].includes(S.type) ? 0.3 : ['buff', 'heal', 'summon'].includes(S.type) ? 0.5 : 0.7);
     castSkill(this.g, this, S, mult, lvl, tx, tz, d);
     return true;
   }
+  addBuff(S, lvl) {
+    const mods = {}; for (const [k, v] of Object.entries(S.mods)) mods[k] = at(v, lvl);
+    this.buffs[S.id] = { t: S.dur, mods, name: S.name, icon: S.icon }; if (mods.shield) this.shield = Math.max(this.shield, mods.shield * (1 + this.level * 0.05));
+    this.recalc();
+  }
   hurt(n, src, opts = {}) {
     if (!this.alive || this.g.inTown) return;
-    const k = opts.poison ? 1 : 1 - this.def / (this.def + 40 + this.level * 6); n = Math.max(1, Math.round(n * k));
+    if (!opts.dot) {
+      if (Math.random() * 100 < this.dodge) { this.g.num(this.p.x, 1.9, this.p.z, '閃', 'xp'); return; }
+      if (Math.random() * 100 < this.block) { this.g.num(this.p.x, 1.9, this.p.z, '擋', 'gold'); if (src && src.hurt && this.t.thorns) src.hurt(this.t.thorns * 2, this, {}); return; }
+    }
+    const k = opts.dot ? 1 : 1 - this.def / (this.def + 40 + this.level * 6); n = Math.max(1, Math.round(n * k * (1 - this.dr / 100)));
+    if (this.shield > 0) { const a = Math.min(this.shield, n); this.shield -= a; n -= a; if (!n) { this.g.num(this.p.x, 1.9, this.p.z, '罩', 'gold'); return; } }
     this.life -= n; this.g.num(this.p.x, 1.9, this.p.z, n, 'hurt');
     if (opts.slow) this.slowT = Math.max(this.slowT, opts.slow);
+    if (opts.melee && src && src.alive && src.hurt) { if (this.t.thorns) src.hurt(this.t.thorns, this, {}); if (this.t.thornsFrost) src.slowT = Math.max(src.slowT, 2); }
     if (this.life <= 0) { this.life = 0; this.alive = false; this.act('Death01', 1, 9); this.g.died(); }
     else if (n > this.maxLife * 0.12 && this.busy <= 0) this.act('Hit_Chest', 1.4, 0.5);
   }
   gainXp(x) {
     this.xp += x; let up = false;
-    while (this.xp >= xpFor(this.level)) { this.xp -= xpFor(this.level); this.level++; this.points += 5; this.spoints += 1; up = true; }
+    while (this.xp >= xpFor(this.level)) { this.xp -= xpFor(this.level); this.level++; this.points += 5; this.spoints += this.level % 5 === 0 ? 2 : 1; up = true; }
     if (up) { this.recalc(); this.life = this.maxLife; this.mana = this.maxMana; this.g.say(`等級提升！第 ${this.level} 級`); this.g.fx.ring(this.p.x, this.p.z, 4, 0xffe080, 0.9); this.g.ui.refresh(); }
   }
 }
 
 // ---------------------------------------------------------------- skills
 export function castSkill(g, pl, S, mult, lvl, tx, tz, d) {
-  const delay = d * (S.type === 'dash' || S.type === 'blink' ? 0.15 : 0.38), stat = pl.C.basic.stat;
+  const quick = ['dash', 'blink', 'buff', 'heal', 'summon'].includes(S.type), delay = d * (quick ? 0.15 : 0.38), stat = pl.C.basic.stat;
   const enemies = () => g.enemies.filter((e) => e.alive);
+  const hit = (e) => { const r = pl.roll(mult, stat); pl.strike(e, r, S, lvl); };
   pl.after(delay, () => {
     const x = pl.p.x, z = pl.p.z, face = pl.face, fx = Math.sin(face), fz = Math.cos(face);
     if (S.type === 'proj') {
       const n = S.count || 1;
-      for (let k = 0; k < n; k++) { const a = face + (n > 1 ? (k / (n - 1) - 0.5) * S.spread * 2 : 0);
+      for (let k = 0; k < n; k++) { const a = S.ring ? face + (k / n) * Math.PI * 2 : face + (n > 1 ? (k / (n - 1) - 0.5) * S.spread * 2 : 0);
         g.shoot({ from: pl, x, z, tx: x + Math.sin(a) * 10, tz: z + Math.cos(a) * 10, speed: S.speed, range: S.range, radius: S.radius, pierce: S.pierce || 0, team: 'player', fx: S.fx, color: S.color,
-          dmg: () => pl.roll(mult, stat), poison: S.poison ? { dps: (S.poison[0] + S.poison[1] * (lvl - 1)) * (1 + pl.level * 0.15), t: 4 } : null }); }
+          dmg: () => pl.roll(mult, stat), onHit: (t, r) => pl.strike(t, r, S, lvl) }); }
     } else if (S.type === 'aoe') {
       g.fx.ring(x, z, S.radius, S.color); g.fx.ring(x, z, S.radius * 0.7, S.color, 0.3, 1);
-      for (const e of enemies()) if (dist(pl, e) < S.radius + e.radius) { const r = pl.roll(mult, stat); e.hurt(r.d, pl, { crit: r.crit }); }
+      for (const e of enemies()) if (dist(pl, e) < S.radius + e.radius) hit(e);
     } else if (S.type === 'cone') {
       g.fx.arc(x, z, face, S.radius, (S.angle * Math.PI) / 180, S.color);
       for (const e of enemies()) { const dx = e.p.x - x, dz = e.p.z - z, dd = Math.hypot(dx, dz); if (dd > S.radius + e.radius) continue; const ang = Math.acos(Math.max(-1, Math.min(1, (dx * fx + dz * fz) / (dd || 1))));
-        if (ang * 2 <= (S.angle * Math.PI) / 180 || dd < 1) { const r = pl.roll(mult, stat); e.hurt(r.d, pl, { crit: r.crit, knock: S.knock, from: pl }); } }
+        if (ang * 2 <= (S.angle * Math.PI) / 180 || dd < 1) hit(e); }
     } else if (S.type === 'line') {
       g.fx.thrust(x, z, face, S.length, S.color);
-      for (const e of enemies()) { const dx = e.p.x - x, dz = e.p.z - z, along = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx); if (along > -0.3 && along < S.length + e.radius && side < S.width / 2 + e.radius) { const r = pl.roll(mult, stat); e.hurt(r.d, pl, { crit: r.crit }); } }
+      for (const e of enemies()) { const dx = e.p.x - x, dz = e.p.z - z, along = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx); if (along > -0.3 && along < S.length + e.radius && side < S.width / 2 + e.radius) hit(e); }
     } else if (S.type === 'dash') {   // rush along the ground (stopping at walls), hitting each thing passed once
-      const hit = new Set(); let left = Math.min(S.dist, Math.hypot(tx - x, tz - z) + 0.5), t = 0;
-      const step = () => { const s = Math.min(left, 0.6); left -= s; const moved = g.world.slide(pl.p, fx * s, fz * s, 0.3); g.fx.dust(pl.p.x, pl.p.z, 0xd8c098, 1, 0.35);
-        for (const e of enemies()) if (!hit.has(e) && dist(pl, e) < S.radius + e.radius) { hit.add(e); const r = pl.roll(mult, stat); e.hurt(r.d, pl, { crit: r.crit, stun: S.stun }); }
+      const seen = new Set(); let left = Math.min(S.dist, Math.hypot(tx - x, tz - z) + 0.5), t = 0;
+      const step = () => { const s = Math.min(left, 0.6); left -= s; const moved = g.world.slide(pl.p, fx * s, fz * s, 0.3); g.fx.dust(pl.p.x, pl.p.z, S.elem === 'fire' ? 0xff8040 : 0xd8c098, 1, 0.35);
+        for (const e of enemies()) if (!seen.has(e) && dist(pl, e) < S.radius + e.radius) { seen.add(e); hit(e); }
         if (left > 0 && moved && t++ < 30) pl.after(0.016, step); };
       step();
     } else if (S.type === 'blink') {
@@ -159,23 +197,38 @@ export function castSkill(g, pl, S, mult, lvl, tx, tz, d) {
       let k = Math.min(S.dist, Math.hypot(tx - x, tz - z)); let nx = x + fx * k, nz = z + fz * k;
       while (k > 0 && !g.world.walk(nx, nz)) { k -= 0.5; nx = x + fx * k; nz = z + fz * k; }
       pl.p.x = nx; pl.p.z = nz; g.fx.smoke(nx, nz, 1.2);
+    } else if (S.type === 'rain') {   // a warning on the spot, then blows falling on it
+      let px = tx, pz = tz; const dd = Math.hypot(px - x, pz - z); if (dd > S.range) { px = x + ((px - x) / dd) * S.range; pz = z + ((pz - z) / dd) * S.range; }
+      g.fx.warn(px, pz, S.radius, 0.45, S.color);
+      for (let k = 0; k < S.ticks; k++) pl.after(0.45 + k * S.every, () => {
+        const a = Math.random() * 6.28, r = Math.random() * S.radius * 0.7; g.fx.fall(S.ticks === 1 ? px : px + Math.cos(a) * r, S.ticks === 1 ? pz : pz + Math.sin(a) * r, S.fall, S.color, S.ticks === 1 ? S.radius : 1);
+        if (S.ticks === 1) { g.shake(0.5); g.fx.ring(px, pz, S.radius, S.color, 0.5); }
+        for (const e of enemies()) if (Math.hypot(e.p.x - px, e.p.z - pz) < S.radius + e.radius) hit(e);
+      });
+    } else if (S.type === 'buff') {
+      pl.addBuff(S, lvl); g.fx.ring(x, z, 2.2, S.color, 0.7); g.fx.ring(x, z, 1.4, S.color, 0.5, 1.2); g.say(`${S.name}！`);
+      if (S.stunAround) for (const e of enemies()) if (dist(pl, e) < S.stunAround) e.stun = Math.max(e.stun, 1.5 * (e.boss ? 0.3 : 1));
+    } else if (S.type === 'heal') {
+      const h = Math.round(pl.maxLife * at(S.heal, lvl)); pl.life = Math.min(pl.maxLife, pl.life + h); g.num(x, 2, z, '+' + h, 'heal'); g.fx.ring(x, z, 2, S.color, 0.8);
+    } else if (S.type === 'summon') {
+      g.summon(S, lvl, tx, tz);
     }
   });
 }
 
 // ---------------------------------------------------------------- enemies
 const LOOKHUE = [0.02, 0.06, 0.1, 0.55, 0.62];
+async function dressPerson(ch, L, weapon) { // a person: random clothes from a list, dyed, a weapon
+  const pre = ch.sex === 'female' ? 'Female_' : 'Male_', pick = (a) => a[Math.floor(Math.random() * a.length)];
+  for (const slot of ['head', 'body', 'arms', 'legs', 'feet']) { let f = L[slot] ? pick(L[slot]) : null; if (f && ch.sex === 'female') f = f.replace('Ranger_Feet_Boots', 'Ranger_Feet'); await ch.wear(slot, f ? [pre + f] : []); }
+  for (const s of ['body', 'legs', 'head', 'arms']) ch.dyes[s].value.set(L.dark ? 2 : Math.random() < 0.25 ? 2 : 1, pick(L.hue || LOOKHUE), 0.55);
+  await ch.setHair(pick(['Hair_Buzzed', 'Hair_SimpleParted', 'Hair_Beard', 'Hair_Long'])); ch.hairDye.value.set(2, 0, 1);
+  ch.setSkin(pick(['#e8bc98', '#c48a62', '#d8a880'])); ch.setWeapon(weaponDef(weapon));
+}
 export async function makeEnemy(g, id, level, { champion = 0, boss = false, x, z }) {
   const D = ENEMIES[id], M = D.monster ? MONSTERS[D.monster] : null, ch = new Character(g.lib, M ? M.sex : Math.random() < 0.85 ? 'male' : 'female');
   if (M) await becomeMonster(ch, D.monster, weaponDef);
-  else { // a person: random clothes from the enemy's list, dyed, a weapon
-    const L = D.looks, pre = ch.sex === 'female' ? 'Female_' : 'Male_', pick = (a) => a[Math.floor(Math.random() * a.length)];
-    for (const slot of ['head', 'body', 'arms', 'legs', 'feet']) { let f = L[slot] ? pick(L[slot]) : null; if (f && ch.sex === 'female') f = f.replace('Ranger_Feet_Boots', 'Ranger_Feet'); await ch.wear(slot, f ? [pre + f] : []); }
-    for (const s of ['body', 'legs', 'head', 'arms']) ch.dyes[s].value.set(Math.random() < 0.25 ? 2 : 1, pick(L.hue || LOOKHUE), 0.55);
-    await ch.setHair(pick(['Hair_Buzzed', 'Hair_SimpleParted', 'Hair_Beard', 'Hair_Long'])); ch.hairDye.value.set(2, 0, 1);
-    ch.setSkin(pick(['#e8bc98', '#c48a62', '#d8a880'])); ch.setWeapon(weaponDef(D.weapon));
-    Object.assign(ch.shape, { build: 0.9 + Math.random() * 0.4, height: 0.95 + Math.random() * 0.1 });
-  }
+  else { await dressPerson(ch, D.looks, D.weapon); Object.assign(ch.shape, { build: 0.9 + Math.random() * 0.4, height: 0.95 + Math.random() * 0.1 }); }
   const e = new Enemy(g, ch, id, level, { champion, boss });
   e.p.set(x, 0, z); e.home = { x, z }; e.face = Math.random() * 6.28; e.root.rotation.y = e.face;
   return e;
@@ -196,16 +249,22 @@ export class Enemy extends Actor {
     this.anim(this.stance);
   }
   get speed() { return this.speedBase * (this.slowT > 0 ? 0.5 : 1); }
+  // who to go for: the hero, or a summoned ally that is nearer
+  target() {
+    const P = this.g.player; let best = P.alive ? P : null, bd = best ? dist(this, P) : 1e9;
+    for (const a of this.g.allies) if (a.alive) { const d = dist(this, a) + 1.5; if (d < bd) { bd = d; best = a; } }
+    return best;
+  }
   update(dt) {
     this.tick(dt);
     if (this.aura) this.aura.position.set(this.p.x, 0.06, this.p.z);
     if (!this.alive) { this.deadT += dt; if (this.deadT > 6) this.p.y -= dt * 0.5; if (this.deadT > 9) this.g.removeEnemy(this); return; }
     this.atkCd -= dt; this.think -= dt;
     if (this.busy > 0 || this.stun > 0) { this.ch.walking = false; return; }
-    const P = this.g.player, d = P.alive ? dist(this, P) : 1e9, ai = this.D.ai;
-    // waking: the player near, or hurt; giving up: too far from home
+    const P = this.target() || this.g.player, d = P.alive ? dist(this, P) : 1e9, ai = this.D.ai;
+    // waking: the hero or an ally near, or hurt; giving up: too far from home
     if (this.state === 'idle' && d < (this.boss ? 13 : 11) && !this.g.inTown) this.wake();
-    if (this.state === 'hunt' && (Math.hypot(this.p.x - this.home.x, this.p.z - this.home.z) > 32 || !P.alive || this.g.inTown)) { this.state = 'home'; this.path = null; }
+    if (this.state === 'hunt' && (Math.hypot(this.p.x - this.home.x, this.p.z - this.home.z) > 32 || !P.alive || (this.g.inTown && P === this.g.player))) { this.state = 'home'; this.path = null; }
     let moving = false, sp = this.speed;
     if (this.state === 'idle') { // drift about near home
       if (this.think <= 0) { this.think = 2 + Math.random() * 4; const a = Math.random() * 6.28, r = Math.random() * 4; this.wander = { x: this.home.x + Math.cos(a) * r, z: this.home.z + Math.sin(a) * r }; }
@@ -214,7 +273,7 @@ export class Enemy extends Actor {
     } else if (this.state === 'home') { if (!this.path) this.path = this.g.world.path(this.p.x, this.p.z, this.home.x, this.home.z) || []; moving = !this.follow(sp, dt); if (!moving) { this.state = 'idle'; this.life = this.maxLife; } }
     else if (this.state === 'hunt') {
       const rng = this.D.range + P.radius + this.radius;
-      if (this.boss && this.special <= 0 && d < 12) { this.bossMove(P, d); return; }
+      if (this.boss && this.special <= 0 && d < 12 && P === this.g.player) { this.bossMove(P, d); return; }
       this.special -= dt;
       if (ai === 'ranged' && d < 4.5) { this.lookAt(P.p.x, P.p.z); const ax = this.p.x - (P.p.x - this.p.x), az = this.p.z - (P.p.z - this.p.z); moving = !this.stepTo(ax, az, sp, dt); this.face += Math.PI; }
       else if (d <= rng && (ai !== 'ranged' || this.g.world.clear(this.p.x, this.p.z, P.p.x, P.p.z))) { if (this.atkCd <= 0) this.attack(P); else this.lookAt(P.p.x, P.p.z); }
@@ -230,8 +289,8 @@ export class Enemy extends Actor {
     this.lookAt(P.p.x, P.p.z); const clip = this.D.attack[Math.floor(Math.random() * this.D.attack.length)], d = this.act(clip, this.aspd * 1.05, 0.9);
     this.atkCd = d + 0.5 + Math.random() * 0.6;
     this.after(d * 0.45, () => {
-      if (this.D.proj) this.g.shoot({ from: this, x: this.p.x, z: this.p.z, tx: P.p.x, tz: P.p.z, speed: this.D.proj.speed, range: this.D.range + 3, radius: 0.5, team: 'enemy', fx: this.D.proj.fx, color: this.D.proj.color, dmg: () => ({ d: this.roll() }), slow: this.slowOnHit });
-      else if (P.alive && dist(this, P) <= this.D.range + P.radius + this.radius + 0.5) { P.hurt(this.roll() + this.fireDmg, this, { slow: this.slowOnHit }); this.g.fx.spark(P.p.x, 1.1, P.p.z, 0xff6040); }
+      if (this.D.proj && P === this.g.player) this.g.shoot({ from: this, x: this.p.x, z: this.p.z, tx: P.p.x, tz: P.p.z, speed: this.D.proj.speed, range: this.D.range + 3, radius: 0.5, team: 'enemy', fx: this.D.proj.fx, color: this.D.proj.color, dmg: () => ({ d: this.roll() }), slow: this.slowOnHit });
+      else if (P.alive && dist(this, P) <= this.D.range + P.radius + this.radius + 0.5) { P.hurt(this.roll() + this.fireDmg, this, { slow: this.slowOnHit, melee: !this.D.proj }); this.g.fx.spark(P.p.x, 1.1, P.p.z, 0xff6040); }
     });
   }
   roll() { return Math.round(this.dmg[0] + Math.random() * (this.dmg[1] - this.dmg[0])); }
@@ -247,28 +306,77 @@ export class Enemy extends Actor {
       this.after(0.35, step); this.busy = dd * 0.8;
     } else { // stomp
       const x = this.p.x, z = this.p.z; this.g.fx.warn(x, z, 5, 1.0); this.act('Sword_Heavy_Combo', 0.9, 1);
-      this.after(1.0, () => { this.g.fx.ring(x, z, 5.5, 0xff8040, 0.6); this.g.fx.dust(x, z, 0xc8a878, 14, 0.8); this.g.shake(0.7); if (P.alive && Math.hypot(P.p.x - x, P.p.z - z) < 5 + P.radius) P.hurt(this.roll() * 1.5, this); });
+      this.after(1.0, () => { this.g.fx.ring(x, z, 5.5, 0xff8040, 0.6); this.g.fx.dust(x, z, 0xc8a878, 14, 0.8); this.g.shake(0.7);
+        for (const T of [P, ...this.g.allies]) if (T.alive && Math.hypot(T.p.x - x, T.p.z - z) < 5 + T.radius) T.hurt(this.roll() * 1.5, this); });
     }
   }
   hurt(n, src, opts = {}) {
     if (!this.alive) return;
     n = Math.max(1, Math.round(n * (1 - this.armor)));
-    this.life -= n; this.g.num(this.p.x, this.boss ? 3.2 : 2.1, this.p.z, n, opts.crit ? 'crit' : opts.poison ? 'heal' : '');
-    if (src && src.t && src.t.leech && !opts.poison) src.life = Math.min(src.maxLife, src.life + n * src.t.leech / 100);
+    this.life -= n; this.g.num(this.p.x, this.boss ? 3.2 : 2.1, this.p.z, n, opts.crit ? 'crit' : opts.dot ? (opts.dot === 'burn' ? 'hurt' : 'heal') : '');
+    if (src && src.t && src.t.leech && !opts.dot) src.life = Math.min(src.maxLife, src.life + n * src.t.leech / 100);
     if (opts.stun) this.stun = Math.max(this.stun, opts.stun * (this.boss ? 0.3 : 1));
+    if (opts.slow) this.slowT = Math.max(this.slowT, opts.slow);
     if (opts.knock && !this.boss && opts.from) { const dx = this.p.x - opts.from.p.x, dz = this.p.z - opts.from.p.z, l = Math.hypot(dx, dz) || 1; this.g.world.slide(this.p, (dx / l) * opts.knock, (dz / l) * opts.knock, 0.3); }
-    if (opts.poison === undefined && src && src.t && src.t.fire) this.g.fx.spark(this.p.x, 1.2, this.p.z, 0xff7030);
-    this.wake(); this.g.hover(this);
+    this.wake(); if (src === this.g.player) this.g.hover(this);
     if (this.life <= 0) return this.die(src);
-    if (!opts.poison && this.busy <= 0 && Math.random() > (this.D.poise || 0.3) && !this.boss) { this.act('Hit_Chest', 1.5, 0.6); }
+    if (!opts.dot && this.busy <= 0 && Math.random() > (this.D.poise || 0.3) && !this.boss) { this.act('Hit_Chest', 1.5, 0.6); }
   }
   die(src) {
     this.life = 0; this.alive = false; this.deadT = 0; this.act('Death01', 1, 99); this.ch.walking = false;
     if (this.aura) { this.g.scene.remove(this.aura); this.aura = null; }
     const P = this.g.player; P.gainXp(Math.round(this.xp * Math.max(0.2, 1 - Math.max(0, P.level - this.level - 3) * 0.15)));
-    for (const dr of rollDrops(this.level, { boss: this.boss, champion: this.champion, find: P.t.find })) this.g.drop(dr, this.p.x, this.p.z);
+    for (const dr of rollDrops(this.level, { boss: this.boss, champion: this.champion, find: P.t.find || 0 })) this.g.drop(dr, this.p.x, this.p.z);
     if (this.boss) this.g.bossDown(this);
   }
+}
+
+// ---------------------------------------------------------------- the player's summoned allies
+const SHADOW = { name: '分身', life: 18, dmg: [3, 6], speed: 5, range: 9, attack: ['OverhandThrow'], proj: { speed: 20, fx: 'dart', color: 0xa080ff } };
+export async function makeAlly(g, kind, lvl, x, z) {
+  const P = g.player, D = kind === 'shadow' ? SHADOW : ENEMIES[kind], M = kind === 'shadow' ? null : MONSTERS[ENEMIES[kind].monster];
+  const ch = new Character(g.lib, M ? M.sex : P.sex);
+  if (M) await becomeMonster(ch, ENEMIES[kind].monster, weaponDef);
+  else { await dressPerson(ch, { body: ['Ranger_Body'], legs: ['Ranger_Legs'], feet: ['Ranger_Feet_Boots'], head: ['Ranger_Head_Hood'], arms: ['Ranger_Arms'], dark: true, hue: [0.75] }, 'anqi'); }
+  if (kind === 'bull') ch.shape.height *= 0.85;
+  const a = new Ally(g, ch, kind, D, lvl, M);
+  a.p.set(x, 0, z); a.face = P.face; a.root.rotation.y = a.face; return a;
+}
+export class Ally extends Actor {
+  constructor(g, ch, kind, D, lvl, M) {
+    super(g, ch); const P = g.player, k = 1 + ((P.t.summonPct || 0) / 100);
+    this.kind = kind; this.D = D; this.ally = true; this.name = D.name;
+    this.maxLife = Math.round(D.life * (1 + P.level * 0.25) * (1 + lvl * 0.12) * k * (kind === 'bull' ? 0.25 : 1)); this.life = this.maxLife;
+    this.dmgK = (1 + P.level * 0.15) * (1 + lvl * 0.1) * k; this.atkCd = 0; this.radius = kind === 'bull' ? 0.8 : 0.45;
+    this.stance = M ? M.stance : 'Idle_Loop'; this.moveClip = M ? M.walk : 'Jog_Fwd_Loop'; this.anim(this.stance);
+    this.ring = g.fx.aura(0x60e080, kind === 'bull' ? 1.2 : 0.7);
+  }
+  update(dt) {
+    this.tick(dt); const g = this.g, P = g.player; this.ring.position.set(this.p.x, 0.06, this.p.z);
+    if (!this.alive) return; this.left -= dt; this.atkCd -= dt;
+    if (this.left <= 0 || !P.alive) return this.die();
+    if (this.busy > 0 || this.stun > 0) { this.ch.walking = false; return; }
+    // the nearest enemy near the master; else back to the master's side
+    let e = null, bd = 13; for (const o of g.enemies) if (o.alive && dist(o, P) < 16) { const d = dist(o, this); if (d < bd) { bd = d; e = o; } }
+    let moving = false; const sp = this.D.speed * (this.kind === 'jiangshi' ? 1.6 : 1.15);
+    if (e) {
+      const rng = this.D.range + e.radius + this.radius;
+      if (bd <= rng && (!this.D.proj || g.world.clear(this.p.x, this.p.z, e.p.x, e.p.z))) { if (this.atkCd <= 0) this.attack(e); else this.lookAt(e.p.x, e.p.z); }
+      else { this.re = (this.re || 0) - dt; if (!this.path || this.re <= 0) { this.path = g.world.path(this.p.x, this.p.z, e.p.x, e.p.z, 2000) || [{ x: e.p.x, z: e.p.z }]; this.re = 0.5; } moving = !this.follow(sp, dt); }
+    } else if (dist(this, P) > 3.5) { this.re = (this.re || 0) - dt; if (!this.path || this.re <= 0) { this.path = g.world.path(this.p.x, this.p.z, P.p.x, P.p.z, 2000) || []; this.re = 0.6; } moving = !this.follow(Math.max(sp, P.speed * 1.05), dt); }
+    this.ch.walking = moving; if (this.busy <= 0) this.anim(moving ? this.moveClip : this.stance);
+  }
+  attack(e) {
+    const g = this.g, P = g.player; this.lookAt(e.p.x, e.p.z); const clip = this.D.attack[Math.floor(Math.random() * this.D.attack.length)], d = this.act(clip, 1.1, 0.9); this.atkCd = d + 0.3;
+    const dmg = () => Math.round((this.D.dmg[0] + Math.random() * (this.D.dmg[1] - this.D.dmg[0])) * this.dmgK);
+    const land = (t, n) => { t.hurt(n, this, {}); if (P.t.summonLeech) P.life = Math.min(P.maxLife, P.life + n * P.t.summonLeech / 100); };
+    this.after(d * 0.45, () => {
+      if (this.D.proj) g.shoot({ from: this, x: this.p.x, z: this.p.z, tx: e.p.x, tz: e.p.z, speed: this.D.proj.speed, range: this.D.range + 3, radius: 0.5, team: 'player', fx: this.D.proj.fx, color: this.D.proj.color, dmg: () => ({ d: dmg() }), onHit: (t, r) => land(t, r.d) });
+      else if (e.alive && dist(this, e) <= this.D.range + e.radius + this.radius + 0.6) { land(e, dmg()); g.fx.spark(e.p.x, 1.1, e.p.z, 0x80ff80); }
+    });
+  }
+  hurt(n, src, opts = {}) { if (!this.alive) return; this.life -= n; this.g.num(this.p.x, 2, this.p.z, n, 'xp'); if (opts.slow) this.slowT = Math.max(this.slowT, opts.slow); if (this.life <= 0) this.die(); }
+  die() { if (!this.alive) return; this.alive = false; this.act('Death01', 1, 99); this.g.fx.smoke(this.p.x, this.p.z, 1); this.g.scene.remove(this.ring); this.g.after(2.5, () => this.g.removeAlly(this)); }
 }
 
 // ---------------------------------------------------------------- townsfolk

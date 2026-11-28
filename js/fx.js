@@ -18,6 +18,9 @@ export class FX {
     if (kind === 'dart') { const d = build.dart(); d.rotation.x = Math.PI / 2; const g = new THREE.Group(); g.add(d); if (color && color !== 0xd0d8e0) { const tr = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 5), this.glow(color, 0.6)); g.add(tr); } return g; }
     if (kind === 'wind') { const m = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.07, 5, 16, Math.PI * 1.4), this.glow(color, 0.7)); const g = new THREE.Group(); g.add(m); g.userData.spin = m; return g; }
     if (kind === 'fireball') { const m = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), this.glow(color)); const g = new THREE.Group(); g.add(m); return g; }
+    if (kind === 'palm') { const g = new THREE.Group(), m = this.glow(color, 0.75); const pad = new THREE.Mesh(new THREE.CircleGeometry(0.42, 16), m); g.add(pad);
+      for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.42), m); f.position.set(-0.27 + i * 0.18, 0.5, 0); g.add(f); } const th = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.34), m); th.position.set(0.5, 0.05, 0); th.rotation.z = -0.8; g.add(th);
+      g.children.forEach((c) => (c.position.z = 0)); const w = new THREE.Group(); g.position.y = -0.2; w.add(g); return w; }
     return new THREE.Group();
   }
   ring(x, z, r, color, life = 0.45, y = 0.15) {
@@ -48,6 +51,19 @@ export class FX {
       const d = new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.8, Math.random() - 0.5).normalize(); m.lookAt(m.position.clone().add(d));
       this.spawn(m, 0.25, (o, k, dt) => { o.position.addScaledVector(d, dt * 7); o.material.opacity = 1 - k; });
     }
+  }
+  // something falling out of the sky onto a spot: a sword, a ball of fire, a needle, a giant palm, a puff of poison, a ghost
+  fall(x, z, kind, color, size = 1) {
+    let o;
+    if (kind === 'sword' || kind === 'needle' || kind === 'blade') { o = new THREE.Mesh(new THREE.ConeGeometry(kind === 'needle' ? 0.04 : kind === 'blade' ? 0.6 : 0.12, kind === 'needle' ? 0.8 : kind === 'blade' ? 3.4 : 1.6, 4), this.glow(color)); o.rotation.x = Math.PI; }
+    else if (kind === 'palm') { o = this.bolt('palm', color); o.rotation.x = -Math.PI / 2; o.scale.setScalar(size * 2.4); }
+    else if (kind === 'cloud') { this.dust(x, z, color, 5, 1.1); return; }
+    else if (kind === 'spirit') { o = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 6), this.glow(color, 0.7)); o.scale.y = 1.8; }
+    else { o = new THREE.Mesh(new THREE.SphereGeometry(0.4 * Math.max(1, size * 0.5), 10, 8), this.glow(color)); }
+    const fromUp = kind !== 'spirit', y0 = fromUp ? 9 : -0.5, y1 = fromUp ? (kind === 'palm' ? 0.2 : 0.4) : 2.2;
+    o.position.set(x, y0, z);
+    this.spawn(o, 0.32, (m, k) => { m.position.y = y0 + (y1 - y0) * Math.min(1, k * 1.3); if (m.material) m.material.opacity = k > 0.8 ? (1 - k) * 4 : 0.85; });
+    setTimeout(() => { this.spark(x, 0.4, z, color); if (kind === 'fire' || kind === 'palm' || kind === 'blade') this.dust(x, z, kind === 'fire' ? 0xff7030 : 0xd8c098, kind === 'fire' ? 3 : 8, 0.6); }, 260);
   }
   // a ring under a champion or boss, following it (returned so the owner can move it)
   aura(color, r = 0.9) { const m = new THREE.Mesh(new THREE.RingGeometry(r * 0.75, r, 32), this.glow(color, 0.55)); m.rotation.x = -Math.PI / 2; m.position.y = 0.06; return add(this.scene, m); }

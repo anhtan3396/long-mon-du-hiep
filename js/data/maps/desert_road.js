@@ -16,7 +16,11 @@ export default {
     { id: 'shop', name: '客棧掌櫃', role: 'shop', at: [14, 60], look: { sex: 'male', hair: 'Hair_Beard', body: 'Peasant_Body', dye: { body: [1, 0.08, 0.6] } } },
     { id: 'smith', name: '鐵匠老韓', role: 'smith', at: [24, 72], look: { sex: 'male', hair: 'Hair_Buzzed', body: 'Ranger_Body', arms: 'Peasant_Arms', dye: { body: [2, 0, 1] } }, weapon: 'dao' },
     { id: 'elder', name: '說書人', role: 'talk', at: [12, 72], look: { sex: 'female', hair: 'Hair_Buns', body: 'Peasant_Body', dye: { body: [1, 0.55, 0.7] } },
-      lines: ['東邊的古道不太平了。沙匪佔了烽火台，墳地裡的死人也爬了出來。', '聽說最東邊的山谷裡，住著一頭牛魔王。殺了牠的人，能拿到牠頭上的角。', '刀劍無眼，記得帶夠金創藥。按 1 到 4 就能喝。'] },
+      lines: ['東邊的古道不太平了。沙匪佔了烽火台，墳地裡的死人也爬了出來。',
+        '龍門這地方，六大派的人都來過：寒江閣的柳寒煙、暴龍崖的冷笑天、幽冥教的屠千秋、龍門刀莊的奕叡少主、千佛寺的苦禪方丈，還有馭妖宗的墨無涯。',
+        '馭妖宗的人說，牛魔王本是他們宗門的妖，不知怎麼掙脫了馭妖令，躲到東邊山谷裡去了。',
+        '幽冥教跟千佛寺是死對頭，一個用毒，一個療傷。你要是兩邊都碰上，可別說認識我。',
+        '按 K 看你那一派的武學樹。每升一級多一點武學點數，學了的武學放到 Q W E R 上就能用。', '聽說最東邊的山谷裡，住著一頭牛魔王。殺了牠的人，能拿到牠頭上的角。', '刀劍無眼，記得帶夠金創藥。按 1 到 4 就能喝。'] },
   ] },
   // areas: where packs of which enemies are, how many packs, how big
   zones: [

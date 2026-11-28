@@ -5,9 +5,10 @@
 // takes the hero back by hand.
 import { POTIONS } from './data/items.js?v=1';
 import { potion } from './items.js?v=1';
-import { RANGED } from './actors.js?v=2';
+import { RANGED } from './actors.js?v=3';
+import { skillDef } from './data/classes.js?v=2';
 
-export const AUTO_DEFAULT = { ver: 2, range: 28, hp: 45, mp: 25, skills: [true, true, true], avoidBoss: true, advance: true, stash: true,
+export const AUTO_DEFAULT = { ver: 2, range: 28, hp: 45, mp: 25, skills: [true, true, true, true], avoidBoss: true, advance: true, stash: true,
   loot: { gold: true, potion: true, r0: true, r1: true, r2: true, r3: true }, sellFull: true, refill: true, sell: { r0: true, r1: true } };
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -68,8 +69,9 @@ export class Auto {
     const g = this.g, P = g.player, d = near(e.p, P.p), C = P.C;
     if (P.busy <= 0.05) {
       const crowd = g.enemies.filter((o) => o.alive && near(o.p, P.p) < 4).length;
-      for (let i = 0; i < C.skills.length; i++) {
-        const S = C.skills[i]; if (!this.set.skills[i] || (P.cds[S.id] || 0) > 0 || P.mana < S.mana + 2) continue;
+      const crowdAt = (q, r) => g.enemies.filter((o) => o.alive && near(o.p, q.p) < r).length;
+      for (let i = 0; i < P.bar.length; i++) {
+        const id = P.bar[i], S = id && skillDef(P.cls, id); if (!S || S.type === 'passive' || !P.lvl(id) || this.set.skills[i] === false || (P.cds[S.id] || 0) > 0 || P.mana < S.mana + 2) continue;
         // only when the skill can reach it: in its range, with nothing in the way (else just walk up first)
         let use = false; const seen = g.world.clear(P.p.x, P.p.z, e.p.x, e.p.z);
         if (S.type === 'aoe' || S.type === 'cone') use = crowd >= 2 && d < (S.radius || 3) + 0.5;
@@ -77,6 +79,10 @@ export class Auto {
         else if (S.type === 'proj') use = seen && d < S.range * 0.85 && (S.poison ? !e.poison : d > 3 || RANGED.has(P.kind) || crowd >= 2);
         else if (S.type === 'dash') use = seen && d > 5 && d < S.dist + 1 && !e.boss;
         else if (S.type === 'blink') use = P.life < P.maxLife * 0.35 && crowd >= 2;
+        else if (S.type === 'buff') use = !P.buffs[S.id] && d < 9;
+        else if (S.type === 'heal') use = P.life < P.maxLife * 0.55;
+        else if (S.type === 'summon') use = !g.allies.some((a) => a.alive && a.skill === S.id) && d < 15;
+        else if (S.type === 'rain') use = seen && d < S.range && (crowdAt(e, S.radius) >= 2 || e.champion || e.boss);
         if (use) { const tx = S.type === 'blink' ? P.p.x - (e.p.x - P.p.x) : e.p.x, tz = S.type === 'blink' ? P.p.z - (e.p.z - P.p.z) : e.p.z; if (P.cast(i, tx, tz)) return; }
       }
     }
