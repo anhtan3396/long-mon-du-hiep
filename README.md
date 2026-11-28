@@ -17,6 +17,11 @@ An action RPG in the manner of Diablo II, set in the wuxia world of 龍門, play
   armour's garment and dye, the weapon in hand.
 - Also: an inventory, a potion belt, a town shop and smith, the 回城符 (town portal), levels with stat and skill
   points, an automap, and saving in the browser.
+- **自動練功 / 自動撿寶** (Z to switch on, O for settings): the hero fights the nearest enemies in range, using skills by
+  the situation (area skills on crowds, ranged ones at a distance, poison on the unpoisoned). It drinks potions below
+  the set thresholds and picks up the rarities you choose. When the pack is full or the red potions run out, it uses a
+  回城符, sells white and blue gear, restocks potions and charms, and walks back through the portal. When an area is
+  clear it pushes on to the next camp. A click on the ground takes back control.
 
 **Controls:**
 
@@ -27,6 +32,7 @@ An action RPG in the manner of Diablo II, set in the wuxia world of 龍門, play
 | Potions | 1–4 |
 | Inventory / character / automap | I / C / Tab |
 | Town portal | T |
+| Auto-play on/off, settings | Z, O |
 | Close panels | Esc |
 | Zoom | Mouse wheel |
 
@@ -43,6 +49,7 @@ An action RPG in the manner of Diablo II, set in the wuxia world of 龍門, play
 - `js/items.js`: making items and rolling drops.
 - `js/ui.js`: the interface.
 - `js/fx.js`: effects.
+- `js/auto.js`: 自動練功 and 自動撿寶.
 - `js/data/`: everything that is content:
   - `classes.js`: classes and skills;
   - `enemies.js`: enemies and champion affixes;

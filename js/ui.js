@@ -84,6 +84,21 @@ export class UI {
   }
   shop(npc) { this.shopNpc = npc; this.open.R = 'shopPane'; this.open.L = 'inv'; this.render(); }
   talk(npc) { this.talkNpc = npc; this.talkI = 0; this.open.R = 'talkPane'; this.render(); }
+  // the auto-play settings: on/off, range, potions, skills, what to pick up, the trip home
+  autoPane(box) {
+    const A = this.g.auto, S = A.set, P = this.g.player; box.append(el('h3', null, '自動練功'));
+    const go = el('button', 'bigbtn' + (A.on ? ' on' : ''), A.on ? '停止自動練功（Z）' : '開始自動練功（Z）'); go.onclick = () => { A.toggle(); this.render(); }; box.append(go);
+    const row = (title, opts, cur, set) => { box.append(el('h4', null, title)); const r = el('div', 'toggles'); for (const [v, t] of opts) { const b = el('button', 'tg' + (v === cur ? ' on' : ''), t); b.onclick = () => { set(v); this.g.save(); this.render(); }; r.append(b); } box.append(r); };
+    const flags = (title, list) => { box.append(el('h4', null, title)); const r = el('div', 'toggles'); for (const [get, setv, t] of list) { const b = el('button', 'tg' + (get() ? ' on' : ''), t); b.onclick = () => { setv(!get()); this.g.save(); this.render(); }; r.append(b); } box.append(r); };
+    row('練功範圍（從開始的地方算起）', [[15, '小'], [28, '中'], [45, '大'], [80, '整張地圖']], S.range, (v) => (S.range = v));
+    row('生命低於多少喝金創藥', [[30, '30%'], [45, '45%'], [60, '60%'], [75, '75%']], S.hp, (v) => (S.hp = v));
+    row('內力低於多少喝回氣丹', [[0, '不喝'], [25, '25%'], [40, '40%'], [60, '60%']], S.mp, (v) => (S.mp = v));
+    flags('使用的武學', P.C.skills.map((sk, i) => [() => S.skills[i], (v) => (S.skills[i] = v), sk.name]));
+    flags('撿哪些東西', [['gold', '銀兩'], ['potion', '藥品'], ['r0', '白色'], ['r1', '藍色'], ['r2', '黃色'], ['r3', '金色']].map(([k, t]) => [() => S.loot[k], (v) => (S.loot[k] = v), t]));
+    flags('回城補給', [[() => S.sellFull, (v) => (S.sellFull = v), '背包滿了就回城'], [() => S.refill, (v) => (S.refill = v), '紅藥用完就回城'], [() => S.sell.r0, (v) => (S.sell.r0 = v), '賣白色'], [() => S.sell.r1, (v) => (S.sell.r1 = v), '賣藍色'], [() => S.avoidBoss, (v) => (S.avoidBoss = v), '避開首領'], [() => S.advance, (v) => (S.advance = v), '清完往前推進']]);
+    box.append(el('p', 'row2', '<span>回城會用掉一張回城符，補給時自動賣裝、補藥、補符，再從傳送門回到原處繼續。黃色和金色的裝備不會賣。手動點地面移動就會停止自動。</span>'));
+  }
+  autoState(on) { document.getElementById('autobtn').classList.toggle('on', on); document.getElementById('autotag').hidden = !on; if (this.open.R === 'autoPane') this.render(); }
   // ---------------------------------------------------------------- tooltips
   hoverItem(elem, it, hint, compare = false, price = null) {
     if (!it) return;
@@ -129,6 +144,6 @@ export class UI {
     box.append(opts);
     const name = el('input'); name.placeholder = '名號'; name.maxLength = 8; name.value = ['無名', '寒江', '孤鴻', '青衫', '燕雲'][Math.floor(Math.random() * 5)]; box.append(name);
     const go = el('button', null, '踏入江湖'); go.onclick = () => onStart({ fresh: true, cls, sex, hair, name: name.value.trim() || '無名' }); box.append(go);
-    box.append(el('p', null, '左鍵移動、攻擊、撿東西．Q W E 或右鍵施展武學．1–4 喝藥<br>I 行囊．C 角色．Tab 地圖．T 回城．Esc 關閉'));
+    box.append(el('p', null, '左鍵移動、攻擊、撿東西．Q W E 或右鍵施展武學．1–4 喝藥<br>I 行囊．C 角色．Tab 地圖．T 回城．Z 自動練功．O 自動設定．Esc 關閉'));
   }
 }

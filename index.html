@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>龍門武林</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <canvas id="view"></canvas>
@@ -15,6 +15,7 @@
   <div id="area"></div>
   <div id="target" hidden><div class="tname"></div><div class="tbar"><b></b></div><div class="taff"></div></div>
   <div id="msg"></div>
+  <div id="autotag" hidden>自動練功中．按 Z 停止</div>
   <canvas id="automap" hidden></canvas>
   <div id="hud" hidden>
     <div class="orb life"><div class="fill"></div><span></span></div>
@@ -23,7 +24,7 @@
       <div id="bar">
         <div id="belt"></div>
         <div id="skills"></div>
-        <div id="sys"><button data-k="I" title="背包 I">囊</button><button data-k="C" title="角色 C">人</button><button data-k="Tab" title="地圖 Tab">圖</button><button data-k="T" title="回城 T">歸</button></div>
+        <div id="sys"><button data-k="I" title="背包 I">囊</button><button data-k="C" title="角色 C">人</button><button data-k="Tab" title="地圖 Tab">圖</button><button data-k="T" title="回城 T">歸</button><button data-k="O" id="autobtn" title="自動練功設定 O．開關 Z">自</button></div>
       </div>
     </div>
     <div class="orb mana"><div class="fill"></div><span></span></div>
@@ -42,6 +43,6 @@
 <script type="importmap">
 { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
 </script>
-<script type="module" src="js/main.js?v=1"></script>
+<script type="module" src="js/main.js?v=4"></script>
 </body>
 </html>

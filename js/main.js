@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Library } from './rig/rig.js?v=1';
 import { World } from './world.js?v=1';
 import { FX } from './fx.js?v=1';
-import { UI } from './ui.js?v=1';
+import { UI } from './ui.js?v=3';
 import { Player, makeEnemy, makeNPC } from './actors.js?v=1';
 import { Character } from './rig/rig.js?v=1';
 import { MAPS, FIRST_MAP } from './data/maps/index.js?v=1';
@@ -12,6 +12,7 @@ import { CLASSES } from './data/classes.js?v=1';
 import { AFFIXES } from './data/enemies.js?v=1';
 import { POTIONS, BASES } from './data/items.js?v=1';
 import { makeItem, potion, value } from './items.js?v=1';
+import { Auto } from './auto.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const SAVE = 'lmwl_save';
@@ -25,7 +26,7 @@ class Game {
     this.hemi = new THREE.HemisphereLight(0xffe8c8, 0x6a4a2a, 1.3); this.scene.add(this.hemi);
     this.sun = new THREE.DirectionalLight(0xffd8a0, 2.2); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048);
     Object.assign(this.sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 80 }); this.sun.shadow.bias = -0.0006; this.scene.add(this.sun, this.sun.target);
-    this.fx = new FX(this.scene); this.ui = new UI(this); this.enemies = []; this.npcs = []; this.items = []; this.shots = []; this.time = 0; this.shakeT = 0;
+    this.fx = new FX(this.scene); this.ui = new UI(this); this.auto = new Auto(this); this.enemies = []; this.npcs = []; this.items = []; this.shots = []; this.time = 0; this.shakeT = 0;
     this.mouse = new THREE.Vector2(); this.ray = new THREE.Raycaster(); this.ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     addEventListener('resize', () => this.resize()); this.resize();
   }
@@ -43,13 +44,14 @@ class Game {
     if (s.fresh) { const C = CLASSES[s.cls]; s = { cls: s.cls, name: s.name, sex: s.sex, hair: s.hair, hairDye: [2, 0, 1], skin: '#e8bc98', level: 1, xp: 0, alloc: { str: 0, dex: 0, vit: 0, ene: 0 }, points: 0, spoints: 0, skills: {},
       gold: 30, inv: Array(40).fill(null), equip: { weapon: makeItem(1, { rarity: 0, base: C.start }) }, belt: [{ kind: 'hp', n: 4 }, { kind: 'hp', n: 3 }, { kind: 'mp', n: 3 }, { kind: 'mp', n: 2 }], tp: 2, map: FIRST_MAP }; }
     s.inv = s.inv || Array(40).fill(null); while (s.inv.length < 40) s.inv.push(null);
+    this.auto.load(s.auto);
     const ch = new Character(this.lib, s.sex); this.player = new Player(this, ch, s); await this.player.dress(); this.scene.add(ch.root);
     this.ui.buildSkills(); $('hud').hidden = false;
     await this.loadMap(s.map && MAPS[s.map] ? s.map : FIRST_MAP);
     $('loading').hidden = true; this.save();
   }
   async loadMap(id, at = null) {
-    this.ready = false;
+    this.ready = false; if (this.auto) this.auto.stop();
     for (const e of this.enemies) { this.scene.remove(e.root); if (e.aura) this.scene.remove(e.aura); }
     for (const n of this.npcs) this.scene.remove(n.root); for (const it of this.items) this.scene.remove(it.obj); for (const s of this.shots) this.scene.remove(s.obj);
     this.enemies = []; this.npcs = []; this.items = []; this.shots = []; this.ui.clearLabels(); this.returnPortal = null;
@@ -90,7 +92,7 @@ class Game {
     const P = this.player, W = this.world;
     this.inTown = !!W.inTown[Math.floor(P.p.z) * W.W + Math.floor(P.p.x)];
     if (this.holding && this.time - (this.holdT || 0) > 0.15 && !this.hoverE) { this.holdT = this.time; this.moveToMouse(); }
-    P.update(dt); P.ch.update(dt, this.time);
+    this.auto.update(dt); P.update(dt); P.ch.update(dt, this.time);
     this.wakePacks();
     for (const e of this.enemies) { const d = Math.hypot(e.p.x - P.p.x, e.p.z - P.p.z), near = d < 48; e.root.visible = near; if (near || e.state === 'hunt') { e.update(dt); if (near) e.ch.update(dt, this.time); } }
     for (const n of this.npcs) { n.ch.update(dt, this.time); const d = Math.hypot(n.p.x - P.p.x, n.p.z - P.p.z); if (d < 5) { const f = Math.atan2(P.p.x - n.p.x, P.p.z - n.p.z); let k = f - n.root.rotation.y; k = Math.atan2(Math.sin(k), Math.cos(k)); n.root.rotation.y += k * Math.min(1, dt * 5); } }
@@ -140,6 +142,7 @@ class Game {
       if (!this.player || !this.player.alive) return; this.mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); this.mx = e.clientX; this.my = e.clientY; this.updateHover();
       if (e.button === 2) { this.castAtMouse(this.ui.selSkill); return; }
       const h = this.hoverE;
+      if (this.auto.on) this.auto.stop('已改為手動操作');
       if (h && h.npc) this.walkUse(h.p, () => this.useNpc(h), 2.2);
       else if (h && h.exit) this.walkUse(h, () => this.useExit(h.exit), 1);
       else if (h && h.portal) this.walkUse(h, () => this.usePortal(), 1.2);
@@ -159,6 +162,8 @@ class Game {
     else if (k === 'C') this.ui.toggle('char', 'R');
     else if (k === 'Tab') $('automap').hidden = !$('automap').hidden;
     else if (k === 'T') this.townPortal();
+    else if (k === 'Z') this.auto.toggle();
+    else if (k === 'O') this.ui.toggle('autoPane', 'R');
     else if (k === 'Escape' || k === ' ') { this.ui.close(); $('automap').hidden = true; }
   }
   mouseGround() { this.ray.setFromCamera(this.mouse, this.camera); const p = new THREE.Vector3(); return this.ray.ray.intersectPlane(this.ground, p) ? p : null; }
@@ -255,7 +260,7 @@ class Game {
   }
   bossDown(e) { this.say(`${e.name} 倒下了！`); this.shake(1); this.save(); }
   removeEnemy(e) { this.scene.remove(e.root); this.enemies = this.enemies.filter((x) => x !== e); }
-  died() { this.say('你倒下了'); setTimeout(() => { $('dead').hidden = false; }, 1800); }
+  died() { this.auto.stop(); this.say('你倒下了'); setTimeout(() => { $('dead').hidden = false; }, 1800); }
   revive() {
     const P = this.player, T = this.world.def.town.at; $('dead').hidden = true; P.alive = true; P.life = P.maxLife; P.mana = P.maxMana; P.gold = Math.floor(P.gold * 0.9); P.busy = 0; P.order = null; P.path = null; P.poison = null;
     P.p.set(T[0] + 2, 0, T[1] + 3); this.camT.copy(P.p); P.animName = null;
@@ -264,7 +269,7 @@ class Game {
   }
   save() {
     const P = this.player; if (!P) return; this.lastSave = this.time;
-    const s = { cls: P.cls, name: P.name, sex: P.sex, hair: P.hair, hairDye: P.hairDye, skin: P.skin, level: P.level, xp: P.xp, alloc: P.alloc, points: P.points, spoints: P.spoints, skills: P.skills, gold: P.gold, inv: P.inv, equip: P.equip, belt: P.belt, tp: P.tp, map: this.mapId, life: P.life, mana: P.mana };
+    const s = { cls: P.cls, name: P.name, sex: P.sex, hair: P.hair, hairDye: P.hairDye, skin: P.skin, level: P.level, xp: P.xp, alloc: P.alloc, points: P.points, spoints: P.spoints, skills: P.skills, gold: P.gold, inv: P.inv, equip: P.equip, belt: P.belt, tp: P.tp, map: this.mapId, life: P.life, mana: P.mana, auto: this.auto.set };
     try { localStorage.setItem(SAVE, JSON.stringify(s)); } catch (e) {}
   }
 }
