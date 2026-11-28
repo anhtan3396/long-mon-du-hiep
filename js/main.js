@@ -1,0 +1,274 @@
+// 龍門武林 - an action RPG in the manner of Diablo II, on the rig3d character system. This file is the game: the scene
+// and camera, input, the map and everyone on it, projectiles and drops, the shop, saving, and moving between maps.
+import * as THREE from 'three';
+import { Library } from './rig/rig.js?v=1';
+import { World } from './world.js?v=1';
+import { FX } from './fx.js?v=1';
+import { UI } from './ui.js?v=1';
+import { Player, makeEnemy, makeNPC } from './actors.js?v=1';
+import { Character } from './rig/rig.js?v=1';
+import { MAPS, FIRST_MAP } from './data/maps/index.js?v=1';
+import { CLASSES } from './data/classes.js?v=1';
+import { AFFIXES } from './data/enemies.js?v=1';
+import { POTIONS, BASES } from './data/items.js?v=1';
+import { makeItem, potion, value } from './items.js?v=1';
+
+const $ = (id) => document.getElementById(id);
+const SAVE = 'lmwl_save';
+
+class Game {
+  constructor() {
+    this.AFFIXES = AFFIXES; this.touch = matchMedia('(pointer: coarse)').matches;
+    const R = (this.renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true }));
+    R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.outputColorSpace = THREE.SRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(38, 1, 0.5, 200); this.zoom = 0.78;
+    this.hemi = new THREE.HemisphereLight(0xffe8c8, 0x6a4a2a, 1.3); this.scene.add(this.hemi);
+    this.sun = new THREE.DirectionalLight(0xffd8a0, 2.2); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(this.sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 80 }); this.sun.shadow.bias = -0.0006; this.scene.add(this.sun, this.sun.target);
+    this.fx = new FX(this.scene); this.ui = new UI(this); this.enemies = []; this.npcs = []; this.items = []; this.shots = []; this.time = 0; this.shakeT = 0;
+    this.mouse = new THREE.Vector2(); this.ray = new THREE.Raycaster(); this.ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    addEventListener('resize', () => this.resize()); this.resize();
+  }
+  resize() { const w = innerWidth, h = innerHeight; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
+  async boot() {
+    this.lib = new Library('models/'); let n = 0; await this.lib.load(() => { $('loading').querySelector('p').textContent = `載入模型與動作… ${++n}/4`; });
+    $('loading').hidden = true;
+    let saved = null; try { saved = JSON.parse(localStorage.getItem(SAVE)); } catch (e) {}
+    this.ui.create(saved, (s) => this.start(s));
+    this.input(); this.loop();
+  }
+  // ---------------------------------------------------------------- a hero into the world
+  async start(s) {
+    $('title').hidden = true; $('loading').hidden = false;
+    if (s.fresh) { const C = CLASSES[s.cls]; s = { cls: s.cls, name: s.name, sex: s.sex, hair: s.hair, hairDye: [2, 0, 1], skin: '#e8bc98', level: 1, xp: 0, alloc: { str: 0, dex: 0, vit: 0, ene: 0 }, points: 0, spoints: 0, skills: {},
+      gold: 30, inv: Array(40).fill(null), equip: { weapon: makeItem(1, { rarity: 0, base: C.start }) }, belt: [{ kind: 'hp', n: 4 }, { kind: 'hp', n: 3 }, { kind: 'mp', n: 3 }, { kind: 'mp', n: 2 }], tp: 2, map: FIRST_MAP }; }
+    s.inv = s.inv || Array(40).fill(null); while (s.inv.length < 40) s.inv.push(null);
+    const ch = new Character(this.lib, s.sex); this.player = new Player(this, ch, s); await this.player.dress(); this.scene.add(ch.root);
+    this.ui.buildSkills(); $('hud').hidden = false;
+    await this.loadMap(s.map && MAPS[s.map] ? s.map : FIRST_MAP);
+    $('loading').hidden = true; this.save();
+  }
+  async loadMap(id, at = null) {
+    this.ready = false;
+    for (const e of this.enemies) { this.scene.remove(e.root); if (e.aura) this.scene.remove(e.aura); }
+    for (const n of this.npcs) this.scene.remove(n.root); for (const it of this.items) this.scene.remove(it.obj); for (const s of this.shots) this.scene.remove(s.obj);
+    this.enemies = []; this.npcs = []; this.items = []; this.shots = []; this.ui.clearLabels(); this.returnPortal = null;
+    if (this.world) this.world.dispose();
+    const D = MAPS[id]; this.mapId = id; this.world = new World(this.scene, D).build();
+    this.scene.background = new THREE.Color(D.sky.bg); this.scene.fog = new THREE.Fog(D.sky.fog, D.sky.fogNear, D.sky.fogFar);
+    this.sun.color.set(D.sky.sun); this.sun.intensity = D.sky.sunI; this.hemi.color.set(D.sky.hemi[0]); this.hemi.groundColor.set(D.sky.hemi[1]); this.hemi.intensity = D.sky.hemi[2];
+    for (const nd of D.town.npcs) { const n = await makeNPC(this, nd); this.scene.add(n.root); this.npcs.push(n); }
+    this.smithStock = Array.from({ length: 8 }, () => makeItem(Math.max(1, this.player.level + 1), { rarity: Math.random() < 0.6 ? 1 : 0 }));
+    const P = this.player; const T = D.town.at; P.p.set(at ? at.x : T[0] + 2, 0, at ? at.z : T[1] + 3); P.order = null; P.path = null;
+    this.ui.area(D.name, D.sub); this.say(D.name);
+    this.camT = P.p.clone(); this.ready = true;
+  }
+  // packs come to life as the hero nears them (and stay)
+  wakePacks() {
+    const P = this.player;
+    for (const pk of this.world.packs) {
+      if (pk.spawned || Math.hypot(pk.x - P.p.x, pk.z - P.p.z) > 42) continue; pk.spawned = true;
+      pk.members.forEach(async (id, i) => {
+        const a = (i / pk.members.length) * 6.28, r = i === 0 ? 0 : 1.6 + Math.random();
+        let x = pk.x + Math.cos(a) * r, z = pk.z + Math.sin(a) * r; if (!this.world.walk(x, z)) { x = pk.x; z = pk.z; }
+        const e = await makeEnemy(this, id, pk.level, { champion: i === 0 ? pk.champion : 0, boss: pk.boss && i === 0, x, z });
+        if (this.world.packs !== undefined && this.world.packs.includes(pk)) { this.scene.add(e.root); this.enemies.push(e); }
+      });
+    }
+  }
+  // ---------------------------------------------------------------- the loop
+  loop() {
+    const clock = new THREE.Clock();
+    const frame = () => {
+      const dt = Math.min(0.05, clock.getDelta()); this.time += dt;
+      if (this.player && this.world && this.ready) this.update(dt);
+      this.renderer.render(this.scene, this.camera); requestAnimationFrame(frame);
+    };
+    frame();
+  }
+  update(dt) {
+    const P = this.player, W = this.world;
+    this.inTown = !!W.inTown[Math.floor(P.p.z) * W.W + Math.floor(P.p.x)];
+    if (this.holding && this.time - (this.holdT || 0) > 0.15 && !this.hoverE) { this.holdT = this.time; this.moveToMouse(); }
+    P.update(dt); P.ch.update(dt, this.time);
+    this.wakePacks();
+    for (const e of this.enemies) { const d = Math.hypot(e.p.x - P.p.x, e.p.z - P.p.z), near = d < 48; e.root.visible = near; if (near || e.state === 'hunt') { e.update(dt); if (near) e.ch.update(dt, this.time); } }
+    for (const n of this.npcs) { n.ch.update(dt, this.time); const d = Math.hypot(n.p.x - P.p.x, n.p.z - P.p.z); if (d < 5) { const f = Math.atan2(P.p.x - n.p.x, P.p.z - n.p.z); let k = f - n.root.rotation.y; k = Math.atan2(Math.sin(k), Math.cos(k)); n.root.rotation.y += k * Math.min(1, dt * 5); } }
+    this.updateShots(dt); this.fx.update(dt);
+    // gold underfoot is picked up by walking over it
+    for (const it of [...this.items]) if (it.gold && Math.hypot(it.x - P.p.x, it.z - P.p.z) < 1.1) this.pickUp(it);
+    for (const ex of W.exits) { ex.obj.children[0].rotation.z += dt; if (Math.hypot(ex.x - P.p.x, ex.z - P.p.z) < 1.4 && !this.exitLock) this.useExit(ex); }
+    if (this.returnPortal && this.inTown) this.returnPortal.obj.rotation.y += dt;
+    if (W.fire) W.fire.scale.y = 1 + Math.sin(this.time * 9) * 0.15;
+    W.reveal(P.p.x, P.p.z, 13);
+    this.camera.updateMatrixWorld();
+    this.updateCamera(dt); this.updateHover(); this.updateLabels(); this.ui.refresh(); this.ui.automap();
+    if (this.time - (this.lastSave || 0) > 20) this.save();
+  }
+  updateCamera(dt) {
+    const P = this.player; this.camT.lerp(P.p, 1 - Math.pow(0.0005, dt));
+    const k = this.zoom, sh = this.shakeT > 0 ? (Math.random() - 0.5) * this.shakeT * 0.6 : 0; this.shakeT = Math.max(0, this.shakeT - dt);
+    this.camera.position.set(this.camT.x + 9 * k + sh, 17 * k, this.camT.z + 13 * k + sh); this.camera.lookAt(this.camT.x, 0.6, this.camT.z);
+    this.sun.position.set(P.p.x - 14, 30, P.p.z + 8); this.sun.target.position.copy(P.p);
+  }
+  shake(t) { this.shakeT = Math.max(this.shakeT, t); }
+  // ---------------------------------------------------------------- projectiles
+  shoot(o) {
+    const dx = o.tx - o.x, dz = o.tz - o.z, l = Math.hypot(dx, dz) || 1, obj = this.fx.bolt(o.fx, o.color);
+    const s = { ...o, x: o.x + (dx / l) * 0.5, z: o.z + (dz / l) * 0.5, vx: (dx / l) * o.speed, vz: (dz / l) * o.speed, left: o.range, hit: new Set(), obj };
+    obj.position.set(s.x, 1.2, s.z); obj.rotation.y = Math.atan2(dx, dz); this.scene.add(obj); this.shots.push(s);
+  }
+  updateShots(dt) {
+    for (const s of this.shots) {
+      const st = s.speed * dt; s.x += s.vx * dt; s.z += s.vz * dt; s.left -= st; s.obj.position.set(s.x, 1.2, s.z); if (s.obj.userData.spin) s.obj.userData.spin.rotation.z += dt * 12;
+      if (!this.world.walk(s.x, s.z)) { s.left = 0; this.fx.spark(s.x, 1.2, s.z, s.color); continue; }
+      const targets = s.team === 'player' ? this.enemies.filter((e) => e.alive) : this.player.alive ? [this.player] : [];
+      for (const t of targets) {
+        if (s.hit.has(t) || Math.hypot(t.p.x - s.x, t.p.z - s.z) > s.radius + t.radius) continue;
+        s.hit.add(t); const r = s.dmg(); t.hurt(r.d, s.from, { crit: r.crit, slow: s.slow }); this.fx.spark(s.x, 1.2, s.z, s.color);
+        if (s.poison && t.alive) t.poison = { dps: s.poison.dps, t: s.poison.t, acc: 0, src: s.from };
+        if ((s.pierce || 0) < s.hit.size) { s.left = 0; break; }
+      }
+    }
+    this.shots = this.shots.filter((s) => { if (s.left > 0) return true; this.scene.remove(s.obj); return false; });
+  }
+  // ---------------------------------------------------------------- input
+  input() {
+    const cv = $('view');
+    cv.addEventListener('pointermove', (e) => { this.mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); this.mx = e.clientX; this.my = e.clientY; });
+    cv.addEventListener('pointerdown', (e) => {
+      if (!this.player || !this.player.alive) return; this.mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); this.mx = e.clientX; this.my = e.clientY; this.updateHover();
+      if (e.button === 2) { this.castAtMouse(this.ui.selSkill); return; }
+      const h = this.hoverE;
+      if (h && h.npc) this.walkUse(h.p, () => this.useNpc(h), 2.2);
+      else if (h && h.exit) this.walkUse(h, () => this.useExit(h.exit), 1);
+      else if (h && h.portal) this.walkUse(h, () => this.usePortal(), 1.2);
+      else if (h) { this.player.order = { type: 'attack', e: h }; this.player.path = null; }
+      else { this.holding = true; this.moveToMouse(); }
+    });
+    addEventListener('pointerup', () => { this.holding = false; });
+    cv.addEventListener('contextmenu', (e) => e.preventDefault());
+    cv.addEventListener('wheel', (e) => { this.zoom = Math.max(0.6, Math.min(1.5, this.zoom * (e.deltaY > 0 ? 1.08 : 0.93))); }, { passive: true });
+    addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') return; if (e.code === 'Tab') e.preventDefault(); this.key(e.key.length === 1 ? e.key.toUpperCase() : e.key); });
+  }
+  key(k) {
+    if (!this.player) return;
+    if (k === 'Q' || k === 'W' || k === 'E') this.castAtMouse('QWE'.indexOf(k));
+    else if (k >= '1' && k <= '4') this.usePotion(+k - 1);
+    else if (k === 'I') this.ui.toggle('inv', 'L');
+    else if (k === 'C') this.ui.toggle('char', 'R');
+    else if (k === 'Tab') $('automap').hidden = !$('automap').hidden;
+    else if (k === 'T') this.townPortal();
+    else if (k === 'Escape' || k === ' ') { this.ui.close(); $('automap').hidden = true; }
+  }
+  mouseGround() { this.ray.setFromCamera(this.mouse, this.camera); const p = new THREE.Vector3(); return this.ray.ray.intersectPlane(this.ground, p) ? p : null; }
+  moveToMouse() { const p = this.mouseGround(); if (!p) return; const P = this.player; if (P.order && P.order.type === 'move') { P.order.x = p.x; P.order.z = p.z; P.order.dirty = true; } else { P.order = { type: 'move', x: p.x, z: p.z, dirty: true }; } }
+  walkUse(at, use, reach) { this.player.order = { type: 'use', at: { x: at.x, z: at.z }, use, reach }; this.player.path = null; }
+  castAtMouse(i) { const h = this.hoverE && !this.hoverE.npc && this.hoverE.alive ? this.hoverE.p : this.mouseGround(); if (h) this.player.cast(i, h.x, h.z); }
+  castAtNearest(i) { let best = null, bd = 14; for (const e of this.enemies) if (e.alive) { const d = Math.hypot(e.p.x - this.player.p.x, e.p.z - this.player.p.z); if (d < bd) { bd = d; best = e; } }
+    const P = this.player, t = best ? best.p : { x: P.p.x + Math.sin(P.face) * 5, z: P.p.z + Math.cos(P.face) * 5 }; P.cast(i, t.x, t.z); }
+  // what is under the cursor: an enemy, a townsperson, a portal (by their place on screen)
+  updateHover() {
+    if (!this.player) return; let best = null, bd = 1e9; const v = new THREE.Vector3();
+    const test = (x, y, z, rad, obj) => { v.set(x, y, z).project(this.camera); const sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight, d = Math.hypot(sx - this.mx, sy - this.my); if (d < rad && d < bd) { bd = d; best = obj; } };
+    for (const e of this.enemies) if (e.alive && e.root.visible) { test(e.p.x, e.boss ? 2 : 1.1, e.p.z, e.boss ? 80 : 44, e); test(e.p.x, e.boss ? 3.2 : 1.7, e.p.z, e.boss ? 80 : 34, e); }
+    for (const n of this.npcs) test(n.p.x, 1.2, n.p.z, 40, n);
+    for (const ex of this.world.exits) test(ex.x, 1.6, ex.z, 60, { exit: ex, x: ex.x, z: ex.z, name: ex.name, npc: false });
+    if (this.returnPortal && this.inTown) test(this.returnPortal.x, 1.6, this.returnPortal.z, 60, { portal: true, x: this.returnPortal.x, z: this.returnPortal.z });
+    this.hoverE = best; $('view').classList.toggle('hot', !!(best && best.alive));
+    if (best && (best.alive || best.npc)) this.hover(best); else if (!this.lockT || this.time > this.lockT) this.ui.target(null);
+  }
+  hover(e) { this.ui.target(e); this.lockT = this.time + 1.5; }
+  // ---------------------------------------------------------------- labels and numbers over the world
+  screen(x, y, z) { const v = new THREE.Vector3(x, y, z).project(this.camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight, v.z]; }
+  num(x, y, z, text, cls) { const [sx, sy, sz] = this.screen(x, y, z); if (sz < 1) this.ui.num(sx + (Math.random() - 0.5) * 20, sy, text, cls); }
+  updateLabels() {
+    const P = this.player;
+    for (const it of this.items) { const d = this.ui.label('i' + it.uid, it.gold ? `${it.gold} 兩` : it.item.name, it.gold ? 'cg' : 'c' + it.item.rarity, () => this.walkUse(it, () => this.pickUp(it), 1.2));
+      const near = Math.hypot(it.x - P.p.x, it.z - P.p.z) < 22; d.hidden = !near; if (near) { const [sx, sy] = this.screen(it.x, 0.5, it.z); d.style.left = sx + 'px'; d.style.top = sy + 'px'; } }
+    for (const n of this.npcs) { const d = this.ui.label('n' + n.def.id, n.name, 'npc'); const [sx, sy] = this.screen(n.p.x, 2.3, n.p.z); d.style.left = sx + 'px'; d.style.top = sy + 'px'; }
+    for (const ex of this.world.exits) { const d = this.ui.label('x' + ex.to, ex.name, 'portal npc'); const [sx, sy] = this.screen(ex.x, 3.4, ex.z); d.style.left = sx + 'px'; d.style.top = sy + 'px'; }
+    if (this.returnPortal) { const d = this.ui.label('rp', '回到' + this.returnPortal.zone, 'portal npc'); d.hidden = !this.inTown; const [sx, sy] = this.screen(this.returnPortal.x, 3.4, this.returnPortal.z); d.style.left = sx + 'px'; d.style.top = sy + 'px'; }
+  }
+  say(t) { const m = $('msg'); m.textContent = t; m.style.opacity = 1; clearTimeout(this.sayT); this.sayT = setTimeout(() => (m.style.opacity = 0), 2200); }
+  // ---------------------------------------------------------------- drops and the inventory
+  drop(d, x, z) {
+    const a = Math.random() * 6.28, r = 0.4 + Math.random() * 1.4; x += Math.cos(a) * r; z += Math.sin(a) * r; if (!this.world.walk(x, z)) { x -= Math.cos(a) * r; z -= Math.sin(a) * r; }
+    let obj;
+    if (d.gold) { obj = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 10), new THREE.MeshToonMaterial({ color: 0xe8c040 })); obj.position.set(x, 0.05, z); }
+    else { const c = d.item.potion ? (d.item.potion === 'hp' ? 0xd03020 : d.item.potion === 'mp' ? 0x2040d0 : 0xe8d090) : [0xd8d4cc, 0x6c8cff, 0xf0d050, 0xc8963a][d.item.rarity];
+      obj = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.12, 0.25), new THREE.MeshToonMaterial({ color: 0x7a5a3a })); b.position.y = 0.06; obj.add(b);
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.12, d.item.rarity >= 2 ? 3 : 1.2, 8, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending })); beam.position.y = d.item.rarity >= 2 ? 1.5 : 0.6; obj.add(beam);
+      obj.position.set(x, 0, z); }
+    this.scene.add(obj); this.items.push({ ...d, x, z, obj, uid: Math.random().toString(36).slice(2) });
+    if (d.item && d.item.rarity >= 3) this.say('傳說之物：' + d.item.name);
+  }
+  pickUp(it) {
+    const P = this.player;
+    if (it.gold) { P.gold += it.gold; this.num(it.x, 1, it.z, `+${it.gold} 兩`, 'gold'); }
+    else if (it.item.potion === 'tp') P.tp++;
+    else if (it.item.potion && this.beltAdd(it.item.potion)) {}
+    else { const i = P.inv.indexOf(null); if (i < 0) { this.say('行囊滿了'); return; } P.inv[i] = it.item; }
+    this.scene.remove(it.obj); this.ui.unlabel('i' + it.uid); this.items = this.items.filter((x) => x !== it); this.ui.render();
+  }
+  beltAdd(kind) { const P = this.player; let s = P.belt.find((b) => b && b.kind === kind && b.n < 6); if (!s) s = P.belt.find((b) => !b || !b.n); if (!s) return false; if (!s.n) { s.kind = kind; s.n = 0; } s.n++; return true; }
+  beltPotion(i) { const P = this.player, it = P.inv[i]; if (this.beltAdd(it.potion)) { P.inv[i] = null; this.ui.render(); } else this.say('腰帶滿了'); }
+  usePotion(i) {
+    const P = this.player, b = P.belt[i]; if (!b || !b.n || !P.alive) return; b.n--;
+    if (b.kind === 'hp') { const h = Math.round(P.maxLife * POTIONS.hp.heal); P.life = Math.min(P.maxLife, P.life + h); this.num(P.p.x, 2, P.p.z, '+' + h, 'heal'); }
+    else { P.mana = Math.min(P.maxMana, P.mana + P.maxMana * POTIONS.mp.mana); }
+    this.fx.ring(P.p.x, P.p.z, 1.6, b.kind === 'hp' ? 0xff5040 : 0x4080ff, 0.5);
+  }
+  equip(i) {
+    const P = this.player, it = P.inv[i]; if (!it || it.potion) return; const B = BASES[it.base];
+    if (B.lvl > P.level + 1) { this.say(`需要等級 ${B.lvl}`); return; }
+    P.inv[i] = P.equip[it.slot] || null; P.equip[it.slot] = it; this.after();
+  }
+  unequip(s) { const P = this.player, i = P.inv.indexOf(null); if (i < 0) { this.say('行囊滿了'); return; } P.inv[i] = P.equip[s]; P.equip[s] = null; this.after(); }
+  async after() { this.player.recalc(); this.ui.render(); await this.player.dress(); this.save(); }
+  dropFromInv(i) { const P = this.player; const it = P.inv[i]; P.inv[i] = null; this.drop({ item: it }, P.p.x, P.p.z); this.ui.render(); }
+  sell(i) { const P = this.player, it = P.inv[i]; if (!it) return; P.gold += value(it); P.inv[i] = null; this.ui.render(); }
+  buy(it, price, unique) {
+    const P = this.player; if (P.gold < price) { this.say('銀兩不夠'); return; }
+    let item = it; if (it.potion) { item = potion(it.potion); if (it.potion === 'tp') { P.tp++; P.gold -= price; this.ui.render(); return; } if (this.beltAdd(it.potion)) { P.gold -= price; this.ui.render(); return; } }
+    const i = P.inv.indexOf(null); if (i < 0) { this.say('行囊滿了'); return; } P.inv[i] = item; P.gold -= price; if (unique) this.smithStock = this.smithStock.filter((x) => x !== it); this.ui.render();
+  }
+  addStat(k) { const P = this.player; if (!P.points) return; P.points--; P.alloc[k]++; P.recalc(); this.ui.render(); }
+  addSkill(id) { const P = this.player; if (!P.spoints) return; P.spoints--; P.skills[id] = (P.skills[id] || 1) + 1; this.ui.render(); }
+  // ---------------------------------------------------------------- people, portals, exits
+  useNpc(n) { if (n.role === 'shop' || n.role === 'smith') this.ui.shop(n); else this.ui.talk(n); }
+  townPortal() {
+    const P = this.player; if (this.inTown) { this.say('已在城中'); return; } if (P.tp <= 0) { this.say('沒有回城符'); return; }
+    P.tp--; const zone = (this.world.zones.find((z) => Math.hypot(z.at[0] - P.p.x, z.at[1] - P.p.z) < z.radius + 8) || { name: '古道' }).name;
+    this.fx.ring(P.p.x, P.p.z, 2, 0x6ab0ff, 0.8);
+    const T = this.world.def.town.at, back = { x: P.p.x, z: P.p.z };
+    if (this.returnPortal) this.scene.remove(this.returnPortal.obj);
+    const obj = new THREE.Mesh(new THREE.TorusGeometry(1, 0.1, 8, 28), new THREE.MeshBasicMaterial({ color: 0x6ab0ff })); obj.position.set(T[0] + 5, 1.4, T[1] - 2); this.scene.add(obj);
+    this.returnPortal = { x: T[0] + 5, z: T[1] - 2, back, zone, obj };
+    P.p.set(T[0] + 3, 0, T[1] - 1); P.order = null; P.path = null; this.camT.copy(P.p); this.say('回到龍門客棧');
+  }
+  usePortal() { const R = this.returnPortal; if (!R) return; const P = this.player; P.p.set(R.back.x, 0, R.back.z); P.order = null; P.path = null; this.camT.copy(P.p); this.scene.remove(R.obj); this.ui.unlabel('rp'); this.returnPortal = null; }
+  async useExit(ex) {
+    if (this.exitLock) return; this.exitLock = true; setTimeout(() => (this.exitLock = false), 2500);
+    if (!MAPS[ex.to]) { this.say('前方道路尚未開通（下一張地圖）'); const P = this.player; P.p.x -= 2.5; P.order = null; return; }
+    $('loading').hidden = false; await this.loadMap(ex.to); $('loading').hidden = true; this.save();
+  }
+  bossDown(e) { this.say(`${e.name} 倒下了！`); this.shake(1); this.save(); }
+  removeEnemy(e) { this.scene.remove(e.root); this.enemies = this.enemies.filter((x) => x !== e); }
+  died() { this.say('你倒下了'); setTimeout(() => { $('dead').hidden = false; }, 1800); }
+  revive() {
+    const P = this.player, T = this.world.def.town.at; $('dead').hidden = true; P.alive = true; P.life = P.maxLife; P.mana = P.maxMana; P.gold = Math.floor(P.gold * 0.9); P.busy = 0; P.order = null; P.path = null; P.poison = null;
+    P.p.set(T[0] + 2, 0, T[1] + 3); this.camT.copy(P.p); P.animName = null;
+    for (const e of this.enemies) if (e.alive && e.state === 'hunt') { e.state = 'home'; e.path = null; }
+    this.save();
+  }
+  save() {
+    const P = this.player; if (!P) return; this.lastSave = this.time;
+    const s = { cls: P.cls, name: P.name, sex: P.sex, hair: P.hair, hairDye: P.hairDye, skin: P.skin, level: P.level, xp: P.xp, alloc: P.alloc, points: P.points, spoints: P.spoints, skills: P.skills, gold: P.gold, inv: P.inv, equip: P.equip, belt: P.belt, tp: P.tp, map: this.mapId, life: P.life, mana: P.mana };
+    try { localStorage.setItem(SAVE, JSON.stringify(s)); } catch (e) {}
+  }
+}
+
+const game = new Game(); window.__game = game;
+$('revive').onclick = () => game.revive();
+game.boot();

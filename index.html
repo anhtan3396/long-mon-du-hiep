@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>龍門武林</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="labels"></div>
+<div id="nums"></div>
+<div id="ui">
+  <div id="area"></div>
+  <div id="target" hidden><div class="tname"></div><div class="tbar"><b></b></div><div class="taff"></div></div>
+  <div id="msg"></div>
+  <canvas id="automap" hidden></canvas>
+  <div id="hud" hidden>
+    <div class="orb life"><div class="fill"></div><span></span></div>
+    <div id="mid">
+      <div id="xp"><b></b></div>
+      <div id="bar">
+        <div id="belt"></div>
+        <div id="skills"></div>
+        <div id="sys"><button data-k="I" title="背包 I">囊</button><button data-k="C" title="角色 C">人</button><button data-k="Tab" title="地圖 Tab">圖</button><button data-k="T" title="回城 T">歸</button></div>
+      </div>
+    </div>
+    <div class="orb mana"><div class="fill"></div><span></span></div>
+  </div>
+  <div id="panelL" class="panel" hidden></div>
+  <div id="panelR" class="panel" hidden></div>
+  <div id="tip" hidden></div>
+  <div id="title" class="screen">
+    <h1>龍門武林</h1>
+    <h2>LONGMEN WULIN</h2>
+    <div id="create"></div>
+  </div>
+  <div id="dead" class="screen" hidden><h1 class="red">你倒下了</h1><p>醒來時，你回到了龍門客棧。<br>身上的銀兩少了一些。</p><button id="revive">重新站起</button></div>
+  <div id="loading" class="screen"><p>載入模型與動作…</p></div>
+</div>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
+</script>
+<script type="module" src="js/main.js?v=1"></script>
+</body>
+</html>

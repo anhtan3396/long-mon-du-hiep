@@ -1,0 +1,134 @@
+// The interface: orbs, belt, skills and experience along the bottom; the inventory and paper doll, the character and
+// skills sheet, the shop and the smith, a person's words; tooltips, item labels on the ground, damage numbers, the
+// automap; and the screen where a new hero is made.
+import * as THREE from 'three';
+import { CLASSES, STAT, xpFor } from './data/classes.js?v=1';
+import { SLOTS, POTIONS } from './data/items.js?v=1';
+import { describe, value, makeItem, potion } from './items.js?v=1';
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const EQ_ORDER = ['head', 'amulet', 'acc', 'weapon', 'body', 'arms', 'ring', 'legs', 'feet'];
+
+export class UI {
+  constructor(g) {
+    this.g = g; this.open = { L: null, R: null }; this.labels = new Map(); this.selSkill = 0;
+    for (const b of document.querySelectorAll('#sys button')) b.onclick = () => g.key(b.dataset.k);
+    $('belt').innerHTML = ''; for (let i = 0; i < 4; i++) { const s = el('div', 'slot', `<span class="k">${i + 1}</span><span class="i"></span><span class="n"></span>`); s.onclick = () => g.usePotion(i); $('belt').append(s); }
+    this.tipEl = $('tip');
+    addEventListener('mousemove', (e) => { this.mx = e.clientX; this.my = e.clientY; if (!this.tipEl.hidden) this.placeTip(); });
+  }
+  // ---------------------------------------------------------------- the bottom bar
+  buildSkills() {
+    const P = this.g.player, box = $('skills'); box.innerHTML = '';
+    P.C.skills.forEach((S, i) => { const s = el('div', 'slot skill', `<span class="k">${'QWE'[i]}</span>${S.icon}<div class="cd"></div>`);
+      s.onclick = () => { this.selSkill = i; if (this.g.touch) this.g.castAtNearest(i); this.refresh(); };
+      s.onmouseenter = () => this.tip(`<div class="nm cg">${S.name}　第 ${P.skills[S.id] || 1} 重</div><div class="ty">${S.desc}</div><div>內力 ${S.mana}　冷卻 ${S.cd} 秒</div><div class="hint">按 ${'QWE'[i]} 施展，或選中後按右鍵</div>`); s.onmouseleave = () => this.untip();
+      box.append(s); });
+    this.refresh();
+  }
+  refresh() {
+    const g = this.g, P = g.player; if (!P) return;
+    document.querySelector('.orb.life .fill').style.height = (100 * P.life / P.maxLife) + '%'; document.querySelector('.orb.life span').textContent = `${Math.ceil(P.life)} / ${P.maxLife}`;
+    document.querySelector('.orb.mana .fill').style.height = (100 * P.mana / P.maxMana) + '%'; document.querySelector('.orb.mana span').textContent = `${Math.floor(P.mana)} / ${P.maxMana}`;
+    $('xp').firstChild.style.width = (100 * P.xp / xpFor(P.level)) + '%'; $('xp').title = `第 ${P.level} 級　經驗 ${P.xp} / ${xpFor(P.level)}`;
+    [...$('belt').children].forEach((s, i) => { const b = P.belt[i]; s.querySelector('.i').textContent = b && b.n ? POTIONS[b.kind].icon : ''; s.querySelector('.n').textContent = b && b.n ? b.n : ''; s.querySelector('.i').style.color = b && b.kind === 'hp' ? '#ff6050' : '#6090ff'; });
+    [...$('skills').children].forEach((s, i) => { const S = P.C.skills[i]; s.classList.toggle('sel', i === this.selSkill); s.classList.toggle('nomana', P.mana < S.mana); s.querySelector('.cd').style.height = (100 * Math.max(0, (P.cds[S.id] || 0) / (S.cd / P.aspd))) + '%'; });
+  }
+  area(name, sub) { $('area').innerHTML = `${name}<small>${sub || ''}</small>`; }
+  // ---------------------------------------------------------------- panels
+  toggle(which, side) { if (this.open[side] === which) return this.close(side); this.open[side] = which; this.render(); }
+  close(side) { if (side) { this.open[side] = null; } else this.open = { L: null, R: null }; this.render(); this.untip(); }
+  render() {
+    for (const side of ['L', 'R']) { const box = $('panel' + side), w = this.open[side]; box.hidden = !w; if (!w) continue; box.innerHTML = ''; const x = el('button', 'close', '×'); x.onclick = () => this.close(side); box.append(x); this[w](box); }
+  }
+  inv(box) {
+    const P = this.g.player; box.append(el('h3', null, '行囊'));
+    const eq = el('div', 'equip');
+    for (const s of EQ_ORDER) { const it = P.equip[s], c = el('div', 'eq', it ? `<b class="c${it.rarity}">${it.icon}</b>${it.name}` : `${SLOTS[s]}`);
+      c.onclick = () => { if (it) { this.g.unequip(s); } }; this.hoverItem(c, it, () => (it ? '點一下卸下' : '')); eq.append(c); }
+    box.append(eq);
+    const grid = el('div', 'grid');
+    for (let i = 0; i < 40; i++) { const it = P.inv[i], c = el('div', 'cell', it ? `<span class="c${it.rarity}">${it.icon}</span>` : '');
+      if (it) { c.prepend(el('div', 'q', '')); c.firstChild.style.background = ['', '#3050c0', '#c0a030', '#a06020'][it.rarity] || ''; }
+      c.onclick = (e) => { if (!it) return; if (this.open.R === 'shopPane') this.g.sell(i); else if (e.shiftKey) this.g.dropFromInv(i); else if (it.potion) this.g.beltPotion(i); else this.g.equip(i); };
+      c.oncontextmenu = (e) => { e.preventDefault(); if (it && this.open.R === 'shopPane') this.g.sell(i); };
+      this.hoverItem(c, it, () => (this.open.R === 'shopPane' ? `點一下賣出：${value(it)} 兩` : it && it.potion ? '點一下放進腰帶' : '點一下裝備．Shift＋點一下丟棄'), true); grid.append(c); }
+    box.append(grid); box.append(el('div', 'gold', `銀兩 ${P.gold}　回城符 ${P.tp}`));
+  }
+  char(box) {
+    const P = this.g.player; box.append(el('h3', null, P.name));
+    box.append(el('div', 'row2', `<span>${P.C.name}</span><span>第 ${P.level} 級</span>`));
+    box.append(el('div', 'row2', `<span>經驗</span><span>${P.xp} / ${xpFor(P.level)}</span>`));
+    box.append(el('div', 'row2', `<span>可分配點數</span><span class="cg">${P.points}</span>`));
+    for (const k of ['str', 'dex', 'vit', 'ene']) { const r = el('div', 'stat', `<span>${STAT[k]}</span><span>${P[k]}</span>`); const b = el('button', null, '＋'); b.disabled = !P.points; b.onclick = () => this.g.addStat(k); r.append(b); box.append(r); }
+    const [a, b] = P.wdmg, m = 1 + P[P.C.basic.stat] * 0.012 + P.t.dmgPct / 100;
+    for (const [k, v] of [['傷害', `${Math.round(a * m)}–${Math.round(b * m)}${P.t.fire ? ` ＋火 ${P.t.fire}` : ''}`], ['防禦', P.def], ['生命', `${Math.ceil(P.life)} / ${P.maxLife}`], ['內力', `${Math.floor(P.mana)} / ${P.maxMana}`],
+      ['攻擊速度', `+${P.t.aspd}%`], ['移動速度', `+${P.t.move}%`], ['吸血', `${P.t.leech}%`], ['尋寶', `+${P.t.find}%`]]) box.append(el('div', 'row2', `<span>${k}</span><span>${v}</span>`));
+    box.append(el('h3', null, '武學')); box.append(el('div', 'row2', `<span>可用武學點數</span><span class="cg">${P.spoints}</span>`));
+    P.C.skills.forEach((S) => { const lv = P.skills[S.id] || 1, r = el('div', 'skillrow', `<div class="slot skill">${S.icon}</div><div><b>${S.name}</b>　第 ${lv} 重<br>${S.desc}<br>威力 ${Math.round((S.dmg[0] + S.dmg[1] * (lv - 1)) * 100)}%</div>`);
+      const b = el('button', 'btn', '＋'); b.disabled = !P.spoints; b.onclick = () => this.g.addSkill(S.id); r.append(b); box.append(r); });
+  }
+  shopPane(box) {
+    const g = this.g, P = g.player, npc = this.shopNpc; box.append(el('h3', null, npc.name));
+    const list = el('div', 'grid shoplist'); list.style.gridTemplateColumns = 'repeat(4, 1fr)';
+    const goods = npc.role === 'shop' ? ['hp', 'mp', 'tp'].map((k) => ({ it: potion(k), price: POTIONS[k].value })) : g.smithStock.map((it) => ({ it, price: value(it) * 3 }));
+    for (const { it, price } of goods) { const c = el('div', 'cell', `<span class="c${it.rarity}">${it.icon}</span><span>${price} 兩</span>`); c.onclick = () => g.buy(it, price, npc.role !== 'shop'); this.hoverItem(c, it, () => `點一下買下：${price} 兩`, false, price); list.append(c); }
+    box.append(list);
+    box.append(el('p', 'row2', `<span>點行囊裡的東西就能賣掉</span><span class="cg">${P.gold} 兩</span>`));
+  }
+  talkPane(box) {
+    const n = this.talkNpc; box.append(el('h3', null, n.name)); const lines = n.def.lines || ['……'];
+    const p = el('p', null, lines[this.talkI % lines.length]); p.style.lineHeight = '2'; p.style.color = '#d8ccb4'; box.append(p);
+    const b = el('button', 'btn', '再聊聊'); b.onclick = () => { this.talkI++; this.render(); }; box.append(b);
+  }
+  shop(npc) { this.shopNpc = npc; this.open.R = 'shopPane'; this.open.L = 'inv'; this.render(); }
+  talk(npc) { this.talkNpc = npc; this.talkI = 0; this.open.R = 'talkPane'; this.render(); }
+  // ---------------------------------------------------------------- tooltips
+  hoverItem(elem, it, hint, compare = false, price = null) {
+    if (!it) return;
+    elem.onmouseenter = () => { let cmp = hint(); if (compare && !it.potion && this.g.player.equip[it.slot]) cmp += '<br>身上：' + this.g.player.equip[it.slot].name; this.tip(describe(it, { compare: cmp, price })); };
+    elem.onmouseleave = () => this.untip();
+  }
+  tip(html) { this.tipEl.innerHTML = html; this.tipEl.hidden = false; this.placeTip(); }
+  untip() { this.tipEl.hidden = true; }
+  placeTip() { const t = this.tipEl, w = t.offsetWidth, h = t.offsetHeight; t.style.left = Math.min(innerWidth - w - 8, Math.max(8, this.mx - w / 2)) + 'px'; t.style.top = Math.max(8, this.my - h - 16) + 'px'; }
+  // ---------------------------------------------------------------- things over the world
+  num(sx, sy, text, cls) { const d = el('div', 'num ' + (cls || ''), text); d.style.left = sx + 'px'; d.style.top = sy + 'px'; $('nums').append(d); setTimeout(() => d.remove(), 900); }
+  // labels: item names on the ground (click to pick up), townsfolk, portals
+  label(key, text, cls, onclick) {
+    let d = this.labels.get(key); if (!d) { d = el('div', 'label ' + (cls || ''), text); if (onclick) d.onmousedown = (e) => { e.stopPropagation(); e.preventDefault(); onclick(); }; $('labels').append(d); this.labels.set(key, d); }
+    return d;
+  }
+  unlabel(key) { const d = this.labels.get(key); if (d) { d.remove(); this.labels.delete(key); } }
+  clearLabels() { for (const d of this.labels.values()) d.remove(); this.labels.clear(); }
+  target(e) {
+    const t = $('target'); if (!e) { t.hidden = true; return; } t.hidden = false;
+    t.querySelector('.tname').innerHTML = `<span class="${e.boss ? 'c3' : e.champion ? 'c1' : 'c0'}">${e.name}</span>`;
+    t.querySelector('.tbar b').style.width = (e.npc ? 100 : 100 * Math.max(0, e.life) / e.maxLife) + '%'; t.querySelector('.tbar').hidden = !!e.npc;
+    t.querySelector('.taff').textContent = e.affixes && e.affixes.length ? e.affixes.map((k) => this.g.AFFIXES[k].name).join('・') : e.npc ? (e.role === 'shop' ? '買賣藥品與符' : e.role === 'smith' ? '兵器與護具' : '') : '';
+  }
+  // ---------------------------------------------------------------- the automap (Tab)
+  automap() {
+    const c = $('automap'), g = this.g, W = g.world.W, H = g.world.H; if (c.hidden) return;
+    c.width = innerWidth; c.height = innerHeight; const x = c.getContext('2d'), s = Math.min(innerWidth / W, innerHeight / H) * 0.8, ox = (innerWidth - W * s) / 2, oy = (innerHeight - H * s) / 2;
+    const sw = g.world.seen, bl = g.world.block;
+    for (let z = 0; z < H; z++) for (let xx = 0; xx < W; xx++) { const i = z * W + xx; if (!sw[i]) continue; x.fillStyle = bl[i] ? 'rgba(140,110,70,.75)' : g.world.roadD[i] < g.world.def.roadWidth ? 'rgba(200,170,110,.3)' : 'rgba(80,60,40,.25)'; x.fillRect(ox + xx * s, oy + z * s, s + 0.5, s + 0.5); }
+    const T = g.world.def.town; x.fillStyle = '#e8c870'; x.font = '14px serif'; x.fillText('龍門客棧', ox + T.at[0] * s - 24, oy + T.at[1] * s);
+    for (const e of g.world.exits) if (sw[Math.floor(e.z) * W + Math.floor(e.x)]) { x.fillStyle = '#6ab0ff'; x.fillText(e.name, ox + e.x * s - 20, oy + e.z * s); }
+    x.fillStyle = '#ff5040'; x.beginPath(); x.arc(ox + g.player.p.x * s, oy + g.player.p.z * s, 4, 0, 7); x.fill();
+  }
+  // ---------------------------------------------------------------- making a hero
+  create(saved, onStart) {
+    const box = $('create'); box.innerHTML = ''; let cls = 'jian', sex = 'male', hair = 'Hair_SimpleParted';
+    if (saved) { const c = el('button', null, `繼續：${saved.name}（${CLASSES[saved.cls].name}　第 ${saved.level} 級）`); c.onclick = () => onStart(saved); box.append(c); box.append(el('p', null, '— 或者，創造新的角色 —')); }
+    const row = el('div', 'classes');
+    for (const [k, C] of Object.entries(CLASSES)) { const d = el('div', 'cls' + (k === cls ? ' on' : ''), `<b>${C.name}</b>${C.desc}<br><br>${C.skills.map((s) => s.name).join('、')}`); d.onclick = () => { cls = k; [...row.children].forEach((x) => x.classList.toggle('on', x === d)); }; row.append(d); }
+    box.append(row);
+    const opts = el('div', 'opts'); for (const [v, t] of [['male', '男'], ['female', '女']]) { const b = el('button', v === sex ? 'on' : '', t); b.onclick = () => { sex = v; hair = v === 'female' ? 'Hair_Buns' : 'Hair_SimpleParted'; [...opts.children].forEach((x) => x.classList.toggle('on', x === b)); }; opts.append(b); }
+    box.append(opts);
+    const name = el('input'); name.placeholder = '名號'; name.maxLength = 8; name.value = ['無名', '寒江', '孤鴻', '青衫', '燕雲'][Math.floor(Math.random() * 5)]; box.append(name);
+    const go = el('button', null, '踏入江湖'); go.onclick = () => onStart({ fresh: true, cls, sex, hair, name: name.value.trim() || '無名' }); box.append(go);
+    box.append(el('p', null, '左鍵移動、攻擊、撿東西．Q W E 或右鍵施展武學．1–4 喝藥<br>I 行囊．C 角色．Tab 地圖．T 回城．Esc 關閉'));
+  }
+}
