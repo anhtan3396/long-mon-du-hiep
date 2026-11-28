@@ -316,10 +316,11 @@ class Game {
   equip(i) {
     const P = this.player, it = P.inv[i]; if (!it || it.potion) return; const B = BASES[it.base];
     if (B.lvl > P.level + 1) { this.say(`需要等級 ${B.lvl}`); return; }
-    P.inv[i] = P.equip[it.slot] || null; P.equip[it.slot] = it; this.after();
+    P.inv[i] = P.equip[it.slot] || null; P.equip[it.slot] = it; this.redress();
   }
-  unequip(s) { const P = this.player, i = P.inv.indexOf(null); if (i < 0) { this.say('行囊滿了'); return; } P.inv[i] = P.equip[s]; P.equip[s] = null; this.after(); }
-  async after() { this.player.recalc(); this.ui.render(); await this.player.dress(); this.save(); }
+  unequip(s) { const P = this.player, i = P.inv.indexOf(null); if (i < 0) { this.say('行囊滿了'); return; } P.inv[i] = P.equip[s]; P.equip[s] = null; this.redress(); }
+  async redress() {   // (after the gear changes; "after" is the timer)
+    this.player.recalc(); this.ui.render(); await this.player.dress(); this.save(); }
   dropFromInv(i) { const P = this.player; const it = P.inv[i]; P.inv[i] = null; this.drop({ item: it }, P.p.x, P.p.z); this.ui.render(); }
   sell(i) { const P = this.player, it = P.inv[i]; if (!it) return; P.gold += value(it); P.inv[i] = null; this.ui.render(); }
   buy(it, price, unique) {
