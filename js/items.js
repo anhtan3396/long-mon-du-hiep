@@ -1,6 +1,6 @@
 // Items: making them (rarity, affixes, names, dye), what they add up to on a character, what they are worth, and how
 // they read in a tooltip.
-import { BASES, AFFIX, STATS, RARE_A, RARE_B, UNIQUES, POTIONS, SLOTS } from './data/items.js?v=2';
+import { BASES, AFFIX, STATS, RARE_A, RARE_B, UNIQUES, POTIONS, SLOTS } from './data/items.js?v=3';
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -27,8 +27,9 @@ export function makeItem(level, { rarity = null, base = null, find = 0 } = {}) {
 }
 function finish(it) {
   const B = BASES[it.base]; it.id = uid++; it.slot = B.slot; it.kind = B.kind; it.icon = B.icon; it.look = B.look;
-  if (B.dmg) it.dmg = [Math.round(B.dmg[0] * (1 + (it.rarity >= 2 ? 0.15 : 0))), Math.round(B.dmg[1] * (1 + (it.rarity >= 2 ? 0.15 : 0)))];
-  if (B.def) it.def = ri(B.def[0], B.def[1]) + (it.rarity ? it.rarity * 2 : 0);
+  const k = (1 + (it.rarity >= 2 ? 0.15 : 0)) * (1 + Math.max(0, (it.level || 1) - B.lvl - 1) * 0.07);   // found deeper, made better
+  if (B.dmg && !it.dmg) it.dmg = [Math.round(B.dmg[0] * k), Math.round(B.dmg[1] * k)];
+  if (B.def && !it.def) it.def = Math.round(ri(B.def[0], B.def[1]) * k) + (it.rarity ? it.rarity * 2 : 0);
   return it;
 }
 export const potion = (kind) => ({ id: uid++, potion: kind, name: POTIONS[kind].name, icon: POTIONS[kind].icon, rarity: 0 });

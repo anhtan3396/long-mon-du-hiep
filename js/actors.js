@@ -6,7 +6,8 @@ import { weaponDef, WEAPONS } from './rig/weapons.js?v=2';
 import { becomeMonster, MONSTERS } from './rig/monsters.js?v=2';
 import { CLASSES, xpFor, skillDef, passiveMods } from './data/classes.js?v=2';
 import { ENEMIES, AFFIXES } from './data/enemies.js?v=2';
-import { totals, rollDrops } from './items.js?v=2';
+import { profKind, profBonus } from './data/jianghu.js?v=1';
+import { totals, rollDrops } from './items.js?v=3';
 
 export const RANGED = new Set(['anqi', 'shan']);
 const dur = (g, clip) => (g.lib.clips[clip] || g.lib.clips.Idle_Loop).duration;
@@ -49,6 +50,7 @@ export class Player extends Actor {
     const pm = passiveMods(this.cls, eff), bm = {};
     for (const b of Object.values(this.buffs || {})) for (const [k, v] of Object.entries(b.mods)) bm[k] = (bm[k] || 0) + v;
     const t = (this.t = {}); for (const src of [items, pm, bm]) for (const [k, v] of Object.entries(src)) t[k] = (t[k] || 0) + v;
+    this.prof = this.prof || {}; const w0 = this.equip.weapon; t.profPct = profBonus(this.prof[profKind(w0 ? w0.kind : 'none')]); t.dmgPct = (t.dmgPct || 0) + t.profPct;
     for (const k of ['str', 'dex', 'vit', 'ene']) this[k] = C.stats[k] + this.alloc[k] + (items[k] || 0);
     this.maxLife = Math.round((C.life + this.vit * 3 + (this.level - 1) * 4 + (items.life || 0)) * (1 + (t.lifePct || 0) / 100));
     this.maxMana = Math.round(C.mana + this.ene * 2 + (this.level - 1) * 1.5 + (t.mana || 0));
@@ -109,7 +111,10 @@ export class Player extends Actor {
     if (this.busy <= 0) this.anim(moving ? 'Jog_Fwd_Loop' : this.stance, { speed: moving ? this.speed / 5.4 : 1 });
   }
   // the plain attack with whatever is in hand (or the fists, for the monks)
+  // a blow with the weapon in hand: its proficiency rises (every so often the bonus is counted again)
+  practise(n = 1) { const k = profKind(this.kind); this.prof[k] = (this.prof[k] || 0) + n; if (this.prof[k] % 20 < n) this.recalc(); }
   basic(e) {
+    this.practise();
     const W = WEAPONS[this.kind] || WEAPONS.none, clip = W.attacks[this.combo++ % W.attacks.length], d = this.act(clip, this.aspd * 1.15, 0.8);
     this.after(d * 0.42, () => {
       if (this.ranged) this.g.shoot({ from: this, x: this.p.x, z: this.p.z, tx: e.p.x, tz: e.p.z, speed: 20, range: 13, radius: 0.5, team: 'player', fx: this.kind === 'shan' ? 'wind' : 'dart', color: this.kind === 'shan' ? 0xd8f0ff : 0xd0d8e0, dmg: () => this.roll(1, 'dex'), onHit: (t, r) => this.strike(t, r) });
@@ -136,7 +141,7 @@ export class Player extends Actor {
     if (this.mana < S.mana) { this.g.say('內力不足'); return false; }
     this.mana -= S.mana; this.cds[S.id] = S.cd / (S.type === 'buff' || S.type === 'summon' ? 1 : this.aspd); this.order = null; this.path = null; this.lookAt(tx, tz);
     const mult = S.dmg ? S.dmg[0] + S.dmg[1] * (lvl - 1) : 0, d = this.act(S.clip, this.aspd * 1.2, ['dash', 'blink'].includes(S.type) ? 0.3 : ['buff', 'heal', 'summon'].includes(S.type) ? 0.5 : 0.7);
-    castSkill(this.g, this, S, mult, lvl, tx, tz, d);
+    castSkill(this.g, this, S, mult, lvl, tx, tz, d); if (S.dmg && S.dmg[0]) this.practise(2);
     return true;
   }
   addBuff(S, lvl) {
@@ -227,7 +232,7 @@ async function dressPerson(ch, L, weapon) { // a person: random clothes from a l
   ch.setSkin(pick(['#e8bc98', '#c48a62', '#d8a880'])); ch.setWeapon(weaponDef(weapon));
 }
 export async function makeEnemy(g, id, level, { champion = 0, boss = false, x, z }) {
-  const D = ENEMIES[id], M = D.monster ? MONSTERS[D.monster] : null, ch = new Character(g.lib, M ? M.sex : Math.random() < 0.85 ? 'male' : 'female');
+  const D = ENEMIES[id], M = D.monster ? MONSTERS[D.monster] : null, ch = new Character(g.lib, M ? M.sex : D.sex || (Math.random() < 0.85 ? 'male' : 'female'));
   if (M) await becomeMonster(ch, D.monster, weaponDef);
   else { await dressPerson(ch, D.looks, D.weapon); Object.assign(ch.shape, D.shape || { build: 0.9 + Math.random() * 0.4, height: 0.95 + Math.random() * 0.1 }); }
   const e = new Enemy(g, ch, id, level, { champion, boss });
@@ -237,14 +242,15 @@ export async function makeEnemy(g, id, level, { champion = 0, boss = false, x, z
 export class Enemy extends Actor {
   constructor(g, ch, id, level, { champion, boss }) {
     super(g, ch); const D = (this.D = ENEMIES[id]); this.id = id; this.level = level; this.boss = boss || !!D.boss; this.champion = champion;
-    const lf = Math.pow(1.22, level - 1), df = Math.pow(1.15, level - 1);
+    const lf = Math.pow(1 + 0.25 * (level - 1), 1.6), df = Math.pow(1 + 0.15 * (level - 1), 1.3);   // (gentle enough to go on to level 40 and beyond)
     this.maxLife = Math.round(D.life * lf); this.dmg = [D.dmg[0] * df, D.dmg[1] * df]; this.speedBase = D.speed; this.aspd = 1; this.armor = 0; this.slowOnHit = 0; this.fireDmg = 0; this.affixes = [];
-    this.name = D.name; this.xp = Math.round(D.xp * Math.pow(1.18, level - 1));
+    this.name = D.name; this.xp = Math.round(D.xp * Math.pow(1 + 0.2 * (level - 1), 1.7));
     if (champion) { const keys = Object.keys(AFFIXES); for (let i = 0; i < (Math.random() < 0.4 ? 2 : 1); i++) { const k = keys[Math.floor(Math.random() * keys.length)]; if (!this.affixes.includes(k)) this.affixes.push(k); }
       this.maxLife *= 2.5; this.xp *= 3; this.name = '精英' + D.name;
       for (const k of this.affixes) { const A = AFFIXES[k]; if (A.life) this.maxLife *= A.life; if (A.speed) this.speedBase *= A.speed; if (A.aspd) this.aspd *= A.aspd; if (A.dmg) { this.dmg[0] *= A.dmg; this.dmg[1] *= A.dmg; } if (A.slow) this.slowOnHit = A.slow; if (A.fire) this.fireDmg = A.fire * df; if (A.armor) this.armor = A.armor; }
       ch.shape.height *= 1.12; this.aura = g.fx.aura(AFFIXES[this.affixes[0]].color || 0x6c8cff, 1.0); }
     if (this.boss) { this.aura = g.fx.aura(0xc8963a, 1.6); this.radius = 0.9; }
+    if (D.hero != null) { this.hero = D.hero; this.maxLife *= 3; this.life = this.maxLife; this.aura = g.fx.aura(0xff4060, 1.2); this.radius = 0.5; }
     this.special = D.special ? 3 + Math.random() * 3 : 1e9; if (D.monster === 'troll') this.radius = 0.75;
     this.maxLife = Math.round(this.maxLife); this.life = this.maxLife; this.state = 'idle'; this.think = Math.random(); this.atkCd = 0;
     const M = D.monster ? MONSTERS[D.monster] : null; this.stance = M ? M.stance : (WEAPONS[D.weapon] || WEAPONS.none).stance; this.walkClip = M ? M.walk : 'Walk_Loop'; this.runClip = M ? M.walk : 'Jog_Fwd_Loop';
@@ -339,6 +345,7 @@ export class Enemy extends Actor {
     const P = this.g.player; P.gainXp(Math.round(this.xp * Math.max(0.2, 1 - Math.max(0, P.level - this.level - 3) * 0.15)));
     for (const dr of rollDrops(this.level, { boss: this.boss, champion: this.champion, find: P.t.find || 0 })) this.g.drop(dr, this.p.x, this.p.z);
     if (this.boss) this.g.bossDown(this);
+    if (this.hero != null) this.g.heroDown(this); else if (this.boss) this.g.renown(Math.round(this.level * 6), this.name); else if (this.champion) this.g.renown(Math.max(1, Math.round(this.level / 3)), null);
     if (this.pack && --this.pack.left <= 0) this.pack.cleared = true;
   }
 }

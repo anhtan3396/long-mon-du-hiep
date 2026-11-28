@@ -274,23 +274,23 @@ export class World {
   // can one see (walk) straight from a to b
   clear(ax, az, bx, bz) { const d = Math.hypot(bx - ax, bz - az), n = Math.ceil(d * 2); for (let i = 1; i < n; i++) { const t = i / n; if (!this.walk(ax + (bx - ax) * t, az + (bz - az) * t)) return false; } return true; }
   // A* on the grid (eight ways, no corner cutting), the path smoothed to the corners that matter
-  path(ax, az, bx, bz, max = 60000) {
+  path(ax, az, bx, bz, max = 1e9) {
     const W = this.W, H = this.H, s = Math.floor(az) * W + Math.floor(ax); let g = Math.floor(bz) * W + Math.floor(bx);
     if (this.clear(ax, az, bx, bz)) return [{ x: bx, z: bz }];
     if (this.block[g]) { // aim at the nearest open cell to the goal
       let best = -1, bd = 1e9; for (let dz = -3; dz <= 3; dz++) for (let dx = -3; dx <= 3; dx++) { const i = g + dz * W + dx; if (i > 0 && i < W * H && !this.block[i] && dx * dx + dz * dz < bd) { bd = dx * dx + dz * dz; best = i; } }
       if (best < 0) return null; g = best; }
-    const gx = g % W, gz = (g / W) | 0, cost = new Float32Array(W * H).fill(Infinity), from = new Int32Array(W * H).fill(-1), heap = [[0, s]]; cost[s] = 0;
+    const gx = g % W, gz = (g / W) | 0, cost = new Float32Array(W * H).fill(Infinity), from = new Int32Array(W * H).fill(-1), closed = new Uint8Array(W * H), heap = [[0, s]]; cost[s] = 0;
     const push = (f, i) => { heap.push([f, i]); let k = heap.length - 1; while (k > 0) { const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; [heap[p], heap[k]] = [heap[k], heap[p]]; k = p; } };
     const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === k) break; [heap[m], heap[k]] = [heap[k], heap[m]]; k = m; } } return top; };
     let n = 0, found = false;
     while (heap.length && n++ < max) {
-      const [, i] = pop(); if (i === g) { found = true; break; }
+      const [, i] = pop(); if (closed[i]) { n--; continue; } closed[i] = 1; if (i === g) { found = true; break; }   // (each cell expanded once)
       const x = i % W, z = (i / W) | 0;
       for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
         if (!dx && !dz) continue; const nx = x + dx, nz = z + dz; if (nx < 0 || nz < 0 || nx >= W || nz >= H) continue;
         const j = nz * W + nx; if (this.block[j]) continue; if (dx && dz && (this.block[z * W + nx] || this.block[nz * W + x])) continue;
-        const c = cost[i] + (dx && dz ? 1.414 : 1); if (c < cost[j]) { cost[j] = c; from[j] = i; push(c + Math.hypot(nx - gx, nz - gz), j); }
+        const c = cost[i] + (dx && dz ? 1.414 : 1); if (c < cost[j]) { cost[j] = c; from[j] = i; push(c + Math.hypot(nx - gx, nz - gz) * 1.8, j); }   // (weighted: far fewer cells searched; the smoothing below straightens it)
       }
     }
     if (!found) return null;

@@ -31,6 +31,20 @@ An action RPG in the manner of Diablo II, set in the wuxia world of 龍門, play
   - Caves and tombs are generated (cellular caverns, or rooms joined by passages), dark and torchlit. The boss waits
     at the far end, and monsters get stronger the further in you go.
 - Treasure chests in every area, and a boss chest beside each boss.
+- **江湖** (J): the game spans a map of China.
+  - **20 regions**, each a full map with a town (a sect's gate), local gangs, monsters for its terrain, a gang chief and
+    a dungeon. Their levels rise with the roads from 龍門, up to about 40. The 龍門 maps are hand-made; the other 18
+    regions and their dungeons are generated from `js/data/jianghu.js` by `js/data/gen.js`, the same every game.
+  - **16 great sects** (寒江閣、暴龍崖、幽冥教、龍門刀莊、千佛寺、馭妖宗、少林寺、武當派、峨嵋派、華山派、崑崙派、崆峒派、丐幫、唐門、天山派、明教)
+    and **8 lesser ones** (青城、點蒼、衡山、泰山、嵩山、恆山、五毒教、神拳門), each in its home region. Every region also has
+    3–5 small schools (幫、會、鏢局、拳館、家莊…), and you fight their members in the field.
+  - **名聲 (renown):** you earn it from bosses, elites, new regions and beating heroes. It gives you a title (無名小卒 →
+    初出茅廬 → … → 震古爍今) and a place on the 江湖榜.
+  - **The 108 heroes:** they gain renown as you play, and their deeds appear as news. You meet them in the field (red
+    aura). Beat one and you take part of their renown; they recover after a few minutes.
+  - **Post stations:** ride from one town you have been to to another.
+- **兵器熟練 (weapon proficiency):** every blow with a kind of weapon (劍、刀、槍、暗器、扇、拳掌) raises its proficiency, with
+  no cap. The damage bonus grows as its square root, through ranks from 初學 to 返璞歸真.
 - Loot drops white, blue, yellow and gold (unique), with random affixes. Whatever you wear shows on your body: the
   armour's garment and dye, the weapon in hand.
 - Also: a 60-slot pack and a 120-slot storehouse (the chest beside the inn), a potion belt, a town shop and smith, the 回城符 (town portal), levels with stat and skill
@@ -52,6 +66,7 @@ An action RPG in the manner of Diablo II, set in the wuxia world of 龍門, play
 | Skill tree | K |
 | Potions | 1–4 |
 | Inventory / character / automap | I / C / Tab |
+| 江湖 (map of China, 江湖榜, sects, news) | J |
 | Town portal | T |
 | Auto-play on/off, settings | Z, O |
 | Close panels | Esc |

@@ -4,9 +4,9 @@
 // settings want; open chests; otherwise walk on to the next camp within range of where it was switched on, and when a
 // map is cleared, on to the next place - caves and maps not yet been to first, none too far above its level. A click on
 // the ground takes the hero back by hand.
-import { POTIONS } from './data/items.js?v=2';
-import { potion } from './items.js?v=2';
-import { RANGED } from './actors.js?v=4';
+import { POTIONS } from './data/items.js?v=3';
+import { potion } from './items.js?v=3';
+import { RANGED } from './actors.js?v=5';
 import { skillDef } from './data/classes.js?v=2';
 
 export const AUTO_DEFAULT = { ver: 2, range: 28, travel: true, gap: 2, hp: 45, mp: 25, skills: [true, true, true, true], avoidBoss: true, advance: true, stash: true,
@@ -64,7 +64,7 @@ export class Auto {
     const g = this.g, P = g.player, A = this.anchor || P.p, R = this.set.range; let best = null, bd = 1e9;
     for (const e of g.enemies) {
       if (!e.alive || !e.root.visible || this.skip.has(e)) continue; const d = near(e.p, P.p);
-      if (e.boss && this.set.avoidBoss && e.state !== 'hunt') continue;
+      if ((e.boss || e.hero != null) && this.set.avoidBoss && e.state !== 'hunt') continue;
       if (near(e.p, A) > R + 6 && !(e.state === 'hunt' && d < 10)) continue;
       const w = d - (e.state === 'hunt' ? 3 : 0); if (w < bd) { bd = w; best = e; }
     }
@@ -122,12 +122,12 @@ export class Auto {
       this.stuck.t += 0.2; if (near(P.p, this.stuck) > 0.8) { this.stuck = { t: 0, x: P.p.x, z: P.p.z }; } if (this.stuck.t < 3) return; }
     this.stuck = { t: 0, x: P.p.x, z: P.p.z };
     let goal = null, bd = 1e9;
-    for (const pk of g.world.packs) { if (pk.spawned || (pk.boss && this.set.avoidBoss) || near(pk, A) > R) continue; const d = near(pk, P.p); if (d < bd) { bd = d; goal = pk; } }
+    for (const pk of g.world.packs) { if (pk.spawned || ((pk.boss || pk.hero != null) && this.set.avoidBoss) || near(pk, A) > R) continue; const d = near(pk, P.p); if (d < bd) { bd = d; goal = pk; } }
     if (!goal && this.set.advance) { // all clear here: on to the nearest camp left anywhere on the map
-      for (const pk of g.world.packs) { if (pk.spawned || (pk.boss && this.set.avoidBoss)) continue; const d = near(pk, P.p); if (d < bd) { bd = d; goal = pk; } }
+      for (const pk of g.world.packs) { if (pk.spawned || ((pk.boss || pk.hero != null) && this.set.avoidBoss)) continue; const d = near(pk, P.p); if (d < bd) { bd = d; goal = pk; } }
       if (!goal) { const c = this.chestTarget(1e9); if (c) goal = c; }   // chests left anywhere
       if (goal) { this.anchor = { x: goal.x, z: goal.z }; if (!goal.chest) g.say('這裡清完了，往下一處推進'); }
-      else if (!g.enemies.some((e) => e.alive && !(e.boss && this.set.avoidBoss))) {
+      else if (!g.enemies.some((e) => e.alive && !((e.boss || e.hero != null) && this.set.avoidBoss))) {
         (g.mapState[g.mapId] = g.mapState[g.mapId] || {}).done = true;
         const ex = this.set.travel && this.pickExit();
         if (!ex) return this.stop(this.set.avoidBoss ? '這張地圖的小怪都清完了（首領留給你），附近也沒有能去的新地方' : '這張地圖清完了，附近也沒有能去的新地方');

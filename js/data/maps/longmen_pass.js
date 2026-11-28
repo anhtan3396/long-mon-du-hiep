@@ -1,12 +1,12 @@
 // 龍門關: the pass beyond the 牛魔王's valley - pine slopes, the 黑風寨 camps, wolves and 山魅 in the hills, and the
-// 白骨洞 in the cliffs to the north. A post-station town on the west side, where the road comes in.
+// 白骨洞 in the cliffs to the north. Roads lead on to 天山, 崑崙山 and 崆峒山. A post-station town on the west side, where the road comes in.
 export default {
   id: 'longmen_pass', name: '龍門關', sub: '黃沙古道以東', level: 6, seed: 6620,
   size: [250, 180],
   ground: { colors: ['#7a8a5a', '#6a7a4c', '#8a9466', '#5e6e46'], road: '#8a7a5a', noise: 0.04 },
   sky: { bg: 0x2a3440, fog: 0x3a4650, fogNear: 30, fogFar: 72, sun: 0xfff0d0, sunI: 1.6, hemi: [0xe8f0ff, 0x3a4a2a, 0.9] },
   road: [[22, 90], [46, 84], [80, 100], [116, 92], [150, 72], [186, 82], [214, 90], [232, 90]], roadWidth: 5,
-  branches: [[[116, 92], [112, 56], [104, 28]]],
+  branches: [[[116, 92], [112, 56], [104, 28]], [[46, 84], [52, 44], [60, 14]], [[80, 100], [64, 140], [58, 168]], [[186, 82], [226, 60], [238, 56]]],
   props: { rock: 0.9, boulder: 0.3, pine: 0.9, shrub: 1.1, bones: 0.12, stele: 0.04, ruin: 0.05 },
   town: { at: [26, 90], radius: 14, sign: '龍門驛', npcs: [
     { id: 'stash', name: '倉庫', role: 'stash', at: [17, 88] },
@@ -25,5 +25,6 @@ export default {
   champions: 0.22,
   boss: { kind: 'heifeng', at: [216, 90], level: 10, guards: ['blackwind', 'blackwind', 'blackwind_dart', 'xuedao'], clear: 11 },
   exits: [{ at: [8, 90], to: 'desert_road', name: '回黃沙古道', level: 1, back: [13, 90] },
-    { at: [104, 24], to: 'bone_cave', name: '白骨洞', kind: 'cave', level: 9, back: [104, 30], face: Math.PI }],
+    { at: [104, 24], to: 'bone_cave', name: '白骨洞', kind: 'cave', level: 9, back: [104, 30], face: Math.PI },
+    { at: [60, 10], to: 'tianshan', name: '往天山', back: [60, 15] }, { at: [58, 170], to: 'kunlun', name: '往崑崙山', back: [58, 165] }, { at: [240, 56], to: 'kongtong', name: '往崆峒山', back: [235, 57] }],
 };

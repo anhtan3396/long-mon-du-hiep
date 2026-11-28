@@ -41,7 +41,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color:
 .slot .cd { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.65); }
 .slot.skill { font-size: 16px; font-weight: 700; color: #f0e0c0; text-shadow: 0 0 4px #000; }
 .slot.nomana { filter: grayscale(.8) brightness(.6); }
-#sys button { font: inherit; width: 34px; height: 34px; background: #1a120c; color: var(--gold); border: 1px solid #4a3a28; cursor: pointer; font-size: 15px; }
+#sys button { font: inherit; width: 29px; height: 34px; padding: 0; background: #1a120c; color: var(--gold); border: 1px solid #4a3a28; cursor: pointer; font-size: 14px; }
 #sys button:hover { border-color: var(--gold); }
 #sys button.on { background: #6a3a10; color: #fff3c0; border-color: var(--gold); box-shadow: 0 0 8px var(--gold); }
 #autotag { position: absolute; top: 74px; left: 50%; transform: translateX(-50%); color: #ffe8a0; font-size: 14px; letter-spacing: .2em; text-shadow: 0 1px 3px #000; background: rgba(60, 30, 8, .6); padding: 3px 14px; border: 1px solid #8a5a20; animation: pulse 2s infinite; }
@@ -108,3 +108,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color:
 .opts button.on { border-color: var(--gold); color: var(--gold); }
 #loading p { letter-spacing: .3em; }
 @media (max-width: 760px) { .orb { width: 78px; height: 78px; } .slot { width: 36px; height: 36px; font-size: 17px; } #mid { width: 70vw; } .panel { width: 92vw; left: 4vw !important; right: auto; } }
+
+/* 江湖 */
+.jhmap { display: block; border: 1px solid var(--line); cursor: pointer; margin-bottom: 6px; }
+.ranks { max-height: 52vh; overflow-y: auto; border: 1px solid var(--line); }
+.rk { display: grid; grid-template-columns: 30px 1fr 64px 44px 60px; gap: 4px; font-size: 13px; padding: 2px 6px; color: #cbbfa8; }
+.rk:nth-child(odd) { background: rgba(255,255,255,.03); } .rk.me { background: #5a3010; color: #ffe8b0; } .rk i { color: #c06050; font-style: normal; } .rk span:last-child { text-align: right; }
+#news { position: fixed; left: 14px; top: 64px; pointer-events: none; font-size: 13px; color: #e8d8b8; text-shadow: 0 1px 3px #000; max-width: 40vw; }
+#news div { margin-bottom: 4px; animation: newsin .4s ease-out; } @keyframes newsin { from { opacity: 0; transform: translateX(-10px); } }

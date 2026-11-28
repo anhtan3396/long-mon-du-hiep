@@ -3,8 +3,10 @@
 // automap; and the screen where a new hero is made.
 import * as THREE from 'three';
 import { CLASSES, STAT, xpFor, skillDef, prereq, MAX_SKILL } from './data/classes.js?v=2';
-import { SLOTS, POTIONS } from './data/items.js?v=2';
-import { describe, value, makeItem, potion } from './items.js?v=2';
+import { SLOTS, POTIONS } from './data/items.js?v=3';
+import { describe, value, makeItem, potion } from './items.js?v=3';
+import { SECTS, REGIONS, CHINA, HEROES, heroName, title, smallSchools, PROF_NAMES, profBonus, profTier } from './data/jianghu.js?v=1';
+import { MAPS } from './data/maps/index.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -67,9 +69,57 @@ export class UI {
       ['攻擊速度', `+${P.t.aspd}%`], ['移動速度', `+${P.t.move}%`], ['吸血', `${P.t.leech}%`], ['尋寶', `+${P.t.find}%`]]) box.append(el('div', 'row2', `<span>${k}</span><span>${v}</span>`));
     for (const [k, v] of [['會心', `${Math.round(P.crit)}%`], ['閃避', `${Math.round(P.dodge)}%`], ['格擋', `${Math.round(P.block)}%`], ['減傷', `${Math.round(P.dr)}%`]]) box.append(el('div', 'row2', `<span>${k}</span><span>${v}</span>`));
     const buffs = Object.values(P.buffs); if (buffs.length) box.append(el('div', 'row2', `<span>運功中</span><span class="cg">${buffs.map((b) => `${b.name} ${Math.ceil(b.t)}秒`).join('、')}</span>`));
+    box.append(el('h3', null, '江湖')); box.append(el('div', 'row2', `<span>名聲</span><span class="cg">${P.rep}　${title(P.rep)}</span>`)); box.append(el('div', 'row2', `<span>江湖榜</span><span>第 ${this.g.rank()} 名（共 ${HEROES.length + 1} 人）</span>`));
+    box.append(el('h4', null, '兵器熟練（每出一招就長進，沒有上限）'));
+    for (const [k, n] of Object.entries(PROF_NAMES)) { const v = (P.prof || {})[k] || 0; box.append(el('div', 'row2', `<span>${n}　${profTier(v)}</span><span>${v.toLocaleString()}　<b class="cg">傷害 +${profBonus(v)}%</b></span>`)); }
     box.append(el('h3', null, '武學')); box.append(el('div', 'row2', `<span>${P.C.name}．掌門 ${P.C.leader}</span><span>可用武學點數 <b class="cg">${P.spoints}</b></span>`));
     const tb = el('button', 'btn', '打開武學樹（K）'); tb.onclick = () => { this.open.R = 'tree'; this.render(); }; box.append(tb);
   }
+  // ---------------------------------------------------------------- 江湖: the map of China, the 江湖榜, the sects
+  jianghu(box) {
+    const g = this.g, P = g.player, tab = this.jhTab || 'map'; box.append(el('h3', null, '江湖'));
+    const tabs = el('div', 'toggles'); for (const [k, t] of [['map', '江湖圖'], ['rank', '江湖榜'], ['sects', '門派'], ['news', '江湖傳聞']]) { const b = el('button', 'tg' + (k === tab ? ' on' : ''), t); b.onclick = () => { this.jhTab = k; this.render(); }; tabs.append(b); } box.append(tabs);
+    if (tab === 'map') {
+      const here = MAPS[g.mapId].region, W = 440, H = 340, c = el('canvas', 'jhmap'); c.width = W; c.height = H; c.style.width = '100%'; box.append(c);
+      const X = (lon) => ((lon - 73) / 61) * W, Y = (lat) => ((54.5 - lat) / 36) * H, x = c.getContext('2d');
+      x.fillStyle = '#1c140c'; x.fillRect(0, 0, W, H); x.beginPath(); CHINA.forEach(([lo, la], i) => (i ? x.lineTo(X(lo), Y(la)) : x.moveTo(X(lo), Y(la)))); x.closePath(); x.fillStyle = '#3a2c1c'; x.fill(); x.strokeStyle = '#8a6a3a'; x.lineWidth = 1.5; x.stroke();
+      x.strokeStyle = 'rgba(200,170,110,.35)'; x.lineWidth = 1; for (const [id, R] of Object.entries(REGIONS)) for (const n of R.links) if (id < n) { x.beginPath(); x.moveTo(X(R.lon), Y(R.lat)); x.lineTo(X(REGIONS[n].lon), Y(REGIONS[n].lat)); x.stroke(); }
+      const nodes = [];
+      for (const [id, R] of Object.entries(REGIONS)) { const px = X(R.lon), py = Y(R.lat), cur = id === here; nodes.push({ id, px, py, R });
+        x.beginPath(); x.arc(px, py, cur ? 7 : 5, 0, 7); x.fillStyle = cur ? '#ff5040' : P.visited.includes(id) ? '#e8c870' : '#5a4a36'; x.fill(); x.strokeStyle = '#000'; x.stroke(); }
+      // the names: beside each place, on whichever side is free of the dots and names already put down
+      x.font = '12px serif'; const boxes = nodes.map((n) => [n.px - 6, n.py - 6, 12, 12]), hit = (b) => boxes.some((o) => b[0] < o[0] + o[2] && b[0] + b[2] > o[0] && b[1] < o[1] + o[3] && b[1] + b[3] > o[1]);
+      for (const n of nodes) { const t = `${n.R.name} ${n.R.level}`, w = x.measureText(t).width + 2;
+        const opts = [[8, -7], [-w - 8, -7], [-w / 2, -21], [-w / 2, 7], [8, 4], [-w - 8, 4], [8, -18], [-w - 8, -18]].map(([dx, dy]) => [n.px + dx, n.py + dy, w, 14]); const b = opts.find((o) => !hit(o)) || opts[0]; boxes.push(b);
+        x.fillStyle = 'rgba(28,20,12,.7)'; x.fillRect(b[0], b[1], b[2], b[3]); x.fillStyle = P.visited.includes(n.id) ? '#f0e0c0' : '#8a7a62'; x.fillText(t, b[0] + 1, b[1] + 11); }
+      c.onclick = (ev) => { const r = c.getBoundingClientRect(), mx = ((ev.clientX - r.left) / r.width) * W, my = ((ev.clientY - r.top) / r.height) * H; const n = nodes.find((o) => Math.hypot(o.px - mx, o.py - my) < 12); if (n) { this.jhSel = n.id; this.render(); } };
+      const sel = this.jhSel && REGIONS[this.jhSel];
+      if (sel) { const sects = (sel.sects || []).map((k) => SECTS[k]), gangs = sel.made ? [] : smallSchools(this.jhSel);
+        box.append(el('h4', null, `${sel.name}　等級 ${sel.level}`));
+        box.append(el('div', 'row2', `<span>門派</span><span>${sects.map((S) => `${S.name}${S.rank === 'major' ? '' : '（小派）'}`).join('、') || '—'}</span>`));
+        if (gangs.length) box.append(el('div', 'row2', `<span>小門小派</span><span>${gangs.map((x) => x.name).join('、')}</span>`));
+        const hs = HEROES.filter((h) => h.home === this.jhSel).slice(0, 6); if (hs.length) box.append(el('div', 'row2', `<span>常在這裡的高手</span><span>${hs.map(heroName).join('、')}</span>`));
+        const been = P.visited.includes(this.jhSel), can = been && MAPS[this.jhSel].town && g.inTown && this.jhSel !== g.mapId, cost = 15 * g.hops(here, this.jhSel);
+        const b = el('button', 'btn', can ? `騎驛馬前往（${cost} 兩）` : !been ? '還沒去過（從相鄰的地方走過去）' : !g.inTown ? '要在城鎮的驛站才能騎馬' : '你就在這裡'); b.disabled = !can; b.onclick = () => g.ride(this.jhSel); box.append(b); }
+      else box.append(el('p', 'row2', '<span>點地圖上的地方看那裡的門派與高手。去過的城鎮可以在驛站騎馬前往。紅點是你所在之處。</span>'));
+    } else if (tab === 'rank') {
+      const list = HEROES.map((h) => ({ name: heroName(h), sect: h.sect ? SECTS[h.sect].name : '散人', lv: g.jh.heroes[h.i].lv, rep: g.jh.heroes[h.i].rep, down: g.jh.heroes[h.i].down > Date.now() }));
+      list.push({ name: P.name, sect: P.C.name, lv: P.level, rep: P.rep, me: true }); list.sort((a, b) => b.rep - a.rep);
+      box.append(el('div', 'row2', `<span>你的名聲 <b class="cg">${P.rep}</b>（${title(P.rep)}）</span><span>第 ${g.rank()} 名</span>`));
+      const t = el('div', 'ranks'); list.forEach((r, k) => t.append(el('div', 'rk' + (r.me ? ' me' : ''), `<span>${k + 1}</span><span>${r.name}${r.down ? '<i>（負傷）</i>' : ''}</span><span>${r.sect}</span><span>${r.lv} 級</span><span>${r.rep}</span>`))); box.append(t);
+      setTimeout(() => { const me = t.querySelector('.me'); if (me) me.scrollIntoView({ block: 'center' }); }, 0);
+    } else if (tab === 'sects') {
+      for (const [rank, head] of [['major', '十六大派'], ['minor', '八小派']]) { box.append(el('h4', null, head));
+        for (const S of Object.values(SECTS).filter((x) => x.rank === rank)) box.append(el('div', 'row2', `<span>${S.name}　<i>${S.art}</i></span><span>${REGIONS[S.region].name}．掌門 ${S.leader}</span>`)); }
+      box.append(el('h4', null, '各地小門小派'));
+      for (const [id, R] of Object.entries(REGIONS)) if (!R.made) box.append(el('div', 'row2', `<span>${R.name}</span><span>${smallSchools(id).map((x) => x.name).join('、')}</span>`));
+    } else {
+      box.append(el('p', 'row2', '<span>江湖上一百零八位有名的高手，也在各地闖蕩、累積名聲。在野外遇到他們（紅色光環），打贏了可以奪下他們一部分的名聲。</span>'));
+      for (const t of g.jh.log.slice(0, 30)) box.append(el('div', 'row2', `<span>${t}</span>`));
+    }
+  }
+  // a line of news from the 江湖, at the top left for a while
+  news(t) { let n = $('news'); if (!n) { n = el('div'); n.id = 'news'; document.body.append(n); } const d = el('div', null, t); n.prepend(d); while (n.children.length > 4) n.lastChild.remove(); setTimeout(() => d.remove(), 9000); }
   skillTip(S, lv, hint = '') {
     const n = Math.max(1, lv), rows = [`<div class="nm cg">${S.name}　${lv ? `第 ${lv} 重` : '未習得'}</div>`, `<div class="ty">${S.desc}</div>`];
     if (S.type === 'passive') rows.push(`<div class="af">${Object.entries(S.mods).map(([k, v]) => `${{ manaRegen: '內力回復', frostDmg: '寒冰傷害', move: '移動速度%', dodge: '閃避%', fire: '火焰傷害', burnPct: '灼燒%', lifePct: '生命%', defPct: '防禦%', poisonPct: '毒性%', dmgPct: '傷害%', crit: '會心%', thorns: '反傷', block: '格擋%', leech: '吸血%', aspd: '攻速%', regen: '生命回復', mana: '內力', summonPct: '召喚物強度%', summonLeech: '召喚吸血%', summonCount: '召喚數' }[k] || k} +${+(v * n).toFixed(1)}`).join('、')}</div>`);
@@ -139,7 +189,7 @@ export class UI {
     row('內力低於多少喝回氣丹', [[0, '不喝'], [25, '25%'], [40, '40%'], [60, '60%']], S.mp, (v) => (S.mp = v));
     flags('使用技能欄上的武學', P.bar.map((id, i) => [() => S.skills[i] !== false, (v) => (S.skills[i] = v), `${'QWER'[i]}　${id ? skillDef(P.cls, id).name : '（空）'}`]));
     flags('撿哪些東西', [['gold', '銀兩'], ['potion', '藥品'], ['r0', '白色'], ['r1', '藍色'], ['r2', '黃色'], ['r3', '金色']].map(([k, t]) => [() => S.loot[k], (v) => (S.loot[k] = v), t]));
-    flags('回城補給', [[() => S.stash, (v) => (S.stash = v), '黃金裝備存倉庫'], [() => S.sellFull, (v) => (S.sellFull = v), '背包滿了就回城'], [() => S.refill, (v) => (S.refill = v), '紅藥用完就回城'], [() => S.sell.r0, (v) => (S.sell.r0 = v), '賣白色'], [() => S.sell.r1, (v) => (S.sell.r1 = v), '賣藍色'], [() => S.avoidBoss, (v) => (S.avoidBoss = v), '避開首領'], [() => S.advance, (v) => (S.advance = v), '清完往前推進']]);
+    flags('回城補給', [[() => S.stash, (v) => (S.stash = v), '黃金裝備存倉庫'], [() => S.sellFull, (v) => (S.sellFull = v), '背包滿了就回城'], [() => S.refill, (v) => (S.refill = v), '紅藥用完就回城'], [() => S.sell.r0, (v) => (S.sell.r0 = v), '賣白色'], [() => S.sell.r1, (v) => (S.sell.r1 = v), '賣藍色'], [() => S.avoidBoss, (v) => (S.avoidBoss = v), '避開首領與高手'], [() => S.advance, (v) => (S.advance = v), '清完往前推進']]);
     box.append(el('p', 'row2', '<span>回城會用掉一張回城符，補給時自動賣裝、把黃色和金色的裝備存進倉庫、補藥、補符，再從傳送門回到原處繼續。黃色和金色的裝備不會賣。手動點地面移動就會停止自動。</span>'));
   }
   autoState(on) { document.getElementById('autobtn').classList.toggle('on', on); document.getElementById('autotag').hidden = !on; if (this.open.R === 'autoPane') this.render(); }

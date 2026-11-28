@@ -2,17 +2,18 @@
 // and camera, input, the map and everyone on it, projectiles and drops, the shop, saving, and moving between maps.
 import * as THREE from 'three';
 import { Library } from './rig/rig.js?v=1';
-import { World } from './world.js?v=4';
+import { World } from './world.js?v=7';
 import { FX } from './fx.js?v=3';
-import { UI } from './ui.js?v=6';
-import { Player, makeEnemy, makeNPC, makeAlly } from './actors.js?v=4';
+import { UI } from './ui.js?v=8';
+import { Player, makeEnemy, makeNPC, makeAlly } from './actors.js?v=5';
 import { Character } from './rig/rig.js?v=1';
-import { MAPS, FIRST_MAP } from './data/maps/index.js?v=4';
+import { MAPS, FIRST_MAP } from './data/maps/index.js?v=5';
 import { CLASSES, skillDef, prereq } from './data/classes.js?v=2';
 import { AFFIXES } from './data/enemies.js?v=2';
-import { POTIONS, BASES } from './data/items.js?v=2';
-import { makeItem, potion, value, rollDrops } from './items.js?v=2';
-import { Auto } from './auto.js?v=7';
+import { POTIONS, BASES } from './data/items.js?v=3';
+import { makeItem, potion, value, rollDrops } from './items.js?v=3';
+import { Auto } from './auto.js?v=8';
+import { HEROES, REGIONS, heroName, title } from './data/jianghu.js?v=1';
 
 const $ = (id) => document.getElementById(id);
 const SAVE = 'lmwl_save';
@@ -54,7 +55,9 @@ class Game {
     s.bar = s.bar || [null, null, null, null]; while (s.bar.length < 4) s.bar.push(null);
     s.inv = s.inv || []; while (s.inv.length < INV) s.inv.push(null);
     s.stash = s.stash || []; while (s.stash.length < STASH) s.stash.push(null);
-    s.visited = s.visited || [s.map || FIRST_MAP];
+    s.visited = s.visited || [s.map || FIRST_MAP]; s.rep = s.rep || 0; s.prof = s.prof || {};
+    // the 108 heroes' renown, level and when they were last beaten (by their number, h.i), and the talk of the 江湖
+    this.jh = s.jh && s.jh.heroes && s.jh.heroes.length === HEROES.length ? s.jh : { heroes: HEROES.reduce((a, h) => ((a[h.i] = { rep: h.rep, lv: h.level, down: 0 }), a), []), log: [] };
     this.auto.load(s.auto);
     const ch = new Character(this.lib, s.sex); this.player = new Player(this, ch, s); await this.player.dress(); this.scene.add(ch.root);
     this.ui.buildSkills(); $('hud').hidden = false;
@@ -68,18 +71,20 @@ class Game {
     this.enemies = []; this.npcs = []; this.items = []; this.shots = []; this.ui.clearLabels(); this.returnPortal = null;
     if (this.world) { const W = this.world, M = (this.mapState[this.mapId] = this.mapState[this.mapId] || {}); M.cleared = W.packs.map((pk, k) => (pk.cleared ? k : -1)).filter((k) => k >= 0); M.chests = W.chests.map((c, k) => (c.opened ? k : -1)).filter((k) => k >= 0); M.seen = W.seen; W.dispose(); }
     const D = MAPS[id], from = this.mapId; this.mapId = id; const W = (this.world = new World(this.scene, D).build());
-    const M = this.mapState[id]; if (M) { for (const k of M.cleared) Object.assign(W.packs[k], { spawned: true, cleared: true }); for (const k of M.chests) this.openChest(W.chests[k], true); if (M.seen && M.seen.length === W.seen.length) W.seen.set(M.seen); }
+    const M = this.mapState[id]; if (M) { for (const k of M.cleared) if (W.packs[k] && !W.packs[k].hero) Object.assign(W.packs[k], { spawned: true, cleared: true }); for (const k of M.chests) this.openChest(W.chests[k], true); if (M.seen && M.seen.length === W.seen.length) W.seen.set(M.seen); }
     this.scene.background = new THREE.Color(D.sky.bg); this.scene.fog = new THREE.Fog(D.sky.fog, D.sky.fogNear, D.sky.fogFar);
     this.sun.color.set(D.sky.sun); this.sun.intensity = D.sky.sunI; this.hemi.color.set(D.sky.hemi[0]); this.hemi.groundColor.set(D.sky.hemi[1]); this.hemi.intensity = D.sky.hemi[2];
     this.torch.intensity = D.style ? 14 : 0;
     const T = W.def.town;
-    for (const nd of (T && T.npcs) || []) { const n = await makeNPC(this, nd); this.scene.add(n.root); this.npcs.push(n); }
+    const people = T ? [...T.npcs, { id: 'post', name: '驛站馬夫', role: 'travel', at: [T.at[0] + 7, T.at[1] - 4], look: { sex: 'male', hair: 'Hair_Buzzed', body: 'Peasant_Body', dye: { body: [1, 0.33, 0.5] } } }] : [];
+    for (const nd of people) { const n = await makeNPC(this, nd); this.scene.add(n.root); this.npcs.push(n); }
+    this.heroesHere(W, D);
     this.smithStock = Array.from({ length: 8 }, () => makeItem(Math.max(1, this.player.level + 1), { rarity: Math.random() < 0.6 ? 1 : 0 }));
     // where to stand: given, else by the way back to where we came from, else in town, else at the entrance
     const P = this.player; if (!at) { const back = W.exits.find((e) => e.to === from && e.back); at = back ? { x: back.back[0], z: back.back[1] } : T ? { x: T.at[0] + 2, z: T.at[1] + 3 } : { x: W.entrance.x + 3, z: W.entrance.z }; }
     if (!W.walk(at.x, at.z)) for (let r = 1; r < 8 && !W.walk(at.x, at.z); r++) for (let a = 0; a < 6.28; a += 0.5) if (W.walk(at.x + Math.cos(a) * r, at.z + Math.sin(a) * r)) { at = { x: at.x + Math.cos(a) * r, z: at.z + Math.sin(a) * r }; break; }
     P.p.set(at.x, 0, at.z); P.order = null; P.path = null;
-    if (!P.visited.includes(id)) { P.visited.push(id); this.say('新地點：' + D.name); } else this.say(D.name);
+    if (!P.visited.includes(id)) { P.visited.push(id); this.say('新地點：' + D.name); if (!D.style) this.renown(5 + D.level, null); } else this.say(D.name);
     this.ui.area(D.name, D.sub);
     this.exitLock = true; setTimeout(() => (this.exitLock = false), 1500);
     this.camT = P.p.clone(); this.ready = true; this.auto.arrive();
@@ -96,6 +101,48 @@ class Game {
         if (this.world.packs.includes(pk)) { e.pack = pk; this.scene.add(e.root); this.enemies.push(e); }
       });
     }
+  }
+  // ---------------------------------------------------------------- 江湖: renown, the 108 heroes
+  renown(n, what) {
+    const P = this.player, before = title(P.rep); P.rep += n; this.num(P.p.x, 2.6, P.p.z, `名聲 +${n}`, 'gold');
+    if (what) this.news(`你擊敗了${what}，名聲 +${n}`);
+    if (title(P.rep) !== before) { this.say(`江湖稱號：${title(P.rep)}`); this.fx.ring(P.p.x, P.p.z, 4, 0xff6040, 1); }
+  }
+  rank() { const r = this.player.rep; return 1 + this.jh.heroes.filter((h) => h.rep > r).length; }
+  news(t) { this.jh.log.unshift(t); this.jh.log.length = Math.min(this.jh.log.length, 40); this.ui.news(t); }
+  // which of the heroes are about on this map: those near its level, more likely in their home region
+  heroesHere(W, D) {
+    if (!W.def.town && !D.style) return; const now = Date.now(), L = D.level, reg = D.region;
+    const can = HEROES.filter((h) => { const st = this.jh.heroes[h.i]; return st.down < now && st.lv >= L - 4 && st.lv <= L + 10; });
+    const pickOne = () => { if (!can.length) return null; const home = can.filter((h) => h.home === reg), list = home.length && Math.random() < 0.6 ? home : can; const h = list[Math.floor(Math.random() * list.length)]; can.splice(can.indexOf(h), 1); return h; };
+    for (let k = 0; k < 2; k++) { if (Math.random() > (k ? 0.3 : 0.65)) break; const h = pickOne(); if (!h) break;
+      for (let t = 0; t < 200; t++) { const x = 10 + Math.random() * (W.W - 20), z = 10 + Math.random() * (W.H - 20); if (!W.walk(x, z) || (W.def.town && Math.hypot(x - W.def.town.at[0], z - W.def.town.at[1]) < 34)) continue;
+        W.packs.push({ x, z, level: Math.min(L + 6, this.jh.heroes[h.i].lv), zone: '江湖', members: [h.id], hero: h.i }); break; } }
+  }
+  heroDown(e) {
+    const h = HEROES.find((x) => x.i === e.hero), st = this.jh.heroes[e.hero], gain = Math.max(20, Math.round(st.rep * 0.12));
+    st.rep = Math.max(0, st.rep - Math.round(gain * 0.6)); st.down = Date.now() + 8 * 60000;
+    this.renown(gain, heroName(h)); this.drop({ item: makeItem(e.level + 2, { rarity: Math.random() < 0.25 ? 3 : 2 }) }, e.p.x, e.p.z);
+    this.say(`${heroName(h)}：「好功夫！後會有期。」`);
+  }
+  // the heroes are not idle: every little while some of them win renown somewhere, and the talk of it goes round
+  jianghuTick() {
+    const H = this.jh.heroes, now = Date.now();
+    for (let k = 0; k < 5; k++) { const i = Math.floor(Math.random() * H.length), st = H[i]; if (st.down > now) continue; st.rep += Math.round(st.lv * (0.3 + Math.random()) * 1.5); if (Math.random() < 0.02) st.lv++; }
+    if (Math.random() < 0.3) {
+      const top = HEROES.filter((h) => H[h.i].down < now).sort((a, b) => H[b.i].rep - H[a.i].rep).slice(0, 40), h = top[Math.floor(Math.random() * top.length)]; if (!h) return;
+      const regs = Object.values(REGIONS), R = regs[Math.floor(Math.random() * regs.length)], gain = Math.round(H[h.i].lv * (6 + Math.random() * 8)); H[h.i].rep += gain;
+      const deeds = [`在${R.name}挑了一座山寨`, `在${R.name}一連擊敗七名好手`, `獨闖${R.name}的古墓全身而退`, `在${R.name}與人比武，三招取勝`, `護送鏢車穿過${R.name}`, `在${R.name}除掉了一頭大妖`];
+      this.news(`${heroName(h)}${deeds[Math.floor(Math.random() * deeds.length)]}，名聲 +${gain}`);
+    }
+  }
+  // the post station: ride to a town already been to (the further, the dearer)
+  hops(a, b) { const d = { [a]: 0 }, q = [a]; while (q.length) { const x = q.shift(); if (x === b) return d[x]; for (const n of REGIONS[x].links) if (d[n] == null) { d[n] = d[x] + 1; q.push(n); } } return 9; }
+  async ride(id) {
+    const P = this.player, here = MAPS[this.mapId].region; if (!this.inTown) { this.say('要在城鎮的驛站才能騎馬'); return; }
+    if (!P.visited.includes(id) || !MAPS[id].town) { this.say('還沒去過那裡'); return; } if (id === this.mapId) return;
+    const cost = 15 * this.hops(here, id); if (P.gold < cost) { this.say(`盤纏不夠（要 ${cost} 兩）`); return; }
+    P.gold -= cost; this.ui.close(); $('loading').hidden = false; const T = MAPS[id].town.at; await this.loadMap(id, { x: T[0] + 2, z: T[1] + 3 }); $('loading').hidden = true; this.say(`騎馬到了${MAPS[id].name}（${cost} 兩）`); this.save();
   }
   // an enemy called up in a fight (a boss's minions): it comes straight at the hero
   async spawnEnemy(id, level, x, z) {
@@ -139,6 +186,7 @@ class Game {
     W.reveal(P.p.x, P.p.z, 13);
     this.camera.updateMatrixWorld();
     this.updateCamera(dt); this.updateHover(); this.updateLabels(); this.ui.refresh(); this.ui.automap();
+    if (this.time - (this.lastJh || 0) > 15) { this.lastJh = this.time; this.jianghuTick(); }
     if (this.time - (this.lastSave || 0) > 20) this.save();
   }
   updateCamera(dt) {
@@ -199,6 +247,7 @@ class Game {
     else if (k === 'T') this.townPortal();
     else if (k === 'Z') this.auto.toggle();
     else if (k === 'O') this.ui.toggle('autoPane', 'R');
+    else if (k === 'J' || k === 'M') this.ui.toggle('jianghu', 'R');
     else if (k === 'Escape' || k === ' ') { this.ui.close(); $('automap').hidden = true; }
   }
   mouseGround() { this.ray.setFromCamera(this.mouse, this.camera); const p = new THREE.Vector3(); return this.ray.ray.intersectPlane(this.ground, p) ? p : null; }
@@ -285,7 +334,7 @@ class Game {
   }
   bindSkill(i, id) { const P = this.player, j = P.bar.indexOf(id); if (j >= 0) P.bar[j] = P.bar[i]; P.bar[i] = id; this.ui.buildSkills(); this.ui.render(); this.save(); }
   // ---------------------------------------------------------------- people, portals, exits
-  useNpc(n) { if (n.role === 'shop' || n.role === 'smith') this.ui.shop(n); else if (n.role === 'stash') this.ui.stash(); else this.ui.talk(n); }
+  useNpc(n) { if (n.role === 'shop' || n.role === 'smith') this.ui.shop(n); else if (n.role === 'stash') this.ui.stash(); else if (n.role === 'travel') { this.ui.jhTab = 'map'; this.ui.open.R = 'jianghu'; this.ui.render(); } else this.ui.talk(n); }
   // the storehouse: an item from the pack into it, or back
   toStash(i) { const P = this.player, j = P.stash.indexOf(null); if (j < 0) { this.say('倉庫滿了'); return false; } P.stash[j] = P.inv[i]; P.inv[i] = null; this.ui.render(); return true; }
   fromStash(j) { const P = this.player, i = P.inv.indexOf(null); if (i < 0) { this.say('行囊滿了'); return; } P.inv[i] = P.stash[j]; P.stash[j] = null; this.ui.render(); }
@@ -337,7 +386,7 @@ class Game {
   }
   save() {
     const P = this.player; if (!P) return; this.lastSave = this.time;
-    const s = { cls: P.cls, name: P.name, sex: P.sex, hair: P.hair, hairDye: P.hairDye, skin: P.skin, level: P.level, xp: P.xp, alloc: P.alloc, points: P.points, spoints: P.spoints, skills: P.skills, bar: P.bar, tree: 2, gold: P.gold, inv: P.inv, equip: P.equip, belt: P.belt, tp: P.tp, stash: P.stash, visited: P.visited, map: this.mapId, life: P.life, mana: P.mana, auto: this.auto.set };
+    const s = { cls: P.cls, name: P.name, sex: P.sex, hair: P.hair, hairDye: P.hairDye, skin: P.skin, level: P.level, xp: P.xp, alloc: P.alloc, points: P.points, spoints: P.spoints, skills: P.skills, bar: P.bar, tree: 2, gold: P.gold, inv: P.inv, equip: P.equip, belt: P.belt, tp: P.tp, stash: P.stash, visited: P.visited, rep: P.rep, prof: P.prof, jh: this.jh, map: this.mapId, life: P.life, mana: P.mana, auto: this.auto.set };
     try { localStorage.setItem(SAVE, JSON.stringify(s)); } catch (e) {}
   }
 }
