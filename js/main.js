@@ -14,9 +14,9 @@ import { POTIONS, BASES } from './data/items.js';
 import { makeItem, potion, value, rollDrops } from './items.js';
 import { Auto } from './auto.js';
 import { HEROES, REGIONS, heroName, title } from './data/jianghu.js';
+import { store } from './save/index.js';
 
 const $ = (id) => document.getElementById(id);
-const SAVE = 'lmwl_save';
 export const INV = 60,
   STASH = 120; // backpack and storehouse slots
 
@@ -83,7 +83,7 @@ class Game {
     $('loading').hidden = true;
     let saved = null;
     try {
-      saved = JSON.parse(localStorage.getItem(SAVE));
+      saved = store.load();
     } catch (e) {}
     this.ui.create(saved, (s) => this.start(s));
     this.input();
@@ -1312,7 +1312,7 @@ class Game {
       auto: this.auto.set,
     };
     try {
-      localStorage.setItem(SAVE, JSON.stringify(s));
+      store.save(s);
     } catch (e) {}
   }
 }
