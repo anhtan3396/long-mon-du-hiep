@@ -15,6 +15,7 @@ import { makeItem, potion, value, rollDrops } from './items.js';
 import { Auto } from './auto.js';
 import { HEROES, REGIONS, heroName, title } from './data/jianghu.js';
 import { store } from './save/index.js';
+import { Mobile, isTouch } from './mobile.js';
 
 const $ = (id) => document.getElementById(id);
 export const INV = 60,
@@ -23,9 +24,10 @@ export const INV = 60,
 class Game {
   constructor() {
     this.AFFIXES = AFFIXES;
-    this.touch = matchMedia('(pointer: coarse)').matches;
+    this.touch = isTouch();
     const R = (this.renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true }));
-    R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
+    // điện thoại: giảm độ phân giải render để mượt và đỡ nóng máy
+    R.setPixelRatio(Math.min(this.touch ? 1.25 : 1.5, devicePixelRatio || 1));
     R.outputColorSpace = THREE.SRGBColorSpace;
     R.shadowMap.enabled = true;
     R.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -36,7 +38,7 @@ class Game {
     this.scene.add(this.hemi);
     this.sun = new THREE.DirectionalLight(0xffd8a0, 2.2);
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.mapSize.set(this.touch ? 1024 : 2048, this.touch ? 1024 : 2048);
     Object.assign(this.sun.shadow.camera, {
       left: -26,
       right: 26,
@@ -53,6 +55,7 @@ class Game {
     this.fx = new FX(this.scene);
     this.ui = new UI(this);
     this.auto = new Auto(this);
+    if (this.touch) this.mobile = new Mobile(this);
     this.enemies = [];
     this.npcs = [];
     this.items = [];

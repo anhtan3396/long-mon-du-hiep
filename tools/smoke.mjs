@@ -6,7 +6,8 @@ import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 
 const SECONDS = Number(process.env.SMOKE_SECONDS || 60);
-const MOBILE = process.env.SMOKE_MOBILE === '1';
+// SMOKE_MOBILE=1 → iPhone dọc, SMOKE_MOBILE=land → iPhone xoay ngang
+const MOBILE = process.env.SMOKE_MOBILE;
 const CHROME =
   process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const SHOTS = '.shots';
@@ -30,7 +31,7 @@ const browser = await chromium.launch({
   args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
 });
 const ctx = await browser.newContext(
-  MOBILE ? { ...devices['iPhone 13'] } : { viewport: { width: 1280, height: 720 } },
+  MOBILE ? { ...devices[MOBILE === 'land' ? 'iPhone 13 landscape' : 'iPhone 13'] } : { viewport: { width: 1280, height: 720 } },
 );
 const page = await ctx.newPage();
 const errors = [];

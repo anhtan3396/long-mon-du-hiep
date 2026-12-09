@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview --host",
     "format": "prettier --write \"js/**/*.js\" style.css",
-    "smoke": "node tools/smoke.mjs"
+    "smoke": "node tools/smoke.mjs",
+    "touch-check": "node tools/touch-check.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.65.2",

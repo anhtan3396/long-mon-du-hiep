@@ -63,6 +63,7 @@ export class Auto {
       this.anchor = { x: P.p.x, z: P.p.z };
       if (g.inTown && !g.returnPortal) this.anchor = null;
       g.say('自動練功：開');
+      if (g.touch) document.getElementById('autotag').textContent = 'Đang treo máy · chạm để dừng';
     } else {
       g.say('自動練功：關');
     }
