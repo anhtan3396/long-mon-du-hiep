@@ -17,226 +17,679 @@ import { HEROES, REGIONS, heroName, title } from './data/jianghu.js';
 
 const $ = (id) => document.getElementById(id);
 const SAVE = 'lmwl_save';
-export const INV = 60, STASH = 120;   // backpack and storehouse slots
+export const INV = 60,
+  STASH = 120; // backpack and storehouse slots
 
 class Game {
   constructor() {
-    this.AFFIXES = AFFIXES; this.touch = matchMedia('(pointer: coarse)').matches;
+    this.AFFIXES = AFFIXES;
+    this.touch = matchMedia('(pointer: coarse)').matches;
     const R = (this.renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true }));
-    R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.outputColorSpace = THREE.SRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(38, 1, 0.5, 200); this.zoom = 0.78;
-    this.hemi = new THREE.HemisphereLight(0xffe8c8, 0x6a4a2a, 1.3); this.scene.add(this.hemi);
-    this.sun = new THREE.DirectionalLight(0xffd8a0, 2.2); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048);
-    Object.assign(this.sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 80 }); this.sun.shadow.bias = -0.0006; this.scene.add(this.sun, this.sun.target);
-    this.torch = new THREE.PointLight(0xffc080, 0, 18, 1.2); this.scene.add(this.torch); this.mapState = {};
-    this.fx = new FX(this.scene); this.ui = new UI(this); this.auto = new Auto(this); this.enemies = []; this.npcs = []; this.items = []; this.shots = []; this.allies = []; this.timers = []; this.time = 0; this.shakeT = 0;
-    this.mouse = new THREE.Vector2(); this.ray = new THREE.Raycaster(); this.ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-    addEventListener('resize', () => this.resize()); this.resize();
+    R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
+    R.outputColorSpace = THREE.SRGBColorSpace;
+    R.shadowMap.enabled = true;
+    R.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(38, 1, 0.5, 200);
+    this.zoom = 0.78;
+    this.hemi = new THREE.HemisphereLight(0xffe8c8, 0x6a4a2a, 1.3);
+    this.scene.add(this.hemi);
+    this.sun = new THREE.DirectionalLight(0xffd8a0, 2.2);
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(this.sun.shadow.camera, {
+      left: -26,
+      right: 26,
+      top: 26,
+      bottom: -26,
+      near: 1,
+      far: 80,
+    });
+    this.sun.shadow.bias = -0.0006;
+    this.scene.add(this.sun, this.sun.target);
+    this.torch = new THREE.PointLight(0xffc080, 0, 18, 1.2);
+    this.scene.add(this.torch);
+    this.mapState = {};
+    this.fx = new FX(this.scene);
+    this.ui = new UI(this);
+    this.auto = new Auto(this);
+    this.enemies = [];
+    this.npcs = [];
+    this.items = [];
+    this.shots = [];
+    this.allies = [];
+    this.timers = [];
+    this.time = 0;
+    this.shakeT = 0;
+    this.mouse = new THREE.Vector2();
+    this.ray = new THREE.Raycaster();
+    this.ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    addEventListener('resize', () => this.resize());
+    this.resize();
   }
-  resize() { const w = innerWidth, h = innerHeight; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
+  resize() {
+    const w = innerWidth,
+      h = innerHeight;
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+  }
   async boot() {
-    this.lib = new Library('models/'); let n = 0; await this.lib.load(() => { $('loading').querySelector('p').textContent = `載入模型與動作… ${++n}/4`; });
+    this.lib = new Library('models/');
+    let n = 0;
+    await this.lib.load(() => {
+      $('loading').querySelector('p').textContent = `載入模型與動作… ${++n}/4`;
+    });
     $('loading').hidden = true;
-    let saved = null; try { saved = JSON.parse(localStorage.getItem(SAVE)); } catch (e) {}
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(SAVE));
+    } catch (e) {}
     this.ui.create(saved, (s) => this.start(s));
-    this.input(); this.loop();
+    this.input();
+    this.loop();
   }
   // ---------------------------------------------------------------- a hero into the world
   async start(s) {
-    $('title').hidden = true; $('loading').hidden = false;
+    $('title').hidden = true;
+    $('loading').hidden = false;
     const fresh = !!s.fresh;
-    if (s.fresh) { const C = CLASSES[s.cls], first = C.tree[0].skills[0].id; s = { cls: s.cls, name: s.name, sex: s.sex, hair: C.look.hair === 'bald' && s.sex === 'male' ? null : s.hair, hairDye: [2, 0, 1], skin: '#e8bc98', level: 1, xp: 0, alloc: { str: 0, dex: 0, vit: 0, ene: 0 }, points: 0, spoints: 1, skills: { [first]: 1 }, bar: [first, null, null, null], tree: 2,
-      gold: 30, inv: Array(INV).fill(null), stash: Array(STASH).fill(null), equip: C.start ? { weapon: makeItem(1, { rarity: 0, base: C.start }) } : {}, belt: [{ kind: 'hp', n: 4 }, { kind: 'hp', n: 3 }, { kind: 'mp', n: 3 }, { kind: 'mp', n: 2 }], tp: 2, map: FIRST_MAP }; }
-    if (s.tree !== 2) { // a hero from before the skill trees: the three skills it had, learned and on the bar, its unspent points kept
-      const C = CLASSES[s.cls], old = [C.tree[0].skills[0].id, C.tree[1].skills[0].id, C.tree[2].skills[0].id];
-      const keep = { jian: ['jianqi', 'xuanfeng', 'qinggong'], qiang: ['tuci', 'hengsao', 'chongfeng'], anqi: ['feibiao', 'dubiao', 'yandun'] }[s.cls] || old;
-      s.skills = s.skills || {}; for (const id of keep) s.skills[id] = Math.max(1, s.skills[id] || 0);
+    if (s.fresh) {
+      const C = CLASSES[s.cls],
+        first = C.tree[0].skills[0].id;
+      s = {
+        cls: s.cls,
+        name: s.name,
+        sex: s.sex,
+        hair: C.look.hair === 'bald' && s.sex === 'male' ? null : s.hair,
+        hairDye: [2, 0, 1],
+        skin: '#e8bc98',
+        level: 1,
+        xp: 0,
+        alloc: { str: 0, dex: 0, vit: 0, ene: 0 },
+        points: 0,
+        spoints: 1,
+        skills: { [first]: 1 },
+        bar: [first, null, null, null],
+        tree: 2,
+        gold: 30,
+        inv: Array(INV).fill(null),
+        stash: Array(STASH).fill(null),
+        equip: C.start ? { weapon: makeItem(1, { rarity: 0, base: C.start }) } : {},
+        belt: [
+          { kind: 'hp', n: 4 },
+          { kind: 'hp', n: 3 },
+          { kind: 'mp', n: 3 },
+          { kind: 'mp', n: 2 },
+        ],
+        tp: 2,
+        map: FIRST_MAP,
+      };
+    }
+    if (s.tree !== 2) {
+      // a hero from before the skill trees: the three skills it had, learned and on the bar, its unspent points kept
+      const C = CLASSES[s.cls],
+        old = [C.tree[0].skills[0].id, C.tree[1].skills[0].id, C.tree[2].skills[0].id];
+      const keep =
+        {
+          jian: ['jianqi', 'xuanfeng', 'qinggong'],
+          qiang: ['tuci', 'hengsao', 'chongfeng'],
+          anqi: ['feibiao', 'dubiao', 'yandun'],
+        }[s.cls] || old;
+      s.skills = s.skills || {};
+      for (const id of keep) s.skills[id] = Math.max(1, s.skills[id] || 0);
       for (const id of keep) if (!skillDef(s.cls, id)) delete s.skills[id];
-      s.bar = [...keep, null]; s.tree = 2; s.spoints = (s.spoints || 0) + 1; }
-    s.bar = s.bar || [null, null, null, null]; while (s.bar.length < 4) s.bar.push(null);
-    s.inv = s.inv || []; while (s.inv.length < INV) s.inv.push(null);
-    s.stash = s.stash || []; while (s.stash.length < STASH) s.stash.push(null);
-    s.visited = s.visited || [s.map || FIRST_MAP]; s.rep = s.rep || 0; s.prof = s.prof || {};
+      s.bar = [...keep, null];
+      s.tree = 2;
+      s.spoints = (s.spoints || 0) + 1;
+    }
+    s.bar = s.bar || [null, null, null, null];
+    while (s.bar.length < 4) s.bar.push(null);
+    s.inv = s.inv || [];
+    while (s.inv.length < INV) s.inv.push(null);
+    s.stash = s.stash || [];
+    while (s.stash.length < STASH) s.stash.push(null);
+    s.visited = s.visited || [s.map || FIRST_MAP];
+    s.rep = s.rep || 0;
+    s.prof = s.prof || {};
     // the 108 heroes' renown, level and when they were last beaten (by their number, h.i), and the talk of the 江湖
-    this.jh = s.jh && s.jh.heroes && s.jh.heroes.length === HEROES.length ? s.jh : { heroes: HEROES.reduce((a, h) => ((a[h.i] = { rep: h.rep, lv: h.level, down: 0 }), a), []), log: [] };
+    this.jh =
+      s.jh && s.jh.heroes && s.jh.heroes.length === HEROES.length
+        ? s.jh
+        : {
+            heroes: HEROES.reduce(
+              (a, h) => ((a[h.i] = { rep: h.rep, lv: h.level, down: 0 }), a),
+              [],
+            ),
+            log: [],
+          };
     this.auto.load(s.auto);
-    const ch = new Character(this.lib, s.sex); this.player = new Player(this, ch, s); await this.player.dress(); this.scene.add(ch.root);
-    this.ui.buildSkills(); $('hud').hidden = false;
+    const ch = new Character(this.lib, s.sex);
+    this.player = new Player(this, ch, s);
+    await this.player.dress();
+    this.scene.add(ch.root);
+    this.ui.buildSkills();
+    $('hud').hidden = false;
     await this.loadMap(s.map && MAPS[s.map] ? s.map : FIRST_MAP);
-    $('loading').hidden = true; this.save();
-    if (fresh) { this.ui.open.L = 'look'; this.ui.render(); this.say('先打扮一下自己（V 隨時可以再改）'); }
+    $('loading').hidden = true;
+    this.save();
+    if (fresh) {
+      this.ui.open.L = 'look';
+      this.ui.render();
+      this.say('先打扮一下自己（V 隨時可以再改）');
+    }
   }
   async loadMap(id, at = null) {
     this.ready = false;
-    for (const e of this.enemies) { this.scene.remove(e.root); if (e.aura) this.scene.remove(e.aura); }
-    for (const n of this.npcs) this.scene.remove(n.root); for (const it of this.items) this.scene.remove(it.obj); for (const s of this.shots) this.scene.remove(s.obj); this.clearAllies();
-    this.enemies = []; this.npcs = []; this.items = []; this.shots = []; this.ui.clearLabels(); this.returnPortal = null;
-    if (this.world) { const W = this.world, M = (this.mapState[this.mapId] = this.mapState[this.mapId] || {}); M.cleared = W.packs.map((pk, k) => (pk.cleared ? k : -1)).filter((k) => k >= 0); M.chests = W.chests.map((c, k) => (c.opened ? k : -1)).filter((k) => k >= 0); M.seen = W.seen; W.dispose(); }
-    const D = MAPS[id], from = this.mapId; this.mapId = id; const W = (this.world = new World(this.scene, D).build());
-    const M = this.mapState[id]; if (M) { for (const k of M.cleared) if (W.packs[k] && !W.packs[k].hero) Object.assign(W.packs[k], { spawned: true, cleared: true }); for (const k of M.chests) this.openChest(W.chests[k], true); if (M.seen && M.seen.length === W.seen.length) W.seen.set(M.seen); }
-    this.scene.background = new THREE.Color(D.sky.bg); this.scene.fog = new THREE.Fog(D.sky.fog, D.sky.fogNear, D.sky.fogFar);
-    this.sun.color.set(D.sky.sun); this.sun.intensity = D.sky.sunI; this.hemi.color.set(D.sky.hemi[0]); this.hemi.groundColor.set(D.sky.hemi[1]); this.hemi.intensity = D.sky.hemi[2];
+    for (const e of this.enemies) {
+      this.scene.remove(e.root);
+      if (e.aura) this.scene.remove(e.aura);
+    }
+    for (const n of this.npcs) this.scene.remove(n.root);
+    for (const it of this.items) this.scene.remove(it.obj);
+    for (const s of this.shots) this.scene.remove(s.obj);
+    this.clearAllies();
+    this.enemies = [];
+    this.npcs = [];
+    this.items = [];
+    this.shots = [];
+    this.ui.clearLabels();
+    this.returnPortal = null;
+    if (this.world) {
+      const W = this.world,
+        M = (this.mapState[this.mapId] = this.mapState[this.mapId] || {});
+      M.cleared = W.packs.map((pk, k) => (pk.cleared ? k : -1)).filter((k) => k >= 0);
+      M.chests = W.chests.map((c, k) => (c.opened ? k : -1)).filter((k) => k >= 0);
+      M.seen = W.seen;
+      W.dispose();
+    }
+    const D = MAPS[id],
+      from = this.mapId;
+    this.mapId = id;
+    const W = (this.world = new World(this.scene, D).build());
+    const M = this.mapState[id];
+    if (M) {
+      for (const k of M.cleared)
+        if (W.packs[k] && !W.packs[k].hero)
+          Object.assign(W.packs[k], { spawned: true, cleared: true });
+      for (const k of M.chests) this.openChest(W.chests[k], true);
+      if (M.seen && M.seen.length === W.seen.length) W.seen.set(M.seen);
+    }
+    this.scene.background = new THREE.Color(D.sky.bg);
+    this.scene.fog = new THREE.Fog(D.sky.fog, D.sky.fogNear, D.sky.fogFar);
+    this.sun.color.set(D.sky.sun);
+    this.sun.intensity = D.sky.sunI;
+    this.hemi.color.set(D.sky.hemi[0]);
+    this.hemi.groundColor.set(D.sky.hemi[1]);
+    this.hemi.intensity = D.sky.hemi[2];
     this.torch.intensity = D.style ? 14 : 0;
     const T = W.def.town;
-    const people = T ? [...T.npcs, { id: 'post', name: '驛站馬夫', role: 'travel', at: [T.at[0] + 7, T.at[1] - 4], look: { sex: 'male', hair: 'Hair_Buzzed', body: 'Peasant_Body', dye: { body: [1, 0.33, 0.5] } } }] : [];
-    for (const nd of people) { const n = await makeNPC(this, nd); this.scene.add(n.root); this.npcs.push(n); }
+    const people = T
+      ? [
+          ...T.npcs,
+          {
+            id: 'post',
+            name: '驛站馬夫',
+            role: 'travel',
+            at: [T.at[0] + 7, T.at[1] - 4],
+            look: {
+              sex: 'male',
+              hair: 'Hair_Buzzed',
+              body: 'Peasant_Body',
+              dye: { body: [1, 0.33, 0.5] },
+            },
+          },
+        ]
+      : [];
+    for (const nd of people) {
+      const n = await makeNPC(this, nd);
+      this.scene.add(n.root);
+      this.npcs.push(n);
+    }
     this.heroesHere(W, D);
-    this.smithStock = Array.from({ length: 8 }, () => makeItem(Math.max(1, this.player.level + 1), { rarity: Math.random() < 0.6 ? 1 : 0 }));
+    this.smithStock = Array.from({ length: 8 }, () =>
+      makeItem(Math.max(1, this.player.level + 1), { rarity: Math.random() < 0.6 ? 1 : 0 }),
+    );
     // where to stand: given, else by the way back to where we came from, else in town, else at the entrance
-    const P = this.player; if (!at) { const back = W.exits.find((e) => e.to === from && e.back); at = back ? { x: back.back[0], z: back.back[1] } : T ? { x: T.at[0] + 2, z: T.at[1] + 3 } : { x: W.entrance.x + 3, z: W.entrance.z }; }
-    if (!W.walk(at.x, at.z)) for (let r = 1; r < 8 && !W.walk(at.x, at.z); r++) for (let a = 0; a < 6.28; a += 0.5) if (W.walk(at.x + Math.cos(a) * r, at.z + Math.sin(a) * r)) { at = { x: at.x + Math.cos(a) * r, z: at.z + Math.sin(a) * r }; break; }
-    P.p.set(at.x, 0, at.z); P.order = null; P.path = null;
-    if (!P.visited.includes(id)) { P.visited.push(id); this.say('新地點：' + D.name); if (!D.style) this.renown(5 + D.level, null); } else this.say(D.name);
+    const P = this.player;
+    if (!at) {
+      const back = W.exits.find((e) => e.to === from && e.back);
+      at = back
+        ? { x: back.back[0], z: back.back[1] }
+        : T
+          ? { x: T.at[0] + 2, z: T.at[1] + 3 }
+          : { x: W.entrance.x + 3, z: W.entrance.z };
+    }
+    if (!W.walk(at.x, at.z))
+      for (let r = 1; r < 8 && !W.walk(at.x, at.z); r++)
+        for (let a = 0; a < 6.28; a += 0.5)
+          if (W.walk(at.x + Math.cos(a) * r, at.z + Math.sin(a) * r)) {
+            at = { x: at.x + Math.cos(a) * r, z: at.z + Math.sin(a) * r };
+            break;
+          }
+    P.p.set(at.x, 0, at.z);
+    P.order = null;
+    P.path = null;
+    if (!P.visited.includes(id)) {
+      P.visited.push(id);
+      this.say('新地點：' + D.name);
+      if (!D.style) this.renown(5 + D.level, null);
+    } else this.say(D.name);
     this.ui.area(D.name, D.sub);
-    this.exitLock = true; setTimeout(() => (this.exitLock = false), 1500);
-    this.camT = P.p.clone(); this.ready = true; this.auto.arrive();
+    this.exitLock = true;
+    setTimeout(() => (this.exitLock = false), 1500);
+    this.camT = P.p.clone();
+    this.ready = true;
+    this.auto.arrive();
   }
   // packs come to life as the hero nears them (and stay)
   wakePacks() {
     const P = this.player;
     for (const pk of this.world.packs) {
-      if (pk.spawned || Math.hypot(pk.x - P.p.x, pk.z - P.p.z) > 42) continue; pk.spawned = true; pk.left = pk.members.length;
+      if (pk.spawned || Math.hypot(pk.x - P.p.x, pk.z - P.p.z) > 42) continue;
+      pk.spawned = true;
+      pk.left = pk.members.length;
       pk.members.forEach(async (id, i) => {
-        const a = (i / pk.members.length) * 6.28, r = i === 0 ? 0 : 1.6 + Math.random();
-        let x = pk.x + Math.cos(a) * r, z = pk.z + Math.sin(a) * r; if (!this.world.walk(x, z)) { x = pk.x; z = pk.z; }
-        const e = await makeEnemy(this, id, pk.level, { champion: i === 0 ? pk.champion : 0, boss: pk.boss && i === 0, x, z });
-        if (this.world.packs.includes(pk)) { e.pack = pk; this.scene.add(e.root); this.enemies.push(e); }
+        const a = (i / pk.members.length) * 6.28,
+          r = i === 0 ? 0 : 1.6 + Math.random();
+        let x = pk.x + Math.cos(a) * r,
+          z = pk.z + Math.sin(a) * r;
+        if (!this.world.walk(x, z)) {
+          x = pk.x;
+          z = pk.z;
+        }
+        const e = await makeEnemy(this, id, pk.level, {
+          champion: i === 0 ? pk.champion : 0,
+          boss: pk.boss && i === 0,
+          x,
+          z,
+        });
+        if (this.world.packs.includes(pk)) {
+          e.pack = pk;
+          this.scene.add(e.root);
+          this.enemies.push(e);
+        }
       });
     }
   }
   // ---------------------------------------------------------------- 江湖: renown, the 108 heroes
   renown(n, what) {
-    const P = this.player, before = title(P.rep); P.rep += n; this.num(P.p.x, 2.6, P.p.z, `名聲 +${n}`, 'gold');
+    const P = this.player,
+      before = title(P.rep);
+    P.rep += n;
+    this.num(P.p.x, 2.6, P.p.z, `名聲 +${n}`, 'gold');
     if (what) this.news(`你擊敗了${what}，名聲 +${n}`);
-    if (title(P.rep) !== before) { this.say(`江湖稱號：${title(P.rep)}`); this.fx.ring(P.p.x, P.p.z, 4, 0xff6040, 1); }
+    if (title(P.rep) !== before) {
+      this.say(`江湖稱號：${title(P.rep)}`);
+      this.fx.ring(P.p.x, P.p.z, 4, 0xff6040, 1);
+    }
   }
-  rank() { const r = this.player.rep; return 1 + this.jh.heroes.filter((h) => h.rep > r).length; }
-  news(t) { this.jh.log.unshift(t); this.jh.log.length = Math.min(this.jh.log.length, 40); this.ui.news(t); }
+  rank() {
+    const r = this.player.rep;
+    return 1 + this.jh.heroes.filter((h) => h.rep > r).length;
+  }
+  news(t) {
+    this.jh.log.unshift(t);
+    this.jh.log.length = Math.min(this.jh.log.length, 40);
+    this.ui.news(t);
+  }
   // which of the heroes are about on this map: those near its level, more likely in their home region
   heroesHere(W, D) {
-    if (!W.def.town && !D.style) return; const now = Date.now(), L = D.level, reg = D.region;
-    const can = HEROES.filter((h) => { const st = this.jh.heroes[h.i]; return st.down < now && st.lv >= L - 4 && st.lv <= L + 10; });
-    const pickOne = () => { if (!can.length) return null; const home = can.filter((h) => h.home === reg), list = home.length && Math.random() < 0.6 ? home : can; const h = list[Math.floor(Math.random() * list.length)]; can.splice(can.indexOf(h), 1); return h; };
-    for (let k = 0; k < 2; k++) { if (Math.random() > (k ? 0.3 : 0.65)) break; const h = pickOne(); if (!h) break;
-      for (let t = 0; t < 200; t++) { const x = 10 + Math.random() * (W.W - 20), z = 10 + Math.random() * (W.H - 20); if (!W.walk(x, z) || (W.def.town && Math.hypot(x - W.def.town.at[0], z - W.def.town.at[1]) < 34)) continue;
-        W.packs.push({ x, z, level: Math.min(L + 6, this.jh.heroes[h.i].lv), zone: '江湖', members: [h.id], hero: h.i }); break; } }
+    if (!W.def.town && !D.style) return;
+    const now = Date.now(),
+      L = D.level,
+      reg = D.region;
+    const can = HEROES.filter((h) => {
+      const st = this.jh.heroes[h.i];
+      return st.down < now && st.lv >= L - 4 && st.lv <= L + 10;
+    });
+    const pickOne = () => {
+      if (!can.length) return null;
+      const home = can.filter((h) => h.home === reg),
+        list = home.length && Math.random() < 0.6 ? home : can;
+      const h = list[Math.floor(Math.random() * list.length)];
+      can.splice(can.indexOf(h), 1);
+      return h;
+    };
+    for (let k = 0; k < 2; k++) {
+      if (Math.random() > (k ? 0.3 : 0.65)) break;
+      const h = pickOne();
+      if (!h) break;
+      for (let t = 0; t < 200; t++) {
+        const x = 10 + Math.random() * (W.W - 20),
+          z = 10 + Math.random() * (W.H - 20);
+        if (
+          !W.walk(x, z) ||
+          (W.def.town && Math.hypot(x - W.def.town.at[0], z - W.def.town.at[1]) < 34)
+        )
+          continue;
+        W.packs.push({
+          x,
+          z,
+          level: Math.min(L + 6, this.jh.heroes[h.i].lv),
+          zone: '江湖',
+          members: [h.id],
+          hero: h.i,
+        });
+        break;
+      }
+    }
   }
   heroDown(e) {
-    const h = HEROES.find((x) => x.i === e.hero), st = this.jh.heroes[e.hero], gain = Math.max(20, Math.round(st.rep * 0.12));
-    st.rep = Math.max(0, st.rep - Math.round(gain * 0.6)); st.down = Date.now() + 8 * 60000;
-    this.renown(gain, heroName(h)); this.drop({ item: makeItem(e.level + 2, { rarity: Math.random() < 0.25 ? 3 : 2 }) }, e.p.x, e.p.z);
+    const h = HEROES.find((x) => x.i === e.hero),
+      st = this.jh.heroes[e.hero],
+      gain = Math.max(20, Math.round(st.rep * 0.12));
+    st.rep = Math.max(0, st.rep - Math.round(gain * 0.6));
+    st.down = Date.now() + 8 * 60000;
+    this.renown(gain, heroName(h));
+    this.drop(
+      { item: makeItem(e.level + 2, { rarity: Math.random() < 0.25 ? 3 : 2 }) },
+      e.p.x,
+      e.p.z,
+    );
     this.say(`${heroName(h)}：「好功夫！後會有期。」`);
   }
   // the heroes are not idle: every little while some of them win renown somewhere, and the talk of it goes round
   jianghuTick() {
-    const H = this.jh.heroes, now = Date.now();
-    for (let k = 0; k < 5; k++) { const i = Math.floor(Math.random() * H.length), st = H[i]; if (st.down > now) continue; st.rep += Math.round(st.lv * (0.3 + Math.random()) * 1.5); if (Math.random() < 0.02) st.lv++; }
+    const H = this.jh.heroes,
+      now = Date.now();
+    for (let k = 0; k < 5; k++) {
+      const i = Math.floor(Math.random() * H.length),
+        st = H[i];
+      if (st.down > now) continue;
+      st.rep += Math.round(st.lv * (0.3 + Math.random()) * 1.5);
+      if (Math.random() < 0.02) st.lv++;
+    }
     if (Math.random() < 0.3) {
-      const top = HEROES.filter((h) => H[h.i].down < now).sort((a, b) => H[b.i].rep - H[a.i].rep).slice(0, 40), h = top[Math.floor(Math.random() * top.length)]; if (!h) return;
-      const regs = Object.values(REGIONS), R = regs[Math.floor(Math.random() * regs.length)], gain = Math.round(H[h.i].lv * (6 + Math.random() * 8)); H[h.i].rep += gain;
-      const deeds = [`在${R.name}挑了一座山寨`, `在${R.name}一連擊敗七名好手`, `獨闖${R.name}的古墓全身而退`, `在${R.name}與人比武，三招取勝`, `護送鏢車穿過${R.name}`, `在${R.name}除掉了一頭大妖`];
+      const top = HEROES.filter((h) => H[h.i].down < now)
+          .sort((a, b) => H[b.i].rep - H[a.i].rep)
+          .slice(0, 40),
+        h = top[Math.floor(Math.random() * top.length)];
+      if (!h) return;
+      const regs = Object.values(REGIONS),
+        R = regs[Math.floor(Math.random() * regs.length)],
+        gain = Math.round(H[h.i].lv * (6 + Math.random() * 8));
+      H[h.i].rep += gain;
+      const deeds = [
+        `在${R.name}挑了一座山寨`,
+        `在${R.name}一連擊敗七名好手`,
+        `獨闖${R.name}的古墓全身而退`,
+        `在${R.name}與人比武，三招取勝`,
+        `護送鏢車穿過${R.name}`,
+        `在${R.name}除掉了一頭大妖`,
+      ];
       this.news(`${heroName(h)}${deeds[Math.floor(Math.random() * deeds.length)]}，名聲 +${gain}`);
     }
   }
   // the post station: ride to a town already been to (the further, the dearer)
-  hops(a, b) { const d = { [a]: 0 }, q = [a]; while (q.length) { const x = q.shift(); if (x === b) return d[x]; for (const n of REGIONS[x].links) if (d[n] == null) { d[n] = d[x] + 1; q.push(n); } } return 9; }
+  hops(a, b) {
+    const d = { [a]: 0 },
+      q = [a];
+    while (q.length) {
+      const x = q.shift();
+      if (x === b) return d[x];
+      for (const n of REGIONS[x].links)
+        if (d[n] == null) {
+          d[n] = d[x] + 1;
+          q.push(n);
+        }
+    }
+    return 9;
+  }
   async ride(id) {
-    const P = this.player, here = MAPS[this.mapId].region; if (!this.inTown) { this.say('要在城鎮的驛站才能騎馬'); return; }
-    if (!P.visited.includes(id) || !MAPS[id].town) { this.say('還沒去過那裡'); return; } if (id === this.mapId) return;
-    const cost = 15 * this.hops(here, id); if (P.gold < cost) { this.say(`盤纏不夠（要 ${cost} 兩）`); return; }
-    P.gold -= cost; this.ui.close(); $('loading').hidden = false; const T = MAPS[id].town.at; await this.loadMap(id, { x: T[0] + 2, z: T[1] + 3 }); $('loading').hidden = true; this.say(`騎馬到了${MAPS[id].name}（${cost} 兩）`); this.save();
+    const P = this.player,
+      here = MAPS[this.mapId].region;
+    if (!this.inTown) {
+      this.say('要在城鎮的驛站才能騎馬');
+      return;
+    }
+    if (!P.visited.includes(id) || !MAPS[id].town) {
+      this.say('還沒去過那裡');
+      return;
+    }
+    if (id === this.mapId) return;
+    const cost = 15 * this.hops(here, id);
+    if (P.gold < cost) {
+      this.say(`盤纏不夠（要 ${cost} 兩）`);
+      return;
+    }
+    P.gold -= cost;
+    this.ui.close();
+    $('loading').hidden = false;
+    const T = MAPS[id].town.at;
+    await this.loadMap(id, { x: T[0] + 2, z: T[1] + 3 });
+    $('loading').hidden = true;
+    this.say(`騎馬到了${MAPS[id].name}（${cost} 兩）`);
+    this.save();
   }
   // an enemy called up in a fight (a boss's minions): it comes straight at the hero
   async spawnEnemy(id, level, x, z) {
-    if (!this.world.walk(x, z)) return; const W = this.world, e = await makeEnemy(this, id, level, { x, z }); if (W !== this.world) return;
-    this.scene.add(e.root); this.enemies.push(e); this.fx.smoke(x, z, 0.8); e.wake();
+    if (!this.world.walk(x, z)) return;
+    const W = this.world,
+      e = await makeEnemy(this, id, level, { x, z });
+    if (W !== this.world) return;
+    this.scene.add(e.root);
+    this.enemies.push(e);
+    this.fx.smoke(x, z, 0.8);
+    e.wake();
   }
   // a chest: the lid flies open, the things inside spill out
   openChest(c, quiet = false) {
-    if (!c || c.opened) return; c.opened = true; c.lid.rotation.x = -1.9; this.ui.unlabel('c' + c.x + c.z); if (quiet) return;
-    for (const d of rollDrops(c.level, { chest: c.tier, find: this.player.t.find || 0 })) this.drop(d, c.x, c.z);
-    this.fx.ring(c.x, c.z, 1.5, 0xffd060, 0.6); this.say(c.tier === 2 ? '打開了首領的寶箱！' : '打開了寶箱');
+    if (!c || c.opened) return;
+    c.opened = true;
+    c.lid.rotation.x = -1.9;
+    this.ui.unlabel('c' + c.x + c.z);
+    if (quiet) return;
+    for (const d of rollDrops(c.level, { chest: c.tier, find: this.player.t.find || 0 }))
+      this.drop(d, c.x, c.z);
+    this.fx.ring(c.x, c.z, 1.5, 0xffd060, 0.6);
+    this.say(c.tier === 2 ? '打開了首領的寶箱！' : '打開了寶箱');
   }
   // ---------------------------------------------------------------- the loop
   loop() {
     const clock = new THREE.Clock();
     const frame = () => {
-      const dt = Math.min(0.05, clock.getDelta()); this.time += dt;
+      const dt = Math.min(0.05, clock.getDelta());
+      this.time += dt;
       if (this.player && this.world && this.ready) this.update(dt);
-      this.renderer.render(this.scene, this.camera); requestAnimationFrame(frame);
+      this.renderer.render(this.scene, this.camera);
+      requestAnimationFrame(frame);
     };
     frame();
   }
   update(dt) {
-    const P = this.player, W = this.world;
+    const P = this.player,
+      W = this.world;
     this.inTown = !!W.inTown[Math.floor(P.p.z) * W.W + Math.floor(P.p.x)];
-    if (this.holding && this.time - (this.holdT || 0) > 0.15 && !this.hoverE) { this.holdT = this.time; this.moveToMouse(); }
-    this.auto.update(dt); P.update(dt); P.ch.update(dt, this.time);
+    if (this.holding && this.time - (this.holdT || 0) > 0.15 && !this.hoverE) {
+      this.holdT = this.time;
+      this.moveToMouse();
+    }
+    this.auto.update(dt);
+    P.update(dt);
+    P.ch.update(dt, this.time);
     this.wakePacks();
-    for (const e of this.enemies) { const d = Math.hypot(e.p.x - P.p.x, e.p.z - P.p.z), near = d < 48; e.root.visible = near; if (near || e.state === 'hunt') { e.update(dt); if (near) e.ch.update(dt, this.time); } }
-    for (const a of [...this.allies]) { a.update(dt); a.ch.update(dt, this.time); }
-    for (const t of this.timers) t.t -= dt; const due = this.timers.filter((t) => t.t <= 0); this.timers = this.timers.filter((t) => t.t > 0); for (const t of due) t.fn();
-    for (const n of this.npcs) { if (!n.ch) continue; n.ch.update(dt, this.time); const d = Math.hypot(n.p.x - P.p.x, n.p.z - P.p.z); if (d < 5) { const f = Math.atan2(P.p.x - n.p.x, P.p.z - n.p.z); let k = f - n.root.rotation.y; k = Math.atan2(Math.sin(k), Math.cos(k)); n.root.rotation.y += k * Math.min(1, dt * 5); } }
-    this.updateShots(dt); this.fx.update(dt);
+    for (const e of this.enemies) {
+      const d = Math.hypot(e.p.x - P.p.x, e.p.z - P.p.z),
+        near = d < 48;
+      e.root.visible = near;
+      if (near || e.state === 'hunt') {
+        e.update(dt);
+        if (near) e.ch.update(dt, this.time);
+      }
+    }
+    for (const a of [...this.allies]) {
+      a.update(dt);
+      a.ch.update(dt, this.time);
+    }
+    for (const t of this.timers) t.t -= dt;
+    const due = this.timers.filter((t) => t.t <= 0);
+    this.timers = this.timers.filter((t) => t.t > 0);
+    for (const t of due) t.fn();
+    for (const n of this.npcs) {
+      if (!n.ch) continue;
+      n.ch.update(dt, this.time);
+      const d = Math.hypot(n.p.x - P.p.x, n.p.z - P.p.z);
+      if (d < 5) {
+        const f = Math.atan2(P.p.x - n.p.x, P.p.z - n.p.z);
+        let k = f - n.root.rotation.y;
+        k = Math.atan2(Math.sin(k), Math.cos(k));
+        n.root.rotation.y += k * Math.min(1, dt * 5);
+      }
+    }
+    this.updateShots(dt);
+    this.fx.update(dt);
     // gold underfoot is picked up by walking over it
-    for (const it of [...this.items]) if (it.gold && Math.hypot(it.x - P.p.x, it.z - P.p.z) < 1.1) this.pickUp(it);
-    for (const ex of W.exits) { if (ex.spin) ex.spin.rotation.z += dt; if (Math.hypot(ex.x - P.p.x, ex.z - P.p.z) < 1.4 && !this.exitLock && (!this.auto.on || this.auto.travelTo === ex)) this.useExit(ex); }
-    for (const c of W.chests) if (!c.opened && Math.hypot(c.x - P.p.x, c.z - P.p.z) < 1.7) this.openChest(c);
+    for (const it of [...this.items])
+      if (it.gold && Math.hypot(it.x - P.p.x, it.z - P.p.z) < 1.1) this.pickUp(it);
+    for (const ex of W.exits) {
+      if (ex.spin) ex.spin.rotation.z += dt;
+      if (
+        Math.hypot(ex.x - P.p.x, ex.z - P.p.z) < 1.4 &&
+        !this.exitLock &&
+        (!this.auto.on || this.auto.travelTo === ex)
+      )
+        this.useExit(ex);
+    }
+    for (const c of W.chests)
+      if (!c.opened && Math.hypot(c.x - P.p.x, c.z - P.p.z) < 1.7) this.openChest(c);
     if (this.torch.intensity) this.torch.position.set(P.p.x, 3.2, P.p.z);
     if (this.returnPortal && this.inTown) this.returnPortal.obj.rotation.y += dt;
     if (W.fire) W.fire.scale.y = 1 + Math.sin(this.time * 9) * 0.15;
     W.reveal(P.p.x, P.p.z, 13);
     this.camera.updateMatrixWorld();
-    this.updateCamera(dt); this.updateHover(); this.updateLabels(); this.ui.refresh(); this.ui.automap();
-    if (this.time - (this.lastJh || 0) > 15) { this.lastJh = this.time; this.jianghuTick(); }
+    this.updateCamera(dt);
+    this.updateHover();
+    this.updateLabels();
+    this.ui.refresh();
+    this.ui.automap();
+    if (this.time - (this.lastJh || 0) > 15) {
+      this.lastJh = this.time;
+      this.jianghuTick();
+    }
     if (this.time - (this.lastSave || 0) > 20) this.save();
   }
   updateCamera(dt) {
-    const P = this.player; this.camT.lerp(P.p, 1 - Math.pow(0.0005, dt));
-    const k = this.ui.open.L === 'look' ? 0.3 : this.zoom, sh = this.shakeT > 0 ? (Math.random() - 0.5) * this.shakeT * 0.6 : 0; this.shakeT = Math.max(0, this.shakeT - dt);
-    this.camera.position.set(this.camT.x + 9 * k + sh, 17 * k, this.camT.z + 13 * k + sh); this.camera.lookAt(this.camT.x, 0.6, this.camT.z);
-    this.sun.position.set(P.p.x - 14, 30, P.p.z + 8); this.sun.target.position.copy(P.p);
+    const P = this.player;
+    this.camT.lerp(P.p, 1 - Math.pow(0.0005, dt));
+    const k = this.ui.open.L === 'look' ? 0.3 : this.zoom,
+      sh = this.shakeT > 0 ? (Math.random() - 0.5) * this.shakeT * 0.6 : 0;
+    this.shakeT = Math.max(0, this.shakeT - dt);
+    this.camera.position.set(this.camT.x + 9 * k + sh, 17 * k, this.camT.z + 13 * k + sh);
+    this.camera.lookAt(this.camT.x, 0.6, this.camT.z);
+    this.sun.position.set(P.p.x - 14, 30, P.p.z + 8);
+    this.sun.target.position.copy(P.p);
   }
-  shake(t) { this.shakeT = Math.max(this.shakeT, t); }
+  shake(t) {
+    this.shakeT = Math.max(this.shakeT, t);
+  }
   // ---------------------------------------------------------------- projectiles
   shoot(o) {
-    const dx = o.tx - o.x, dz = o.tz - o.z, l = Math.hypot(dx, dz) || 1, obj = this.fx.bolt(o.fx, o.color);
-    const s = { ...o, x: o.x + (dx / l) * 0.5, z: o.z + (dz / l) * 0.5, vx: (dx / l) * o.speed, vz: (dz / l) * o.speed, left: o.range, hit: new Set(), obj };
-    obj.position.set(s.x, 1.2, s.z); obj.rotation.y = Math.atan2(dx, dz); this.scene.add(obj); this.shots.push(s);
+    const dx = o.tx - o.x,
+      dz = o.tz - o.z,
+      l = Math.hypot(dx, dz) || 1,
+      obj = this.fx.bolt(o.fx, o.color);
+    const s = {
+      ...o,
+      x: o.x + (dx / l) * 0.5,
+      z: o.z + (dz / l) * 0.5,
+      vx: (dx / l) * o.speed,
+      vz: (dz / l) * o.speed,
+      left: o.range,
+      hit: new Set(),
+      obj,
+    };
+    obj.position.set(s.x, 1.2, s.z);
+    obj.rotation.y = Math.atan2(dx, dz);
+    this.scene.add(obj);
+    this.shots.push(s);
   }
   updateShots(dt) {
     for (const s of this.shots) {
-      const st = s.speed * dt; s.x += s.vx * dt; s.z += s.vz * dt; s.left -= st; s.obj.position.set(s.x, 1.2, s.z); if (s.obj.userData.spin) s.obj.userData.spin.rotation.z += dt * 12;
-      if (!this.world.walk(s.x, s.z)) { s.left = 0; this.fx.spark(s.x, 1.2, s.z, s.color); continue; }
-      const targets = s.team === 'player' ? this.enemies.filter((e) => e.alive) : this.player.alive ? [this.player] : [];
+      const st = s.speed * dt;
+      s.x += s.vx * dt;
+      s.z += s.vz * dt;
+      s.left -= st;
+      s.obj.position.set(s.x, 1.2, s.z);
+      if (s.obj.userData.spin) s.obj.userData.spin.rotation.z += dt * 12;
+      if (!this.world.walk(s.x, s.z)) {
+        s.left = 0;
+        this.fx.spark(s.x, 1.2, s.z, s.color);
+        continue;
+      }
+      const targets =
+        s.team === 'player'
+          ? this.enemies.filter((e) => e.alive)
+          : this.player.alive
+            ? [this.player]
+            : [];
       for (const t of targets) {
         if (s.hit.has(t) || Math.hypot(t.p.x - s.x, t.p.z - s.z) > s.radius + t.radius) continue;
-        s.hit.add(t); const r = s.dmg(); if (s.onHit) s.onHit(t, r); else t.hurt(r.d, s.from, { crit: r.crit, slow: s.slow }); this.fx.spark(s.x, 1.2, s.z, s.color);
-        if ((s.pierce || 0) < s.hit.size) { s.left = 0; break; }
+        s.hit.add(t);
+        const r = s.dmg();
+        if (s.onHit) s.onHit(t, r);
+        else t.hurt(r.d, s.from, { crit: r.crit, slow: s.slow });
+        this.fx.spark(s.x, 1.2, s.z, s.color);
+        if ((s.pierce || 0) < s.hit.size) {
+          s.left = 0;
+          break;
+        }
       }
     }
-    this.shots = this.shots.filter((s) => { if (s.left > 0) return true; this.scene.remove(s.obj); return false; });
+    this.shots = this.shots.filter((s) => {
+      if (s.left > 0) return true;
+      this.scene.remove(s.obj);
+      return false;
+    });
   }
   // ---------------------------------------------------------------- input
   input() {
     const cv = $('view');
-    cv.addEventListener('pointermove', (e) => { this.mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); this.mx = e.clientX; this.my = e.clientY; });
+    cv.addEventListener('pointermove', (e) => {
+      this.mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+      this.mx = e.clientX;
+      this.my = e.clientY;
+    });
     cv.addEventListener('pointerdown', (e) => {
-      if (!this.player || !this.player.alive) return; this.mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); this.mx = e.clientX; this.my = e.clientY; this.updateHover();
-      if (e.button === 2) { this.castAtMouse(this.ui.selSkill); return; }
+      if (!this.player || !this.player.alive) return;
+      this.mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+      this.mx = e.clientX;
+      this.my = e.clientY;
+      this.updateHover();
+      if (e.button === 2) {
+        this.castAtMouse(this.ui.selSkill);
+        return;
+      }
       const h = this.hoverE;
       if (this.auto.on) this.auto.stop('已改為手動操作');
       if (h && h.npc) this.walkUse(h.p, () => this.useNpc(h), 2.2);
       else if (h && h.exit) this.walkUse(h, () => this.useExit(h.exit), 1);
       else if (h && h.portal) this.walkUse(h, () => this.usePortal(), 1.2);
       else if (h && h.chest) this.walkUse(h, () => this.openChest(h.chest), 1.6);
-      else if (h) { this.player.order = { type: 'attack', e: h }; this.player.path = null; }
-      else { this.holding = true; this.moveToMouse(); }
+      else if (h) {
+        this.player.order = { type: 'attack', e: h };
+        this.player.path = null;
+      } else {
+        this.holding = true;
+        this.moveToMouse();
+      }
     });
-    addEventListener('pointerup', () => { this.holding = false; });
+    addEventListener('pointerup', () => {
+      this.holding = false;
+    });
     cv.addEventListener('contextmenu', (e) => e.preventDefault());
-    cv.addEventListener('wheel', (e) => { this.zoom = Math.max(0.6, Math.min(1.5, this.zoom * (e.deltaY > 0 ? 1.08 : 0.93))); }, { passive: true });
-    addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') return; if (e.code === 'Tab') e.preventDefault(); this.key(e.key.length === 1 ? e.key.toUpperCase() : e.key); });
+    cv.addEventListener(
+      'wheel',
+      (e) => {
+        this.zoom = Math.max(0.6, Math.min(1.5, this.zoom * (e.deltaY > 0 ? 1.08 : 0.93)));
+      },
+      { passive: true },
+    );
+    addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.code === 'Tab') e.preventDefault();
+      this.key(e.key.length === 1 ? e.key.toUpperCase() : e.key);
+    });
   }
   key(k) {
     if (!this.player) return;
@@ -251,150 +704,620 @@ class Game {
     else if (k === 'O') this.ui.toggle('autoPane', 'R');
     else if (k === 'J' || k === 'M') this.ui.toggle('jianghu', 'R');
     else if (k === 'V') this.ui.toggle('look', 'L');
-    else if (k === 'Escape' || k === ' ') { this.ui.close(); $('automap').hidden = true; }
+    else if (k === 'Escape' || k === ' ') {
+      this.ui.close();
+      $('automap').hidden = true;
+    }
   }
-  mouseGround() { this.ray.setFromCamera(this.mouse, this.camera); const p = new THREE.Vector3(); return this.ray.ray.intersectPlane(this.ground, p) ? p : null; }
-  moveToMouse() { const p = this.mouseGround(); if (!p) return; const P = this.player; if (P.order && P.order.type === 'move') { P.order.x = p.x; P.order.z = p.z; P.order.dirty = true; } else { P.order = { type: 'move', x: p.x, z: p.z, dirty: true }; } }
-  walkUse(at, use, reach) { this.player.order = { type: 'use', at: { x: at.x, z: at.z }, use, reach }; this.player.path = null; }
-  castAtMouse(i) { const h = this.hoverE && !this.hoverE.npc && this.hoverE.alive ? this.hoverE.p : this.mouseGround(); if (h) this.player.cast(i, h.x, h.z); }
-  castAtNearest(i) { let best = null, bd = 14; for (const e of this.enemies) if (e.alive) { const d = Math.hypot(e.p.x - this.player.p.x, e.p.z - this.player.p.z); if (d < bd) { bd = d; best = e; } }
-    const P = this.player, t = best ? best.p : { x: P.p.x + Math.sin(P.face) * 5, z: P.p.z + Math.cos(P.face) * 5 }; P.cast(i, t.x, t.z); }
+  mouseGround() {
+    this.ray.setFromCamera(this.mouse, this.camera);
+    const p = new THREE.Vector3();
+    return this.ray.ray.intersectPlane(this.ground, p) ? p : null;
+  }
+  moveToMouse() {
+    const p = this.mouseGround();
+    if (!p) return;
+    const P = this.player;
+    if (P.order && P.order.type === 'move') {
+      P.order.x = p.x;
+      P.order.z = p.z;
+      P.order.dirty = true;
+    } else {
+      P.order = { type: 'move', x: p.x, z: p.z, dirty: true };
+    }
+  }
+  walkUse(at, use, reach) {
+    this.player.order = { type: 'use', at: { x: at.x, z: at.z }, use, reach };
+    this.player.path = null;
+  }
+  castAtMouse(i) {
+    const h =
+      this.hoverE && !this.hoverE.npc && this.hoverE.alive ? this.hoverE.p : this.mouseGround();
+    if (h) this.player.cast(i, h.x, h.z);
+  }
+  castAtNearest(i) {
+    let best = null,
+      bd = 14;
+    for (const e of this.enemies)
+      if (e.alive) {
+        const d = Math.hypot(e.p.x - this.player.p.x, e.p.z - this.player.p.z);
+        if (d < bd) {
+          bd = d;
+          best = e;
+        }
+      }
+    const P = this.player,
+      t = best ? best.p : { x: P.p.x + Math.sin(P.face) * 5, z: P.p.z + Math.cos(P.face) * 5 };
+    P.cast(i, t.x, t.z);
+  }
   // what is under the cursor: an enemy, a townsperson, a portal (by their place on screen)
   updateHover() {
-    if (!this.player) return; let best = null, bd = 1e9; const v = new THREE.Vector3();
-    const test = (x, y, z, rad, obj) => { v.set(x, y, z).project(this.camera); const sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight, d = Math.hypot(sx - this.mx, sy - this.my); if (d < rad && d < bd) { bd = d; best = obj; } };
-    for (const e of this.enemies) if (e.alive && e.root.visible) { test(e.p.x, e.boss ? 2 : 1.1, e.p.z, e.boss ? 80 : 44, e); test(e.p.x, e.boss ? 3.2 : 1.7, e.p.z, e.boss ? 80 : 34, e); }
+    if (!this.player) return;
+    let best = null,
+      bd = 1e9;
+    const v = new THREE.Vector3();
+    const test = (x, y, z, rad, obj) => {
+      v.set(x, y, z).project(this.camera);
+      const sx = ((v.x + 1) / 2) * innerWidth,
+        sy = ((1 - v.y) / 2) * innerHeight,
+        d = Math.hypot(sx - this.mx, sy - this.my);
+      if (d < rad && d < bd) {
+        bd = d;
+        best = obj;
+      }
+    };
+    for (const e of this.enemies)
+      if (e.alive && e.root.visible) {
+        test(e.p.x, e.boss ? 2 : 1.1, e.p.z, e.boss ? 80 : 44, e);
+        test(e.p.x, e.boss ? 3.2 : 1.7, e.p.z, e.boss ? 80 : 34, e);
+      }
     for (const n of this.npcs) test(n.p.x, 1.2, n.p.z, 40, n);
-    for (const ex of this.world.exits) test(ex.x, 1.6, ex.z, 60, { exit: ex, x: ex.x, z: ex.z, name: ex.name, npc: false });
-    for (const c of this.world.chests) if (!c.opened) test(c.x, 0.5, c.z, 36, { chest: c, x: c.x, z: c.z, npc: false });
-    if (this.returnPortal && this.inTown) test(this.returnPortal.x, 1.6, this.returnPortal.z, 60, { portal: true, x: this.returnPortal.x, z: this.returnPortal.z });
-    this.hoverE = best; $('view').classList.toggle('hot', !!(best && best.alive));
-    if (best && (best.alive || best.npc)) this.hover(best); else if (!this.lockT || this.time > this.lockT) this.ui.target(null);
+    for (const ex of this.world.exits)
+      test(ex.x, 1.6, ex.z, 60, { exit: ex, x: ex.x, z: ex.z, name: ex.name, npc: false });
+    for (const c of this.world.chests)
+      if (!c.opened) test(c.x, 0.5, c.z, 36, { chest: c, x: c.x, z: c.z, npc: false });
+    if (this.returnPortal && this.inTown)
+      test(this.returnPortal.x, 1.6, this.returnPortal.z, 60, {
+        portal: true,
+        x: this.returnPortal.x,
+        z: this.returnPortal.z,
+      });
+    this.hoverE = best;
+    $('view').classList.toggle('hot', !!(best && best.alive));
+    if (best && (best.alive || best.npc)) this.hover(best);
+    else if (!this.lockT || this.time > this.lockT) this.ui.target(null);
   }
-  hover(e) { this.ui.target(e); this.lockT = this.time + 1.5; }
+  hover(e) {
+    this.ui.target(e);
+    this.lockT = this.time + 1.5;
+  }
   // ---------------------------------------------------------------- labels and numbers over the world
-  screen(x, y, z) { const v = new THREE.Vector3(x, y, z).project(this.camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight, v.z]; }
-  num(x, y, z, text, cls) { const [sx, sy, sz] = this.screen(x, y, z); if (sz < 1) this.ui.num(sx + (Math.random() - 0.5) * 20, sy, text, cls); }
+  screen(x, y, z) {
+    const v = new THREE.Vector3(x, y, z).project(this.camera);
+    return [((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight, v.z];
+  }
+  num(x, y, z, text, cls) {
+    const [sx, sy, sz] = this.screen(x, y, z);
+    if (sz < 1) this.ui.num(sx + (Math.random() - 0.5) * 20, sy, text, cls);
+  }
   updateLabels() {
     const P = this.player;
-    for (const it of this.items) { const d = this.ui.label('i' + it.uid, it.gold ? `${it.gold} 兩` : it.item.name, it.gold ? 'cg' : 'c' + it.item.rarity, () => this.walkUse(it, () => this.pickUp(it), 1.2));
-      const near = Math.hypot(it.x - P.p.x, it.z - P.p.z) < 22; d.hidden = !near; if (near) { const [sx, sy] = this.screen(it.x, 0.5, it.z); d.style.left = sx + 'px'; d.style.top = sy + 'px'; } }
-    for (const n of this.npcs) { const d = this.ui.label('n' + n.def.id, n.name, 'npc'); const [sx, sy] = this.screen(n.p.x, 2.3, n.p.z); d.style.left = sx + 'px'; d.style.top = sy + 'px'; }
-    for (const c of this.world.chests) if (!c.opened) { const d = this.ui.label('c' + c.x + c.z, c.tier === 2 ? '首領寶箱' : '寶箱', 'c2'); const near = Math.hypot(c.x - P.p.x, c.z - P.p.z) < 18; d.hidden = !near; if (near) { const [sx, sy] = this.screen(c.x, 1.1, c.z); d.style.left = sx + 'px'; d.style.top = sy + 'px'; } }
-    for (const ex of this.world.exits) { const d = this.ui.label('x' + ex.to, ex.name, 'portal npc'); const [sx, sy] = this.screen(ex.x, 3.4, ex.z); d.style.left = sx + 'px'; d.style.top = sy + 'px'; }
-    if (this.returnPortal) { const d = this.ui.label('rp', '回到' + this.returnPortal.zone, 'portal npc'); d.hidden = !this.inTown; const [sx, sy] = this.screen(this.returnPortal.x, 3.4, this.returnPortal.z); d.style.left = sx + 'px'; d.style.top = sy + 'px'; }
+    for (const it of this.items) {
+      const d = this.ui.label(
+        'i' + it.uid,
+        it.gold ? `${it.gold} 兩` : it.item.name,
+        it.gold ? 'cg' : 'c' + it.item.rarity,
+        () => this.walkUse(it, () => this.pickUp(it), 1.2),
+      );
+      const near = Math.hypot(it.x - P.p.x, it.z - P.p.z) < 22;
+      d.hidden = !near;
+      if (near) {
+        const [sx, sy] = this.screen(it.x, 0.5, it.z);
+        d.style.left = sx + 'px';
+        d.style.top = sy + 'px';
+      }
+    }
+    for (const n of this.npcs) {
+      const d = this.ui.label('n' + n.def.id, n.name, 'npc');
+      const [sx, sy] = this.screen(n.p.x, 2.3, n.p.z);
+      d.style.left = sx + 'px';
+      d.style.top = sy + 'px';
+    }
+    for (const c of this.world.chests)
+      if (!c.opened) {
+        const d = this.ui.label('c' + c.x + c.z, c.tier === 2 ? '首領寶箱' : '寶箱', 'c2');
+        const near = Math.hypot(c.x - P.p.x, c.z - P.p.z) < 18;
+        d.hidden = !near;
+        if (near) {
+          const [sx, sy] = this.screen(c.x, 1.1, c.z);
+          d.style.left = sx + 'px';
+          d.style.top = sy + 'px';
+        }
+      }
+    for (const ex of this.world.exits) {
+      const d = this.ui.label('x' + ex.to, ex.name, 'portal npc');
+      const [sx, sy] = this.screen(ex.x, 3.4, ex.z);
+      d.style.left = sx + 'px';
+      d.style.top = sy + 'px';
+    }
+    if (this.returnPortal) {
+      const d = this.ui.label('rp', '回到' + this.returnPortal.zone, 'portal npc');
+      d.hidden = !this.inTown;
+      const [sx, sy] = this.screen(this.returnPortal.x, 3.4, this.returnPortal.z);
+      d.style.left = sx + 'px';
+      d.style.top = sy + 'px';
+    }
   }
-  say(t) { const m = $('msg'); m.textContent = t; m.style.opacity = 1; clearTimeout(this.sayT); this.sayT = setTimeout(() => (m.style.opacity = 0), 2200); }
+  say(t) {
+    const m = $('msg');
+    m.textContent = t;
+    m.style.opacity = 1;
+    clearTimeout(this.sayT);
+    this.sayT = setTimeout(() => (m.style.opacity = 0), 2200);
+  }
   // ---------------------------------------------------------------- drops and the inventory
   drop(d, x, z) {
-    const a = Math.random() * 6.28, r = 0.4 + Math.random() * 1.4; x += Math.cos(a) * r; z += Math.sin(a) * r; if (!this.world.walk(x, z)) { x -= Math.cos(a) * r; z -= Math.sin(a) * r; }
+    const a = Math.random() * 6.28,
+      r = 0.4 + Math.random() * 1.4;
+    x += Math.cos(a) * r;
+    z += Math.sin(a) * r;
+    if (!this.world.walk(x, z)) {
+      x -= Math.cos(a) * r;
+      z -= Math.sin(a) * r;
+    }
     let obj;
-    if (d.gold) { obj = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 10), new THREE.MeshToonMaterial({ color: 0xe8c040 })); obj.position.set(x, 0.05, z); }
-    else { const c = d.item.potion ? (d.item.potion === 'hp' ? 0xd03020 : d.item.potion === 'mp' ? 0x2040d0 : 0xe8d090) : [0xd8d4cc, 0x6c8cff, 0xf0d050, 0xc8963a][d.item.rarity];
-      obj = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.12, 0.25), new THREE.MeshToonMaterial({ color: 0x7a5a3a })); b.position.y = 0.06; obj.add(b);
-      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.12, d.item.rarity >= 2 ? 3 : 1.2, 8, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending })); beam.position.y = d.item.rarity >= 2 ? 1.5 : 0.6; obj.add(beam);
-      obj.position.set(x, 0, z); }
-    this.scene.add(obj); this.items.push({ ...d, x, z, obj, uid: Math.random().toString(36).slice(2) });
+    if (d.gold) {
+      obj = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.16, 0.16, 0.08, 10),
+        new THREE.MeshToonMaterial({ color: 0xe8c040 }),
+      );
+      obj.position.set(x, 0.05, z);
+    } else {
+      const c = d.item.potion
+        ? d.item.potion === 'hp'
+          ? 0xd03020
+          : d.item.potion === 'mp'
+            ? 0x2040d0
+            : 0xe8d090
+        : [0xd8d4cc, 0x6c8cff, 0xf0d050, 0xc8963a][d.item.rarity];
+      obj = new THREE.Group();
+      const b = new THREE.Mesh(
+        new THREE.BoxGeometry(0.35, 0.12, 0.25),
+        new THREE.MeshToonMaterial({ color: 0x7a5a3a }),
+      );
+      b.position.y = 0.06;
+      obj.add(b);
+      const beam = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.05, 0.12, d.item.rarity >= 2 ? 3 : 1.2, 8, 1, true),
+        new THREE.MeshBasicMaterial({
+          color: c,
+          transparent: true,
+          opacity: 0.45,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        }),
+      );
+      beam.position.y = d.item.rarity >= 2 ? 1.5 : 0.6;
+      obj.add(beam);
+      obj.position.set(x, 0, z);
+    }
+    this.scene.add(obj);
+    this.items.push({ ...d, x, z, obj, uid: Math.random().toString(36).slice(2) });
     if (d.item && d.item.rarity >= 3) this.say('傳說之物：' + d.item.name);
   }
   pickUp(it) {
     const P = this.player;
-    if (it.gold) { P.gold += it.gold; this.num(it.x, 1, it.z, `+${it.gold} 兩`, 'gold'); }
-    else if (it.item.potion === 'tp') P.tp++;
-    else if (it.item.potion && this.beltAdd(it.item.potion)) {}
-    else { const i = P.inv.indexOf(null); if (i < 0) { this.say('行囊滿了'); return; } P.inv[i] = it.item; }
-    this.scene.remove(it.obj); this.ui.unlabel('i' + it.uid); this.items = this.items.filter((x) => x !== it); this.ui.render();
+    if (it.gold) {
+      P.gold += it.gold;
+      this.num(it.x, 1, it.z, `+${it.gold} 兩`, 'gold');
+    } else if (it.item.potion === 'tp') P.tp++;
+    else if (it.item.potion && this.beltAdd(it.item.potion)) {
+    } else {
+      const i = P.inv.indexOf(null);
+      if (i < 0) {
+        this.say('行囊滿了');
+        return;
+      }
+      P.inv[i] = it.item;
+    }
+    this.scene.remove(it.obj);
+    this.ui.unlabel('i' + it.uid);
+    this.items = this.items.filter((x) => x !== it);
+    this.ui.render();
   }
-  beltAdd(kind) { const P = this.player; let s = P.belt.find((b) => b && b.kind === kind && b.n < 6); if (!s) s = P.belt.find((b) => !b || !b.n); if (!s) return false; if (!s.n) { s.kind = kind; s.n = 0; } s.n++; return true; }
-  beltPotion(i) { const P = this.player, it = P.inv[i]; if (this.beltAdd(it.potion)) { P.inv[i] = null; this.ui.render(); } else this.say('腰帶滿了'); }
+  beltAdd(kind) {
+    const P = this.player;
+    let s = P.belt.find((b) => b && b.kind === kind && b.n < 6);
+    if (!s) s = P.belt.find((b) => !b || !b.n);
+    if (!s) return false;
+    if (!s.n) {
+      s.kind = kind;
+      s.n = 0;
+    }
+    s.n++;
+    return true;
+  }
+  beltPotion(i) {
+    const P = this.player,
+      it = P.inv[i];
+    if (this.beltAdd(it.potion)) {
+      P.inv[i] = null;
+      this.ui.render();
+    } else this.say('腰帶滿了');
+  }
   usePotion(i) {
-    const P = this.player, b = P.belt[i]; if (!b || !b.n || !P.alive) return; b.n--;
-    if (b.kind === 'hp') { const h = Math.round(P.maxLife * POTIONS.hp.heal); P.life = Math.min(P.maxLife, P.life + h); this.num(P.p.x, 2, P.p.z, '+' + h, 'heal'); }
-    else { P.mana = Math.min(P.maxMana, P.mana + P.maxMana * POTIONS.mp.mana); }
+    const P = this.player,
+      b = P.belt[i];
+    if (!b || !b.n || !P.alive) return;
+    b.n--;
+    if (b.kind === 'hp') {
+      const h = Math.round(P.maxLife * POTIONS.hp.heal);
+      P.life = Math.min(P.maxLife, P.life + h);
+      this.num(P.p.x, 2, P.p.z, '+' + h, 'heal');
+    } else {
+      P.mana = Math.min(P.maxMana, P.mana + P.maxMana * POTIONS.mp.mana);
+    }
     this.fx.ring(P.p.x, P.p.z, 1.6, b.kind === 'hp' ? 0xff5040 : 0x4080ff, 0.5);
   }
   equip(i) {
-    const P = this.player, it = P.inv[i]; if (!it || it.potion) return; const B = BASES[it.base];
-    if (B.lvl > P.level + 1) { this.say(`需要等級 ${B.lvl}`); return; }
-    P.inv[i] = P.equip[it.slot] || null; P.equip[it.slot] = it; this.redress();
+    const P = this.player,
+      it = P.inv[i];
+    if (!it || it.potion) return;
+    const B = BASES[it.base];
+    if (B.lvl > P.level + 1) {
+      this.say(`需要等級 ${B.lvl}`);
+      return;
+    }
+    P.inv[i] = P.equip[it.slot] || null;
+    P.equip[it.slot] = it;
+    this.redress();
   }
-  unequip(s) { const P = this.player, i = P.inv.indexOf(null); if (i < 0) { this.say('行囊滿了'); return; } P.inv[i] = P.equip[s]; P.equip[s] = null; this.redress(); }
-  async redress() {   // (after the gear changes; "after" is the timer)
-    this.player.recalc(); this.ui.render(); await this.player.dress(); this.save(); }
-  dropFromInv(i) { const P = this.player; const it = P.inv[i]; P.inv[i] = null; this.drop({ item: it }, P.p.x, P.p.z); this.ui.render(); }
-  sell(i) { const P = this.player, it = P.inv[i]; if (!it) return; P.gold += value(it); P.inv[i] = null; this.ui.render(); }
+  unequip(s) {
+    const P = this.player,
+      i = P.inv.indexOf(null);
+    if (i < 0) {
+      this.say('行囊滿了');
+      return;
+    }
+    P.inv[i] = P.equip[s];
+    P.equip[s] = null;
+    this.redress();
+  }
+  async redress() {
+    // (after the gear changes; "after" is the timer)
+    this.player.recalc();
+    this.ui.render();
+    await this.player.dress();
+    this.save();
+  }
+  dropFromInv(i) {
+    const P = this.player;
+    const it = P.inv[i];
+    P.inv[i] = null;
+    this.drop({ item: it }, P.p.x, P.p.z);
+    this.ui.render();
+  }
+  sell(i) {
+    const P = this.player,
+      it = P.inv[i];
+    if (!it) return;
+    P.gold += value(it);
+    P.inv[i] = null;
+    this.ui.render();
+  }
   buy(it, price, unique) {
-    const P = this.player; if (P.gold < price) { this.say('銀兩不夠'); return; }
-    let item = it; if (it.potion) { item = potion(it.potion); if (it.potion === 'tp') { P.tp++; P.gold -= price; this.ui.render(); return; } if (this.beltAdd(it.potion)) { P.gold -= price; this.ui.render(); return; } }
-    const i = P.inv.indexOf(null); if (i < 0) { this.say('行囊滿了'); return; } P.inv[i] = item; P.gold -= price; if (unique) this.smithStock = this.smithStock.filter((x) => x !== it); this.ui.render();
+    const P = this.player;
+    if (P.gold < price) {
+      this.say('銀兩不夠');
+      return;
+    }
+    let item = it;
+    if (it.potion) {
+      item = potion(it.potion);
+      if (it.potion === 'tp') {
+        P.tp++;
+        P.gold -= price;
+        this.ui.render();
+        return;
+      }
+      if (this.beltAdd(it.potion)) {
+        P.gold -= price;
+        this.ui.render();
+        return;
+      }
+    }
+    const i = P.inv.indexOf(null);
+    if (i < 0) {
+      this.say('行囊滿了');
+      return;
+    }
+    P.inv[i] = item;
+    P.gold -= price;
+    if (unique) this.smithStock = this.smithStock.filter((x) => x !== it);
+    this.ui.render();
   }
-  addStat(k) { const P = this.player; if (!P.points) return; P.points--; P.alloc[k]++; P.recalc(); this.ui.render(); }
+  addStat(k) {
+    const P = this.player;
+    if (!P.points) return;
+    P.points--;
+    P.alloc[k]++;
+    P.recalc();
+    this.ui.render();
+  }
   addSkill(id) {
-    const P = this.player, S = skillDef(P.cls, id); if (!P.spoints || !S || P.level < S.req || (P.skills[id] || 0) >= 10) return;
-    const pre = prereq(P.cls, id); if (pre && !P.skills[pre]) return;
-    P.spoints--; P.skills[id] = (P.skills[id] || 0) + 1;
-    if (P.skills[id] === 1 && S.type !== 'passive') { const i = P.bar.indexOf(null); if (i >= 0) P.bar[i] = id; }   // a new active skill goes on the bar if there is room
-    P.recalc(); this.ui.buildSkills(); this.ui.render(); this.save();
+    const P = this.player,
+      S = skillDef(P.cls, id);
+    if (!P.spoints || !S || P.level < S.req || (P.skills[id] || 0) >= 10) return;
+    const pre = prereq(P.cls, id);
+    if (pre && !P.skills[pre]) return;
+    P.spoints--;
+    P.skills[id] = (P.skills[id] || 0) + 1;
+    if (P.skills[id] === 1 && S.type !== 'passive') {
+      const i = P.bar.indexOf(null);
+      if (i >= 0) P.bar[i] = id;
+    } // a new active skill goes on the bar if there is room
+    P.recalc();
+    this.ui.buildSkills();
+    this.ui.render();
+    this.save();
   }
-  bindSkill(i, id) { const P = this.player, j = P.bar.indexOf(id); if (j >= 0) P.bar[j] = P.bar[i]; P.bar[i] = id; this.ui.buildSkills(); this.ui.render(); this.save(); }
+  bindSkill(i, id) {
+    const P = this.player,
+      j = P.bar.indexOf(id);
+    if (j >= 0) P.bar[j] = P.bar[i];
+    P.bar[i] = id;
+    this.ui.buildSkills();
+    this.ui.render();
+    this.save();
+  }
   // ---------------------------------------------------------------- people, portals, exits
-  useNpc(n) { if (n.role === 'shop' || n.role === 'smith') this.ui.shop(n); else if (n.role === 'stash') this.ui.stash(); else if (n.role === 'travel') { this.ui.jhTab = 'map'; this.ui.open.R = 'jianghu'; this.ui.render(); } else this.ui.talk(n); }
+  useNpc(n) {
+    if (n.role === 'shop' || n.role === 'smith') this.ui.shop(n);
+    else if (n.role === 'stash') this.ui.stash();
+    else if (n.role === 'travel') {
+      this.ui.jhTab = 'map';
+      this.ui.open.R = 'jianghu';
+      this.ui.render();
+    } else this.ui.talk(n);
+  }
   // the storehouse: an item from the pack into it, or back
-  toStash(i) { const P = this.player, j = P.stash.indexOf(null); if (j < 0) { this.say('倉庫滿了'); return false; } P.stash[j] = P.inv[i]; P.inv[i] = null; this.ui.render(); return true; }
-  fromStash(j) { const P = this.player, i = P.inv.indexOf(null); if (i < 0) { this.say('行囊滿了'); return; } P.inv[i] = P.stash[j]; P.stash[j] = null; this.ui.render(); }
-  stashRare() { const P = this.player; let n = 0; P.inv.forEach((it, i) => { if (it && !it.potion && it.rarity >= 2 && this.toStash(i)) n++; }); return n; }
+  toStash(i) {
+    const P = this.player,
+      j = P.stash.indexOf(null);
+    if (j < 0) {
+      this.say('倉庫滿了');
+      return false;
+    }
+    P.stash[j] = P.inv[i];
+    P.inv[i] = null;
+    this.ui.render();
+    return true;
+  }
+  fromStash(j) {
+    const P = this.player,
+      i = P.inv.indexOf(null);
+    if (i < 0) {
+      this.say('行囊滿了');
+      return;
+    }
+    P.inv[i] = P.stash[j];
+    P.stash[j] = null;
+    this.ui.render();
+  }
+  stashRare() {
+    const P = this.player;
+    let n = 0;
+    P.inv.forEach((it, i) => {
+      if (it && !it.potion && it.rarity >= 2 && this.toStash(i)) n++;
+    });
+    return n;
+  }
   async townPortal() {
-    const P = this.player; if (this.inTown) { this.say('已在城中'); return; } if (P.tp <= 0) { this.say('沒有回城符'); return; }
-    P.tp--; const zone = (this.world.zones.find((z) => Math.hypot(z.at[0] - P.p.x, z.at[1] - P.p.z) < z.radius + 8) || { name: this.world.def.name }).name;
-    this.fx.ring(P.p.x, P.p.z, 2, 0x6ab0ff, 0.8); const back = { map: this.mapId, x: P.p.x, z: P.p.z };
-    if (!this.world.def.town) { $('loading').hidden = false; await this.loadMap(this.world.def.home); $('loading').hidden = true; }
+    const P = this.player;
+    if (this.inTown) {
+      this.say('已在城中');
+      return;
+    }
+    if (P.tp <= 0) {
+      this.say('沒有回城符');
+      return;
+    }
+    P.tp--;
+    const zone = (
+      this.world.zones.find((z) => Math.hypot(z.at[0] - P.p.x, z.at[1] - P.p.z) < z.radius + 8) || {
+        name: this.world.def.name,
+      }
+    ).name;
+    this.fx.ring(P.p.x, P.p.z, 2, 0x6ab0ff, 0.8);
+    const back = { map: this.mapId, x: P.p.x, z: P.p.z };
+    if (!this.world.def.town) {
+      $('loading').hidden = false;
+      await this.loadMap(this.world.def.home);
+      $('loading').hidden = true;
+    }
     const T = this.world.def.town.at;
     if (this.returnPortal) this.scene.remove(this.returnPortal.obj);
-    const obj = new THREE.Mesh(new THREE.TorusGeometry(1, 0.1, 8, 28), new THREE.MeshBasicMaterial({ color: 0x6ab0ff })); obj.position.set(T[0] + 5, 1.4, T[1] - 2); this.scene.add(obj);
+    const obj = new THREE.Mesh(
+      new THREE.TorusGeometry(1, 0.1, 8, 28),
+      new THREE.MeshBasicMaterial({ color: 0x6ab0ff }),
+    );
+    obj.position.set(T[0] + 5, 1.4, T[1] - 2);
+    this.scene.add(obj);
     this.returnPortal = { x: T[0] + 5, z: T[1] - 2, back, zone, obj };
-    P.p.set(T[0] + 3, 0, T[1] - 1); P.order = null; P.path = null; this.camT.copy(P.p); this.inTown = true; this.say('回到' + (this.world.def.town.sign || '龍門客棧'));
+    P.p.set(T[0] + 3, 0, T[1] - 1);
+    P.order = null;
+    P.path = null;
+    this.camT.copy(P.p);
+    this.inTown = true;
+    this.say('回到' + (this.world.def.town.sign || '龍門客棧'));
   }
   async usePortal() {
-    const R = this.returnPortal; if (!R) return; const P = this.player; this.scene.remove(R.obj); this.ui.unlabel('rp'); this.returnPortal = null;
-    if (R.back.map && R.back.map !== this.mapId) { $('loading').hidden = false; await this.loadMap(R.back.map, { x: R.back.x, z: R.back.z }); $('loading').hidden = true; return; }
-    P.p.set(R.back.x, 0, R.back.z); P.order = null; P.path = null; this.camT.copy(P.p);
+    const R = this.returnPortal;
+    if (!R) return;
+    const P = this.player;
+    this.scene.remove(R.obj);
+    this.ui.unlabel('rp');
+    this.returnPortal = null;
+    if (R.back.map && R.back.map !== this.mapId) {
+      $('loading').hidden = false;
+      await this.loadMap(R.back.map, { x: R.back.x, z: R.back.z });
+      $('loading').hidden = true;
+      return;
+    }
+    P.p.set(R.back.x, 0, R.back.z);
+    P.order = null;
+    P.path = null;
+    this.camT.copy(P.p);
   }
   async useExit(ex) {
-    if (this.exitLock || this.travelling) return; this.exitLock = true; setTimeout(() => (this.exitLock = false), 2500);
-    if (!MAPS[ex.to]) { this.say('前方道路尚未開通（下一張地圖）'); const P = this.player; P.p.x -= 2.5; P.order = null; return; }
-    this.travelling = true; $('loading').hidden = false; try { await this.loadMap(ex.to); } finally { this.travelling = false; $('loading').hidden = true; } this.save();
+    if (this.exitLock || this.travelling) return;
+    this.exitLock = true;
+    setTimeout(() => (this.exitLock = false), 2500);
+    if (!MAPS[ex.to]) {
+      this.say('前方道路尚未開通（下一張地圖）');
+      const P = this.player;
+      P.p.x -= 2.5;
+      P.order = null;
+      return;
+    }
+    this.travelling = true;
+    $('loading').hidden = false;
+    try {
+      await this.loadMap(ex.to);
+    } finally {
+      this.travelling = false;
+      $('loading').hidden = true;
+    }
+    this.save();
   }
-  bossDown(e) { this.say(`${e.name} 倒下了！`); this.shake(1); this.save(); }
-  after(t, fn) { this.timers.push({ t, fn }); }
+  bossDown(e) {
+    this.say(`${e.name} 倒下了！`);
+    this.shake(1);
+    this.save();
+  }
+  after(t, fn) {
+    this.timers.push({ t, fn });
+  }
   // a summoning skill: its creatures by the hero (calling again replaces the last lot)
   async summon(S, lvl, tx, tz) {
-    const P = this.player, n = Math.max(1, Math.floor(S.count[0] + S.count[1] * (lvl - 1) + (P.t.summonCount || 0) * (P.lvl('wanyao') || 0) * 0));
+    const P = this.player,
+      n = Math.max(
+        1,
+        Math.floor(
+          S.count[0] + S.count[1] * (lvl - 1) + (P.t.summonCount || 0) * (P.lvl('wanyao') || 0) * 0,
+        ),
+      );
     for (const a of this.allies.filter((a) => a.skill === S.id)) a.die();
     this.fx.ring(P.p.x, P.p.z, 2.5, S.color, 0.8);
     for (let i = 0; i < n + Math.floor(P.t.summonCount || 0); i++) {
-      const a = Math.random() * 6.28, x = P.p.x + Math.cos(a) * 1.8, z = P.p.z + Math.sin(a) * 1.8, ok = this.world.walk(x, z);
-      const al = await makeAlly(this, S.kind, lvl, ok ? x : P.p.x, ok ? z : P.p.z); al.skill = S.id; al.left = S.dur; this.scene.add(al.root); this.allies.push(al); this.fx.smoke(al.p.x, al.p.z, 0.8);
+      const a = Math.random() * 6.28,
+        x = P.p.x + Math.cos(a) * 1.8,
+        z = P.p.z + Math.sin(a) * 1.8,
+        ok = this.world.walk(x, z);
+      const al = await makeAlly(this, S.kind, lvl, ok ? x : P.p.x, ok ? z : P.p.z);
+      al.skill = S.id;
+      al.left = S.dur;
+      this.scene.add(al.root);
+      this.allies.push(al);
+      this.fx.smoke(al.p.x, al.p.z, 0.8);
     }
   }
-  removeAlly(a) { this.scene.remove(a.root); if (a.ring) this.scene.remove(a.ring); this.allies = this.allies.filter((x) => x !== a); }
-  clearAllies() { for (const a of this.allies) { this.scene.remove(a.root); if (a.ring) this.scene.remove(a.ring); } this.allies = []; }
-  removeEnemy(e) { this.scene.remove(e.root); this.enemies = this.enemies.filter((x) => x !== e); }
-  died() { this.auto.stop(); this.say('你倒下了'); setTimeout(() => { $('dead').hidden = false; }, 1800); }
+  removeAlly(a) {
+    this.scene.remove(a.root);
+    if (a.ring) this.scene.remove(a.ring);
+    this.allies = this.allies.filter((x) => x !== a);
+  }
+  clearAllies() {
+    for (const a of this.allies) {
+      this.scene.remove(a.root);
+      if (a.ring) this.scene.remove(a.ring);
+    }
+    this.allies = [];
+  }
+  removeEnemy(e) {
+    this.scene.remove(e.root);
+    this.enemies = this.enemies.filter((x) => x !== e);
+  }
+  died() {
+    this.auto.stop();
+    this.say('你倒下了');
+    setTimeout(() => {
+      $('dead').hidden = false;
+    }, 1800);
+  }
   async revive() {
-    if (!this.world.def.town) { $('dead').hidden = true; await this.loadMap(this.world.def.home); }
-    const P = this.player, T = this.world.def.town.at; $('dead').hidden = true; P.alive = true; P.life = P.maxLife; P.mana = P.maxMana; P.gold = Math.floor(P.gold * 0.9); P.busy = 0; P.order = null; P.path = null; P.poison = null;
-    P.p.set(T[0] + 2, 0, T[1] + 3); this.camT.copy(P.p); P.animName = null;
-    for (const e of this.enemies) if (e.alive && e.state === 'hunt') { e.state = 'home'; e.path = null; }
-    this.clearAllies(); P.buffs = {}; P.shield = 0; P.recalc(); P.life = P.maxLife;
+    if (!this.world.def.town) {
+      $('dead').hidden = true;
+      await this.loadMap(this.world.def.home);
+    }
+    const P = this.player,
+      T = this.world.def.town.at;
+    $('dead').hidden = true;
+    P.alive = true;
+    P.life = P.maxLife;
+    P.mana = P.maxMana;
+    P.gold = Math.floor(P.gold * 0.9);
+    P.busy = 0;
+    P.order = null;
+    P.path = null;
+    P.poison = null;
+    P.p.set(T[0] + 2, 0, T[1] + 3);
+    this.camT.copy(P.p);
+    P.animName = null;
+    for (const e of this.enemies)
+      if (e.alive && e.state === 'hunt') {
+        e.state = 'home';
+        e.path = null;
+      }
+    this.clearAllies();
+    P.buffs = {};
+    P.shield = 0;
+    P.recalc();
+    P.life = P.maxLife;
     this.save();
   }
   save() {
-    const P = this.player; if (!P) return; this.lastSave = this.time;
-    const s = { cls: P.cls, name: P.name, sex: P.sex, hair: P.hair, hairDye: P.hairDye, skin: P.skin, level: P.level, xp: P.xp, alloc: P.alloc, points: P.points, spoints: P.spoints, skills: P.skills, bar: P.bar, tree: 2, gold: P.gold, inv: P.inv, equip: P.equip, belt: P.belt, tp: P.tp, stash: P.stash, look: P.look, visited: P.visited, rep: P.rep, prof: P.prof, jh: this.jh, map: this.mapId, life: P.life, mana: P.mana, auto: this.auto.set };
-    try { localStorage.setItem(SAVE, JSON.stringify(s)); } catch (e) {}
+    const P = this.player;
+    if (!P) return;
+    this.lastSave = this.time;
+    const s = {
+      cls: P.cls,
+      name: P.name,
+      sex: P.sex,
+      hair: P.hair,
+      hairDye: P.hairDye,
+      skin: P.skin,
+      level: P.level,
+      xp: P.xp,
+      alloc: P.alloc,
+      points: P.points,
+      spoints: P.spoints,
+      skills: P.skills,
+      bar: P.bar,
+      tree: 2,
+      gold: P.gold,
+      inv: P.inv,
+      equip: P.equip,
+      belt: P.belt,
+      tp: P.tp,
+      stash: P.stash,
+      look: P.look,
+      visited: P.visited,
+      rep: P.rep,
+      prof: P.prof,
+      jh: this.jh,
+      map: this.mapId,
+      life: P.life,
+      mana: P.mana,
+      auto: this.auto.set,
+    };
+    try {
+      localStorage.setItem(SAVE, JSON.stringify(s));
+    } catch (e) {}
   }
 }
 
-const game = new Game(); window.__game = game;
+const game = new Game();
+window.__game = game;
 $('revive').onclick = () => game.revive();
 game.boot();

@@ -9,47 +9,139 @@ let uid = 1;
 
 // a new item of a level: rarity 0 plain, 1 magic, 2 rare, 3 unique; base picked from those of that level or below
 export function makeItem(level, { rarity = null, base = null, find = 0 } = {}) {
-  if (rarity == null) { const r = Math.random() * 100 / (1 + find / 100); rarity = r < 2 ? 3 : r < 10 ? 2 : r < 38 ? 1 : 0; }
-  if (rarity === 3) { const u = UNIQUES.filter((x) => BASES[x.base].lvl <= level + 4); if (u.length) { const U = pick(u); return finish({ base: U.base, rarity: 3, name: U.name, mods: { ...U.mods }, dye: U.dye, level }); } rarity = 2; }
-  const keys = Object.keys(BASES).filter((k) => BASES[k].lvl <= level + 1 && (rarity > 0 || !BASES[k].noplain));
-  const bk = base || pick(keys), B = BASES[bk], it = { base: bk, rarity, mods: {}, level };
-  const n = rarity === 1 ? ri(1, 2) : rarity === 2 ? ri(3, 4) : 0, pool = AFFIX.filter((a) => a.slots.includes(B.slot)), used = new Set(); let pre = null, suf = null;
-  for (let i = 0; i < n && pool.length > used.size; i++) {
-    let a; do a = pick(pool); while (used.has(a.id)); used.add(a.id);
-    if (a.rare && Math.random() > a.rare) { used.delete(a.id); if (used.size >= pool.length - 1) break; i--; continue; }   // (some affixes seldom roll)
-    const v = Math.round((a.r[0] + Math.random() * (a.r[1] - a.r[0])) * (a.flat ? 1 : 1 + level * 0.08));
-    it.mods[a.stat] = (it.mods[a.stat] || 0) + v; if (a.pre && !pre) pre = a.name; else if (!a.pre && !suf) suf = a.name;
+  if (rarity == null) {
+    const r = (Math.random() * 100) / (1 + find / 100);
+    rarity = r < 2 ? 3 : r < 10 ? 2 : r < 38 ? 1 : 0;
   }
-  it.name = rarity === 2 ? pick(RARE_A) + pick(RARE_A) + pick(RARE_B[B.slot] || ['器']) : (pre ? pre + '的' : '') + B.name + (suf ? '·' + suf : '');
+  if (rarity === 3) {
+    const u = UNIQUES.filter((x) => BASES[x.base].lvl <= level + 4);
+    if (u.length) {
+      const U = pick(u);
+      return finish({
+        base: U.base,
+        rarity: 3,
+        name: U.name,
+        mods: { ...U.mods },
+        dye: U.dye,
+        level,
+      });
+    }
+    rarity = 2;
+  }
+  const keys = Object.keys(BASES).filter(
+    (k) => BASES[k].lvl <= level + 1 && (rarity > 0 || !BASES[k].noplain),
+  );
+  const bk = base || pick(keys),
+    B = BASES[bk],
+    it = { base: bk, rarity, mods: {}, level };
+  const n = rarity === 1 ? ri(1, 2) : rarity === 2 ? ri(3, 4) : 0,
+    pool = AFFIX.filter((a) => a.slots.includes(B.slot)),
+    used = new Set();
+  let pre = null,
+    suf = null;
+  for (let i = 0; i < n && pool.length > used.size; i++) {
+    let a;
+    do a = pick(pool);
+    while (used.has(a.id));
+    used.add(a.id);
+    if (a.rare && Math.random() > a.rare) {
+      used.delete(a.id);
+      if (used.size >= pool.length - 1) break;
+      i--;
+      continue;
+    } // (some affixes seldom roll)
+    const v = Math.round(
+      (a.r[0] + Math.random() * (a.r[1] - a.r[0])) * (a.flat ? 1 : 1 + level * 0.08),
+    );
+    it.mods[a.stat] = (it.mods[a.stat] || 0) + v;
+    if (a.pre && !pre) pre = a.name;
+    else if (!a.pre && !suf) suf = a.name;
+  }
+  it.name =
+    rarity === 2
+      ? pick(RARE_A) + pick(RARE_A) + pick(RARE_B[B.slot] || ['器'])
+      : (pre ? pre + '的' : '') + B.name + (suf ? '·' + suf : '');
   if (rarity === 2) it.sub = B.name;
-  if (B.look) it.dye = rarity === 0 ? (Math.random() < 0.5 ? [0, 0, 1] : [1, pick(DYE_HUES), 0.5]) : Math.random() < 0.15 ? [2, 0, 1] : [1, pick(DYE_HUES), 0.9 + rarity * 0.1];
+  if (B.look)
+    it.dye =
+      rarity === 0
+        ? Math.random() < 0.5
+          ? [0, 0, 1]
+          : [1, pick(DYE_HUES), 0.5]
+        : Math.random() < 0.15
+          ? [2, 0, 1]
+          : [1, pick(DYE_HUES), 0.9 + rarity * 0.1];
   return finish(it);
 }
 function finish(it) {
-  const B = BASES[it.base]; it.id = uid++; it.slot = B.slot; it.kind = B.kind; it.icon = B.icon; it.look = B.look;
-  const k = (1 + (it.rarity >= 2 ? 0.15 : 0)) * (1 + Math.max(0, (it.level || 1) - B.lvl - 1) * 0.07);   // found deeper, made better
+  const B = BASES[it.base];
+  it.id = uid++;
+  it.slot = B.slot;
+  it.kind = B.kind;
+  it.icon = B.icon;
+  it.look = B.look;
+  const k =
+    (1 + (it.rarity >= 2 ? 0.15 : 0)) * (1 + Math.max(0, (it.level || 1) - B.lvl - 1) * 0.07); // found deeper, made better
   if (B.dmg && !it.dmg) it.dmg = [Math.round(B.dmg[0] * k), Math.round(B.dmg[1] * k)];
-  if (B.def && !it.def) it.def = Math.round(ri(B.def[0], B.def[1]) * k) + (it.rarity ? it.rarity * 2 : 0);
+  if (B.def && !it.def)
+    it.def = Math.round(ri(B.def[0], B.def[1]) * k) + (it.rarity ? it.rarity * 2 : 0);
   return it;
 }
-export const potion = (kind) => ({ id: uid++, potion: kind, name: POTIONS[kind].name, icon: POTIONS[kind].icon, rarity: 0 });
-export function value(it) { if (it.potion) return POTIONS[it.potion].value; return Math.round((10 + (it.level || 1) * 4) * (1 + it.rarity * 1.5 + Object.keys(it.mods || {}).length * 0.4)); }
+export const potion = (kind) => ({
+  id: uid++,
+  potion: kind,
+  name: POTIONS[kind].name,
+  icon: POTIONS[kind].icon,
+  rarity: 0,
+});
+export function value(it) {
+  if (it.potion) return POTIONS[it.potion].value;
+  return Math.round(
+    (10 + (it.level || 1) * 4) * (1 + it.rarity * 1.5 + Object.keys(it.mods || {}).length * 0.4),
+  );
+}
 
 // everything worn added up: stats, damage, defence, and the rest
 export function totals(equip) {
-  const t = { str: 0, dex: 0, vit: 0, ene: 0, life: 0, mana: 0, dmgPct: 0, fire: 0, leech: 0, aspd: 0, defPct: 0, move: 0, regen: 0, find: 0, def: 0 };
-  for (const it of Object.values(equip)) if (it) { for (const [k, v] of Object.entries(it.mods || {})) t[k] = (t[k] || 0) + v; if (it.def) t.def += it.def * (1 + (it.mods.defPct || 0) / 100); }
-  t.def = Math.round(t.def); return t;
+  const t = {
+    str: 0,
+    dex: 0,
+    vit: 0,
+    ene: 0,
+    life: 0,
+    mana: 0,
+    dmgPct: 0,
+    fire: 0,
+    leech: 0,
+    aspd: 0,
+    defPct: 0,
+    move: 0,
+    regen: 0,
+    find: 0,
+    def: 0,
+  };
+  for (const it of Object.values(equip))
+    if (it) {
+      for (const [k, v] of Object.entries(it.mods || {})) t[k] = (t[k] || 0) + v;
+      if (it.def) t.def += it.def * (1 + (it.mods.defPct || 0) / 100);
+    }
+  t.def = Math.round(t.def);
+  return t;
 }
 // the tooltip: name in its colour, kind, damage or defence, affixes, value
 export function describe(it, { price = null, compare = null } = {}) {
-  if (it.potion) return `<div class="nm c0">${it.name}</div><div class="ty">${it.potion === 'tp' ? '按 T 使用：回到龍門客棧' : '放進腰帶，按 1–4 使用'}</div>${price != null ? `<div class="cg">${price} 兩</div>` : ''}`;
-  const B = BASES[it.base], rows = [`<div class="nm c${it.rarity}">${it.name}</div>`];
+  if (it.potion)
+    return `<div class="nm c0">${it.name}</div><div class="ty">${it.potion === 'tp' ? '按 T 使用：回到龍門客棧' : '放進腰帶，按 1–4 使用'}</div>${price != null ? `<div class="cg">${price} 兩</div>` : ''}`;
+  const B = BASES[it.base],
+    rows = [`<div class="nm c${it.rarity}">${it.name}</div>`];
   if (it.sub) rows.push(`<div class="ty">${it.sub}</div>`);
-  rows.push(`<div class="ty">${SLOTS[it.slot]}${it.kind ? '·' + B.name : ''}　需要等級 ${Math.max(1, B.lvl)}</div>`);
+  rows.push(
+    `<div class="ty">${SLOTS[it.slot]}${it.kind ? '·' + B.name : ''}　需要等級 ${Math.max(1, B.lvl)}</div>`,
+  );
   if (it.dmg) rows.push(`<div>傷害 ${it.dmg[0]}–${it.dmg[1]}</div>`);
   if (it.def) rows.push(`<div>防禦 ${it.def}</div>`);
-  for (const [k, v] of Object.entries(it.mods || {})) rows.push(`<div class="af">${(STATS[k] || k).replace('{v}', v)}</div>`);
+  for (const [k, v] of Object.entries(it.mods || {}))
+    rows.push(`<div class="af">${(STATS[k] || k).replace('{v}', v)}</div>`);
   if (price != null) rows.push(`<div class="cg">${price} 兩</div>`);
   if (compare) rows.push(`<div class="hint">${compare}</div>`);
   return rows.join('');
@@ -57,16 +149,41 @@ export function describe(it, { price = null, compare = null } = {}) {
 // what drops when something dies
 export function rollDrops(level, { boss = false, champion = false, find = 0, chest = 0 }) {
   const out = [];
-  if (chest) { // a chest: gold, a potion, and one to five things, the boss's chest the better
-    out.push({ gold: Math.round((10 + level * 8) * (0.7 + Math.random()) * chest) }); if (Math.random() < 0.6) out.push({ item: potion(Math.random() < 0.6 ? 'hp' : 'mp') });
+  if (chest) {
+    // a chest: gold, a potion, and one to five things, the boss's chest the better
+    out.push({ gold: Math.round((10 + level * 8) * (0.7 + Math.random()) * chest) });
+    if (Math.random() < 0.6) out.push({ item: potion(Math.random() < 0.6 ? 'hp' : 'mp') });
     const n = chest === 2 ? 3 + Math.floor(Math.random() * 3) : 1 + Math.floor(Math.random() * 2);
-    for (let i = 0; i < n; i++) out.push({ item: makeItem(level + (chest === 2 ? 1 : 0), { rarity: chest === 2 && i === 0 ? (Math.random() < 0.4 ? 3 : 2) : null, find: find + (chest === 2 ? 60 : 20) }) });
+    for (let i = 0; i < n; i++)
+      out.push({
+        item: makeItem(level + (chest === 2 ? 1 : 0), {
+          rarity: chest === 2 && i === 0 ? (Math.random() < 0.4 ? 3 : 2) : null,
+          find: find + (chest === 2 ? 60 : 20),
+        }),
+      });
     return out;
   }
-  if (Math.random() < 0.55 || boss) out.push({ gold: Math.round((4 + level * 4) * (0.6 + Math.random()) * (boss ? 12 : champion ? 3 : 1)) });
-  if (Math.random() < (boss ? 1 : 0.14)) out.push({ item: potion(Math.random() < 0.6 ? 'hp' : 'mp') });
+  if (Math.random() < 0.55 || boss)
+    out.push({
+      gold: Math.round((4 + level * 4) * (0.6 + Math.random()) * (boss ? 12 : champion ? 3 : 1)),
+    });
+  if (Math.random() < (boss ? 1 : 0.14))
+    out.push({ item: potion(Math.random() < 0.6 ? 'hp' : 'mp') });
   if (Math.random() < 0.025) out.push({ item: potion('tp') });
   const n = boss ? 4 : champion ? (Math.random() < 0.7 ? 2 : 1) : Math.random() < 0.16 ? 1 : 0;
-  for (let i = 0; i < n; i++) out.push({ item: makeItem(level, { rarity: boss && i === 0 ? 3 : boss && i === 1 ? 2 : champion && i === 0 ? Math.max(1, Math.random() < 0.3 ? 2 : 1) : null, find }) });
+  for (let i = 0; i < n; i++)
+    out.push({
+      item: makeItem(level, {
+        rarity:
+          boss && i === 0
+            ? 3
+            : boss && i === 1
+              ? 2
+              : champion && i === 0
+                ? Math.max(1, Math.random() < 0.3 ? 2 : 1)
+                : null,
+        find,
+      }),
+    });
   return out;
 }

@@ -10,9 +10,15 @@ import { REGIONS } from '../jianghu.js';
 import { genRegion, genDungeon } from '../gen.js';
 
 export const MAPS = { desert_road, wind_cave, old_tomb, longmen_pass, bone_cave };
-for (const [id, R] of Object.entries(REGIONS)) if (!R.made) {
-  const m = (MAPS[id] = genRegion(id)), d = (MAPS[id + '_cave'] = genDungeon(id));
-  d.name = m.exits.find((e) => e.to === d.id).name;
+for (const [id, R] of Object.entries(REGIONS))
+  if (!R.made) {
+    const m = (MAPS[id] = genRegion(id)),
+      d = (MAPS[id + '_cave'] = genDungeon(id));
+    d.name = m.exits.find((e) => e.to === d.id).name;
+  }
+for (const m of Object.values(MAPS)) {
+  if (!m.region) m.region = m.home || m.id;
+  for (const e of m.exits || [])
+    if (e.level == null && MAPS[e.to] && !m.style) e.level = MAPS[e.to].level;
 }
-for (const m of Object.values(MAPS)) { if (!m.region) m.region = m.home || m.id; for (const e of m.exits || []) if (e.level == null && MAPS[e.to] && !m.style) e.level = MAPS[e.to].level; }
 export const FIRST_MAP = 'desert_road';
