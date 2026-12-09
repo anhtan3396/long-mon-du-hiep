@@ -1,6 +1,6 @@
 // Items: making them (rarity, affixes, names, dye), what they add up to on a character, what they are worth, and how
 // they read in a tooltip.
-import { BASES, AFFIX, STATS, RARE_A, RARE_B, UNIQUES, POTIONS, SLOTS } from './data/items.js?v=3';
+import { BASES, AFFIX, STATS, RARE_A, RARE_B, UNIQUES, POTIONS, SLOTS } from './data/items.js';
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));

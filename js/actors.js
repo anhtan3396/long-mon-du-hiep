@@ -1,14 +1,14 @@
 // The living things: the player, the enemies (with their AI), the player's summoned allies and the townsfolk, each a
 // rig Character with a body and a mind. Also the skills (what each type of skill does when cast) and taking damage.
 import * as THREE from 'three';
-import { Character } from './rig/rig.js?v=3';
-import { weaponDef, WEAPONS } from './rig/weapons.js?v=4';
-import { becomeMonster, MONSTERS } from './rig/monsters.js?v=4';
-import { dressAny, applyLook } from './rig/looks.js?v=5';
-import { CLASSES, xpFor, skillDef, passiveMods } from './data/classes.js?v=2';
-import { ENEMIES, AFFIXES } from './data/enemies.js?v=3';
-import { profKind, profBonus } from './data/jianghu.js?v=2';
-import { totals, rollDrops } from './items.js?v=3';
+import { Character } from './rig/rig.js';
+import { weaponDef, WEAPONS } from './rig/weapons.js';
+import { becomeMonster, MONSTERS } from './rig/monsters.js';
+import { dressAny, applyLook } from './rig/looks.js';
+import { CLASSES, xpFor, skillDef, passiveMods } from './data/classes.js';
+import { ENEMIES, AFFIXES } from './data/enemies.js';
+import { profKind, profBonus } from './data/jianghu.js';
+import { totals, rollDrops } from './items.js';
 
 export const RANGED = new Set(['anqi', 'shan']);
 const dur = (g, clip) => (g.lib.clips[clip] || g.lib.clips.Idle_Loop).duration;

@@ -4,10 +4,10 @@
 // settings want; open chests; otherwise walk on to the next camp within range of where it was switched on, and when a
 // map is cleared, on to the next place - caves and maps not yet been to first, none too far above its level. A click on
 // the ground takes the hero back by hand.
-import { POTIONS } from './data/items.js?v=3';
-import { potion } from './items.js?v=3';
-import { RANGED } from './actors.js?v=10';
-import { skillDef } from './data/classes.js?v=2';
+import { POTIONS } from './data/items.js';
+import { potion } from './items.js';
+import { RANGED } from './actors.js';
+import { skillDef } from './data/classes.js';
 
 export const AUTO_DEFAULT = { ver: 2, range: 28, travel: true, gap: 2, hp: 45, mp: 25, skills: [true, true, true, true], avoidBoss: true, advance: true, stash: true,
   loot: { gold: true, potion: true, r0: true, r1: true, r2: true, r3: true }, sellFull: true, refill: true, sell: { r0: true, r1: true } };

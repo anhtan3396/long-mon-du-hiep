@@ -1,1 +1,21 @@
-{ "type": "module", "private": true }
+{
+  "name": "long-mon-du-hiep",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "format": "prettier --write \"js/**/*.js\" style.css",
+    "smoke": "node tools/smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2",
+    "prettier": "^3.10.2",
+    "vite": "^6.4.6"
+  },
+  "dependencies": {
+    "three": "^0.160.0"
+  }
+}

@@ -1,19 +1,19 @@
 // 龍門武林 - an action RPG in the manner of Diablo II, on the rig3d character system. This file is the game: the scene
 // and camera, input, the map and everyone on it, projectiles and drops, the shop, saving, and moving between maps.
 import * as THREE from 'three';
-import { Library } from './rig/rig.js?v=3';
-import { World } from './world.js?v=9';
-import { FX } from './fx.js?v=5';
-import { UI } from './ui.js?v=13';
-import { Player, makeEnemy, makeNPC, makeAlly } from './actors.js?v=10';
-import { Character } from './rig/rig.js?v=3';
-import { MAPS, FIRST_MAP } from './data/maps/index.js?v=6';
-import { CLASSES, skillDef, prereq } from './data/classes.js?v=2';
-import { AFFIXES } from './data/enemies.js?v=3';
-import { POTIONS, BASES } from './data/items.js?v=3';
-import { makeItem, potion, value, rollDrops } from './items.js?v=3';
-import { Auto } from './auto.js?v=13';
-import { HEROES, REGIONS, heroName, title } from './data/jianghu.js?v=2';
+import { Library } from './rig/rig.js';
+import { World } from './world.js';
+import { FX } from './fx.js';
+import { UI } from './ui.js';
+import { Player, makeEnemy, makeNPC, makeAlly } from './actors.js';
+import { Character } from './rig/rig.js';
+import { MAPS, FIRST_MAP } from './data/maps/index.js';
+import { CLASSES, skillDef, prereq } from './data/classes.js';
+import { AFFIXES } from './data/enemies.js';
+import { POTIONS, BASES } from './data/items.js';
+import { makeItem, potion, value, rollDrops } from './items.js';
+import { Auto } from './auto.js';
+import { HEROES, REGIONS, heroName, title } from './data/jianghu.js';
 
 const $ = (id) => document.getElementById(id);
 const SAVE = 'lmwl_save';

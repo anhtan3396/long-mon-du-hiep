@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>龍門武林</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="./style.css">
 </head>
 <body>
 <canvas id="view"></canvas>
@@ -40,9 +40,6 @@
   <div id="dead" class="screen" hidden><h1 class="red">你倒下了</h1><p>醒來時，你回到了龍門客棧。<br>身上的銀兩少了一些。</p><button id="revive">重新站起</button></div>
   <div id="loading" class="screen"><p>載入模型與動作…</p></div>
 </div>
-<script type="importmap">
-{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
-</script>
-<script type="module" src="js/main.js?v=16"></script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
