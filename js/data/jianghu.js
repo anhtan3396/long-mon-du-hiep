@@ -592,14 +592,14 @@ const NICKS = [
   'Uyên Ương',
   'Ngô Công',
   'Độc Xà',
-  'Bọ Cạp',
+  'Hạt Tử',
   'Bạch Hồ',
   'Hắc Hùng',
   'Thương Lang',
   'Ngọc Thố',
   'Kim Điêu',
   'Hải Đông Thanh',
-  'Thiết Diều',
+  'Thiết Diêu',
   'Vân Trung Hạc',
   'Phong Lý Đao',
   'Tuyết Lý Hồng',
@@ -816,7 +816,7 @@ export const TITLES = [
   [8000, 'Uy Chấn Giang Hồ'],
   [30000, 'Nhất Đại Tông Sư'],
   [100000, 'Võ Lâm Thần Thoại'],
-  [400000, 'Vang Danh Thiên Cổ'],
+  [400000, 'Chấn Cổ Thước Kim'],
 ];
 export const title = (rep) => {
   let t = TITLES[0][1];
@@ -829,8 +829,8 @@ export const PROF_NAMES = {
   dao: 'Đao',
   qiang: 'Thương',
   anqi: 'Ám Khí',
-  shan: 'Quạt',
-  fist: 'Quyền cước',
+  shan: 'Phiến',
+  fist: 'Quyền chưởng',
 };
 export const profKind = (kind) =>
   kind === 'none' || kind === 'fist'

@@ -80,7 +80,7 @@
 | 倉庫 | Kho |
 | 腰帶 (thanh thuốc) | Thắt lưng |
 | 兵器 | Binh khí |
-| Ô trang bị: 頭 身 肩 手 腿 足 頸 指 | Đầu · Thân · Vai · Tay · Chân · Giày · Cổ · Nhẫn |
+| Ô trang bị: 頭 身 肩 手 腿 足 頸 指 | Đầu · Thân · Vai · Tay · Chân · Giày · Hạng liên · Giới chỉ |
 | 金創藥 | Kim Sang Dược |
 | 回氣丹 | Hồi Khí Đan |
 | 回城符 | Hồi Thành Phù |
@@ -97,7 +97,7 @@
 | 幽冥教 | U Minh Giáo | 屠千秋 Đồ Thiên Thu | 暗器 Ám khí |
 | 龍門刀莊 | Long Môn Đao Trang | 奕叡 Dịch Duệ (Thiếu chủ 少主, không phải chưởng môn) | 刀 Đao (+ khiên mây) |
 | 千佛寺 | Thiên Phật Tự | 苦禪 Khổ Thiền | 拳 Quyền |
-| 馭妖宗 | Ngự Yêu Tông | 墨無涯 Mặc Vô Nhai | 扇 Quạt |
+| 馭妖宗 | Ngự Yêu Tông | 墨無涯 Mặc Vô Nhai | 扇 Phiến |
 
 ## Đại phái kinh điển
 | Gốc | Việt |
@@ -179,7 +179,8 @@
 | 說書人 / 掌櫃 / 鐵匠 / 驛丞 / 知客 | Người kể chuyện / Chưởng quầy / Thợ rèn / Dịch thừa / Tri khách |
 
 ## Icon và nhãn (chốt 10/12)
-- Chữ trên icon đồ: Kiếm, Đao, Thương, Tiêu, Đinh, Quạt, Quyền, Áo, Giáp, Mũ, Nón, Vai, Tay, Quần, Giày, Hia, Ngọc, Nhẫn, Đỏ (thuốc máu), Lam (thuốc nội lực), Phù.
+- **Anh Tân (10/12): ưu tiên Hán Việt**, chỉ cần không hiện chữ Trung. Tiếng Việt thường chỉ dùng cho câu nhắc / nút giao diện.
+- Chữ trên icon đồ (Hán Việt): Kiếm, Đao, Thương, Tiêu, Đinh, Phiến, Quyền, Y, Giáp, Mạo, Lạp, Vai, Tụ, Uyển, Tý, Khố, Hài, Ngoa, Ngọc, Giới, Đỏ (thuốc máu), Lam (thuốc nội lực), Phù.
 - Hai icon chiêu trong cùng một phái không được trùng chữ.
 - Không để chữ Hán hiện trong game (kể cả chữ vẽ trên mô hình 3D): bùa cương thi 敕令 → SẮC LỆNH, khiên 虎 → HỔ.
 - Tránh tên dễ hiểu nhầm nhạy cảm: 黃沙 (cát vàng) dịch Hoàng Mạc, KHÔNG dùng Hoàng Sa.

@@ -2,9 +2,17 @@
 
 Có 64 câu được đánh dấu "khó" lúc dịch (chi tiết đầy đủ ở `tools/i18n/hard.json`). Dưới đây là cách em chốt. Anh muốn đổi câu nào thì báo số thứ tự.
 
+> **Cập nhật 10/12 (14:50) – anh Tân:** thích Hán Việt hơn, chỉ cần không hiện chữ Trung.
+> → Các mục đã đổi sang tiếng Việt thường ở bảng A được **trả lại Hán Việt** (cột "Chốt" giờ = cột "Bản đầu"), TRỪ:
+> - #4, #8, #24, #25, #30: vốn đã là Hán Việt, giữ bản chốt.
+> - #11, #19, #20 (icon trùng chữ): trả về Phân / Tiêu / Phong. Trong cùng phái không trùng nên OK.
+> - #35, #36: chữ trên mô hình 3D viết SẮC LỆNH / HỔ (không để chữ Hán).
+> - #49, #58, #61: câu nhắc / nhãn giao diện, giữ tiếng Việt cho dễ hiểu.
+> - Ô trang bị 指/頸: Giới chỉ / Hạng liên. Nút 還原: Hoàn nguyên.
+
 ## Nguyên tắc chốt
 - **Tên riêng** (chiêu, phái, đồ hiếm, biệt hiệu): giữ Hán-Việt kiểu Kim Dung, vì đây là chất của game.
-- **Chữ trên icon, nhãn, chỉ số, câu nhắc:** dùng tiếng Việt thường, ngắn, người chơi hiểu ngay.
+- **Chữ trên icon, tên quái, danh hiệu, loại đồ:** Hán Việt (anh Tân 10/12). Chỉ **câu nhắc / nút giao diện** dùng tiếng Việt thường.
 - **Hai icon trong cùng một môn phái không được trùng chữ.**
 
 ## A. Đổi so với bản dịch đầu

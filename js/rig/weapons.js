@@ -340,7 +340,7 @@ export const WEAPONS = {
     parts: [],
   },
   shan: {
-    name: 'Quạt',
+    name: 'Phiến',
     stance: 'Spell_Simple_Idle_Loop',
     attacks: ['Spell_Simple_Shoot'],
     heavy: 'Spell_Simple_Shoot',

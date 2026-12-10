@@ -313,9 +313,9 @@ export const ENEMIES = {
 // champions: a random affix or two, a blue name, a coloured ring underfoot
 export const AFFIXES = {
   strong: { name: 'Cường Tráng', life: 2.2 },
-  fast: { name: 'Nhanh Nhẹn', speed: 1.45, aspd: 1.35 },
+  fast: { name: 'Tấn Tiệp', speed: 1.45, aspd: 1.35 },
   fury: { name: 'Cuồng Bạo', dmg: 1.6 },
   frost: { name: 'Hàn Băng', slow: 1.6, color: 0x80c8ff },
   fire: { name: 'Hỏa Diệm', fire: 4, color: 0xff7030 },
-  stone: { name: 'Da Đá', armor: 0.5 },
+  stone: { name: 'Thạch Phu', armor: 0.5 },
 };

@@ -9,8 +9,8 @@ export const SLOTS = {
   arms: 'Tay',
   legs: 'Chân',
   feet: 'Giày',
-  amulet: 'Dây chuyền',
-  ring: 'Nhẫn',
+  amulet: 'Hạng liên',
+  ring: 'Giới chỉ',
 };
 export const BASES = {
   jian1: { name: 'Thiết Kiếm', slot: 'weapon', kind: 'jian', dmg: [3, 7], lvl: 1, icon: 'Kiếm' },
@@ -70,7 +70,7 @@ export const BASES = {
     kind: 'shan',
     dmg: [3, 8],
     lvl: 1,
-    icon: 'Quạt',
+    icon: 'Phiến',
   },
   shan2: {
     name: 'Huyền Thiết Phiến',
@@ -78,7 +78,7 @@ export const BASES = {
     kind: 'shan',
     dmg: [6, 13],
     lvl: 6,
-    icon: 'Quạt',
+    icon: 'Phiến',
   },
   shan3: {
     name: 'Tử Trúc Phiến',
@@ -86,7 +86,7 @@ export const BASES = {
     kind: 'shan',
     dmg: [10, 19],
     lvl: 11,
-    icon: 'Quạt',
+    icon: 'Phiến',
   },
   jian4: {
     name: 'Hàn Thiết Kiếm',
@@ -137,7 +137,7 @@ export const BASES = {
     lvl: 11,
     icon: 'Quyền',
   },
-  body1: { name: 'Thô Bố Y', slot: 'body', def: [3, 6], lvl: 1, look: 'Peasant_Body', icon: 'Áo' },
+  body1: { name: 'Thô Bố Y', slot: 'body', def: [3, 6], lvl: 1, look: 'Peasant_Body', icon: 'Y' },
   body2: { name: 'Bì Giáp', slot: 'body', def: [8, 14], lvl: 4, look: 'Ranger_Body', icon: 'Giáp' },
   body3: {
     name: 'Tỏa Tử Giáp',
@@ -161,7 +161,7 @@ export const BASES = {
     def: [2, 4],
     lvl: 1,
     look: 'Ranger_Head_Hood',
-    icon: 'Mũ',
+    icon: 'Mạo',
   },
   head2: {
     name: 'Thiết Lạp',
@@ -169,7 +169,7 @@ export const BASES = {
     def: [6, 11],
     lvl: 8,
     look: 'Ranger_Head_Hood',
-    icon: 'Nón',
+    icon: 'Lạp',
   },
   acc1: {
     name: 'Hộ Kiên',
@@ -187,14 +187,14 @@ export const BASES = {
     look: 'Ranger_Acc_Pauldron',
     icon: 'Vai',
   },
-  arms1: { name: 'Bố Tụ', slot: 'arms', def: [1, 3], lvl: 1, look: 'Peasant_Arms', icon: 'Tay' },
+  arms1: { name: 'Bố Tụ', slot: 'arms', def: [1, 3], lvl: 1, look: 'Peasant_Arms', icon: 'Tụ' },
   arms2: {
     name: 'Bì Hộ Uyển',
     slot: 'arms',
     def: [3, 6],
     lvl: 3,
     look: 'Ranger_Arms',
-    icon: 'Tay',
+    icon: 'Uyển',
   },
   arms3: {
     name: 'Thiết Hộ Tý',
@@ -202,26 +202,26 @@ export const BASES = {
     def: [7, 12],
     lvl: 9,
     look: 'Ranger_Arms',
-    icon: 'Tay',
+    icon: 'Tý',
   },
-  legs1: { name: 'Bố Khố', slot: 'legs', def: [2, 4], lvl: 1, look: 'Peasant_Legs', icon: 'Quần' },
-  legs2: { name: 'Bì Khố', slot: 'legs', def: [4, 8], lvl: 4, look: 'Ranger_Legs', icon: 'Quần' },
+  legs1: { name: 'Bố Khố', slot: 'legs', def: [2, 4], lvl: 1, look: 'Peasant_Legs', icon: 'Khố' },
+  legs2: { name: 'Bì Khố', slot: 'legs', def: [4, 8], lvl: 4, look: 'Ranger_Legs', icon: 'Khố' },
   legs3: {
     name: 'Chiến Quần',
     slot: 'legs',
     def: [9, 15],
     lvl: 9,
     look: 'Ranger_Legs',
-    icon: 'Quần',
+    icon: 'Khố',
   },
-  feet1: { name: 'Bố Hài', slot: 'feet', def: [1, 3], lvl: 1, look: 'Peasant_Feet', icon: 'Giày' },
+  feet1: { name: 'Bố Hài', slot: 'feet', def: [1, 3], lvl: 1, look: 'Peasant_Feet', icon: 'Hài' },
   feet2: {
     name: 'Trường Ngoa',
     slot: 'feet',
     def: [3, 6],
     lvl: 4,
     look: 'Ranger_Feet_Boots',
-    icon: 'Hia',
+    icon: 'Ngoa',
   },
   feet3: {
     name: 'Thiết Ngoa',
@@ -229,10 +229,10 @@ export const BASES = {
     def: [7, 12],
     lvl: 9,
     look: 'Ranger_Feet_Boots',
-    icon: 'Hia',
+    icon: 'Ngoa',
   },
   amulet: { name: 'Ngọc Bội', slot: 'amulet', lvl: 3, icon: 'Ngọc', noplain: true },
-  ring: { name: 'Giới Chỉ', slot: 'ring', lvl: 2, icon: 'Nhẫn', noplain: true },
+  ring: { name: 'Giới Chỉ', slot: 'ring', lvl: 2, icon: 'Giới', noplain: true },
 };
 export const POTIONS = {
   hp: { name: 'Kim Sang Dược', icon: 'Đỏ', heal: 0.45, value: 25 },
@@ -491,7 +491,7 @@ export const UNIQUES = [
   },
   { name: 'Kim Cương Bất Hoại', base: 'fist2', mods: { crit: 10, str: 12, aspd: 20, dmgPct: 60 } },
   {
-    name: 'Cánh Bức Vương',
+    name: 'Bức Vương Chi Dực',
     base: 'acc2',
     mods: { dodge: 8, move: 20, dex: 8 },
     dye: [1, 0.78, 0.7],

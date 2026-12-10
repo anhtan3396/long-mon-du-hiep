@@ -345,7 +345,7 @@ export class UI {
     };
     const top = el('div', 'toggles'),
       dice = el('button', 'tg', '🎲 Ngẫu nhiên'),
-      reset = el('button', 'tg', 'Mặc định');
+      reset = el('button', 'tg', 'Hoàn nguyên');
     dice.onclick = () => {
       const r = randomLook(P.sex);
       P.hair = r.hair;
