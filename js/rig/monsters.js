@@ -24,9 +24,14 @@ function paper(text, w, h, bg, ink) {
   x.fillStyle = bg;
   x.fillRect(0, 0, 64, 160);
   x.fillStyle = ink;
-  x.font = 'bold 34px serif';
+  // chữ Việt: mỗi từ một dòng, thu nhỏ cỡ chữ cho vừa bề ngang lá bùa
+  const words = text.split(' ');
   x.textAlign = 'center';
-  [...text].forEach((ch, i) => x.fillText(ch, 32, 40 + i * 38));
+  let px = 30;
+  x.font = `bold ${px}px serif`;
+  while (Math.max(...words.map((wd) => x.measureText(wd).width)) > 58 && px > 12)
+    x.font = `bold ${--px}px serif`;
+  words.forEach((wd, i) => x.fillText(wd, 32, (160 / (words.length + 1)) * (i + 1) + 10));
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return mesh(new THREE.PlaneGeometry(w, h), toon(0xffffff, { map: t, side: THREE.DoubleSide }));
@@ -85,7 +90,7 @@ export const PARTS = {
     return g;
   },
   talisman: () => {
-    const p = paper('敕令', 0.07, 0.17, '#e8c850', '#b02a1e');
+    const p = paper('SẮC LỆNH', 0.07, 0.17, '#e8c850', '#b02a1e');
     p.position.y = -0.08;
     p.rotation.x = -0.12;
     return p;

@@ -129,7 +129,7 @@
 | 龍門關 | Long Môn Quan |
 | 龍門客棧 | Long Môn Khách Điếm |
 | 龍門驛 | Long Môn Dịch |
-| 黃沙古道 | Hoàng Sa Cổ Đạo |
+| 黃沙古道 | Hoàng Mạc Cổ Đạo |
 | 風蝕荒原 | Phong Thực Hoang Nguyên |
 | 苗疆 | Miêu Cương |
 | 江南 | Giang Nam |
@@ -181,5 +181,6 @@
 ## Icon và nhãn (chốt 10/12)
 - Chữ trên icon đồ: Kiếm, Đao, Thương, Tiêu, Đinh, Quạt, Quyền, Áo, Giáp, Mũ, Nón, Vai, Tay, Quần, Giày, Hia, Ngọc, Nhẫn, Đỏ (thuốc máu), Lam (thuốc nội lực), Phù.
 - Hai icon chiêu trong cùng một phái không được trùng chữ.
-- Chữ vẽ trên mô hình 3D (bùa cương thi 敕令, khiên 虎) giữ chữ Hán.
+- Không để chữ Hán hiện trong game (kể cả chữ vẽ trên mô hình 3D): bùa cương thi 敕令 → SẮC LỆNH, khiên 虎 → HỔ.
+- Tránh tên dễ hiểu nhầm nhạy cảm: 黃沙 (cát vàng) dịch Hoàng Mạc, KHÔNG dùng Hoàng Sa.
 - Chi tiết các câu khó: docs/BAN-DICH-CAU-KHO.md

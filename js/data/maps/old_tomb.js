@@ -2,7 +2,7 @@
 export default {
   id: 'old_tomb',
   name: 'Cổ Chiến Trường Mộ Huyệt',
-  sub: 'Hoàng Sa Cổ Đạo · Dưới lòng đất',
+  sub: 'Hoàng Mạc Cổ Đạo · Dưới lòng đất',
   level: 5,
   seed: 5507,
   style: 'tomb',

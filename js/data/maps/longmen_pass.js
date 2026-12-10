@@ -3,7 +3,7 @@
 export default {
   id: 'longmen_pass',
   name: 'Long Môn Quan',
-  sub: 'Phía đông Hoàng Sa Cổ Đạo',
+  sub: 'Phía đông Hoàng Mạc Cổ Đạo',
   level: 6,
   seed: 6620,
   size: [250, 180],
@@ -165,7 +165,7 @@ export default {
     clear: 11,
   },
   exits: [
-    { at: [8, 90], to: 'desert_road', name: 'Về Hoàng Sa Cổ Đạo', level: 1, back: [13, 90] },
+    { at: [8, 90], to: 'desert_road', name: 'Về Hoàng Mạc Cổ Đạo', level: 1, back: [13, 90] },
     {
       at: [104, 24],
       to: 'bone_cave',

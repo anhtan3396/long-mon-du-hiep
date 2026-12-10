@@ -3,7 +3,7 @@
 export default {
   id: 'wind_cave',
   name: 'Phong Thực Động Quật',
-  sub: 'Hoàng Sa Cổ Đạo · Dưới lòng đất',
+  sub: 'Hoàng Mạc Cổ Đạo · Dưới lòng đất',
   level: 3,
   seed: 3301,
   style: 'cave',

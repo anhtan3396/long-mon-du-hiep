@@ -236,10 +236,10 @@ export const build = {
     x.arc(128, 128, 36, 0, 7);
     x.fill();
     x.fillStyle = '#d4a83a';
-    x.font = 'bold 44px serif';
+    x.font = 'bold 34px serif';
     x.textAlign = 'center';
     x.textBaseline = 'middle';
-    x.fillText('虎', 128, 130);
+    x.fillText('HỔ', 128, 130);
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     const s = mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 32), [

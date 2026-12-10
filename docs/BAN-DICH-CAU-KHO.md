@@ -26,8 +26,8 @@ Có 64 câu được đánh dấu "khó" lúc dịch (chi tiết đầy đủ �
 | 30 | 鐵鷂 | Thiết Diêu | Thiết Diều |
 | 33 | 震古爍今 (danh hiệu cao nhất) | Chấn Cổ Thước Kim | Vang Danh Thiên Cổ |
 | 34 | 拳掌 (loại vũ khí) | Quyền chưởng | Quyền cước |
-| 35 | chữ trên bùa cương thi | Sắc Lệnh | giữ chữ Hán 敕令 (đây là hình vẽ, chữ Hán mới đúng chất bùa) |
-| 36 | chữ trên khiên | Hổ | giữ chữ Hán 虎 |
+| 35 | chữ trên bùa cương thi | Sắc Lệnh | SẮC LỆNH (anh Tân 10/12: không để chữ Trung) |
+| 36 | chữ trên khiên | Hổ | HỔ (anh Tân 10/12: không để chữ Trung) |
 | 40 | icon đồ: 衣 帽 笠 袖 腕 臂 褲 鞋 靴 戒 | Y, Mạo, Lạp, Tụ, Uyển, Tý, Khố, Hài, Ngoa, Giới | Áo, Mũ, Nón, Tay, Quần, Giày, Hia, Nhẫn |
 | — | tên ô trang bị 指 / 頸 | Chỉ / Cổ | Nhẫn / Dây chuyền |
 | 45 | 蝠王之翼 | Bức Vương Chi Dực | Cánh Bức Vương |

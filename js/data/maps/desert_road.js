@@ -2,7 +2,7 @@
 // A map is data like this - world.js builds it. Coordinates are metres; x runs west to east, z north to south.
 export default {
   id: 'desert_road',
-  name: 'Hoàng Sa Cổ Đạo',
+  name: 'Hoàng Mạc Cổ Đạo',
   sub: 'Phía đông Long Môn Trấn',
   level: 1,
   seed: 1207,
