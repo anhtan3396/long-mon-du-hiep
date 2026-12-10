@@ -420,6 +420,7 @@ export class Player extends Actor {
     } else if (n > this.maxLife * 0.12 && this.busy <= 0) this.act('Hit_Chest', 1.4, 0.5);
   }
   gainXp(x) {
+    this.g.offline?.earn('xp', x);
     this.xp += x;
     let up = false;
     while (this.xp >= xpFor(this.level)) {

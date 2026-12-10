@@ -13,6 +13,7 @@ import { AFFIXES } from './data/enemies.js';
 import { POTIONS, BASES } from './data/items.js';
 import { makeItem, potion, value, rollDrops } from './items.js';
 import { Auto } from './auto.js';
+import { Offline } from './offline.js';
 import { HEROES, REGIONS, heroName, title } from './data/jianghu.js';
 import { store } from './save/index.js';
 import { Mobile, isTouch } from './mobile.js';
@@ -55,6 +56,7 @@ class Game {
     this.fx = new FX(this.scene);
     this.ui = new UI(this);
     this.auto = new Auto(this);
+    this.offline = new Offline(this);
     if (this.touch) this.mobile = new Mobile(this);
     this.enemies = [];
     this.npcs = [];
@@ -167,6 +169,7 @@ class Game {
             log: [],
           };
     this.auto.load(s.auto);
+    this.offline.load(s);
     const ch = new Character(this.lib, s.sex);
     this.player = new Player(this, ch, s);
     await this.player.dress();
@@ -175,6 +178,14 @@ class Game {
     $('hud').hidden = false;
     await this.loadMap(s.map && MAPS[s.map] ? s.map : FIRST_MAP);
     $('loading').hidden = true;
+    // thưởng vắng mặt: tính từ lần lưu cuối (s.at do store ghi), hiện bảng cho người chơi bấm Nhận
+    if (!fresh) {
+      this.offline.pending = this.offline.compute(s.at, this.player);
+      if (this.offline.pending) {
+        this.ui.open.R = 'offlinePane';
+        this.ui.render();
+      }
+    }
     this.save();
     if (fresh) {
       // điện thoại: bảng ngoại hình che nửa màn hình + che cần điều khiển → không tự mở, chỉ nhắc
@@ -516,6 +527,7 @@ class Game {
       this.moveToMouse();
     }
     this.auto.update(dt);
+    this.offline.update(dt);
     P.update(dt);
     P.ch.update(dt, this.time);
     this.wakePacks();
@@ -923,6 +935,7 @@ class Game {
     const P = this.player;
     if (it.gold) {
       P.gold += it.gold;
+      this.offline.earn('gold', it.gold);
       this.num(it.x, 1, it.z, `+${it.gold} lượng`, 'gold');
     } else if (it.item.potion === 'tp') P.tp++;
     else if (it.item.potion && this.beltAdd(it.item.potion)) {
@@ -1324,6 +1337,7 @@ class Game {
       life: P.life,
       mana: P.mana,
       auto: this.auto.set,
+      offline: this.offline.toSave(),
     };
     try {
       store.save(s);

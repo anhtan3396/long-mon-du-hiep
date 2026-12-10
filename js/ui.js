@@ -2,6 +2,7 @@
 // skills sheet, the shop and the smith, a person's words; tooltips, item labels on the ground, damage numbers, the
 // automap; and the screen where a new hero is made.
 import * as THREE from 'three';
+import { OFFLINE, fmt, fmtDur } from './offline.js';
 import { CLASSES, STAT, xpFor, skillDef, prereq, MAX_SKILL } from './data/classes.js';
 import { SLOTS, POTIONS } from './data/items.js';
 import { describe, value, makeItem, potion } from './items.js';
@@ -147,6 +148,9 @@ export class UI {
     this.render();
   }
   close(side) {
+    // đóng bảng thưởng vắng mặt (×, Esc) cũng tính là nhận, không để mất thưởng
+    if ((!side || side === 'R') && this.open.R === 'offlinePane' && this.g.offline?.pending)
+      this.g.offline.claim();
     if (side) {
       this.open[side] = null;
     } else this.open = { L: null, R: null };
@@ -813,6 +817,44 @@ export class UI {
         `<span>Bấm đồ trong hành trang để bán</span><span class="cg">${P.gold} lượng</span>`,
       ),
     );
+  }
+  // thưởng khi vắng mặt: hiện lúc vào lại game
+  offlinePane(box) {
+    const O = this.g.offline,
+      R = O.pending;
+    box.append(el('h3', null, 'Bế quan tu luyện'));
+    if (!R) {
+      box.append(el('p', null, 'Không có phần thưởng nào đang chờ.'));
+      return;
+    }
+    box.append(
+      el(
+        'p',
+        'offl',
+        `Ngươi rời giang hồ <b>${fmtDur(R.gapMin)}</b>. Trong lúc ấy vẫn bế quan tu luyện${
+          R.capped ? ` (tối đa tính ${OFFLINE.CAP_H} giờ)` : ''
+        }:`,
+      ),
+    );
+    box.append(el('div', 'row2', `<span>Kinh nghiệm</span><span class="cg">+${fmt(R.xp)}</span>`));
+    box.append(el('div', 'row2', `<span>Bạc</span><span class="cg">+${fmt(R.gold)} lượng</span>`));
+    box.append(
+      el(
+        'div',
+        'hint',
+        `Được ${Math.round(OFFLINE.SHARE * 100)}% so với treo máy thật${
+          R.guess
+            ? ' (chưa treo máy lần nào nên tính theo mức ước lượng)'
+            : ', tính theo tốc độ treo máy gần nhất'
+        }.`,
+      ),
+    );
+    const b = el('button', 'bigbtn', 'Nhận thưởng');
+    b.onclick = () => {
+      O.claim();
+      this.close('R');
+    };
+    box.append(b);
   }
   talkPane(box) {
     const n = this.talkNpc;
