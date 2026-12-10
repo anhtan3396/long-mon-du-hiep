@@ -1,0 +1,1018 @@
+[
+ {
+  "zh": "'內力不足'",
+  "vi": "'Không đủ nội lực'"
+ },
+ {
+  "zh": "'閃'",
+  "vi": "'Né'"
+ },
+ {
+  "zh": "'擋'",
+  "vi": "'Đỡ'"
+ },
+ {
+  "zh": "'罩'",
+  "vi": "'Hộ'"
+ },
+ {
+  "zh": "`等級提升！第 ${this.level} 級`",
+  "vi": "`Lên cấp! Cấp ${this.level}`"
+ },
+ {
+  "zh": "`${S.name}！`",
+  "vi": "`${S.name}!`"
+ },
+ {
+  "zh": "'精英'",
+  "vi": "'Tinh anh '",
+  "hard": "Code nối '精英' + D.name, đã thêm dấu cách cuối: 'Tinh anh <tên quái>'."
+ },
+ {
+  "zh": "'分身'",
+  "vi": "'Phân Thân'"
+ },
+ {
+  "zh": "'洞'",
+  "vi": "'Động'"
+ },
+ {
+  "zh": "'窟'",
+  "vi": "'Quật'"
+ },
+ {
+  "zh": "'岩洞'",
+  "vi": "'Nham Động'"
+ },
+ {
+  "zh": "'地穴'",
+  "vi": "'Địa Huyệt'"
+ },
+ {
+  "zh": "'古墓'",
+  "vi": "'Cổ Mộ'"
+ },
+ {
+  "zh": "'地宮'",
+  "vi": "'Địa Cung'"
+ },
+ {
+  "zh": "'墓穴'",
+  "vi": "'Mộ Huyệt'"
+ },
+ {
+  "zh": "'陵'",
+  "vi": "'Lăng'"
+ },
+ {
+  "zh": "'往'",
+  "vi": "'Đến '",
+  "hard": "gen.js nối chuỗi không dấu cách ('往'+tên, '出'+..., +'地盤', +'山門', +'知客', +'洞窟'). Đã tự thêm dấu cách đầu/cuối vào các token này (Đến , Ra ,  Địa Bàn,  Sơn Môn,  Tri Khách,  Động Quật). Nếu code tự thêm cách thì bỏ khoảng trắng."
+ },
+ {
+  "zh": "'坡'",
+  "vi": "'Pha'"
+ },
+ {
+  "zh": "'林'",
+  "vi": "'Lâm'"
+ },
+ {
+  "zh": "'谷'",
+  "vi": "'Cốc'"
+ },
+ {
+  "zh": "'嶺'",
+  "vi": "'Lĩnh'"
+ },
+ {
+  "zh": "'寨'",
+  "vi": "'Trại'"
+ },
+ {
+  "zh": "'灘'",
+  "vi": "'Than'"
+ },
+ {
+  "zh": "'原'",
+  "vi": "'Nguyên'"
+ },
+ {
+  "zh": "'崗'",
+  "vi": "'Cương'"
+ },
+ {
+  "zh": "'溝'",
+  "vi": "'Câu'"
+ },
+ {
+  "zh": "'峽'",
+  "vi": "'Hiệp'"
+ },
+ {
+  "zh": "'地盤'",
+  "vi": "' Địa Bàn'"
+ },
+ {
+  "zh": "`這裡是${Rg.name}${Rg.place ? '，' + Rg.place + '一帶' : ''}。`",
+  "vi": "`Đây là ${Rg.name}${Rg.place ? ', vùng ' + Rg.place : ''}.`"
+ },
+ {
+  "zh": "`${S.name}${S.rank === 'major' ? '是天下十六大派之一' : '是八小派之一'}，掌門${S.leader}，一手${S.art}名震一方。`",
+  "vi": "`${S.name}${S.rank === 'major' ? ' là một trong Thập lục đại phái' : ' là một trong Bát tiểu phái'}, chưởng môn ${S.leader} nổi danh một phương nhờ ${S.art}.`"
+ },
+ {
+  "zh": "`這一帶的小門小派：${gangs.map((g) => g.name).join('、')}。${gangs[0].name}最兇，當家的就在地圖的另一頭。`",
+  "vi": "`Tiểu bang phái quanh vùng: ${gangs.map((g) => g.name).join(', ')}. ${gangs[0].name} hung hãn nhất, kẻ cầm đầu ở tận đầu kia bản đồ.`"
+ },
+ {
+  "zh": "`聽說附近有個${caveName}，進去的人很少活著出來。`",
+  "vi": "`Nghe nói gần đây có ${caveName}, kẻ vào đó hiếm ai sống sót trở ra.`"
+ },
+ {
+  "zh": "'按 J 打開江湖圖，看天下門派、江湖榜上的一百零八位高手，還有你的名聲。'",
+  "vi": "'Bấm J mở Giang Hồ Đồ, xem các môn phái thiên hạ, 108 cao thủ trên Giang Hồ Bảng và Danh vọng của ngươi.'"
+ },
+ {
+  "zh": "'山門'",
+  "vi": "' Sơn Môn'"
+ },
+ {
+  "zh": "'倉庫'",
+  "vi": "'Kho'"
+ },
+ {
+  "zh": "'知客'",
+  "vi": "' Tri Khách'"
+ },
+ {
+  "zh": "'掌櫃'",
+  "vi": "'Chưởng quầy'"
+ },
+ {
+  "zh": "'鐵匠'",
+  "vi": "'Thợ rèn'"
+ },
+ {
+  "zh": "'老者'",
+  "vi": "'Ông lão'"
+ },
+ {
+  "zh": "'洞窟'",
+  "vi": "' Động Quật'"
+ },
+ {
+  "zh": "' · 地下'",
+  "vi": "' · Dưới lòng đất'"
+ },
+ {
+  "zh": "'出'",
+  "vi": "'Ra '",
+  "hard": "'出' + ('洞'|'墓') → 'Ra Động'/'Ra Mộ'; '洞' dùng chung token với CAVE_NAMES. Có thể đổi thành 'Rời'."
+ },
+ {
+  "zh": "'墓'",
+  "vi": "'Mộ'"
+ },
+ {
+  "zh": "'兵器'",
+  "vi": "'Binh khí'"
+ },
+ {
+  "zh": "'頭'",
+  "vi": "'Đầu'"
+ },
+ {
+  "zh": "'身'",
+  "vi": "'Thân'"
+ },
+ {
+  "zh": "'肩'",
+  "vi": "'Vai'"
+ },
+ {
+  "zh": "'手'",
+  "vi": "'Tay'"
+ },
+ {
+  "zh": "'腿'",
+  "vi": "'Chân'"
+ },
+ {
+  "zh": "'足'",
+  "vi": "'Giày'"
+ },
+ {
+  "zh": "'頸'",
+  "vi": "'Cổ'"
+ },
+ {
+  "zh": "'鐵劍'",
+  "vi": "'Thiết Kiếm'"
+ },
+ {
+  "zh": "'青鋼劍'",
+  "vi": "'Thanh Cương Kiếm'"
+ },
+ {
+  "zh": "'龍泉劍'",
+  "vi": "'Long Tuyền Kiếm'"
+ },
+ {
+  "zh": "'環首刀'",
+  "vi": "'Hoàn Thủ Đao'"
+ },
+ {
+  "zh": "'鬼頭刀'",
+  "vi": "'Quỷ Đầu Đao'"
+ },
+ {
+  "zh": "'白蠟槍'",
+  "vi": "'Bạch Lạp Thương'"
+ },
+ {
+  "zh": "'梨花槍'",
+  "vi": "'Lê Hoa Thương'"
+ },
+ {
+  "zh": "'柳葉鏢'",
+  "vi": "'Liễu Diệp Tiêu'"
+ },
+ {
+  "zh": "'鐵骨扇'",
+  "vi": "'Thiết Cốt Phiến'"
+ },
+ {
+  "zh": "'玄鐵扇'",
+  "vi": "'Huyền Thiết Phiến'"
+ },
+ {
+  "zh": "'紫竹扇'",
+  "vi": "'Tử Trúc Phiến'"
+ },
+ {
+  "zh": "'寒鐵劍'",
+  "vi": "'Hàn Thiết Kiếm'"
+ },
+ {
+  "zh": "'斬馬刀'",
+  "vi": "'Trảm Mã Đao'"
+ },
+ {
+  "zh": "'虎頭槍'",
+  "vi": "'Hổ Đầu Thương'"
+ },
+ {
+  "zh": "'喪門釘'",
+  "vi": "'Tang Môn Đinh'"
+ },
+ {
+  "zh": "'鐵拳套'",
+  "vi": "'Thiết Quyền Sáo'"
+ },
+ {
+  "zh": "'金剛指虎'",
+  "vi": "'Kim Cương Chỉ Hổ'"
+ },
+ {
+  "zh": "'佛光拳套'",
+  "vi": "'Phật Quang Quyền Sáo'"
+ },
+ {
+  "zh": "'粗布衣'",
+  "vi": "'Thô Bố Y'"
+ },
+ {
+  "zh": "'衣'",
+  "vi": "'Y'",
+  "hard": "Icon dùng chung token với RARE_B (甲 衣 帽 褲 靴 肩...) nên chọn 1 âm Hán-Việt: Y/Mạo/Lạp/Tụ/Uyển/Tý/Khố/Quần/Hài/Ngoa/Giới. Nếu muốn dễ hiểu hơn trên icon: Áo/Mũ/Nón/Quần/Giày/Ủng/Nhẫn."
+ },
+ {
+  "zh": "'皮甲'",
+  "vi": "'Bì Giáp'"
+ },
+ {
+  "zh": "'甲'",
+  "vi": "'Giáp'"
+ },
+ {
+  "zh": "'鎖子甲'",
+  "vi": "'Tỏa Tử Giáp'"
+ },
+ {
+  "zh": "'玄武甲'",
+  "vi": "'Huyền Vũ Giáp'"
+ },
+ {
+  "zh": "'斗篷帽'",
+  "vi": "'Đấu Bồng Mạo'"
+ },
+ {
+  "zh": "'帽'",
+  "vi": "'Mạo'"
+ },
+ {
+  "zh": "'鐵笠'",
+  "vi": "'Thiết Lạp'"
+ },
+ {
+  "zh": "'笠'",
+  "vi": "'Lạp'"
+ },
+ {
+  "zh": "'護肩'",
+  "vi": "'Hộ Kiên'"
+ },
+ {
+  "zh": "'虎紋護肩'",
+  "vi": "'Hổ Văn Hộ Kiên'"
+ },
+ {
+  "zh": "'布袖'",
+  "vi": "'Bố Tụ'"
+ },
+ {
+  "zh": "'袖'",
+  "vi": "'Tụ'"
+ },
+ {
+  "zh": "'皮護腕'",
+  "vi": "'Bì Hộ Uyển'"
+ },
+ {
+  "zh": "'腕'",
+  "vi": "'Uyển'"
+ },
+ {
+  "zh": "'鐵護臂'",
+  "vi": "'Thiết Hộ Tý'"
+ },
+ {
+  "zh": "'臂'",
+  "vi": "'Tý'"
+ },
+ {
+  "zh": "'布褲'",
+  "vi": "'Bố Khố'"
+ },
+ {
+  "zh": "'褲'",
+  "vi": "'Khố'"
+ },
+ {
+  "zh": "'皮褲'",
+  "vi": "'Bì Khố'"
+ },
+ {
+  "zh": "'戰裙'",
+  "vi": "'Chiến Quần'"
+ },
+ {
+  "zh": "'裙'",
+  "vi": "'Quần'"
+ },
+ {
+  "zh": "'布鞋'",
+  "vi": "'Bố Hài'"
+ },
+ {
+  "zh": "'鞋'",
+  "vi": "'Hài'"
+ },
+ {
+  "zh": "'長靴'",
+  "vi": "'Trường Ngoa'"
+ },
+ {
+  "zh": "'靴'",
+  "vi": "'Ngoa'"
+ },
+ {
+  "zh": "'鐵靴'",
+  "vi": "'Thiết Ngoa'"
+ },
+ {
+  "zh": "'玉佩'",
+  "vi": "'Ngọc Bội'"
+ },
+ {
+  "zh": "'玉'",
+  "vi": "'Ngọc'"
+ },
+ {
+  "zh": "'戒指'",
+  "vi": "'Giới Chỉ'"
+ },
+ {
+  "zh": "'戒'",
+  "vi": "'Giới'"
+ },
+ {
+  "zh": "'金創藥'",
+  "vi": "'Kim Sang Dược'"
+ },
+ {
+  "zh": "'紅'",
+  "vi": "'Đỏ'"
+ },
+ {
+  "zh": "'回氣丹'",
+  "vi": "'Hồi Khí Đan'"
+ },
+ {
+  "zh": "'藍'",
+  "vi": "'Lam'"
+ },
+ {
+  "zh": "'回城符'",
+  "vi": "'Hồi Thành Phù'"
+ },
+ {
+  "zh": "'符'",
+  "vi": "'Phù'"
+ },
+ {
+  "zh": "'鋒利'",
+  "vi": "'Phong Lợi'",
+  "hard": "Nhóm AFFIX: sẽ đổi thứ tự tên thành '<base> <prefix> · <suffix>' (vd 'Thiết Kiếm Phong Lợi · Mãnh Hổ'). 之命/之氣 bỏ 之 → Sinh Mệnh/Nội Khí."
+ },
+ {
+  "zh": "'赤焰'",
+  "vi": "'Xích Diệm'"
+ },
+ {
+  "zh": "'飲血'",
+  "vi": "'Ẩm Huyết'"
+ },
+ {
+  "zh": "'堅固'",
+  "vi": "'Kiên Cố'"
+ },
+ {
+  "zh": "'之命'",
+  "vi": "'Sinh Mệnh'"
+ },
+ {
+  "zh": "'之氣'",
+  "vi": "'Nội Khí'"
+ },
+ {
+  "zh": "'猛虎'",
+  "vi": "'Mãnh Hổ'"
+ },
+ {
+  "zh": "'靈猴'",
+  "vi": "'Linh Hầu'"
+ },
+ {
+  "zh": "'蠻牛'",
+  "vi": "'Man Ngưu'"
+ },
+ {
+  "zh": "'仙鶴'",
+  "vi": "'Tiên Hạc'"
+ },
+ {
+  "zh": "'疾風'",
+  "vi": "'Tật Phong'"
+ },
+ {
+  "zh": "'回春'",
+  "vi": "'Hồi Xuân'"
+ },
+ {
+  "zh": "'尋寶'",
+  "vi": "'Tầm Bảo'"
+ },
+ {
+  "zh": "'宗師'",
+  "vi": "'Tông Sư'"
+ },
+ {
+  "zh": "'致命'",
+  "vi": "'Trí Mệnh'"
+ },
+ {
+  "zh": "'飄逸'",
+  "vi": "'Phiêu Dật'"
+ },
+ {
+  "zh": "'銅牆'",
+  "vi": "'Đồng Tường'"
+ },
+ {
+  "zh": "'靜心'",
+  "vi": "'Tĩnh Tâm'"
+ },
+ {
+  "zh": "'馭妖'",
+  "vi": "'Ngự Yêu'"
+ },
+ {
+  "zh": "'劇毒'",
+  "vi": "'Kịch Độc'"
+ },
+ {
+  "zh": "'焚燒'",
+  "vi": "'Phần Thiêu'"
+ },
+ {
+  "zh": "'寒冰'",
+  "vi": "'Hàn Băng'"
+ },
+ {
+  "zh": "'長生'",
+  "vi": "'Trường Sinh'"
+ },
+ {
+  "zh": "'傷害 +{v}%'",
+  "vi": "'Sát thương +{v}%'"
+ },
+ {
+  "zh": "'附加火焰傷害 +{v}'",
+  "vi": "'Thêm sát thương Hỏa diệm +{v}'"
+ },
+ {
+  "zh": "'吸取生命 {v}%'",
+  "vi": "'Hút máu {v}%'"
+ },
+ {
+  "zh": "'攻擊速度 +{v}%'",
+  "vi": "'Tốc độ đánh +{v}%'"
+ },
+ {
+  "zh": "'防禦 +{v}%'",
+  "vi": "'Phòng thủ +{v}%'"
+ },
+ {
+  "zh": "'生命 +{v}'",
+  "vi": "'Sinh lực +{v}'"
+ },
+ {
+  "zh": "'內力 +{v}'",
+  "vi": "'Nội lực +{v}'"
+ },
+ {
+  "zh": "'力量 +{v}'",
+  "vi": "'Sức mạnh +{v}'"
+ },
+ {
+  "zh": "'身法 +{v}'",
+  "vi": "'Thân pháp +{v}'"
+ },
+ {
+  "zh": "'根骨 +{v}'",
+  "vi": "'Căn cốt +{v}'"
+ },
+ {
+  "zh": "'內力上限 +{v}'",
+  "vi": "'Nội lực tối đa +{v}'"
+ },
+ {
+  "zh": "'上限'",
+  "vi": "' tối đa'"
+ },
+ {
+  "zh": "'移動速度 +{v}%'",
+  "vi": "'Tốc độ chạy +{v}%'"
+ },
+ {
+  "zh": "'每秒回復生命 {v}'",
+  "vi": "'Hồi {v} sinh lực mỗi giây'"
+ },
+ {
+  "zh": "'尋寶機率 +{v}%'",
+  "vi": "'Tìm báu +{v}%'"
+ },
+ {
+  "zh": "'防禦 +{v}'",
+  "vi": "'Phòng thủ +{v}'"
+ },
+ {
+  "zh": "'傷害 +{v}'",
+  "vi": "'Sát thương +{v}'"
+ },
+ {
+  "zh": "'所有武學 +{v} 重'",
+  "vi": "'Mọi võ học +{v} tầng'"
+ },
+ {
+  "zh": "'會心 +{v}%'",
+  "vi": "'Chí mạng +{v}%'"
+ },
+ {
+  "zh": "'閃避 +{v}%'",
+  "vi": "'Né tránh +{v}%'"
+ },
+ {
+  "zh": "'格擋 +{v}%'",
+  "vi": "'Đỡ đòn +{v}%'"
+ },
+ {
+  "zh": "'每秒回復內力 {v}'",
+  "vi": "'Hồi {v} nội lực mỗi giây'"
+ },
+ {
+  "zh": "'召喚物強度 +{v}%'",
+  "vi": "'Uy lực linh thú +{v}%'",
+  "hard": "召喚物強度: nghĩa đen 'sức mạnh vật triệu hồi'. Thay thế: 'Linh thú triệu hồi +{v}%'."
+ },
+ {
+  "zh": "'毒性傷害 +{v}%'",
+  "vi": "'Sát thương độc +{v}%'"
+ },
+ {
+  "zh": "'灼燒傷害 +{v}%'",
+  "vi": "'Sát thương thiêu đốt +{v}%'"
+ },
+ {
+  "zh": "'附加寒冰傷害 +{v}'",
+  "vi": "'Thêm sát thương Hàn băng +{v}'"
+ },
+ {
+  "zh": "'生命 +{v}%'",
+  "vi": "'Sinh lực +{v}%'"
+ },
+ {
+  "zh": "'內力修為 +{v}'",
+  "vi": "'Tu vi nội lực +{v}'",
+  "hard": "內力修為: nghĩa đen 'tu vi nội lực'. Thay thế: 'Nội lực tối đa +{v}' (giống ene)."
+ },
+ {
+  "zh": "'寒'",
+  "vi": "'Hàn'"
+ },
+ {
+  "zh": "'玄'",
+  "vi": "'Huyền'"
+ },
+ {
+  "zh": "'幽'",
+  "vi": "'U'"
+ },
+ {
+  "zh": "'赤'",
+  "vi": "'Xích'"
+ },
+ {
+  "zh": "'雷'",
+  "vi": "'Lôi'"
+ },
+ {
+  "zh": "'孤'",
+  "vi": "'Cô'"
+ },
+ {
+  "zh": "'殘'",
+  "vi": "'Tàn'"
+ },
+ {
+  "zh": "'斷'",
+  "vi": "'Đoạn'"
+ },
+ {
+  "zh": "'鋒'",
+  "vi": "'Phong'"
+ },
+ {
+  "zh": "'刃'",
+  "vi": "'Nhận'"
+ },
+ {
+  "zh": "'牙'",
+  "vi": "'Nha'"
+ },
+ {
+  "zh": "'嘯'",
+  "vi": "'Khiếu'"
+ },
+ {
+  "zh": "'鳴'",
+  "vi": "'Minh'"
+ },
+ {
+  "zh": "'袍'",
+  "vi": "'Bào'"
+ },
+ {
+  "zh": "'冠'",
+  "vi": "'Quan'"
+ },
+ {
+  "zh": "'巾'",
+  "vi": "'Cân'"
+ },
+ {
+  "zh": "'翼'",
+  "vi": "'Dực'"
+ },
+ {
+  "zh": "'裳'",
+  "vi": "'Thường'"
+ },
+ {
+  "zh": "'履'",
+  "vi": "'Lý'"
+ },
+ {
+  "zh": "'佩'",
+  "vi": "'Bội'"
+ },
+ {
+  "zh": "'璧'",
+  "vi": "'Bích'"
+ },
+ {
+  "zh": "'龍門劍'",
+  "vi": "'Long Môn Kiếm'"
+ },
+ {
+  "zh": "'霸王槍'",
+  "vi": "'Bá Vương Thương'"
+ },
+ {
+  "zh": "'金縷衣'",
+  "vi": "'Kim Lũ Y'"
+ },
+ {
+  "zh": "'牛魔角'",
+  "vi": "'Ngưu Ma Giác'"
+ },
+ {
+  "zh": "'和氏璧'",
+  "vi": "'Hòa Thị Bích'"
+ },
+ {
+  "zh": "'寒江雪'",
+  "vi": "'Hàn Giang Tuyết'"
+ },
+ {
+  "zh": "'冷月槍'",
+  "vi": "'Lãnh Nguyệt Thương'"
+ },
+ {
+  "zh": "'屠千秋的袖箭'",
+  "vi": "'Tụ Tiễn của Đồ Thiên Thu'"
+ },
+ {
+  "zh": "'奕叡的龍門刀'",
+  "vi": "'Long Môn Đao của Dịch Duệ'"
+ },
+ {
+  "zh": "'苦禪的佛珠'",
+  "vi": "'Phật Châu của Khổ Thiền'"
+ },
+ {
+  "zh": "'墨無涯的馭妖扇'",
+  "vi": "'Ngự Yêu Phiến của Mặc Vô Nhai'"
+ },
+ {
+  "zh": "'金剛不壞'",
+  "vi": "'Kim Cương Bất Hoại'",
+  "hard": "金剛不壞 thành ngữ Phật gia 'thân kim cương không thể hủy hoại'; giữ Hán-Việt. Thay thế: 'Kim Cương Bất Hoại Thủ'."
+ },
+ {
+  "zh": "'蝠王之翼'",
+  "vi": "'Bức Vương Chi Dực'",
+  "hard": "蝠王之翼 'Cánh của Bức Vương'. Thay thế: 'Bức Vương Dực' / 'Cánh Bức Vương'."
+ },
+ {
+  "zh": "'屍王冠'",
+  "vi": "'Thi Vương Quan'"
+ },
+ {
+  "zh": "'白骨手鐲'",
+  "vi": "'Bạch Cốt Thủ Trạc'"
+ },
+ {
+  "zh": "'黑風寨主的戰裙'",
+  "vi": "'Chiến Quần của Hắc Phong Trại Chủ'"
+ },
+ {
+  "zh": "'血刀'",
+  "vi": "'Huyết Đao'"
+ },
+ {
+  "zh": "'白骨洞'",
+  "vi": "'Bạch Cốt Động'"
+ },
+ {
+  "zh": "'龍門關 · 崖下'",
+  "vi": "'Long Môn Quan · Dưới vách núi'"
+ },
+ {
+  "zh": "'出洞'",
+  "vi": "'Ra khỏi động'"
+ },
+ {
+  "zh": "'黃沙古道'",
+  "vi": "'Hoàng Sa Cổ Đạo'"
+ },
+ {
+  "zh": "'龍門鎮以東'",
+  "vi": "'Phía đông Long Môn Trấn'"
+ },
+ {
+  "zh": "'客棧掌櫃'",
+  "vi": "'Chưởng quầy khách điếm'"
+ },
+ {
+  "zh": "'鐵匠老韓'",
+  "vi": "'Thợ rèn lão Hàn'"
+ },
+ {
+  "zh": "'說書人'",
+  "vi": "'Người kể chuyện'"
+ },
+ {
+  "zh": "'東邊的古道不太平了。沙匪佔了烽火台，墳地裡的死人也爬了出來。'",
+  "vi": "'Cổ đạo phía đông hết yên ổn rồi. Sa Phỉ chiếm phong hỏa đài, người chết dưới mộ cũng bò cả dậy.'"
+ },
+ {
+  "zh": "'龍門這地方，六大派的人都來過：寒江閣的柳寒煙、暴龍崖的冷笑天、幽冥教的屠千秋、龍門刀莊的奕叡少主、千佛寺的苦禪方丈，還有馭妖宗的墨無涯。'",
+  "vi": "'Đất Long Môn này, người sáu đại phái đều từng ghé qua: Liễu Hàn Yên của Hàn Giang Các, Lãnh Tiếu Thiên của Bạo Long Nhai, Đồ Thiên Thu của U Minh Giáo, thiếu chủ Dịch Duệ của Long Môn Đao Trang, phương trượng Khổ Thiền của Thiên Phật Tự, và cả Mặc Vô Nhai của Ngự Yêu Tông.'"
+ },
+ {
+  "zh": "'馭妖宗的人說，牛魔王本是他們宗門的妖，不知怎麼掙脫了馭妖令，躲到東邊山谷裡去了。'",
+  "vi": "'Người Ngự Yêu Tông bảo Ngưu Ma Vương vốn là yêu vật của tông môn họ, chẳng hiểu sao lại thoát khỏi Ngự Yêu Lệnh, trốn vào sơn cốc phía đông.'"
+ },
+ {
+  "zh": "'幽冥教跟千佛寺是死對頭，一個用毒，一個療傷。你要是兩邊都碰上，可別說認識我。'",
+  "vi": "'U Minh Giáo với Thiên Phật Tự là oan gia đối đầu, một bên dùng độc, một bên chữa thương. Ngươi mà gặp cả hai, chớ nói là quen ta.'",
+  "hard": "死對頭 'kẻ thù sống chết'; dịch 'oan gia đối đầu'. Thay thế: 'kẻ thù không đội trời chung'."
+ },
+ {
+  "zh": "'按 K 看你那一派的武學樹。每升一級多一點武學點數，學了的武學放到 Q W E R 上就能用。'",
+  "vi": "'Bấm K xem Cây võ học của môn phái ngươi. Mỗi lần lên cấp được thêm 1 điểm võ học, võ học đã học đặt vào Q W E R là dùng được.'"
+ },
+ {
+  "zh": "'聽說最東邊的山谷裡，住著一頭牛魔王。殺了牠的人，能拿到牠頭上的角。'",
+  "vi": "'Nghe nói trong sơn cốc tận cùng phía đông có một con Ngưu Ma Vương. Ai giết được nó sẽ lấy được sừng trên đầu nó.'"
+ },
+ {
+  "zh": "'刀劍無眼，記得帶夠金創藥。按 1 到 4 就能喝。'",
+  "vi": "'Đao kiếm vô tình, nhớ mang đủ Kim Sang Dược. Bấm 1 đến 4 để uống.'"
+ },
+ {
+  "zh": "'荒原南邊有個風蝕洞窟，裡頭全是蝙蝠；墳地再往南，是古戰場的墓穴，屍王就睡在最深處。'",
+  "vi": "'Phía nam hoang nguyên có Phong Thực Động Quật, bên trong toàn dơi; qua bãi mộ đi tiếp về nam là mộ huyệt cổ chiến trường, Thi Vương ngủ ở nơi sâu nhất.'"
+ },
+ {
+  "zh": "'過了牛魔王的山谷，就是龍門關。黑風寨的人把關口佔了。'",
+  "vi": "'Qua sơn cốc của Ngưu Ma Vương là tới Long Môn Quan. Người Hắc Phong Trại đã chiếm cửa ải rồi.'"
+ },
+ {
+  "zh": "'風蝕荒原'",
+  "vi": "'Phong Thực Hoang Nguyên'"
+ },
+ {
+  "zh": "'沙匪營寨'",
+  "vi": "'Sa Phỉ Doanh Trại'"
+ },
+ {
+  "zh": "'野狼坡'",
+  "vi": "'Dã Lang Pha'"
+ },
+ {
+  "zh": "'古戰場墳地'",
+  "vi": "'Cổ Chiến Trường Phần Địa'"
+ },
+ {
+  "zh": "'狐仙林'",
+  "vi": "'Hồ Tiên Lâm'"
+ },
+ {
+  "zh": "'血刀坡'",
+  "vi": "'Huyết Đao Pha'"
+ },
+ {
+  "zh": "'往龍門關'",
+  "vi": "'Đến Long Môn Quan'"
+ },
+ {
+  "zh": "'風蝕洞窟'",
+  "vi": "'Phong Thực Động Quật'"
+ },
+ {
+  "zh": "'古戰場墓穴'",
+  "vi": "'Cổ Chiến Trường Mộ Huyệt'"
+ },
+ {
+  "zh": "'黃沙古道以東'",
+  "vi": "'Phía đông Hoàng Sa Cổ Đạo'"
+ },
+ {
+  "zh": "'龍門驛'",
+  "vi": "'Long Môn Dịch'",
+  "hard": "biển hiệu vẽ trên texture 256px (fillText T.sign), chữ dài có thể tràn; có thể rút 'Dịch Trạm'."
+ },
+ {
+  "zh": "'驛丞'",
+  "vi": "'Dịch thừa'"
+ },
+ {
+  "zh": "'鐵匠阿鐵'",
+  "vi": "'Thợ rèn A Thiết'"
+ },
+ {
+  "zh": "'老驛卒'",
+  "vi": "'Lão Dịch Tốt'"
+ },
+ {
+  "zh": "'黑風寨的人守著關口，寨主那桿槍，十個人近不了身。'",
+  "vi": "'Người Hắc Phong Trại canh giữ cửa ải. Cây thương của Trại chủ, mười người cũng không lại gần nổi.'"
+ },
+ {
+  "zh": "'北邊崖上的白骨洞，住著白骨夫人，她身邊的骷髏殺不完。'",
+  "vi": "'Bạch Cốt Động trên vách núi phía bắc là chỗ ở của Bạch Cốt Phu Nhân, đám khô lâu bên cạnh mụ giết mãi không hết.'"
+ },
+ {
+  "zh": "'山裡的山魅力氣大，看見地上紅圈就快跑。'",
+  "vi": "'Sơn Mị trong núi khỏe lắm, thấy vòng đỏ dưới đất thì chạy mau.'"
+ },
+ {
+  "zh": "'血刀門的人也到這裡來了，聽說是衝著龍門刀莊的少主來的。'",
+  "vi": "'Người Huyết Đao Môn cũng tới đây rồi, nghe nói là nhắm vào thiếu chủ Long Môn Đao Trang.'"
+ },
+ {
+  "zh": "'松風嶺'",
+  "vi": "'Tùng Phong Lĩnh'"
+ },
+ {
+  "zh": "'黑風寨'",
+  "vi": "'Hắc Phong Trại'"
+ },
+ {
+  "zh": "'山魅谷'",
+  "vi": "'Sơn Mị Cốc'"
+ },
+ {
+  "zh": "'亂葬崗'",
+  "vi": "'Loạn Táng Cương'"
+ },
+ {
+  "zh": "'血刀營'",
+  "vi": "'Huyết Đao Doanh'"
+ },
+ {
+  "zh": "'回黃沙古道'",
+  "vi": "'Về Hoàng Sa Cổ Đạo'"
+ },
+ {
+  "zh": "'往天山'",
+  "vi": "'Đến Thiên Sơn'"
+ },
+ {
+  "zh": "'往崑崙山'",
+  "vi": "'Đến Côn Lôn Sơn'"
+ },
+ {
+  "zh": "'往崆峒山'",
+  "vi": "'Đến Không Động Sơn'"
+ },
+ {
+  "zh": "'黃沙古道 · 地下'",
+  "vi": "'Hoàng Sa Cổ Đạo · Dưới lòng đất'"
+ },
+ {
+  "zh": "'出墓'",
+  "vi": "'Ra khỏi mộ'"
+ },
+ {
+  "zh": "'器'",
+  "vi": "'Khí'"
+ },
+ {
+  "zh": "'的'",
+  "vi": "' '",
+  "hard": "'的' nối prefix + tên đồ, thay bằng 1 dấu cách theo yêu cầu."
+ },
+ {
+  "zh": "`<div class=\"nm c0\">${it.name}</div><div class=\"ty\">${it.potion === 'tp' ? '按 T 使用：回到龍門客棧' : '放進腰帶，按 1–4 使用'}</div>${price != null ? `<div class=\"cg\">${price} 兩</div>` : ''}`",
+  "vi": "`<div class=\"nm c0\">${it.name}</div><div class=\"ty\">${it.potion === 'tp' ? 'Bấm T để dùng: về Long Môn Khách Điếm' : 'Đặt vào Thắt lưng, bấm 1–4 để dùng'}</div>${price != null ? `<div class=\"cg\">${price} lượng</div>` : ''}`"
+ },
+ {
+  "zh": "`<div class=\"ty\">${SLOTS[it.slot]}${it.kind ? '·' + B.name : ''}　需要等級 ${Math.max(1, B.lvl)}</div>`",
+  "vi": "`<div class=\"ty\">${SLOTS[it.slot]}${it.kind ? ' · ' + B.name : ''} · Cần cấp ${Math.max(1, B.lvl)}</div>`"
+ },
+ {
+  "zh": "`<div>傷害 ${it.dmg[0]}–${it.dmg[1]}</div>`",
+  "vi": "`<div>Sát thương ${it.dmg[0]}–${it.dmg[1]}</div>`"
+ },
+ {
+  "zh": "`<div>防禦 ${it.def}</div>`",
+  "vi": "`<div>Phòng thủ ${it.def}</div>`"
+ },
+ {
+  "zh": "`<div class=\"cg\">${price} 兩</div>`",
+  "vi": "`<div class=\"cg\">${price} lượng</div>`"
+ },
+ {
+  "zh": "'巢穴'",
+  "vi": "'Sào Huyệt'"
+ },
+ {
+  "zh": "'深處'",
+  "vi": "'Nơi Sâu Nhất'"
+ }
+]

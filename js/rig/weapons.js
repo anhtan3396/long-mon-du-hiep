@@ -239,7 +239,7 @@ export const build = {
     x.font = 'bold 44px serif';
     x.textAlign = 'center';
     x.textBaseline = 'middle';
-    x.fillText('虎', 128, 130);
+    x.fillText('Hổ', 128, 130);
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     const s = mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 32), [
@@ -257,7 +257,7 @@ export const build = {
 // stance / attacks / heavy / block: clips from the animation library; shoot: what flies (arrow, dart, wind)
 export const WEAPONS = {
   none: {
-    name: '空手',
+    name: 'Tay không',
     stance: 'Idle_Loop',
     attacks: ['Punch_Jab', 'Punch_Cross'],
     heavy: 'Melee_Hook',
@@ -265,7 +265,7 @@ export const WEAPONS = {
     parts: [],
   },
   jian: {
-    name: '劍',
+    name: 'Kiếm',
     stance: 'Sword_Idle',
     attacks: ['Sword_Regular_A', 'Sword_Regular_B', 'Sword_Regular_C'],
     heavy: 'Sword_Heavy_Combo',
@@ -273,7 +273,7 @@ export const WEAPONS = {
     parts: [['hand_r', 'jian']],
   },
   dao: {
-    name: '刀',
+    name: 'Đao',
     stance: 'Sword_Idle',
     attacks: ['Sword_Regular_B', 'Sword_Regular_A'],
     heavy: 'Sword_Heavy_Combo',
@@ -281,7 +281,7 @@ export const WEAPONS = {
     parts: [['hand_r', 'dao']],
   },
   daopai: {
-    name: '刀＋藤牌',
+    name: 'Đao + Khiên mây',
     stance: 'Idle_Shield_Loop',
     attacks: ['Sword_Regular_A', 'Sword_Regular_C'],
     heavy: 'Shield_Dash',
@@ -292,7 +292,7 @@ export const WEAPONS = {
     ],
   },
   qiang: {
-    name: '槍',
+    name: 'Thương',
     stance: 'Sword_Idle',
     attacks: ['Sword_Dash', 'Melee_Hook'],
     heavy: 'Sword_Heavy_Combo',
@@ -307,7 +307,7 @@ export const WEAPONS = {
     },
   },
   gong: {
-    name: '弓',
+    name: 'Cung',
     stance: 'Pistol_Idle_Loop',
     attacks: ['Pistol_Shoot'],
     heavy: 'Pistol_Shoot',
@@ -320,7 +320,7 @@ export const WEAPONS = {
     ],
   },
   anqi: {
-    name: '暗器',
+    name: 'Ám Khí',
     stance: 'Idle_Loop',
     attacks: ['OverhandThrow'],
     heavy: 'OverhandThrow',
@@ -332,7 +332,7 @@ export const WEAPONS = {
     ],
   },
   fist: {
-    name: '拳套',
+    name: 'Găng quyền',
     stance: 'Idle_Loop',
     attacks: ['Punch_Jab', 'Punch_Cross'],
     heavy: 'Melee_Hook',
@@ -340,7 +340,7 @@ export const WEAPONS = {
     parts: [],
   },
   shan: {
-    name: '扇',
+    name: 'Phiến',
     stance: 'Spell_Simple_Idle_Loop',
     attacks: ['Spell_Simple_Shoot'],
     heavy: 'Spell_Simple_Shoot',

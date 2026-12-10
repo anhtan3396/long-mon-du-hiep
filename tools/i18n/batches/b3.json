@@ -1,0 +1,1290 @@
+[
+ {
+  "zh": "'自動練功：開'",
+  "file": "js/auto.js",
+  "line": 65,
+  "prop": null,
+  "ctx": "g.say('自動練功：開');"
+ },
+ {
+  "zh": "'自動練功：關'",
+  "file": "js/auto.js",
+  "line": 68,
+  "prop": null,
+  "ctx": "g.say('自動練功：關');"
+ },
+ {
+  "zh": "'背包滿了，又沒有回城符'",
+  "file": "js/auto.js",
+  "line": 125,
+  "prop": null,
+  "ctx": "if (full) return this.stop('背包滿了，又沒有回城符');"
+ },
+ {
+  "zh": "'請到野外再開始自動練功'",
+  "file": "js/auto.js",
+  "line": 127,
+  "prop": null,
+  "ctx": "if (g.inTown && !this.anchor) return this.stop('請到野外再開始自動練功');"
+ },
+ {
+  "zh": "'這裡清完了，往下一處推進'",
+  "file": "js/auto.js",
+  "line": 381,
+  "prop": null,
+  "ctx": "if (!goal.chest) g.say('這裡清完了，往下一處推進');"
+ },
+ {
+  "zh": "'這張地圖的小怪都清完了（首領留給你），附近也沒有能去的新地方'",
+  "file": "js/auto.js",
+  "line": 390,
+  "prop": null,
+  "ctx": "? '這張地圖的小怪都清完了（首領留給你），附近也沒有能去的新地方'"
+ },
+ {
+  "zh": "'這張地圖清完了，附近也沒有能去的新地方'",
+  "file": "js/auto.js",
+  "line": 391,
+  "prop": null,
+  "ctx": ": '這張地圖清完了，附近也沒有能去的新地方',"
+ },
+ {
+  "zh": "`這裡清完了，前往${ex.name}`",
+  "file": "js/auto.js",
+  "line": 394,
+  "prop": null,
+  "ctx": "g.say(`這裡清完了，前往${ex.name}`);"
+ },
+ {
+  "zh": "`自動補給：賣出 ${sold} 件，買了 ${bought} 瓶藥`",
+  "file": "js/auto.js",
+  "line": 462,
+  "prop": null,
+  "ctx": "g.say(`自動補給：賣出 ${sold} 件，買了 ${bought} 瓶藥`);"
+ },
+ {
+  "zh": "`存入倉庫 ${n} 件`",
+  "file": "js/auto.js",
+  "line": 479,
+  "prop": null,
+  "ctx": "g.say(`存入倉庫 ${n} 件`);"
+ },
+ {
+  "zh": "`載入模型與動作… ${++n}/4`",
+  "file": "js/main.js",
+  "line": 84,
+  "prop": null,
+  "ctx": "$('loading').querySelector('p').textContent = `載入模型與動作… ${++n}/4`;"
+ },
+ {
+  "zh": "'先打扮一下自己（V 隨時可以再改）'",
+  "file": "js/main.js",
+  "line": 182,
+  "prop": null,
+  "ctx": "this.say('先打扮一下自己（V 隨時可以再改）');"
+ },
+ {
+  "zh": "'驛站馬夫'",
+  "file": "js/main.js",
+  "line": 235,
+  "prop": "name",
+  "ctx": "name: '驛站馬夫',"
+ },
+ {
+  "zh": "'新地點：'",
+  "file": "js/main.js",
+  "line": 278,
+  "prop": null,
+  "ctx": "this.say('新地點：' + D.name);"
+ },
+ {
+  "zh": "`名聲 +${n}`",
+  "file": "js/main.js",
+  "line": 323,
+  "prop": null,
+  "ctx": "this.num(P.p.x, 2.6, P.p.z, `名聲 +${n}`, 'gold');"
+ },
+ {
+  "zh": "`你擊敗了${what}，名聲 +${n}`",
+  "file": "js/main.js",
+  "line": 324,
+  "prop": null,
+  "ctx": "if (what) this.news(`你擊敗了${what}，名聲 +${n}`);"
+ },
+ {
+  "zh": "`江湖稱號：${title(P.rep)}`",
+  "file": "js/main.js",
+  "line": 326,
+  "prop": null,
+  "ctx": "this.say(`江湖稱號：${title(P.rep)}`);"
+ },
+ {
+  "zh": "'江湖'",
+  "file": "js/main.js",
+  "line": 373,
+  "prop": "zone",
+  "ctx": "zone: '江湖',"
+ },
+ {
+  "zh": "`${heroName(h)}：「好功夫！後會有期。」`",
+  "file": "js/main.js",
+  "line": 393,
+  "prop": null,
+  "ctx": "this.say(`${heroName(h)}：「好功夫！後會有期。」`);"
+ },
+ {
+  "zh": "`在${R.name}挑了一座山寨`",
+  "file": "js/main.js",
+  "line": 417,
+  "prop": null,
+  "ctx": "`在${R.name}挑了一座山寨`,"
+ },
+ {
+  "zh": "`在${R.name}一連擊敗七名好手`",
+  "file": "js/main.js",
+  "line": 418,
+  "prop": null,
+  "ctx": "`在${R.name}一連擊敗七名好手`,"
+ },
+ {
+  "zh": "`獨闖${R.name}的古墓全身而退`",
+  "file": "js/main.js",
+  "line": 419,
+  "prop": null,
+  "ctx": "`獨闖${R.name}的古墓全身而退`,"
+ },
+ {
+  "zh": "`在${R.name}與人比武，三招取勝`",
+  "file": "js/main.js",
+  "line": 420,
+  "prop": null,
+  "ctx": "`在${R.name}與人比武，三招取勝`,"
+ },
+ {
+  "zh": "`護送鏢車穿過${R.name}`",
+  "file": "js/main.js",
+  "line": 421,
+  "prop": null,
+  "ctx": "`護送鏢車穿過${R.name}`,"
+ },
+ {
+  "zh": "`在${R.name}除掉了一頭大妖`",
+  "file": "js/main.js",
+  "line": 422,
+  "prop": null,
+  "ctx": "`在${R.name}除掉了一頭大妖`,"
+ },
+ {
+  "zh": "`${heroName(h)}${deeds[Math.floor(Math.random() * deeds.length)]}，名聲 +${gain}`",
+  "file": "js/main.js",
+  "line": 424,
+  "prop": null,
+  "ctx": "this.news(`${heroName(h)}${deeds[Math.floor(Math.random() * deeds.length)]}，名聲 +${gain}`);"
+ },
+ {
+  "zh": "'要在城鎮的驛站才能騎馬'",
+  "file": "js/main.js",
+  "line": 446,
+  "prop": null,
+  "ctx": "this.say('要在城鎮的驛站才能騎馬');"
+ },
+ {
+  "zh": "'還沒去過那裡'",
+  "file": "js/main.js",
+  "line": 450,
+  "prop": null,
+  "ctx": "this.say('還沒去過那裡');"
+ },
+ {
+  "zh": "`盤纏不夠（要 ${cost} 兩）`",
+  "file": "js/main.js",
+  "line": 456,
+  "prop": null,
+  "ctx": "this.say(`盤纏不夠（要 ${cost} 兩）`);"
+ },
+ {
+  "zh": "`騎馬到了${MAPS[id].name}（${cost} 兩）`",
+  "file": "js/main.js",
+  "line": 465,
+  "prop": null,
+  "ctx": "this.say(`騎馬到了${MAPS[id].name}（${cost} 兩）`);"
+ },
+ {
+  "zh": "'打開了首領的寶箱！'",
+  "file": "js/main.js",
+  "line": 489,
+  "prop": null,
+  "ctx": "this.say(c.tier === 2 ? '打開了首領的寶箱！' : '打開了寶箱');"
+ },
+ {
+  "zh": "'打開了寶箱'",
+  "file": "js/main.js",
+  "line": 489,
+  "prop": null,
+  "ctx": "this.say(c.tier === 2 ? '打開了首領的寶箱！' : '打開了寶箱');"
+ },
+ {
+  "zh": "'已改為手動操作'",
+  "file": "js/main.js",
+  "line": 667,
+  "prop": null,
+  "ctx": "if (this.auto.on) this.auto.stop('已改為手動操作');"
+ },
+ {
+  "zh": "`${it.gold} 兩`",
+  "file": "js/main.js",
+  "line": 811,
+  "prop": null,
+  "ctx": "it.gold ? `${it.gold} 兩` : it.item.name,"
+ },
+ {
+  "zh": "'首領寶箱'",
+  "file": "js/main.js",
+  "line": 831,
+  "prop": null,
+  "ctx": "const d = this.ui.label('c' + c.x + c.z, c.tier === 2 ? '首領寶箱' : '寶箱', 'c2');"
+ },
+ {
+  "zh": "'寶箱'",
+  "file": "js/main.js",
+  "line": 831,
+  "prop": null,
+  "ctx": "const d = this.ui.label('c' + c.x + c.z, c.tier === 2 ? '首領寶箱' : '寶箱', 'c2');"
+ },
+ {
+  "zh": "'回到'",
+  "file": "js/main.js",
+  "line": 847,
+  "prop": null,
+  "ctx": "const d = this.ui.label('rp', '回到' + this.returnPortal.zone, 'portal npc');"
+ },
+ {
+  "zh": "'傳說之物：'",
+  "file": "js/main.js",
+  "line": 909,
+  "prop": null,
+  "ctx": "if (d.item && d.item.rarity >= 3) this.say('傳說之物：' + d.item.name);"
+ },
+ {
+  "zh": "`+${it.gold} 兩`",
+  "file": "js/main.js",
+  "line": 915,
+  "prop": null,
+  "ctx": "this.num(it.x, 1, it.z, `+${it.gold} 兩`, 'gold');"
+ },
+ {
+  "zh": "'行囊滿了'",
+  "file": "js/main.js",
+  "line": 921,
+  "prop": null,
+  "ctx": "this.say('行囊滿了');"
+ },
+ {
+  "zh": "'腰帶滿了'",
+  "file": "js/main.js",
+  "line": 949,
+  "prop": null,
+  "ctx": "} else this.say('腰帶滿了');"
+ },
+ {
+  "zh": "`需要等級 ${B.lvl}`",
+  "file": "js/main.js",
+  "line": 971,
+  "prop": null,
+  "ctx": "this.say(`需要等級 ${B.lvl}`);"
+ },
+ {
+  "zh": "'銀兩不夠'",
+  "file": "js/main.js",
+  "line": 1014,
+  "prop": null,
+  "ctx": "this.say('銀兩不夠');"
+ },
+ {
+  "zh": "'倉庫滿了'",
+  "file": "js/main.js",
+  "line": 1091,
+  "prop": null,
+  "ctx": "this.say('倉庫滿了');"
+ },
+ {
+  "zh": "'已在城中'",
+  "file": "js/main.js",
+  "line": 1121,
+  "prop": null,
+  "ctx": "this.say('已在城中');"
+ },
+ {
+  "zh": "'沒有回城符'",
+  "file": "js/main.js",
+  "line": 1125,
+  "prop": null,
+  "ctx": "this.say('沒有回城符');"
+ },
+ {
+  "zh": "'龍門客棧'",
+  "file": "js/main.js",
+  "line": 1155,
+  "prop": null,
+  "ctx": "this.say('回到' + (this.world.def.town.sign || '龍門客棧'));"
+ },
+ {
+  "zh": "'前方道路尚未開通（下一張地圖）'",
+  "file": "js/main.js",
+  "line": 1180,
+  "prop": null,
+  "ctx": "this.say('前方道路尚未開通（下一張地圖）');"
+ },
+ {
+  "zh": "`${e.name} 倒下了！`",
+  "file": "js/main.js",
+  "line": 1197,
+  "prop": null,
+  "ctx": "this.say(`${e.name} 倒下了！`);"
+ },
+ {
+  "zh": "'你倒下了'",
+  "file": "js/main.js",
+  "line": 1246,
+  "prop": null,
+  "ctx": "this.say('你倒下了');"
+ },
+ {
+  "zh": "`按 ${'QWER'[i]} 施展，或選中後按右鍵`",
+  "file": "js/ui.js",
+  "line": 89,
+  "prop": null,
+  "ctx": "? this.skillTip(S, P.lvl(S.id), `按 ${'QWER'[i]} 施展，或選中後按右鍵`)"
+ },
+ {
+  "zh": "`<div class=\"hint\">空格：按 K 打開武學樹，把武學放進來</div>`",
+  "file": "js/ui.js",
+  "line": 90,
+  "prop": null,
+  "ctx": ": `<div class=\"hint\">空格：按 K 打開武學樹，把武學放進來</div>`,"
+ },
+ {
+  "zh": "`第 ${P.level} 級　經驗 ${P.xp} / ${xpFor(P.level)}`",
+  "file": "js/ui.js",
+  "line": 106,
+  "prop": null,
+  "ctx": "$('xp').title = `第 ${P.level} 級　經驗 ${P.xp} / ${xpFor(P.level)}`;"
+ },
+ {
+  "zh": "'行囊'",
+  "file": "js/ui.js",
+  "line": 159,
+  "prop": null,
+  "ctx": "box.append(el('h3', null, '行囊'));"
+ },
+ {
+  "zh": "'點一下卸下'",
+  "file": "js/ui.js",
+  "line": 173,
+  "prop": null,
+  "ctx": "this.hoverItem(c, it, () => (it ? '點一下卸下' : ''));"
+ },
+ {
+  "zh": "`點一下賣出：${value(it)} 兩`",
+  "file": "js/ui.js",
+  "line": 202,
+  "prop": null,
+  "ctx": "? `點一下賣出：${value(it)} 兩`"
+ },
+ {
+  "zh": "'點一下存進倉庫'",
+  "file": "js/ui.js",
+  "line": 204,
+  "prop": null,
+  "ctx": "? '點一下存進倉庫'"
+ },
+ {
+  "zh": "'點一下放進腰帶'",
+  "file": "js/ui.js",
+  "line": 206,
+  "prop": null,
+  "ctx": "? '點一下放進腰帶'"
+ },
+ {
+  "zh": "'點一下裝備．Shift＋點一下丟棄'",
+  "file": "js/ui.js",
+  "line": 207,
+  "prop": null,
+  "ctx": ": '點一下裝備．Shift＋點一下丟棄',"
+ },
+ {
+  "zh": "`行囊 ${P.inv.filter(Boolean).length} / ${P.inv.length}　銀兩 ${P.gold}　回城符 ${P.tp}`",
+  "file": "js/ui.js",
+  "line": 217,
+  "prop": null,
+  "ctx": "`行囊 ${P.inv.filter(Boolean).length} / ${P.inv.length}　銀兩 ${P.gold}　回城符 ${P.tp}`,"
+ },
+ {
+  "zh": "`<span>${P.C.name}</span><span>第 ${P.level} 級</span>`",
+  "file": "js/ui.js",
+  "line": 224,
+  "prop": null,
+  "ctx": "box.append(el('div', 'row2', `<span>${P.C.name}</span><span>第 ${P.level} 級</span>`));"
+ },
+ {
+  "zh": "`<span>經驗</span><span>${P.xp} / ${xpFor(P.level)}</span>`",
+  "file": "js/ui.js",
+  "line": 225,
+  "prop": null,
+  "ctx": "box.append(el('div', 'row2', `<span>經驗</span><span>${P.xp} / ${xpFor(P.level)}</span>`));"
+ },
+ {
+  "zh": "`<span>可分配點數</span><span class=\"cg\">${P.points}</span>`",
+  "file": "js/ui.js",
+  "line": 226,
+  "prop": null,
+  "ctx": "box.append(el('div', 'row2', `<span>可分配點數</span><span class=\"cg\">${P.points}</span>`));"
+ },
+ {
+  "zh": "'＋'",
+  "file": "js/ui.js",
+  "line": 229,
+  "prop": null,
+  "ctx": "const b = el('button', null, '＋');"
+ },
+ {
+  "zh": "'傷害'",
+  "file": "js/ui.js",
+  "line": 238,
+  "prop": null,
+  "ctx": "['傷害', `${Math.round(a * m)}–${Math.round(b * m)}${P.t.fire ? ` ＋火 ${P.t.fire}` : ''}`],"
+ },
+ {
+  "zh": "`${Math.round(a * m)}–${Math.round(b * m)}${P.t.fire ? ` ＋火 ${P.t.fire}` : ''}`",
+  "file": "js/ui.js",
+  "line": 238,
+  "prop": null,
+  "ctx": "['傷害', `${Math.round(a * m)}–${Math.round(b * m)}${P.t.fire ? ` ＋火 ${P.t.fire}` : ''}`],"
+ },
+ {
+  "zh": "'防禦'",
+  "file": "js/ui.js",
+  "line": 239,
+  "prop": null,
+  "ctx": "['防禦', P.def],"
+ },
+ {
+  "zh": "'生命'",
+  "file": "js/ui.js",
+  "line": 240,
+  "prop": null,
+  "ctx": "['生命', `${Math.ceil(P.life)} / ${P.maxLife}`],"
+ },
+ {
+  "zh": "'攻擊速度'",
+  "file": "js/ui.js",
+  "line": 242,
+  "prop": null,
+  "ctx": "['攻擊速度', `+${P.t.aspd}%`],"
+ },
+ {
+  "zh": "'移動速度'",
+  "file": "js/ui.js",
+  "line": 243,
+  "prop": null,
+  "ctx": "['移動速度', `+${P.t.move}%`],"
+ },
+ {
+  "zh": "'吸血'",
+  "file": "js/ui.js",
+  "line": 244,
+  "prop": null,
+  "ctx": "['吸血', `${P.t.leech}%`],"
+ },
+ {
+  "zh": "'會心'",
+  "file": "js/ui.js",
+  "line": 249,
+  "prop": null,
+  "ctx": "['會心', `${Math.round(P.crit)}%`],"
+ },
+ {
+  "zh": "'閃避'",
+  "file": "js/ui.js",
+  "line": 250,
+  "prop": null,
+  "ctx": "['閃避', `${Math.round(P.dodge)}%`],"
+ },
+ {
+  "zh": "'格擋'",
+  "file": "js/ui.js",
+  "line": 251,
+  "prop": null,
+  "ctx": "['格擋', `${Math.round(P.block)}%`],"
+ },
+ {
+  "zh": "'減傷'",
+  "file": "js/ui.js",
+  "line": 252,
+  "prop": null,
+  "ctx": "['減傷', `${Math.round(P.dr)}%`],"
+ },
+ {
+  "zh": "`<span>運功中</span><span class=\"cg\">${buffs.map((b) => `${b.name} ${Math.ceil(b.t)}秒`).join('、')}</span>`",
+  "file": "js/ui.js",
+  "line": 261,
+  "prop": null,
+  "ctx": "`<span>運功中</span><span class=\"cg\">${buffs.map((b) => `${b.name} ${Math.ceil(b.t)}秒`).join('、')}</span>`,"
+ },
+ {
+  "zh": "`<span>名聲</span><span class=\"cg\">${P.rep}　${title(P.rep)}</span>`",
+  "file": "js/ui.js",
+  "line": 266,
+  "prop": null,
+  "ctx": "el('div', 'row2', `<span>名聲</span><span class=\"cg\">${P.rep}　${title(P.rep)}</span>`),"
+ },
+ {
+  "zh": "`<span>江湖榜</span><span>第 ${this.g.rank()} 名（共 ${HEROES.length + 1} 人）</span>`",
+  "file": "js/ui.js",
+  "line": 272,
+  "prop": null,
+  "ctx": "`<span>江湖榜</span><span>第 ${this.g.rank()} 名（共 ${HEROES.length + 1} 人）</span>`,"
+ },
+ {
+  "zh": "'兵器熟練（每出一招就長進，沒有上限）'",
+  "file": "js/ui.js",
+  "line": 275,
+  "prop": null,
+  "ctx": "box.append(el('h4', null, '兵器熟練（每出一招就長進，沒有上限）'));"
+ },
+ {
+  "zh": "`<span>${n}　${profTier(v)}</span><span>${v.toLocaleString()}　<b class=\"cg\">傷害 +${profBonus(v)}%</b></span>`",
+  "file": "js/ui.js",
+  "line": 282,
+  "prop": null,
+  "ctx": "`<span>${n}　${profTier(v)}</span><span>${v.toLocaleString()}　<b class=\"cg\">傷害 +${profBonus(v)}%</b></span>`,"
+ },
+ {
+  "zh": "'武學'",
+  "file": "js/ui.js",
+  "line": 286,
+  "prop": null,
+  "ctx": "box.append(el('h3', null, '武學'));"
+ },
+ {
+  "zh": "`<span>${P.C.name}．掌門 ${P.C.leader}</span><span>可用武學點數 <b class=\"cg\">${P.spoints}</b></span>`",
+  "file": "js/ui.js",
+  "line": 291,
+  "prop": null,
+  "ctx": "`<span>${P.C.name}．掌門 ${P.C.leader}</span><span>可用武學點數 <b class=\"cg\">${P.spoints}</b></span>`,"
+ },
+ {
+  "zh": "'打開武學樹（K）'",
+  "file": "js/ui.js",
+  "line": 294,
+  "prop": null,
+  "ctx": "const tb = el('button', 'btn', '打開武學樹（K）');"
+ },
+ {
+  "zh": "'紙娃娃・外觀（V）'",
+  "file": "js/ui.js",
+  "line": 300,
+  "prop": null,
+  "ctx": "const lb = el('button', 'btn', '紙娃娃・外觀（V）');"
+ },
+ {
+  "zh": "'紙娃娃・外觀'",
+  "file": "js/ui.js",
+  "line": 318,
+  "prop": null,
+  "ctx": "box.append(el('h3', null, '紙娃娃・外觀'));"
+ },
+ {
+  "zh": "'🎲 隨機'",
+  "file": "js/ui.js",
+  "line": 338,
+  "prop": null,
+  "ctx": "dice = el('button', 'tg', '🎲 隨機'),"
+ },
+ {
+  "zh": "'還原'",
+  "file": "js/ui.js",
+  "line": 339,
+  "prop": null,
+  "ctx": "reset = el('button', 'tg', '還原');"
+ },
+ {
+  "zh": "'身形與臉'",
+  "file": "js/ui.js",
+  "line": 355,
+  "prop": null,
+  "ctx": "box.append(el('h4', null, '身形與臉'));"
+ },
+ {
+  "zh": "'髮型'",
+  "file": "js/ui.js",
+  "line": 374,
+  "prop": null,
+  "ctx": "btns('髮型', LOOK_HAIR[P.sex], P.hair ?? null, (v) => (P.hair = v));"
+ },
+ {
+  "zh": "'髮色'",
+  "file": "js/ui.js",
+  "line": 375,
+  "prop": null,
+  "ctx": "btns('髮色', LOOK_HC, L.hc, (v) => (L.hc = v));"
+ },
+ {
+  "zh": "'膚色'",
+  "file": "js/ui.js",
+  "line": 377,
+  "prop": null,
+  "ctx": "box.append(el('h4', null, '膚色'));"
+ },
+ {
+  "zh": "'<span>飾品顏色</span>'",
+  "file": "js/ui.js",
+  "line": 393,
+  "prop": null,
+  "ctx": "const r = el('div', 'slider', '<span>飾品顏色</span>'),"
+ },
+ {
+  "zh": "'<span>穿上的裝備會蓋在外觀上（戴了帽子就看不到頭飾與髮簪）。開著這個面板時，鏡頭會拉近你的角色。</span>'",
+  "file": "js/ui.js",
+  "line": 407,
+  "prop": null,
+  "ctx": "'<span>穿上的裝備會蓋在外觀上（戴了帽子就看不到頭飾與髮簪）。開著這個面板時，鏡頭會拉近你的角色。</span>',"
+ },
+ {
+  "zh": "'江湖圖'",
+  "file": "js/ui.js",
+  "line": 419,
+  "prop": null,
+  "ctx": "['map', '江湖圖'],"
+ },
+ {
+  "zh": "'江湖榜'",
+  "file": "js/ui.js",
+  "line": 420,
+  "prop": null,
+  "ctx": "['rank', '江湖榜'],"
+ },
+ {
+  "zh": "'門派'",
+  "file": "js/ui.js",
+  "line": 421,
+  "prop": null,
+  "ctx": "['sects', '門派'],"
+ },
+ {
+  "zh": "'江湖傳聞'",
+  "file": "js/ui.js",
+  "line": 422,
+  "prop": null,
+  "ctx": "['news', '江湖傳聞'],"
+ },
+ {
+  "zh": "`${sel.name}　等級 ${sel.level}`",
+  "file": "js/ui.js",
+  "line": 519,
+  "prop": null,
+  "ctx": "box.append(el('h4', null, `${sel.name}　等級 ${sel.level}`));"
+ },
+ {
+  "zh": "`<span>門派</span><span>${sects.map((S) => `${S.name}${S.rank === 'major' ? '' : '（小派）'}`).join('、') || '—'}</span>`",
+  "file": "js/ui.js",
+  "line": 524,
+  "prop": null,
+  "ctx": "`<span>門派</span><span>${sects.map((S) => `${S.name}${S.rank === 'major' ? '' : '（小派）'}`).join('、') || '—'}</span>`,"
+ },
+ {
+  "zh": "`<span>小門小派</span><span>${gangs.map((x) => x.name).join('、')}</span>`",
+  "file": "js/ui.js",
+  "line": 532,
+  "prop": null,
+  "ctx": "`<span>小門小派</span><span>${gangs.map((x) => x.name).join('、')}</span>`,"
+ },
+ {
+  "zh": "`<span>常在這裡的高手</span><span>${hs.map(heroName).join('、')}</span>`",
+  "file": "js/ui.js",
+  "line": 541,
+  "prop": null,
+  "ctx": "`<span>常在這裡的高手</span><span>${hs.map(heroName).join('、')}</span>`,"
+ },
+ {
+  "zh": "`騎驛馬前往（${cost} 兩）`",
+  "file": "js/ui.js",
+  "line": 551,
+  "prop": null,
+  "ctx": "? `騎驛馬前往（${cost} 兩）`"
+ },
+ {
+  "zh": "'還沒去過（從相鄰的地方走過去）'",
+  "file": "js/ui.js",
+  "line": 553,
+  "prop": null,
+  "ctx": "? '還沒去過（從相鄰的地方走過去）'"
+ },
+ {
+  "zh": "'你就在這裡'",
+  "file": "js/ui.js",
+  "line": 556,
+  "prop": null,
+  "ctx": ": '你就在這裡',"
+ },
+ {
+  "zh": "'<span>點地圖上的地方看那裡的門派與高手。去過的城鎮可以在驛站騎馬前往。紅點是你所在之處。</span>'",
+  "file": "js/ui.js",
+  "line": 566,
+  "prop": null,
+  "ctx": "'<span>點地圖上的地方看那裡的門派與高手。去過的城鎮可以在驛站騎馬前往。紅點是你所在之處。</span>',"
+ },
+ {
+  "zh": "'散人'",
+  "file": "js/ui.js",
+  "line": 572,
+  "prop": null,
+  "ctx": "sect: h.sect ? SECTS[h.sect].name : '散人',"
+ },
+ {
+  "zh": "`<span>你的名聲 <b class=\"cg\">${P.rep}</b>（${title(P.rep)}）</span><span>第 ${g.rank()} 名</span>`",
+  "file": "js/ui.js",
+  "line": 583,
+  "prop": null,
+  "ctx": "`<span>你的名聲 <b class=\"cg\">${P.rep}</b>（${title(P.rep)}）</span><span>第 ${g.rank()} 名</span>`,"
+ },
+ {
+  "zh": "`<span>${k + 1}</span><span>${r.name}${r.down ? '<i>（負傷）</i>' : ''}</span><span>${r.sect}</span><span>${r.lv} 級</span><span>${r.rep}</span>`",
+  "file": "js/ui.js",
+  "line": 592,
+  "prop": null,
+  "ctx": "`<span>${k + 1}</span><span>${r.name}${r.down ? '<i>（負傷）</i>' : ''}</span><span>${r.sect}</span><span>${r.lv} 級</span><span>${r.rep}</span>`,"
+ },
+ {
+  "zh": "'十六大派'",
+  "file": "js/ui.js",
+  "line": 603,
+  "prop": null,
+  "ctx": "['major', '十六大派'],"
+ },
+ {
+  "zh": "'八小派'",
+  "file": "js/ui.js",
+  "line": 604,
+  "prop": null,
+  "ctx": "['minor', '八小派'],"
+ },
+ {
+  "zh": "`<span>${S.name}　<i>${S.art}</i></span><span>${REGIONS[S.region].name}．掌門 ${S.leader}</span>`",
+  "file": "js/ui.js",
+  "line": 612,
+  "prop": null,
+  "ctx": "`<span>${S.name}　<i>${S.art}</i></span><span>${REGIONS[S.region].name}．掌門 ${S.leader}</span>`,"
+ },
+ {
+  "zh": "'各地小門小派'",
+  "file": "js/ui.js",
+  "line": 616,
+  "prop": null,
+  "ctx": "box.append(el('h4', null, '各地小門小派'));"
+ },
+ {
+  "zh": "`<span>${R.name}</span><span>${smallSchools(id)\n                .map((x) => x.name)\n                .join('、')}</span>`",
+  "file": "js/ui.js",
+  "line": 623,
+  "prop": null,
+  "ctx": "`<span>${R.name}</span><span>${smallSchools(id)"
+ },
+ {
+  "zh": "'<span>江湖上一百零八位有名的高手，也在各地闖蕩、累積名聲。在野外遇到他們（紅色光環），打贏了可以奪下他們一部分的名聲。</span>'",
+  "file": "js/ui.js",
+  "line": 633,
+  "prop": null,
+  "ctx": "'<span>江湖上一百零八位有名的高手，也在各地闖蕩、累積名聲。在野外遇到他們（紅色光環），打贏了可以奪下他們一部分的名聲。</span>',"
+ },
+ {
+  "zh": "`<div class=\"nm cg\">${S.name}　${lv ? `第 ${lv} 重` : '未習得'}</div>`",
+  "file": "js/ui.js",
+  "line": 655,
+  "prop": null,
+  "ctx": "`<div class=\"nm cg\">${S.name}　${lv ? `第 ${lv} 重` : '未習得'}</div>`,"
+ },
+ {
+  "zh": "`<div class=\"af\">${Object.entries(S.mods)\n          .map(\n            ([k, v]) =>\n              `${{ manaRegen: '內力回復', frostDmg: '寒冰傷害', move: '移動速度%', dodge: '閃避%', fire: '火焰傷害', burnPct: '灼燒%', lifePct: '生命%', defPct: '防禦%', poisonPct: '毒性%', dmgPct: '傷害%', crit: '會心%', thorns: '反傷', block: '格擋%', leech: '吸血%', aspd: '攻速%', regen: '生命回復', mana: '內力', summonPct: '召喚物強度%', summonLeech: '召喚吸血%', summonCount: '召喚數' }[k] || k} +${+(v * n).toFixed(1)}`,\n          )\n          .join('、')}</div>`",
+  "file": "js/ui.js",
+  "line": 660,
+  "prop": null,
+  "ctx": "`<div class=\"af\">${Object.entries(S.mods)"
+ },
+ {
+  "zh": "`<div>內力 ${S.mana}　冷卻 ${S.cd} 秒</div>`",
+  "file": "js/ui.js",
+  "line": 668,
+  "prop": null,
+  "ctx": "rows.push(`<div>內力 ${S.mana}　冷卻 ${S.cd} 秒</div>`);"
+ },
+ {
+  "zh": "`<div>威力 ${Math.round((S.dmg[0] + S.dmg[1] * (n - 1)) * 100)}%（每重 +${Math.round(S.dmg[1] * 100)}%）</div>`",
+  "file": "js/ui.js",
+  "line": 671,
+  "prop": null,
+  "ctx": "`<div>威力 ${Math.round((S.dmg[0] + S.dmg[1] * (n - 1)) * 100)}%（每重 +${Math.round(S.dmg[1] * 100)}%）</div>`,"
+ },
+ {
+  "zh": "`<div class=\"af\">持續 ${S.dur} 秒：${Object.entries(S.mods)\n            .map(\n              ([k, v]) =>\n                `${{ def: '防禦', thornsFrost: '凍緩攻擊者', crit: '會心%', dmgPct: '傷害%', aspd: '攻速%', dr: '減傷%', shield: '護體', defPct: '防禦%', summonPct: '召喚物強度%' }[k] || k} ${Array.isArray(v) ? Math.round(v[0] + v[1] * (n - 1)) : v}`,\n            )\n            .join('、')}</div>`",
+  "file": "js/ui.js",
+  "line": 675,
+  "prop": null,
+  "ctx": "`<div class=\"af\">持續 ${S.dur} 秒：${Object.entries(S.mods)"
+ },
+ {
+  "zh": "`<div class=\"af\">召喚 ${Math.floor(S.count[0] + S.count[1] * (n - 1))} 隻，持續 ${S.dur} 秒</div>`",
+  "file": "js/ui.js",
+  "line": 684,
+  "prop": null,
+  "ctx": "`<div class=\"af\">召喚 ${Math.floor(S.count[0] + S.count[1] * (n - 1))} 隻，持續 ${S.dur} 秒</div>`,"
+ },
+ {
+  "zh": "`<div class=\"af\">回復 ${Math.round((S.heal[0] + S.heal[1] * (n - 1)) * 100)}% 生命</div>`",
+  "file": "js/ui.js",
+  "line": 688,
+  "prop": null,
+  "ctx": "`<div class=\"af\">回復 ${Math.round((S.heal[0] + S.heal[1] * (n - 1)) * 100)}% 生命</div>`,"
+ },
+ {
+  "zh": "`<div class=\"hint\">需要等級 ${S.req}${prereq(this.g.player.cls, S.id) ? `．需要先學「${skillDef(this.g.player.cls, prereq(this.g.player.cls, S.id)).name}」` : ''}${hint ? '<br>' + hint : ''}</div>`",
+  "file": "js/ui.js",
+  "line": 692,
+  "prop": null,
+  "ctx": "`<div class=\"hint\">需要等級 ${S.req}${prereq(this.g.player.cls, S.id) ? `．需要先學「${skillDef(this.g.player.cls, prereq(this.g.player.cls, S.id)).name}」` : ''}${hint ? "
+ },
+ {
+  "zh": "`${C.name}武學`",
+  "file": "js/ui.js",
+  "line": 700,
+  "prop": null,
+  "ctx": "box.append(el('h3', null, `${C.name}武學`));"
+ },
+ {
+  "zh": "`<span>掌門 ${C.leader}</span><span>武學點數 <b class=\"cg\">${P.spoints}</b></span>`",
+  "file": "js/ui.js",
+  "line": 705,
+  "prop": null,
+  "ctx": "`<span>掌門 ${C.leader}</span><span>武學點數 <b class=\"cg\">${P.spoints}</b></span>`,"
+ },
+ {
+  "zh": "`${S.req}級`",
+  "file": "js/ui.js",
+  "line": 721,
+  "prop": null,
+  "ctx": "if (!open) t.append(el('div', 'treq', `${S.req}級`));"
+ },
+ {
+  "zh": "'點「＋」學一重'",
+  "file": "js/ui.js",
+  "line": 727,
+  "prop": null,
+  "ctx": "can ? '點「＋」學一重' : lv && S.type !== 'passive' ? '點 Q W E R 放上技能欄' : '',"
+ },
+ {
+  "zh": "'點 Q W E R 放上技能欄'",
+  "file": "js/ui.js",
+  "line": 727,
+  "prop": null,
+  "ctx": "can ? '點「＋」學一重' : lv && S.type !== 'passive' ? '點 Q W E R 放上技能欄' : '',"
+ },
+ {
+  "zh": "'<span>每升一級得一點武學點數（每五級兩點）。學了的武學點 Q W E R 放上技能欄；被動武學學了就一直有效。</span>'",
+  "file": "js/ui.js",
+  "line": 760,
+  "prop": null,
+  "ctx": "'<span>每升一級得一點武學點數（每五級兩點）。學了的武學點 Q W E R 放上技能欄；被動武學學了就一直有效。</span>',"
+ },
+ {
+  "zh": "`<span class=\"c${it.rarity}\">${it.icon}</span><span>${price} 兩</span>`",
+  "file": "js/ui.js",
+  "line": 779,
+  "prop": null,
+  "ctx": "`<span class=\"c${it.rarity}\">${it.icon}</span><span>${price} 兩</span>`,"
+ },
+ {
+  "zh": "`點一下買下：${price} 兩`",
+  "file": "js/ui.js",
+  "line": 782,
+  "prop": null,
+  "ctx": "this.hoverItem(c, it, () => `點一下買下：${price} 兩`, false, price);"
+ },
+ {
+  "zh": "`<span>點行囊裡的東西就能賣掉</span><span class=\"cg\">${P.gold} 兩</span>`",
+  "file": "js/ui.js",
+  "line": 787,
+  "prop": null,
+  "ctx": "el('p', 'row2', `<span>點行囊裡的東西就能賣掉</span><span class=\"cg\">${P.gold} 兩</span>`),"
+ },
+ {
+  "zh": "'再聊聊'",
+  "file": "js/ui.js",
+  "line": 798,
+  "prop": null,
+  "ctx": "const b = el('button', 'btn', '再聊聊');"
+ },
+ {
+  "zh": "'點一下取回行囊'",
+  "file": "js/ui.js",
+  "line": 816,
+  "prop": null,
+  "ctx": "this.hoverItem(c, it, () => '點一下取回行囊');"
+ },
+ {
+  "zh": "'把行囊裡的黃色、金色裝備全部存入'",
+  "file": "js/ui.js",
+  "line": 821,
+  "prop": null,
+  "ctx": "const b = el('button', 'btn', '把行囊裡的黃色、金色裝備全部存入');"
+ },
+ {
+  "zh": "`存入 ${n} 件`",
+  "file": "js/ui.js",
+  "line": 824,
+  "prop": null,
+  "ctx": "g.say(`存入 ${n} 件`);"
+ },
+ {
+  "zh": "`倉庫 ${P.stash.filter(Boolean).length} / ${P.stash.length}．點行囊裡的東西就能存進來`",
+  "file": "js/ui.js",
+  "line": 831,
+  "prop": null,
+  "ctx": "`倉庫 ${P.stash.filter(Boolean).length} / ${P.stash.length}．點行囊裡的東西就能存進來`,"
+ },
+ {
+  "zh": "'自動練功'",
+  "file": "js/ui.js",
+  "line": 857,
+  "prop": null,
+  "ctx": "box.append(el('h3', null, '自動練功'));"
+ },
+ {
+  "zh": "'停止自動練功（Z）'",
+  "file": "js/ui.js",
+  "line": 861,
+  "prop": null,
+  "ctx": "A.on ? '停止自動練功（Z）' : '開始自動練功（Z）',"
+ },
+ {
+  "zh": "'開始自動練功（Z）'",
+  "file": "js/ui.js",
+  "line": 861,
+  "prop": null,
+  "ctx": "A.on ? '停止自動練功（Z）' : '開始自動練功（Z）',"
+ },
+ {
+  "zh": "'練功範圍（從開始的地方算起）'",
+  "file": "js/ui.js",
+  "line": 897,
+  "prop": null,
+  "ctx": "'練功範圍（從開始的地方算起）',"
+ },
+ {
+  "zh": "'小'",
+  "file": "js/ui.js",
+  "line": 899,
+  "prop": null,
+  "ctx": "[15, '小'],"
+ },
+ {
+  "zh": "'中'",
+  "file": "js/ui.js",
+  "line": 900,
+  "prop": null,
+  "ctx": "[28, '中'],"
+ },
+ {
+  "zh": "'大'",
+  "file": "js/ui.js",
+  "line": 901,
+  "prop": null,
+  "ctx": "[45, '大'],"
+ },
+ {
+  "zh": "'整張地圖'",
+  "file": "js/ui.js",
+  "line": 902,
+  "prop": null,
+  "ctx": "[80, '整張地圖'],"
+ },
+ {
+  "zh": "'清完地圖後'",
+  "file": "js/ui.js",
+  "line": 908,
+  "prop": null,
+  "ctx": "'清完地圖後',"
+ },
+ {
+  "zh": "'停下'",
+  "file": "js/ui.js",
+  "line": 910,
+  "prop": null,
+  "ctx": "[0, '停下'],"
+ },
+ {
+  "zh": "'去下一處（只去不超過自己 1 級的）'",
+  "file": "js/ui.js",
+  "line": 911,
+  "prop": null,
+  "ctx": "[1, '去下一處（只去不超過自己 1 級的）'],"
+ },
+ {
+  "zh": "'去下一處（2 級內）'",
+  "file": "js/ui.js",
+  "line": 912,
+  "prop": null,
+  "ctx": "[2, '去下一處（2 級內）'],"
+ },
+ {
+  "zh": "'去下一處（4 級內）'",
+  "file": "js/ui.js",
+  "line": 913,
+  "prop": null,
+  "ctx": "[4, '去下一處（4 級內）'],"
+ },
+ {
+  "zh": "'生命低於多少喝金創藥'",
+  "file": "js/ui.js",
+  "line": 922,
+  "prop": null,
+  "ctx": "'生命低於多少喝金創藥',"
+ },
+ {
+  "zh": "'內力低於多少喝回氣丹'",
+  "file": "js/ui.js",
+  "line": 933,
+  "prop": null,
+  "ctx": "'內力低於多少喝回氣丹',"
+ },
+ {
+  "zh": "'不喝'",
+  "file": "js/ui.js",
+  "line": 935,
+  "prop": null,
+  "ctx": "[0, '不喝'],"
+ },
+ {
+  "zh": "'使用技能欄上的武學'",
+  "file": "js/ui.js",
+  "line": 944,
+  "prop": null,
+  "ctx": "'使用技能欄上的武學',"
+ },
+ {
+  "zh": "`${'QWER'[i]}　${id ? skillDef(P.cls, id).name : '（空）'}`",
+  "file": "js/ui.js",
+  "line": 948,
+  "prop": null,
+  "ctx": "`${'QWER'[i]}　${id ? skillDef(P.cls, id).name : '（空）'}`,"
+ },
+ {
+  "zh": "'撿哪些東西'",
+  "file": "js/ui.js",
+  "line": 952,
+  "prop": null,
+  "ctx": "'撿哪些東西',"
+ },
+ {
+  "zh": "'銀兩'",
+  "file": "js/ui.js",
+  "line": 954,
+  "prop": null,
+  "ctx": "['gold', '銀兩'],"
+ },
+ {
+  "zh": "'藥品'",
+  "file": "js/ui.js",
+  "line": 955,
+  "prop": null,
+  "ctx": "['potion', '藥品'],"
+ },
+ {
+  "zh": "'白色'",
+  "file": "js/ui.js",
+  "line": 956,
+  "prop": null,
+  "ctx": "['r0', '白色'],"
+ },
+ {
+  "zh": "'藍色'",
+  "file": "js/ui.js",
+  "line": 957,
+  "prop": null,
+  "ctx": "['r1', '藍色'],"
+ },
+ {
+  "zh": "'黃色'",
+  "file": "js/ui.js",
+  "line": 958,
+  "prop": null,
+  "ctx": "['r2', '黃色'],"
+ },
+ {
+  "zh": "'金色'",
+  "file": "js/ui.js",
+  "line": 959,
+  "prop": null,
+  "ctx": "['r3', '金色'],"
+ },
+ {
+  "zh": "'回城補給'",
+  "file": "js/ui.js",
+  "line": 962,
+  "prop": null,
+  "ctx": "flags('回城補給', ["
+ },
+ {
+  "zh": "'黃金裝備存倉庫'",
+  "file": "js/ui.js",
+  "line": 963,
+  "prop": null,
+  "ctx": "[() => S.stash, (v) => (S.stash = v), '黃金裝備存倉庫'],"
+ },
+ {
+  "zh": "'背包滿了就回城'",
+  "file": "js/ui.js",
+  "line": 964,
+  "prop": null,
+  "ctx": "[() => S.sellFull, (v) => (S.sellFull = v), '背包滿了就回城'],"
+ },
+ {
+  "zh": "'紅藥用完就回城'",
+  "file": "js/ui.js",
+  "line": 965,
+  "prop": null,
+  "ctx": "[() => S.refill, (v) => (S.refill = v), '紅藥用完就回城'],"
+ },
+ {
+  "zh": "'賣白色'",
+  "file": "js/ui.js",
+  "line": 966,
+  "prop": null,
+  "ctx": "[() => S.sell.r0, (v) => (S.sell.r0 = v), '賣白色'],"
+ },
+ {
+  "zh": "'賣藍色'",
+  "file": "js/ui.js",
+  "line": 967,
+  "prop": null,
+  "ctx": "[() => S.sell.r1, (v) => (S.sell.r1 = v), '賣藍色'],"
+ },
+ {
+  "zh": "'避開首領與高手'",
+  "file": "js/ui.js",
+  "line": 968,
+  "prop": null,
+  "ctx": "[() => S.avoidBoss, (v) => (S.avoidBoss = v), '避開首領與高手'],"
+ },
+ {
+  "zh": "'清完往前推進'",
+  "file": "js/ui.js",
+  "line": 969,
+  "prop": null,
+  "ctx": "[() => S.advance, (v) => (S.advance = v), '清完往前推進'],"
+ },
+ {
+  "zh": "'<span>回城會用掉一張回城符，補給時自動賣裝、把黃色和金色的裝備存進倉庫、補藥、補符，再從傳送門回到原處繼續。黃色和金色的裝備不會賣。手動點地面移動就會停止自動。</span>'",
+  "file": "js/ui.js",
+  "line": 975,
+  "prop": null,
+  "ctx": "'<span>回城會用掉一張回城符，補給時自動賣裝、把黃色和金色的裝備存進倉庫、補藥、補符，再從傳送門回到原處繼續。黃色和金色的裝備不會賣。手動點地面移動就會停止自動。</span>',"
+ },
+ {
+  "zh": "'<br>身上：'",
+  "file": "js/ui.js",
+  "line": 990,
+  "prop": null,
+  "ctx": "cmp += '<br>身上：' + this.g.player.equip[it.slot].name;"
+ },
+ {
+  "zh": "'買賣藥品與符'",
+  "file": "js/ui.js",
+  "line": 1062,
+  "prop": null,
+  "ctx": "? '買賣藥品與符'"
+ },
+ {
+  "zh": "'兵器與護具'",
+  "file": "js/ui.js",
+  "line": 1064,
+  "prop": null,
+  "ctx": "? '兵器與護具'"
+ },
+ {
+  "zh": "`繼續：${saved.name}（${CLASSES[saved.cls].name}　第 ${saved.level} 級）`",
+  "file": "js/ui.js",
+  "line": 1126,
+  "prop": null,
+  "ctx": "`繼續：${saved.name}（${CLASSES[saved.cls].name}　第 ${saved.level} 級）`,"
+ },
+ {
+  "zh": "'— 或者，創造新的角色 —'",
+  "file": "js/ui.js",
+  "line": 1130,
+  "prop": null,
+  "ctx": "box.append(el('p', null, '— 或者，創造新的角色 —'));"
+ },
+ {
+  "zh": "`<b>${C.icon}　${C.name}</b><i>掌門 ${C.leader}</i>${C.desc}<br><br>${C.tree.map((t) => t.name).join('・')}`",
+  "file": "js/ui.js",
+  "line": 1137,
+  "prop": null,
+  "ctx": "`<b>${C.icon}　${C.name}</b><i>掌門 ${C.leader}</i>${C.desc}<br><br>${C.tree.map((t) => t.name).join('・')}`,"
+ },
+ {
+  "zh": "'男'",
+  "file": "js/ui.js",
+  "line": 1148,
+  "prop": null,
+  "ctx": "['male', '男'],"
+ },
+ {
+  "zh": "'女'",
+  "file": "js/ui.js",
+  "line": 1149,
+  "prop": null,
+  "ctx": "['female', '女'],"
+ },
+ {
+  "zh": "'名號'",
+  "file": "js/ui.js",
+  "line": 1161,
+  "prop": null,
+  "ctx": "name.placeholder = '名號';"
+ },
+ {
+  "zh": "'無名'",
+  "file": "js/ui.js",
+  "line": 1163,
+  "prop": null,
+  "ctx": "name.value = ['無名', '寒江', '孤鴻', '青衫', '燕雲'][Math.floor(Math.random() * 5)];"
+ },
+ {
+  "zh": "'寒江'",
+  "file": "js/ui.js",
+  "line": 1163,
+  "prop": null,
+  "ctx": "name.value = ['無名', '寒江', '孤鴻', '青衫', '燕雲'][Math.floor(Math.random() * 5)];"
+ },
+ {
+  "zh": "'燕雲'",
+  "file": "js/ui.js",
+  "line": 1163,
+  "prop": null,
+  "ctx": "name.value = ['無名', '寒江', '孤鴻', '青衫', '燕雲'][Math.floor(Math.random() * 5)];"
+ },
+ {
+  "zh": "'踏入江湖'",
+  "file": "js/ui.js",
+  "line": 1165,
+  "prop": null,
+  "ctx": "const go = el('button', null, '踏入江湖');"
+ },
+ {
+  "zh": "'左鍵移動、攻擊、撿東西．Q W E R 或右鍵施展武學．1–4 喝藥<br>I 行囊．C 角色．K 武學樹．Tab 地圖．T 回城．Z 自動練功．O 自動設定．Esc 關閉'",
+  "file": "js/ui.js",
+  "line": 1172,
+  "prop": null,
+  "ctx": "'左鍵移動、攻擊、撿東西．Q W E R 或右鍵施展武學．1–4 喝藥<br>I 行囊．C 角色．K 武學樹．Tab 地圖．T 回城．Z 自動練功．O 自動設定．Esc 關閉',"
+ }
+]

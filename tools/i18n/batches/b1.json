@@ -1,0 +1,2249 @@
+[
+ {
+  "zh": "'沙匪'",
+  "file": "js/data/enemies.js",
+  "line": 7,
+  "prop": "name",
+  "ctx": "name: '沙匪',"
+ },
+ {
+  "zh": "'沙匪槍手'",
+  "file": "js/data/enemies.js",
+  "line": 27,
+  "prop": "name",
+  "ctx": "name: '沙匪槍手',"
+ },
+ {
+  "zh": "'沙匪鏢手'",
+  "file": "js/data/enemies.js",
+  "line": 47,
+  "prop": "name",
+  "ctx": "name: '沙匪鏢手',"
+ },
+ {
+  "zh": "'山魈'",
+  "file": "js/data/enemies.js",
+  "line": 68,
+  "prop": "name",
+  "ctx": "name: '山魈',"
+ },
+ {
+  "zh": "'殭屍'",
+  "file": "js/data/enemies.js",
+  "line": 79,
+  "prop": "name",
+  "ctx": "name: '殭屍',"
+ },
+ {
+  "zh": "'狐妖'",
+  "file": "js/data/enemies.js",
+  "line": 91,
+  "prop": "name",
+  "ctx": "name: '狐妖',"
+ },
+ {
+  "zh": "'牛魔王'",
+  "file": "js/data/enemies.js",
+  "line": 103,
+  "prop": "name",
+  "ctx": "name: '牛魔王',"
+ },
+ {
+  "zh": "'狼妖'",
+  "file": "js/data/enemies.js",
+  "line": 117,
+  "prop": "name",
+  "ctx": "name: '狼妖',"
+ },
+ {
+  "zh": "'蝠妖'",
+  "file": "js/data/enemies.js",
+  "line": 128,
+  "prop": "name",
+  "ctx": "name: '蝠妖',"
+ },
+ {
+  "zh": "'白骨精'",
+  "file": "js/data/enemies.js",
+  "line": 139,
+  "prop": "name",
+  "ctx": "name: '白骨精',"
+ },
+ {
+  "zh": "'小骷髏'",
+  "file": "js/data/enemies.js",
+  "line": 151,
+  "prop": "name",
+  "ctx": "name: '小骷髏',"
+ },
+ {
+  "zh": "'山魅'",
+  "file": "js/data/enemies.js",
+  "line": 162,
+  "prop": "name",
+  "ctx": "name: '山魅',"
+ },
+ {
+  "zh": "'黑風寨嘍囉'",
+  "file": "js/data/enemies.js",
+  "line": 175,
+  "prop": "name",
+  "ctx": "name: '黑風寨嘍囉',"
+ },
+ {
+  "zh": "'黑風寨鏢手'",
+  "file": "js/data/enemies.js",
+  "line": 197,
+  "prop": "name",
+  "ctx": "name: '黑風寨鏢手',"
+ },
+ {
+  "zh": "'血刀門刀客'",
+  "file": "js/data/enemies.js",
+  "line": 219,
+  "prop": "name",
+  "ctx": "name: '血刀門刀客',"
+ },
+ {
+  "zh": "'蝠王'",
+  "file": "js/data/enemies.js",
+  "line": 240,
+  "prop": "name",
+  "ctx": "name: '蝠王',"
+ },
+ {
+  "zh": "'屍王'",
+  "file": "js/data/enemies.js",
+  "line": 255,
+  "prop": "name",
+  "ctx": "name: '屍王',"
+ },
+ {
+  "zh": "'白骨夫人'",
+  "file": "js/data/enemies.js",
+  "line": 270,
+  "prop": "name",
+  "ctx": "name: '白骨夫人',"
+ },
+ {
+  "zh": "'黑風寨主'",
+  "file": "js/data/enemies.js",
+  "line": 286,
+  "prop": "name",
+  "ctx": "name: '黑風寨主',"
+ },
+ {
+  "zh": "'強壯'",
+  "file": "js/data/enemies.js",
+  "line": 315,
+  "prop": "name",
+  "ctx": "strong: { name: '強壯', life: 2.2 },"
+ },
+ {
+  "zh": "'迅捷'",
+  "file": "js/data/enemies.js",
+  "line": 316,
+  "prop": "name",
+  "ctx": "fast: { name: '迅捷', speed: 1.45, aspd: 1.35 },"
+ },
+ {
+  "zh": "'狂暴'",
+  "file": "js/data/enemies.js",
+  "line": 317,
+  "prop": "name",
+  "ctx": "fury: { name: '狂暴', dmg: 1.6 },"
+ },
+ {
+  "zh": "'冰寒'",
+  "file": "js/data/enemies.js",
+  "line": 318,
+  "prop": "name",
+  "ctx": "frost: { name: '冰寒', slow: 1.6, color: 0x80c8ff },"
+ },
+ {
+  "zh": "'烈焰'",
+  "file": "js/data/enemies.js",
+  "line": 319,
+  "prop": "name",
+  "ctx": "fire: { name: '烈焰', fire: 4, color: 0xff7030 },"
+ },
+ {
+  "zh": "'石膚'",
+  "file": "js/data/enemies.js",
+  "line": 320,
+  "prop": "name",
+  "ctx": "stone: { name: '石膚', armor: 0.5 },"
+ },
+ {
+  "zh": "'幽冥毒鏢'",
+  "file": "js/data/jianghu.js",
+  "line": 44,
+  "prop": "art",
+  "ctx": "art: '幽冥毒鏢',"
+ },
+ {
+  "zh": "'千佛掌'",
+  "file": "js/data/jianghu.js",
+  "line": 62,
+  "prop": "art",
+  "ctx": "art: '千佛掌',"
+ },
+ {
+  "zh": "'馭妖術'",
+  "file": "js/data/jianghu.js",
+  "line": 71,
+  "prop": "art",
+  "ctx": "art: '馭妖術',"
+ },
+ {
+  "zh": "'少林寺'",
+  "file": "js/data/jianghu.js",
+  "line": 74,
+  "prop": "name",
+  "ctx": "name: '少林寺',"
+ },
+ {
+  "zh": "'了空大師'",
+  "file": "js/data/jianghu.js",
+  "line": 79,
+  "prop": "leader",
+  "ctx": "leader: '了空大師',"
+ },
+ {
+  "zh": "'武當派'",
+  "file": "js/data/jianghu.js",
+  "line": 83,
+  "prop": "name",
+  "ctx": "name: '武當派',"
+ },
+ {
+  "zh": "'清虛道長'",
+  "file": "js/data/jianghu.js",
+  "line": 88,
+  "prop": "leader",
+  "ctx": "leader: '清虛道長',"
+ },
+ {
+  "zh": "'太極劍'",
+  "file": "js/data/jianghu.js",
+  "line": 89,
+  "prop": "art",
+  "ctx": "art: '太極劍',"
+ },
+ {
+  "zh": "'峨嵋派'",
+  "file": "js/data/jianghu.js",
+  "line": 92,
+  "prop": "name",
+  "ctx": "name: '峨嵋派',"
+ },
+ {
+  "zh": "'靜慧師太'",
+  "file": "js/data/jianghu.js",
+  "line": 97,
+  "prop": "leader",
+  "ctx": "leader: '靜慧師太',"
+ },
+ {
+  "zh": "'峨嵋劍法'",
+  "file": "js/data/jianghu.js",
+  "line": 98,
+  "prop": "art",
+  "ctx": "art: '峨嵋劍法',"
+ },
+ {
+  "zh": "'華山派'",
+  "file": "js/data/jianghu.js",
+  "line": 101,
+  "prop": "name",
+  "ctx": "name: '華山派',"
+ },
+ {
+  "zh": "'白崇山'",
+  "file": "js/data/jianghu.js",
+  "line": 106,
+  "prop": "leader",
+  "ctx": "leader: '白崇山',"
+ },
+ {
+  "zh": "'華山劍法'",
+  "file": "js/data/jianghu.js",
+  "line": 107,
+  "prop": "art",
+  "ctx": "art: '華山劍法',"
+ },
+ {
+  "zh": "'崑崙派'",
+  "file": "js/data/jianghu.js",
+  "line": 110,
+  "prop": "name",
+  "ctx": "name: '崑崙派',"
+ },
+ {
+  "zh": "'雲鶴子'",
+  "file": "js/data/jianghu.js",
+  "line": 115,
+  "prop": "leader",
+  "ctx": "leader: '雲鶴子',"
+ },
+ {
+  "zh": "'崑崙劍法'",
+  "file": "js/data/jianghu.js",
+  "line": 116,
+  "prop": "art",
+  "ctx": "art: '崑崙劍法',"
+ },
+ {
+  "zh": "'崆峒派'",
+  "file": "js/data/jianghu.js",
+  "line": 119,
+  "prop": "name",
+  "ctx": "name: '崆峒派',"
+ },
+ {
+  "zh": "'關鐵峰'",
+  "file": "js/data/jianghu.js",
+  "line": 124,
+  "prop": "leader",
+  "ctx": "leader: '關鐵峰',"
+ },
+ {
+  "zh": "'七傷拳'",
+  "file": "js/data/jianghu.js",
+  "line": 125,
+  "prop": "art",
+  "ctx": "art: '七傷拳',"
+ },
+ {
+  "zh": "'丐幫'",
+  "file": "js/data/jianghu.js",
+  "line": 128,
+  "prop": "name",
+  "ctx": "name: '丐幫',"
+ },
+ {
+  "zh": "'石破浪'",
+  "file": "js/data/jianghu.js",
+  "line": 133,
+  "prop": "leader",
+  "ctx": "leader: '石破浪',"
+ },
+ {
+  "zh": "'打狗棒法'",
+  "file": "js/data/jianghu.js",
+  "line": 134,
+  "prop": "art",
+  "ctx": "art: '打狗棒法',"
+ },
+ {
+  "zh": "'唐門'",
+  "file": "js/data/jianghu.js",
+  "line": 137,
+  "prop": "name",
+  "ctx": "name: '唐門',"
+ },
+ {
+  "zh": "'唐九霄'",
+  "file": "js/data/jianghu.js",
+  "line": 142,
+  "prop": "leader",
+  "ctx": "leader: '唐九霄',"
+ },
+ {
+  "zh": "'唐門暗器'",
+  "file": "js/data/jianghu.js",
+  "line": 143,
+  "prop": "art",
+  "ctx": "art: '唐門暗器',"
+ },
+ {
+  "zh": "'天山派'",
+  "file": "js/data/jianghu.js",
+  "line": 146,
+  "prop": "name",
+  "ctx": "name: '天山派',"
+ },
+ {
+  "zh": "'雪無塵'",
+  "file": "js/data/jianghu.js",
+  "line": 151,
+  "prop": "leader",
+  "ctx": "leader: '雪無塵',"
+ },
+ {
+  "zh": "'天山劍法'",
+  "file": "js/data/jianghu.js",
+  "line": 152,
+  "prop": "art",
+  "ctx": "art: '天山劍法',"
+ },
+ {
+  "zh": "'明教'",
+  "file": "js/data/jianghu.js",
+  "line": 155,
+  "prop": "name",
+  "ctx": "name: '明教',"
+ },
+ {
+  "zh": "'段烈陽'",
+  "file": "js/data/jianghu.js",
+  "line": 160,
+  "prop": "leader",
+  "ctx": "leader: '段烈陽',"
+ },
+ {
+  "zh": "'聖火刀法'",
+  "file": "js/data/jianghu.js",
+  "line": 161,
+  "prop": "art",
+  "ctx": "art: '聖火刀法',"
+ },
+ {
+  "zh": "'青城派'",
+  "file": "js/data/jianghu.js",
+  "line": 164,
+  "prop": "name",
+  "ctx": "name: '青城派',"
+ },
+ {
+  "zh": "'松鶴道人'",
+  "file": "js/data/jianghu.js",
+  "line": 169,
+  "prop": "leader",
+  "ctx": "leader: '松鶴道人',"
+ },
+ {
+  "zh": "'青城劍法'",
+  "file": "js/data/jianghu.js",
+  "line": 170,
+  "prop": "art",
+  "ctx": "art: '青城劍法',"
+ },
+ {
+  "zh": "'點蒼派'",
+  "file": "js/data/jianghu.js",
+  "line": 173,
+  "prop": "name",
+  "ctx": "name: '點蒼派',"
+ },
+ {
+  "zh": "'段雲飛'",
+  "file": "js/data/jianghu.js",
+  "line": 178,
+  "prop": "leader",
+  "ctx": "leader: '段雲飛',"
+ },
+ {
+  "zh": "'點蒼劍法'",
+  "file": "js/data/jianghu.js",
+  "line": 179,
+  "prop": "art",
+  "ctx": "art: '點蒼劍法',"
+ },
+ {
+  "zh": "'衡山派'",
+  "file": "js/data/jianghu.js",
+  "line": 182,
+  "prop": "name",
+  "ctx": "name: '衡山派',"
+ },
+ {
+  "zh": "'劉清弦'",
+  "file": "js/data/jianghu.js",
+  "line": 187,
+  "prop": "leader",
+  "ctx": "leader: '劉清弦',"
+ },
+ {
+  "zh": "'衡山劍法'",
+  "file": "js/data/jianghu.js",
+  "line": 188,
+  "prop": "art",
+  "ctx": "art: '衡山劍法',"
+ },
+ {
+  "zh": "'泰山派'",
+  "file": "js/data/jianghu.js",
+  "line": 191,
+  "prop": "name",
+  "ctx": "name: '泰山派',"
+ },
+ {
+  "zh": "'石開山'",
+  "file": "js/data/jianghu.js",
+  "line": 196,
+  "prop": "leader",
+  "ctx": "leader: '石開山',"
+ },
+ {
+  "zh": "'泰山劍法'",
+  "file": "js/data/jianghu.js",
+  "line": 197,
+  "prop": "art",
+  "ctx": "art: '泰山劍法',"
+ },
+ {
+  "zh": "'嵩山派'",
+  "file": "js/data/jianghu.js",
+  "line": 200,
+  "prop": "name",
+  "ctx": "name: '嵩山派',"
+ },
+ {
+  "zh": "'陸擎天'",
+  "file": "js/data/jianghu.js",
+  "line": 205,
+  "prop": "leader",
+  "ctx": "leader: '陸擎天',"
+ },
+ {
+  "zh": "'嵩山劍法'",
+  "file": "js/data/jianghu.js",
+  "line": 206,
+  "prop": "art",
+  "ctx": "art: '嵩山劍法',"
+ },
+ {
+  "zh": "'恆山派'",
+  "file": "js/data/jianghu.js",
+  "line": 209,
+  "prop": "name",
+  "ctx": "name: '恆山派',"
+ },
+ {
+  "zh": "'慧心師太'",
+  "file": "js/data/jianghu.js",
+  "line": 214,
+  "prop": "leader",
+  "ctx": "leader: '慧心師太',"
+ },
+ {
+  "zh": "'恆山劍法'",
+  "file": "js/data/jianghu.js",
+  "line": 215,
+  "prop": "art",
+  "ctx": "art: '恆山劍法',"
+ },
+ {
+  "zh": "'五毒教'",
+  "file": "js/data/jianghu.js",
+  "line": 218,
+  "prop": "name",
+  "ctx": "name: '五毒教',"
+ },
+ {
+  "zh": "'苗紅蝶'",
+  "file": "js/data/jianghu.js",
+  "line": 223,
+  "prop": "leader",
+  "ctx": "leader: '苗紅蝶',"
+ },
+ {
+  "zh": "'五毒神功'",
+  "file": "js/data/jianghu.js",
+  "line": 224,
+  "prop": "art",
+  "ctx": "art: '五毒神功',"
+ },
+ {
+  "zh": "'神拳門'",
+  "file": "js/data/jianghu.js",
+  "line": 227,
+  "prop": "name",
+  "ctx": "name: '神拳門',"
+ },
+ {
+  "zh": "'鐵震南'",
+  "file": "js/data/jianghu.js",
+  "line": 232,
+  "prop": "leader",
+  "ctx": "leader: '鐵震南',"
+ },
+ {
+  "zh": "'神拳'",
+  "file": "js/data/jianghu.js",
+  "line": 233,
+  "prop": "art",
+  "ctx": "art: '神拳',"
+ },
+ {
+  "zh": "'龍門'",
+  "file": "js/data/jianghu.js",
+  "line": 242,
+  "prop": "name",
+  "ctx": "name: '龍門',"
+ },
+ {
+  "zh": "'龍門關'",
+  "file": "js/data/jianghu.js",
+  "line": 250,
+  "prop": "name",
+  "ctx": "name: '龍門關',"
+ },
+ {
+  "zh": "'天山'",
+  "file": "js/data/jianghu.js",
+  "line": 258,
+  "prop": "name",
+  "ctx": "name: '天山',"
+ },
+ {
+  "zh": "'天池'",
+  "file": "js/data/jianghu.js",
+  "line": 263,
+  "prop": "place",
+  "ctx": "place: '天池',"
+ },
+ {
+  "zh": "'崑崙山'",
+  "file": "js/data/jianghu.js",
+  "line": 266,
+  "prop": "name",
+  "ctx": "name: '崑崙山',"
+ },
+ {
+  "zh": "'光明頂'",
+  "file": "js/data/jianghu.js",
+  "line": 271,
+  "prop": "place",
+  "ctx": "place: '光明頂',"
+ },
+ {
+  "zh": "'崆峒山'",
+  "file": "js/data/jianghu.js",
+  "line": 274,
+  "prop": "name",
+  "ctx": "name: '崆峒山',"
+ },
+ {
+  "zh": "'平涼'",
+  "file": "js/data/jianghu.js",
+  "line": 279,
+  "prop": "place",
+  "ctx": "place: '平涼',"
+ },
+ {
+  "zh": "'華山'",
+  "file": "js/data/jianghu.js",
+  "line": 282,
+  "prop": "name",
+  "ctx": "name: '華山',"
+ },
+ {
+  "zh": "'華陰'",
+  "file": "js/data/jianghu.js",
+  "line": 287,
+  "prop": "place",
+  "ctx": "place: '華陰',"
+ },
+ {
+  "zh": "'北嶽恆山'",
+  "file": "js/data/jianghu.js",
+  "line": 290,
+  "prop": "name",
+  "ctx": "name: '北嶽恆山',"
+ },
+ {
+  "zh": "'渾源'",
+  "file": "js/data/jianghu.js",
+  "line": 295,
+  "prop": "place",
+  "ctx": "place: '渾源',"
+ },
+ {
+  "zh": "'蜀中'",
+  "file": "js/data/jianghu.js",
+  "line": 298,
+  "prop": "name",
+  "ctx": "name: '蜀中',"
+ },
+ {
+  "zh": "'成都'",
+  "file": "js/data/jianghu.js",
+  "line": 303,
+  "prop": "place",
+  "ctx": "place: '成都',"
+ },
+ {
+  "zh": "'嵩山'",
+  "file": "js/data/jianghu.js",
+  "line": 306,
+  "prop": "name",
+  "ctx": "name: '嵩山',"
+ },
+ {
+  "zh": "'登封'",
+  "file": "js/data/jianghu.js",
+  "line": 311,
+  "prop": "place",
+  "ctx": "place: '登封',"
+ },
+ {
+  "zh": "'武當山'",
+  "file": "js/data/jianghu.js",
+  "line": 314,
+  "prop": "name",
+  "ctx": "name: '武當山',"
+ },
+ {
+  "zh": "'均州'",
+  "file": "js/data/jianghu.js",
+  "line": 319,
+  "prop": "place",
+  "ctx": "place: '均州',"
+ },
+ {
+  "zh": "'峨嵋山'",
+  "file": "js/data/jianghu.js",
+  "line": 322,
+  "prop": "name",
+  "ctx": "name: '峨嵋山',"
+ },
+ {
+  "zh": "'嘉州'",
+  "file": "js/data/jianghu.js",
+  "line": 327,
+  "prop": "place",
+  "ctx": "place: '嘉州',"
+ },
+ {
+  "zh": "'燕京'",
+  "file": "js/data/jianghu.js",
+  "line": 330,
+  "prop": "name",
+  "ctx": "name: '燕京',"
+ },
+ {
+  "zh": "'開封'",
+  "file": "js/data/jianghu.js",
+  "line": 338,
+  "prop": "name",
+  "ctx": "name: '開封',"
+ },
+ {
+  "zh": "'汴梁'",
+  "file": "js/data/jianghu.js",
+  "line": 343,
+  "prop": "place",
+  "ctx": "place: '汴梁',"
+ },
+ {
+  "zh": "'長白山'",
+  "file": "js/data/jianghu.js",
+  "line": 345,
+  "prop": "name",
+  "ctx": "changbai: { name: '長白山', lon: 128, lat: 42, biome: 'snow', links: ['yanjing'], place: '天池' },"
+ },
+ {
+  "zh": "'大理'",
+  "file": "js/data/jianghu.js",
+  "line": 347,
+  "prop": "name",
+  "ctx": "name: '大理',"
+ },
+ {
+  "zh": "'蒼山'",
+  "file": "js/data/jianghu.js",
+  "line": 352,
+  "prop": "place",
+  "ctx": "place: '蒼山',"
+ },
+ {
+  "zh": "'苗疆'",
+  "file": "js/data/jianghu.js",
+  "line": 355,
+  "prop": "name",
+  "ctx": "name: '苗疆',"
+ },
+ {
+  "zh": "'黔東'",
+  "file": "js/data/jianghu.js",
+  "line": 360,
+  "prop": "place",
+  "ctx": "place: '黔東',"
+ },
+ {
+  "zh": "'南嶽衡山'",
+  "file": "js/data/jianghu.js",
+  "line": 363,
+  "prop": "name",
+  "ctx": "name: '南嶽衡山',"
+ },
+ {
+  "zh": "'衡陽'",
+  "file": "js/data/jianghu.js",
+  "line": 368,
+  "prop": "place",
+  "ctx": "place: '衡陽',"
+ },
+ {
+  "zh": "'江南'",
+  "file": "js/data/jianghu.js",
+  "line": 371,
+  "prop": "name",
+  "ctx": "name: '江南',"
+ },
+ {
+  "zh": "'臨安'",
+  "file": "js/data/jianghu.js",
+  "line": 376,
+  "prop": "place",
+  "ctx": "place: '臨安',"
+ },
+ {
+  "zh": "'泰山'",
+  "file": "js/data/jianghu.js",
+  "line": 379,
+  "prop": "name",
+  "ctx": "name: '泰山',"
+ },
+ {
+  "zh": "'泰安'",
+  "file": "js/data/jianghu.js",
+  "line": 384,
+  "prop": "place",
+  "ctx": "place: '泰安',"
+ },
+ {
+  "zh": "'嶺南'",
+  "file": "js/data/jianghu.js",
+  "line": 387,
+  "prop": "name",
+  "ctx": "name: '嶺南',"
+ },
+ {
+  "zh": "'番禺'",
+  "file": "js/data/jianghu.js",
+  "line": 392,
+  "prop": "place",
+  "ctx": "place: '番禺',"
+ },
+ {
+  "zh": "'張王李趙劉陳楊黃周吳徐孫馬朱胡郭何高林羅鄭梁謝宋唐許韓馮鄧曹彭曾蕭田董袁潘蔣蔡余杜葉程蘇魏呂丁任沈姚盧姜崔鍾譚陸汪范金石廖賈夏韋方白鄒孟熊秦邱江尹薛閻段雷侯龍史陶黎賀顧毛郝龔邵萬錢嚴武戴莫孔向湯'",
+  "file": "js/data/jianghu.js",
+  "line": 482,
+  "prop": null,
+  "ctx": ""
+ },
+ {
+  "zh": "'歐陽'",
+  "file": "js/data/jianghu.js",
+  "line": 485,
+  "prop": null,
+  "ctx": "'歐陽',"
+ },
+ {
+  "zh": "'慕容'",
+  "file": "js/data/jianghu.js",
+  "line": 486,
+  "prop": null,
+  "ctx": "'慕容',"
+ },
+ {
+  "zh": "'司馬'",
+  "file": "js/data/jianghu.js",
+  "line": 487,
+  "prop": null,
+  "ctx": "'司馬',"
+ },
+ {
+  "zh": "'上官'",
+  "file": "js/data/jianghu.js",
+  "line": 488,
+  "prop": null,
+  "ctx": "'上官',"
+ },
+ {
+  "zh": "'東方'",
+  "file": "js/data/jianghu.js",
+  "line": 489,
+  "prop": null,
+  "ctx": "'東方',"
+ },
+ {
+  "zh": "'西門'",
+  "file": "js/data/jianghu.js",
+  "line": 490,
+  "prop": null,
+  "ctx": "'西門',"
+ },
+ {
+  "zh": "'公孫'",
+  "file": "js/data/jianghu.js",
+  "line": 491,
+  "prop": null,
+  "ctx": "'公孫',"
+ },
+ {
+  "zh": "'南宮'",
+  "file": "js/data/jianghu.js",
+  "line": 492,
+  "prop": null,
+  "ctx": "'南宮',"
+ },
+ {
+  "zh": "'諸葛'",
+  "file": "js/data/jianghu.js",
+  "line": 493,
+  "prop": null,
+  "ctx": "'諸葛',"
+ },
+ {
+  "zh": "'獨孤'",
+  "file": "js/data/jianghu.js",
+  "line": 494,
+  "prop": null,
+  "ctx": "'獨孤',"
+ },
+ {
+  "zh": "'軒轅'",
+  "file": "js/data/jianghu.js",
+  "line": 495,
+  "prop": null,
+  "ctx": "'軒轅',"
+ },
+ {
+  "zh": "'皇甫'",
+  "file": "js/data/jianghu.js",
+  "line": 496,
+  "prop": null,
+  "ctx": "'皇甫',"
+ },
+ {
+  "zh": "'天雲風雷霜劍鋒嘯飛鵬龍虎鶴鴻凌峰岳山川海江河青玄清明星辰夜寒烈傲狂逸塵羽翔仁義忠信勇武英豪傑俊遠嵐松柏石崖潮驚滄浩'",
+  "file": "js/data/jianghu.js",
+  "line": 499,
+  "prop": null,
+  "ctx": "'天雲風雷霜劍鋒嘯飛鵬龍虎鶴鴻凌峰岳山川海江河青玄清明星辰夜寒烈傲狂逸塵羽翔仁義忠信勇武英豪傑俊遠嵐松柏石崖潮驚滄浩'.split("
+ },
+ {
+  "zh": "'雪月燕霞蝶蓉婉靈素芷嫣瑤琴玉霜蘭梅竹鳳鸞秋水憐若晴心如紅綺'",
+  "file": "js/data/jianghu.js",
+  "line": 502,
+  "prop": null,
+  "ctx": "const FEMALE = '雪月燕霞蝶蓉婉靈素芷嫣瑤琴玉霜蘭梅竹鳳鸞秋水憐若晴心如紅綺'.split('');"
+ },
+ {
+  "zh": "'快刀'",
+  "file": "js/data/jianghu.js",
+  "line": 504,
+  "prop": null,
+  "ctx": "'快刀',"
+ },
+ {
+  "zh": "'鐵臂'",
+  "file": "js/data/jianghu.js",
+  "line": 505,
+  "prop": null,
+  "ctx": "'鐵臂',"
+ },
+ {
+  "zh": "'追風'",
+  "file": "js/data/jianghu.js",
+  "line": 506,
+  "prop": null,
+  "ctx": "'追風',"
+ },
+ {
+  "zh": "'玉面'",
+  "file": "js/data/jianghu.js",
+  "line": 507,
+  "prop": null,
+  "ctx": "'玉面',"
+ },
+ {
+  "zh": "'神槍'",
+  "file": "js/data/jianghu.js",
+  "line": 509,
+  "prop": null,
+  "ctx": "'神槍',"
+ },
+ {
+  "zh": "'金刀'",
+  "file": "js/data/jianghu.js",
+  "line": 510,
+  "prop": null,
+  "ctx": "'金刀',"
+ },
+ {
+  "zh": "'銀劍'",
+  "file": "js/data/jianghu.js",
+  "line": 511,
+  "prop": null,
+  "ctx": "'銀劍',"
+ },
+ {
+  "zh": "'飛燕'",
+  "file": "js/data/jianghu.js",
+  "line": 512,
+  "prop": null,
+  "ctx": "'飛燕',"
+ },
+ {
+  "zh": "'霹靂'",
+  "file": "js/data/jianghu.js",
+  "line": 513,
+  "prop": null,
+  "ctx": "'霹靂',"
+ },
+ {
+  "zh": "'白衣'",
+  "file": "js/data/jianghu.js",
+  "line": 514,
+  "prop": null,
+  "ctx": "'白衣',"
+ },
+ {
+  "zh": "'黑煞'",
+  "file": "js/data/jianghu.js",
+  "line": 515,
+  "prop": null,
+  "ctx": "'黑煞',"
+ },
+ {
+  "zh": "'醉仙'",
+  "file": "js/data/jianghu.js",
+  "line": 516,
+  "prop": null,
+  "ctx": "'醉仙',"
+ },
+ {
+  "zh": "'笑面'",
+  "file": "js/data/jianghu.js",
+  "line": 517,
+  "prop": null,
+  "ctx": "'笑面',"
+ },
+ {
+  "zh": "'冷面'",
+  "file": "js/data/jianghu.js",
+  "line": 518,
+  "prop": null,
+  "ctx": "'冷面',"
+ },
+ {
+  "zh": "'雷霆'",
+  "file": "js/data/jianghu.js",
+  "line": 519,
+  "prop": null,
+  "ctx": "'雷霆',"
+ },
+ {
+  "zh": "'無影'",
+  "file": "js/data/jianghu.js",
+  "line": 520,
+  "prop": null,
+  "ctx": "'無影',"
+ },
+ {
+  "zh": "'赤髮'",
+  "file": "js/data/jianghu.js",
+  "line": 521,
+  "prop": null,
+  "ctx": "'赤髮',"
+ },
+ {
+  "zh": "'青衫'",
+  "file": "js/data/jianghu.js",
+  "line": 522,
+  "prop": null,
+  "ctx": "'青衫',"
+ },
+ {
+  "zh": "'紫電'",
+  "file": "js/data/jianghu.js",
+  "line": 523,
+  "prop": null,
+  "ctx": "'紫電',"
+ },
+ {
+  "zh": "'斷魂'",
+  "file": "js/data/jianghu.js",
+  "line": 524,
+  "prop": null,
+  "ctx": "'斷魂',"
+ },
+ {
+  "zh": "'奪命'",
+  "file": "js/data/jianghu.js",
+  "line": 525,
+  "prop": null,
+  "ctx": "'奪命',"
+ },
+ {
+  "zh": "'碧眼'",
+  "file": "js/data/jianghu.js",
+  "line": 526,
+  "prop": null,
+  "ctx": "'碧眼',"
+ },
+ {
+  "zh": "'獨臂'",
+  "file": "js/data/jianghu.js",
+  "line": 527,
+  "prop": null,
+  "ctx": "'獨臂',"
+ },
+ {
+  "zh": "'千手'",
+  "file": "js/data/jianghu.js",
+  "line": 528,
+  "prop": null,
+  "ctx": "'千手',"
+ },
+ {
+  "zh": "'鐵扇'",
+  "file": "js/data/jianghu.js",
+  "line": 529,
+  "prop": null,
+  "ctx": "'鐵扇',"
+ },
+ {
+  "zh": "'鬼手'",
+  "file": "js/data/jianghu.js",
+  "line": 530,
+  "prop": null,
+  "ctx": "'鬼手',"
+ },
+ {
+  "zh": "'妙手'",
+  "file": "js/data/jianghu.js",
+  "line": 531,
+  "prop": null,
+  "ctx": "'妙手',"
+ },
+ {
+  "zh": "'神行'",
+  "file": "js/data/jianghu.js",
+  "line": 532,
+  "prop": null,
+  "ctx": "'神行',"
+ },
+ {
+  "zh": "'一劍'",
+  "file": "js/data/jianghu.js",
+  "line": 533,
+  "prop": null,
+  "ctx": "'一劍',"
+ },
+ {
+  "zh": "'閃電'",
+  "file": "js/data/jianghu.js",
+  "line": 534,
+  "prop": null,
+  "ctx": "'閃電',"
+ },
+ {
+  "zh": "'落霞'",
+  "file": "js/data/jianghu.js",
+  "line": 535,
+  "prop": null,
+  "ctx": "'落霞',"
+ },
+ {
+  "zh": "'孤鴻'",
+  "file": "js/data/jianghu.js",
+  "line": 536,
+  "prop": null,
+  "ctx": "'孤鴻',"
+ },
+ {
+  "zh": "'驚鴻'",
+  "file": "js/data/jianghu.js",
+  "line": 537,
+  "prop": null,
+  "ctx": "'驚鴻',"
+ },
+ {
+  "zh": "'天機'",
+  "file": "js/data/jianghu.js",
+  "line": 538,
+  "prop": null,
+  "ctx": "'天機',"
+ },
+ {
+  "zh": "'摘星'",
+  "file": "js/data/jianghu.js",
+  "line": 539,
+  "prop": null,
+  "ctx": "'摘星',"
+ },
+ {
+  "zh": "'踏雪'",
+  "file": "js/data/jianghu.js",
+  "line": 540,
+  "prop": null,
+  "ctx": "'踏雪',"
+ },
+ {
+  "zh": "'流雲'",
+  "file": "js/data/jianghu.js",
+  "line": 541,
+  "prop": null,
+  "ctx": "'流雲',"
+ },
+ {
+  "zh": "'血手'",
+  "file": "js/data/jianghu.js",
+  "line": 543,
+  "prop": null,
+  "ctx": "'血手',"
+ },
+ {
+  "zh": "'九指'",
+  "file": "js/data/jianghu.js",
+  "line": 544,
+  "prop": null,
+  "ctx": "'九指',"
+ },
+ {
+  "zh": "'鐵笛'",
+  "file": "js/data/jianghu.js",
+  "line": 545,
+  "prop": null,
+  "ctx": "'鐵笛',"
+ },
+ {
+  "zh": "'銅錘'",
+  "file": "js/data/jianghu.js",
+  "line": 546,
+  "prop": null,
+  "ctx": "'銅錘',"
+ },
+ {
+  "zh": "'金面'",
+  "file": "js/data/jianghu.js",
+  "line": 547,
+  "prop": null,
+  "ctx": "'金面',"
+ },
+ {
+  "zh": "'玉笛'",
+  "file": "js/data/jianghu.js",
+  "line": 548,
+  "prop": null,
+  "ctx": "'玉笛',"
+ },
+ {
+  "zh": "'寒霜'",
+  "file": "js/data/jianghu.js",
+  "line": 549,
+  "prop": null,
+  "ctx": "'寒霜',"
+ },
+ {
+  "zh": "'烈火'",
+  "file": "js/data/jianghu.js",
+  "line": 550,
+  "prop": null,
+  "ctx": "'烈火',"
+ },
+ {
+  "zh": "'神算'",
+  "file": "js/data/jianghu.js",
+  "line": 551,
+  "prop": null,
+  "ctx": "'神算',"
+ },
+ {
+  "zh": "'浪子'",
+  "file": "js/data/jianghu.js",
+  "line": 552,
+  "prop": null,
+  "ctx": "'浪子',"
+ },
+ {
+  "zh": "'書生'",
+  "file": "js/data/jianghu.js",
+  "line": 553,
+  "prop": null,
+  "ctx": "'書生',"
+ },
+ {
+  "zh": "'酒狂'",
+  "file": "js/data/jianghu.js",
+  "line": 554,
+  "prop": null,
+  "ctx": "'酒狂',"
+ },
+ {
+  "zh": "'琴魔'",
+  "file": "js/data/jianghu.js",
+  "line": 555,
+  "prop": null,
+  "ctx": "'琴魔',"
+ },
+ {
+  "zh": "'棋聖'",
+  "file": "js/data/jianghu.js",
+  "line": 556,
+  "prop": null,
+  "ctx": "'棋聖',"
+ },
+ {
+  "zh": "'刀王'",
+  "file": "js/data/jianghu.js",
+  "line": 557,
+  "prop": null,
+  "ctx": "'刀王',"
+ },
+ {
+  "zh": "'劍癡'",
+  "file": "js/data/jianghu.js",
+  "line": 558,
+  "prop": null,
+  "ctx": "'劍癡',"
+ },
+ {
+  "zh": "'拳霸'",
+  "file": "js/data/jianghu.js",
+  "line": 559,
+  "prop": null,
+  "ctx": "'拳霸',"
+ },
+ {
+  "zh": "'飛天'",
+  "file": "js/data/jianghu.js",
+  "line": 560,
+  "prop": null,
+  "ctx": "'飛天',"
+ },
+ {
+  "zh": "'遁地'",
+  "file": "js/data/jianghu.js",
+  "line": 561,
+  "prop": null,
+  "ctx": "'遁地',"
+ },
+ {
+  "zh": "'夜叉'",
+  "file": "js/data/jianghu.js",
+  "line": 562,
+  "prop": null,
+  "ctx": "'夜叉',"
+ },
+ {
+  "zh": "'修羅'",
+  "file": "js/data/jianghu.js",
+  "line": 563,
+  "prop": null,
+  "ctx": "'修羅',"
+ },
+ {
+  "zh": "'菩薩'",
+  "file": "js/data/jianghu.js",
+  "line": 564,
+  "prop": null,
+  "ctx": "'菩薩',"
+ },
+ {
+  "zh": "'羅剎'",
+  "file": "js/data/jianghu.js",
+  "line": 565,
+  "prop": null,
+  "ctx": "'羅剎',"
+ },
+ {
+  "zh": "'閻羅'",
+  "file": "js/data/jianghu.js",
+  "line": 566,
+  "prop": null,
+  "ctx": "'閻羅',"
+ },
+ {
+  "zh": "'判官'",
+  "file": "js/data/jianghu.js",
+  "line": 567,
+  "prop": null,
+  "ctx": "'判官',"
+ },
+ {
+  "zh": "'無常'",
+  "file": "js/data/jianghu.js",
+  "line": 568,
+  "prop": null,
+  "ctx": "'無常',"
+ },
+ {
+  "zh": "'金剛'",
+  "file": "js/data/jianghu.js",
+  "line": 569,
+  "prop": null,
+  "ctx": "'金剛',"
+ },
+ {
+  "zh": "'鐵塔'",
+  "file": "js/data/jianghu.js",
+  "line": 570,
+  "prop": null,
+  "ctx": "'鐵塔',"
+ },
+ {
+  "zh": "'花蝴蝶'",
+  "file": "js/data/jianghu.js",
+  "line": 571,
+  "prop": null,
+  "ctx": "'花蝴蝶',"
+ },
+ {
+  "zh": "'小李'",
+  "file": "js/data/jianghu.js",
+  "line": 572,
+  "prop": null,
+  "ctx": "'小李',"
+ },
+ {
+  "zh": "'三絕'",
+  "file": "js/data/jianghu.js",
+  "line": 573,
+  "prop": null,
+  "ctx": "'三絕',"
+ },
+ {
+  "zh": "'五湖'",
+  "file": "js/data/jianghu.js",
+  "line": 574,
+  "prop": null,
+  "ctx": "'五湖',"
+ },
+ {
+  "zh": "'四海'",
+  "file": "js/data/jianghu.js",
+  "line": 575,
+  "prop": null,
+  "ctx": "'四海',"
+ },
+ {
+  "zh": "'八臂'",
+  "file": "js/data/jianghu.js",
+  "line": 576,
+  "prop": null,
+  "ctx": "'八臂',"
+ },
+ {
+  "zh": "'雙槍'",
+  "file": "js/data/jianghu.js",
+  "line": 577,
+  "prop": null,
+  "ctx": "'雙槍',"
+ },
+ {
+  "zh": "'單刀'",
+  "file": "js/data/jianghu.js",
+  "line": 578,
+  "prop": null,
+  "ctx": "'單刀',"
+ },
+ {
+  "zh": "'鐵掌'",
+  "file": "js/data/jianghu.js",
+  "line": 579,
+  "prop": null,
+  "ctx": "'鐵掌',"
+ },
+ {
+  "zh": "'綿掌'",
+  "file": "js/data/jianghu.js",
+  "line": 580,
+  "prop": null,
+  "ctx": "'綿掌',"
+ },
+ {
+  "zh": "'鴛鴦'",
+  "file": "js/data/jianghu.js",
+  "line": 582,
+  "prop": null,
+  "ctx": "'鴛鴦',"
+ },
+ {
+  "zh": "'蜈蚣'",
+  "file": "js/data/jianghu.js",
+  "line": 583,
+  "prop": null,
+  "ctx": "'蜈蚣',"
+ },
+ {
+  "zh": "'毒蛇'",
+  "file": "js/data/jianghu.js",
+  "line": 584,
+  "prop": null,
+  "ctx": "'毒蛇',"
+ },
+ {
+  "zh": "'蠍子'",
+  "file": "js/data/jianghu.js",
+  "line": 585,
+  "prop": null,
+  "ctx": "'蠍子',"
+ },
+ {
+  "zh": "'白狐'",
+  "file": "js/data/jianghu.js",
+  "line": 586,
+  "prop": null,
+  "ctx": "'白狐',"
+ },
+ {
+  "zh": "'黑熊'",
+  "file": "js/data/jianghu.js",
+  "line": 587,
+  "prop": null,
+  "ctx": "'黑熊',"
+ },
+ {
+  "zh": "'蒼狼'",
+  "file": "js/data/jianghu.js",
+  "line": 588,
+  "prop": null,
+  "ctx": "'蒼狼',"
+ },
+ {
+  "zh": "'玉兔'",
+  "file": "js/data/jianghu.js",
+  "line": 589,
+  "prop": null,
+  "ctx": "'玉兔',"
+ },
+ {
+  "zh": "'金雕'",
+  "file": "js/data/jianghu.js",
+  "line": 590,
+  "prop": null,
+  "ctx": "'金雕',"
+ },
+ {
+  "zh": "'海東青'",
+  "file": "js/data/jianghu.js",
+  "line": 591,
+  "prop": null,
+  "ctx": "'海東青',"
+ },
+ {
+  "zh": "'鐵鷂'",
+  "file": "js/data/jianghu.js",
+  "line": 592,
+  "prop": null,
+  "ctx": "'鐵鷂',"
+ },
+ {
+  "zh": "'雲中鶴'",
+  "file": "js/data/jianghu.js",
+  "line": 593,
+  "prop": null,
+  "ctx": "'雲中鶴',"
+ },
+ {
+  "zh": "'風裡刀'",
+  "file": "js/data/jianghu.js",
+  "line": 594,
+  "prop": null,
+  "ctx": "'風裡刀',"
+ },
+ {
+  "zh": "'雪裡紅'",
+  "file": "js/data/jianghu.js",
+  "line": 595,
+  "prop": null,
+  "ctx": "'雪裡紅',"
+ },
+ {
+  "zh": "'月下劍'",
+  "file": "js/data/jianghu.js",
+  "line": 596,
+  "prop": null,
+  "ctx": "'月下劍',"
+ },
+ {
+  "zh": "'天外客'",
+  "file": "js/data/jianghu.js",
+  "line": 597,
+  "prop": null,
+  "ctx": "'天外客',"
+ },
+ {
+  "zh": "'過江龍'",
+  "file": "js/data/jianghu.js",
+  "line": 598,
+  "prop": null,
+  "ctx": "'過江龍',"
+ },
+ {
+  "zh": "'坐山虎'",
+  "file": "js/data/jianghu.js",
+  "line": 599,
+  "prop": null,
+  "ctx": "'坐山虎',"
+ },
+ {
+  "zh": "'出洞蛟'",
+  "file": "js/data/jianghu.js",
+  "line": 600,
+  "prop": null,
+  "ctx": "'出洞蛟',"
+ },
+ {
+  "zh": "'笑閻王'",
+  "file": "js/data/jianghu.js",
+  "line": 601,
+  "prop": null,
+  "ctx": "'笑閻王',"
+ },
+ {
+  "zh": "'活神仙'",
+  "file": "js/data/jianghu.js",
+  "line": 602,
+  "prop": null,
+  "ctx": "'活神仙',"
+ },
+ {
+  "zh": "'不倒翁'",
+  "file": "js/data/jianghu.js",
+  "line": 603,
+  "prop": null,
+  "ctx": "'不倒翁',"
+ },
+ {
+  "zh": "'小霸王'",
+  "file": "js/data/jianghu.js",
+  "line": 604,
+  "prop": null,
+  "ctx": "'小霸王',"
+ },
+ {
+  "zh": "'賽諸葛'",
+  "file": "js/data/jianghu.js",
+  "line": 605,
+  "prop": null,
+  "ctx": "'賽諸葛',"
+ },
+ {
+  "zh": "'病關索'",
+  "file": "js/data/jianghu.js",
+  "line": 606,
+  "prop": null,
+  "ctx": "'病關索',"
+ },
+ {
+  "zh": "'鬧江湖'",
+  "file": "js/data/jianghu.js",
+  "line": 607,
+  "prop": null,
+  "ctx": "'鬧江湖',"
+ },
+ {
+  "zh": "'幫'",
+  "file": "js/data/jianghu.js",
+  "line": 613,
+  "prop": null,
+  "ctx": "['幫', 'dao'],"
+ },
+ {
+  "zh": "'會'",
+  "file": "js/data/jianghu.js",
+  "line": 614,
+  "prop": null,
+  "ctx": "['會', 'dao'],"
+ },
+ {
+  "zh": "'鏢局'",
+  "file": "js/data/jianghu.js",
+  "line": 615,
+  "prop": null,
+  "ctx": "['鏢局', 'qiang'],"
+ },
+ {
+  "zh": "'拳館'",
+  "file": "js/data/jianghu.js",
+  "line": 616,
+  "prop": null,
+  "ctx": "['拳館', 'none'],"
+ },
+ {
+  "zh": "'劍館'",
+  "file": "js/data/jianghu.js",
+  "line": 617,
+  "prop": null,
+  "ctx": "['劍館', 'jian'],"
+ },
+ {
+  "zh": "'刀會'",
+  "file": "js/data/jianghu.js",
+  "line": 618,
+  "prop": null,
+  "ctx": "['刀會', 'dao'],"
+ },
+ {
+  "zh": "'門'",
+  "file": "js/data/jianghu.js",
+  "line": 619,
+  "prop": null,
+  "ctx": "['門', 'jian'],"
+ },
+ {
+  "zh": "'莊'",
+  "file": "js/data/jianghu.js",
+  "line": 621,
+  "prop": null,
+  "ctx": "['莊', 'qiang'],"
+ },
+ {
+  "zh": "'堂'",
+  "file": "js/data/jianghu.js",
+  "line": 622,
+  "prop": null,
+  "ctx": "['堂', 'anqi'],"
+ },
+ {
+  "zh": "'堡'",
+  "file": "js/data/jianghu.js",
+  "line": 623,
+  "prop": null,
+  "ctx": "['堡', 'daopai'],"
+ },
+ {
+  "zh": "'飛鏢門'",
+  "file": "js/data/jianghu.js",
+  "line": 624,
+  "prop": null,
+  "ctx": "['飛鏢門', 'anqi'],"
+ },
+ {
+  "zh": "'鐵掌 黑虎 青龍 白蛇 金錢 赤焰 飛鷹 長江 黃河 五虎 七星 八卦 太行 雙刀 斧頭 鹽梟 漕 海沙 巨鯨 神鷹 閃電 狂風 血手 野狼 毒龍 銅錘 麒麟 朱雀 玄武 天地'",
+  "file": "js/data/jianghu.js",
+  "line": 627,
+  "prop": null,
+  "ctx": "'鐵掌 黑虎 青龍 白蛇 金錢 赤焰 飛鷹 長江 黃河 五虎 七星 八卦 太行 雙刀 斧頭 鹽梟 漕 海沙 巨鯨 神鷹 閃電 狂風 血手 野狼 毒龍 銅錘 麒麟 朱雀 玄武 天地'.split("
+ },
+ {
+  "zh": "'家'",
+  "file": "js/data/jianghu.js",
+  "line": 638,
+  "prop": null,
+  "ctx": "? SURNAMES[Math.floor(R() * 60)] + '家' + (kind.length === 1 ? kind : '莊')"
+ },
+ {
+  "zh": "'鏢手'",
+  "file": "js/data/jianghu.js",
+  "line": 695,
+  "prop": null,
+  "ctx": "name: g.name + (g.weapon === 'anqi' ? '鏢手' : '弟子'),"
+ },
+ {
+  "zh": "'弟子'",
+  "file": "js/data/jianghu.js",
+  "line": 695,
+  "prop": null,
+  "ctx": "name: g.name + (g.weapon === 'anqi' ? '鏢手' : '弟子'),"
+ },
+ {
+  "zh": "'家莊'",
+  "file": "js/data/jianghu.js",
+  "line": 705,
+  "prop": null,
+  "ctx": "top.name + (top.name.endsWith('家莊') ? '莊主' : top.name.endsWith('幫') ? '幫主' : '當家'),"
+ },
+ {
+  "zh": "'莊主'",
+  "file": "js/data/jianghu.js",
+  "line": 705,
+  "prop": null,
+  "ctx": "top.name + (top.name.endsWith('家莊') ? '莊主' : top.name.endsWith('幫') ? '幫主' : '當家'),"
+ },
+ {
+  "zh": "'幫主'",
+  "file": "js/data/jianghu.js",
+  "line": 705,
+  "prop": null,
+  "ctx": "top.name + (top.name.endsWith('家莊') ? '莊主' : top.name.endsWith('幫') ? '幫主' : '當家'),"
+ },
+ {
+  "zh": "'當家'",
+  "file": "js/data/jianghu.js",
+  "line": 705,
+  "prop": null,
+  "ctx": "top.name + (top.name.endsWith('家莊') ? '莊主' : top.name.endsWith('幫') ? '幫主' : '當家'),"
+ },
+ {
+  "zh": "`「${h.nick}」${h.name}`",
+  "file": "js/data/jianghu.js",
+  "line": 767,
+  "prop": "name",
+  "ctx": "name: `「${h.nick}」${h.name}`,"
+ },
+ {
+  "zh": "'無名小卒'",
+  "file": "js/data/jianghu.js",
+  "line": 796,
+  "prop": null,
+  "ctx": "[0, '無名小卒'],"
+ },
+ {
+  "zh": "'初出茅廬'",
+  "file": "js/data/jianghu.js",
+  "line": 797,
+  "prop": null,
+  "ctx": "[100, '初出茅廬'],"
+ },
+ {
+  "zh": "'小有名氣'",
+  "file": "js/data/jianghu.js",
+  "line": 798,
+  "prop": null,
+  "ctx": "[500, '小有名氣'],"
+ },
+ {
+  "zh": "'名動一方'",
+  "file": "js/data/jianghu.js",
+  "line": 799,
+  "prop": null,
+  "ctx": "[2000, '名動一方'],"
+ },
+ {
+  "zh": "'威震江湖'",
+  "file": "js/data/jianghu.js",
+  "line": 800,
+  "prop": null,
+  "ctx": "[8000, '威震江湖'],"
+ },
+ {
+  "zh": "'一代宗師'",
+  "file": "js/data/jianghu.js",
+  "line": 801,
+  "prop": null,
+  "ctx": "[30000, '一代宗師'],"
+ },
+ {
+  "zh": "'武林神話'",
+  "file": "js/data/jianghu.js",
+  "line": 802,
+  "prop": null,
+  "ctx": "[100000, '武林神話'],"
+ },
+ {
+  "zh": "'震古爍今'",
+  "file": "js/data/jianghu.js",
+  "line": 803,
+  "prop": null,
+  "ctx": "[400000, '震古爍今'],"
+ },
+ {
+  "zh": "'拳掌'",
+  "file": "js/data/jianghu.js",
+  "line": 817,
+  "prop": "fist",
+  "ctx": "fist: '拳掌',"
+ },
+ {
+  "zh": "'初學'",
+  "file": "js/data/jianghu.js",
+  "line": 829,
+  "prop": null,
+  "ctx": "[0, '初學'],"
+ },
+ {
+  "zh": "'入門'",
+  "file": "js/data/jianghu.js",
+  "line": 830,
+  "prop": null,
+  "ctx": "[100, '入門'],"
+ },
+ {
+  "zh": "'熟練'",
+  "file": "js/data/jianghu.js",
+  "line": 831,
+  "prop": null,
+  "ctx": "[1000, '熟練'],"
+ },
+ {
+  "zh": "'精通'",
+  "file": "js/data/jianghu.js",
+  "line": 832,
+  "prop": null,
+  "ctx": "[5000, '精通'],"
+ },
+ {
+  "zh": "'大成'",
+  "file": "js/data/jianghu.js",
+  "line": 833,
+  "prop": null,
+  "ctx": "[20000, '大成'],"
+ },
+ {
+  "zh": "'化境'",
+  "file": "js/data/jianghu.js",
+  "line": 835,
+  "prop": null,
+  "ctx": "[300000, '化境'],"
+ },
+ {
+  "zh": "'返璞歸真'",
+  "file": "js/data/jianghu.js",
+  "line": 836,
+  "prop": null,
+  "ctx": "[1000000, '返璞歸真'],"
+ },
+ {
+  "zh": "'身高'",
+  "file": "js/rig/looks.js",
+  "line": 487,
+  "prop": null,
+  "ctx": "['height', '身高', 0.88, 1.15],"
+ },
+ {
+  "zh": "'體格'",
+  "file": "js/rig/looks.js",
+  "line": 488,
+  "prop": null,
+  "ctx": "['build', '體格', 0.7, 1.8],"
+ },
+ {
+  "zh": "'肩寬'",
+  "file": "js/rig/looks.js",
+  "line": 489,
+  "prop": null,
+  "ctx": "['shoulders', '肩寬', 0.9, 1.3],"
+ },
+ {
+  "zh": "'臉寬'",
+  "file": "js/rig/looks.js",
+  "line": 491,
+  "prop": null,
+  "ctx": "['faceW', '臉寬', 0.85, 1.2],"
+ },
+ {
+  "zh": "'臉長'",
+  "file": "js/rig/looks.js",
+  "line": 492,
+  "prop": null,
+  "ctx": "['faceL', '臉長', 0.85, 1.2],"
+ },
+ {
+  "zh": "'手長'",
+  "file": "js/rig/looks.js",
+  "line": 493,
+  "prop": null,
+  "ctx": "['arms', '手長', 0.92, 1.1],"
+ },
+ {
+  "zh": "'腿長'",
+  "file": "js/rig/looks.js",
+  "line": 494,
+  "prop": null,
+  "ctx": "['legs', '腿長', 0.9, 1.1],"
+ },
+ {
+  "zh": "'駝背'",
+  "file": "js/rig/looks.js",
+  "line": 495,
+  "prop": null,
+  "ctx": "['hunch', '駝背', 0, 0.4],"
+ },
+ {
+  "zh": "'分髮'",
+  "file": "js/rig/looks.js",
+  "line": 499,
+  "prop": null,
+  "ctx": "['Hair_SimpleParted', '分髮'],"
+ },
+ {
+  "zh": "'平頭'",
+  "file": "js/rig/looks.js",
+  "line": 500,
+  "prop": null,
+  "ctx": "['Hair_Buzzed', '平頭'],"
+ },
+ {
+  "zh": "'長髮'",
+  "file": "js/rig/looks.js",
+  "line": 501,
+  "prop": null,
+  "ctx": "['Hair_Long', '長髮'],"
+ },
+ {
+  "zh": "'髮髻'",
+  "file": "js/rig/looks.js",
+  "line": 502,
+  "prop": null,
+  "ctx": "['Hair_Buns', '髮髻'],"
+ },
+ {
+  "zh": "'光頭'",
+  "file": "js/rig/looks.js",
+  "line": 503,
+  "prop": null,
+  "ctx": "[null, '光頭'],"
+ },
+ {
+  "zh": "'盤髻'",
+  "file": "js/rig/looks.js",
+  "line": 506,
+  "prop": null,
+  "ctx": "['Hair_Buns', '盤髻'],"
+ },
+ {
+  "zh": "'短髮'",
+  "file": "js/rig/looks.js",
+  "line": 509,
+  "prop": null,
+  "ctx": "['Hair_BuzzedFemale', '短髮'],"
+ },
+ {
+  "zh": "'黑'",
+  "file": "js/rig/looks.js",
+  "line": 514,
+  "prop": null,
+  "ctx": "['black', '黑'],"
+ },
+ {
+  "zh": "'棕'",
+  "file": "js/rig/looks.js",
+  "line": 515,
+  "prop": null,
+  "ctx": "['brown', '棕'],"
+ },
+ {
+  "zh": "'赤褐'",
+  "file": "js/rig/looks.js",
+  "line": 516,
+  "prop": null,
+  "ctx": "['auburn', '赤褐'],"
+ },
+ {
+  "zh": "'灰'",
+  "file": "js/rig/looks.js",
+  "line": 517,
+  "prop": null,
+  "ctx": "['grey', '灰'],"
+ },
+ {
+  "zh": "'白'",
+  "file": "js/rig/looks.js",
+  "line": 518,
+  "prop": null,
+  "ctx": "['white', '白'],"
+ },
+ {
+  "zh": "'無'",
+  "file": "js/rig/looks.js",
+  "line": 521,
+  "prop": null,
+  "ctx": "['none', '無'],"
+ },
+ {
+  "zh": "'八字鬍'",
+  "file": "js/rig/looks.js",
+  "line": 522,
+  "prop": null,
+  "ctx": "['mustache', '八字鬍'],"
+ },
+ {
+  "zh": "'山羊鬍'",
+  "file": "js/rig/looks.js",
+  "line": 523,
+  "prop": null,
+  "ctx": "['goatee', '山羊鬍'],"
+ },
+ {
+  "zh": "'鬍子'",
+  "file": "js/rig/looks.js",
+  "line": 524,
+  "prop": null,
+  "ctx": "['both', '鬍子'],"
+ },
+ {
+  "zh": "'長鬚'",
+  "file": "js/rig/looks.js",
+  "line": 525,
+  "prop": null,
+  "ctx": "['long', '長鬚'],"
+ },
+ {
+  "zh": "'絡腮鬍'",
+  "file": "js/rig/looks.js",
+  "line": 526,
+  "prop": null,
+  "ctx": "['full', '絡腮鬍'],"
+ },
+ {
+  "zh": "'頭戴'",
+  "file": "js/rig/looks.js",
+  "line": 532,
+  "prop": null,
+  "ctx": "'頭戴',"
+ },
+ {
+  "zh": "'斗笠'",
+  "file": "js/rig/looks.js",
+  "line": 535,
+  "prop": null,
+  "ctx": "['douli', '斗笠'],"
+ },
+ {
+  "zh": "'頭巾'",
+  "file": "js/rig/looks.js",
+  "line": 536,
+  "prop": null,
+  "ctx": "['headband', '頭巾'],"
+ },
+ {
+  "zh": "'髮冠'",
+  "file": "js/rig/looks.js",
+  "line": 538,
+  "prop": null,
+  "ctx": "['crown', '髮冠'],"
+ },
+ {
+  "zh": "'方巾'",
+  "file": "js/rig/looks.js",
+  "line": 539,
+  "prop": null,
+  "ctx": "['scholar', '方巾'],"
+ },
+ {
+  "zh": "'臉'",
+  "file": "js/rig/looks.js",
+  "line": 544,
+  "prop": null,
+  "ctx": "'臉',"
+ },
+ {
+  "zh": "'面巾'",
+  "file": "js/rig/looks.js",
+  "line": 547,
+  "prop": null,
+  "ctx": "['mask', '面巾'],"
+ },
+ {
+  "zh": "'眼罩'",
+  "file": "js/rig/looks.js",
+  "line": 548,
+  "prop": null,
+  "ctx": "['eyepatch', '眼罩'],"
+ },
+ {
+  "zh": "'刀疤'",
+  "file": "js/rig/looks.js",
+  "line": 549,
+  "prop": null,
+  "ctx": "['scar', '刀疤'],"
+ },
+ {
+  "zh": "'背'",
+  "file": "js/rig/looks.js",
+  "line": 554,
+  "prop": null,
+  "ctx": "'背',"
+ },
+ {
+  "zh": "'披風'",
+  "file": "js/rig/looks.js",
+  "line": 557,
+  "prop": null,
+  "ctx": "['cape', '披風'],"
+ },
+ {
+  "zh": "'包袱'",
+  "file": "js/rig/looks.js",
+  "line": 558,
+  "prop": null,
+  "ctx": "['bundle', '包袱'],"
+ },
+ {
+  "zh": "'腰'",
+  "file": "js/rig/looks.js",
+  "line": 563,
+  "prop": null,
+  "ctx": "'腰',"
+ },
+ {
+  "zh": "'腰帶'",
+  "file": "js/rig/looks.js",
+  "line": 566,
+  "prop": null,
+  "ctx": "['sash', '腰帶'],"
+ },
+ {
+  "zh": "'酒葫蘆'",
+  "file": "js/rig/looks.js",
+  "line": 567,
+  "prop": null,
+  "ctx": "['gourd', '酒葫蘆'],"
+ },
+ {
+  "zh": "'兩樣'",
+  "file": "js/rig/looks.js",
+  "line": 568,
+  "prop": null,
+  "ctx": "['both', '兩樣'],"
+ },
+ {
+  "zh": "'佛珠'",
+  "file": "js/rig/looks.js",
+  "line": 576,
+  "prop": null,
+  "ctx": "['beads', '佛珠'],"
+ },
+ {
+  "zh": "'髮飾'",
+  "file": "js/rig/looks.js",
+  "line": 581,
+  "prop": null,
+  "ctx": "'髮飾',"
+ },
+ {
+  "zh": "'髮簪'",
+  "file": "js/rig/looks.js",
+  "line": 584,
+  "prop": null,
+  "ctx": "['hairpin', '髮簪'],"
+ },
+ {
+  "zh": "'敕令'",
+  "file": "js/rig/monsters.js",
+  "line": 88,
+  "prop": null,
+  "ctx": "const p = paper('敕令', 0.07, 0.17, '#e8c850', '#b02a1e');"
+ },
+ {
+  "zh": "'九尾狐'",
+  "file": "js/rig/monsters.js",
+  "line": 398,
+  "prop": "name",
+  "ctx": "name: '九尾狐',"
+ },
+ {
+  "zh": "'虎'",
+  "file": "js/rig/weapons.js",
+  "line": 242,
+  "prop": null,
+  "ctx": "x.fillText('虎', 128, 130);"
+ },
+ {
+  "zh": "'空手'",
+  "file": "js/rig/weapons.js",
+  "line": 260,
+  "prop": "name",
+  "ctx": "name: '空手',"
+ },
+ {
+  "zh": "'刀＋藤牌'",
+  "file": "js/rig/weapons.js",
+  "line": 284,
+  "prop": "name",
+  "ctx": "name: '刀＋藤牌',"
+ },
+ {
+  "zh": "'弓'",
+  "file": "js/rig/weapons.js",
+  "line": 310,
+  "prop": "name",
+  "ctx": "name: '弓',"
+ },
+ {
+  "zh": "'拳套'",
+  "file": "js/rig/weapons.js",
+  "line": 335,
+  "prop": "name",
+  "ctx": "name: '拳套',"
+ }
+]

@@ -1,8 +1,8 @@
 // 古戰場墓穴: the tomb under the old battlefield - halls of coffins joined by passages, the 屍王 in the last of them.
 export default {
   id: 'old_tomb',
-  name: '古戰場墓穴',
-  sub: '黃沙古道 · 地下',
+  name: 'Cổ Chiến Trường Mộ Huyệt',
+  sub: 'Hoàng Sa Cổ Đạo · Dưới lòng đất',
   level: 5,
   seed: 5507,
   style: 'tomb',
@@ -41,5 +41,5 @@ export default {
   champions: 0.28,
   chests: 5,
   boss: { kind: 'shiwang', level: 7, guards: ['jiangshi', 'jiangshi', 'bone'] },
-  exits: [{ at: 'entrance', to: 'desert_road', name: '出墓', kind: 'out' }],
+  exits: [{ at: 'entrance', to: 'desert_road', name: 'Ra khỏi mộ', kind: 'out' }],
 };

@@ -352,7 +352,7 @@ export class Player extends Actor {
       return false;
     if ((this.cds[S.id] || 0) > 0) return false;
     if (this.mana < S.mana) {
-      this.g.say('內力不足');
+      this.g.say('Không đủ nội lực');
       return false;
     }
     this.mana -= S.mana;
@@ -385,11 +385,11 @@ export class Player extends Actor {
     if (!this.alive || this.g.inTown) return;
     if (!opts.dot) {
       if (Math.random() * 100 < this.dodge) {
-        this.g.num(this.p.x, 1.9, this.p.z, '閃', 'xp');
+        this.g.num(this.p.x, 1.9, this.p.z, 'Né', 'xp');
         return;
       }
       if (Math.random() * 100 < this.block) {
-        this.g.num(this.p.x, 1.9, this.p.z, '擋', 'gold');
+        this.g.num(this.p.x, 1.9, this.p.z, 'Đỡ', 'gold');
         if (src && src.hurt && this.t.thorns) src.hurt(this.t.thorns * 2, this, {});
         return;
       }
@@ -401,7 +401,7 @@ export class Player extends Actor {
       this.shield -= a;
       n -= a;
       if (!n) {
-        this.g.num(this.p.x, 1.9, this.p.z, '罩', 'gold');
+        this.g.num(this.p.x, 1.9, this.p.z, 'Hộ', 'gold');
         return;
       }
     }
@@ -433,7 +433,7 @@ export class Player extends Actor {
       this.recalc();
       this.life = this.maxLife;
       this.mana = this.maxMana;
-      this.g.say(`等級提升！第 ${this.level} 級`);
+      this.g.say(`Lên cấp! Cấp ${this.level}`);
       this.g.fx.ring(this.p.x, this.p.z, 4, 0xffe080, 0.9);
       this.g.ui.refresh();
     }
@@ -567,7 +567,7 @@ export function castSkill(g, pl, S, mult, lvl, tx, tz, d) {
       pl.addBuff(S, lvl);
       g.fx.ring(x, z, 2.2, S.color, 0.7);
       g.fx.ring(x, z, 1.4, S.color, 0.5, 1.2);
-      g.say(`${S.name}！`);
+      g.say(`${S.name}!`);
       if (S.stunAround)
         for (const e of enemies())
           if (dist(pl, e) < S.stunAround) e.stun = Math.max(e.stun, 1.5 * (e.boss ? 0.3 : 1));
@@ -640,7 +640,7 @@ export class Enemy extends Actor {
       }
       this.maxLife *= 2.5;
       this.xp *= 3;
-      this.name = '精英' + D.name;
+      this.name = 'Tinh anh ' + D.name;
       for (const k of this.affixes) {
         const A = AFFIXES[k];
         if (A.life) this.maxLife *= A.life;
@@ -966,7 +966,7 @@ export class Enemy extends Actor {
 
 // ---------------------------------------------------------------- the player's summoned allies
 const SHADOW = {
-  name: '分身',
+  name: 'Phân Thân',
   life: 18,
   dmg: [3, 6],
   speed: 5,

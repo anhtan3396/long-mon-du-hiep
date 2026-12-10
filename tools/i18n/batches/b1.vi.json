@@ -1,0 +1,1301 @@
+[
+ {
+  "zh": "'沙匪'",
+  "vi": "'Sa Phỉ'"
+ },
+ {
+  "zh": "'沙匪槍手'",
+  "vi": "'Sa Phỉ Thương Thủ'"
+ },
+ {
+  "zh": "'沙匪鏢手'",
+  "vi": "'Sa Phỉ Tiêu Thủ'"
+ },
+ {
+  "zh": "'山魈'",
+  "vi": "'Sơn Tiêu'"
+ },
+ {
+  "zh": "'殭屍'",
+  "vi": "'Cương Thi'"
+ },
+ {
+  "zh": "'狐妖'",
+  "vi": "'Hồ Yêu'"
+ },
+ {
+  "zh": "'牛魔王'",
+  "vi": "'Ngưu Ma Vương'"
+ },
+ {
+  "zh": "'狼妖'",
+  "vi": "'Lang Yêu'"
+ },
+ {
+  "zh": "'蝠妖'",
+  "vi": "'Bức Yêu'"
+ },
+ {
+  "zh": "'白骨精'",
+  "vi": "'Bạch Cốt Tinh'"
+ },
+ {
+  "zh": "'小骷髏'",
+  "vi": "'Tiểu Khô Lâu'"
+ },
+ {
+  "zh": "'山魅'",
+  "vi": "'Sơn Mị'"
+ },
+ {
+  "zh": "'黑風寨嘍囉'",
+  "vi": "'Hắc Phong Trại Lâu La'"
+ },
+ {
+  "zh": "'黑風寨鏢手'",
+  "vi": "'Hắc Phong Trại Tiêu Thủ'"
+ },
+ {
+  "zh": "'血刀門刀客'",
+  "vi": "'Huyết Đao Môn Đao Khách'"
+ },
+ {
+  "zh": "'蝠王'",
+  "vi": "'Bức Vương'"
+ },
+ {
+  "zh": "'屍王'",
+  "vi": "'Thi Vương'"
+ },
+ {
+  "zh": "'白骨夫人'",
+  "vi": "'Bạch Cốt Phu Nhân'"
+ },
+ {
+  "zh": "'黑風寨主'",
+  "vi": "'Hắc Phong Trại Chủ'"
+ },
+ {
+  "zh": "'強壯'",
+  "vi": "'Cường Tráng'",
+  "hard": "gốc 強壯 = khỏe mạnh (tiền tố quái tinh anh); hoặc \"Cuồng Lực\" / \"Khỏe\""
+ },
+ {
+  "zh": "'迅捷'",
+  "vi": "'Tấn Tiệp'",
+  "hard": "gốc 迅捷 = nhanh nhẹn; hoặc \"Nhanh Nhẹn\" / \"Thần Tốc\""
+ },
+ {
+  "zh": "'狂暴'",
+  "vi": "'Cuồng Bạo'"
+ },
+ {
+  "zh": "'冰寒'",
+  "vi": "'Băng Hàn'",
+  "hard": "gốc 冰寒 = lạnh băng; hoặc \"Hàn Băng\" (theo glossary chỉ số)"
+ },
+ {
+  "zh": "'烈焰'",
+  "vi": "'Liệt Diệm'",
+  "hard": "gốc 烈焰 = lửa dữ; hoặc \"Hỏa Diệm\" (theo glossary chỉ số)"
+ },
+ {
+  "zh": "'石膚'",
+  "vi": "'Thạch Phu'",
+  "hard": "gốc 石膚 = da đá; hoặc \"Da Đá\" / \"Thiết Bì\""
+ },
+ {
+  "zh": "'幽冥毒鏢'",
+  "vi": "'U Minh Độc Tiêu'"
+ },
+ {
+  "zh": "'千佛掌'",
+  "vi": "'Thiên Phật Chưởng'"
+ },
+ {
+  "zh": "'馭妖術'",
+  "vi": "'Ngự Yêu Thuật'"
+ },
+ {
+  "zh": "'少林寺'",
+  "vi": "'Thiếu Lâm Tự'"
+ },
+ {
+  "zh": "'了空大師'",
+  "vi": "'Liễu Không Đại Sư'"
+ },
+ {
+  "zh": "'武當派'",
+  "vi": "'Võ Đang Phái'"
+ },
+ {
+  "zh": "'清虛道長'",
+  "vi": "'Thanh Hư Đạo Trưởng'"
+ },
+ {
+  "zh": "'太極劍'",
+  "vi": "'Thái Cực Kiếm'"
+ },
+ {
+  "zh": "'峨嵋派'",
+  "vi": "'Nga My Phái'"
+ },
+ {
+  "zh": "'靜慧師太'",
+  "vi": "'Tĩnh Tuệ Sư Thái'"
+ },
+ {
+  "zh": "'峨嵋劍法'",
+  "vi": "'Nga My Kiếm Pháp'"
+ },
+ {
+  "zh": "'華山派'",
+  "vi": "'Hoa Sơn Phái'"
+ },
+ {
+  "zh": "'白崇山'",
+  "vi": "'Bạch Sùng Sơn'"
+ },
+ {
+  "zh": "'華山劍法'",
+  "vi": "'Hoa Sơn Kiếm Pháp'"
+ },
+ {
+  "zh": "'崑崙派'",
+  "vi": "'Côn Lôn Phái'"
+ },
+ {
+  "zh": "'雲鶴子'",
+  "vi": "'Vân Hạc Tử'"
+ },
+ {
+  "zh": "'崑崙劍法'",
+  "vi": "'Côn Lôn Kiếm Pháp'"
+ },
+ {
+  "zh": "'崆峒派'",
+  "vi": "'Không Động Phái'"
+ },
+ {
+  "zh": "'關鐵峰'",
+  "vi": "'Quan Thiết Phong'"
+ },
+ {
+  "zh": "'七傷拳'",
+  "vi": "'Thất Thương Quyền'"
+ },
+ {
+  "zh": "'丐幫'",
+  "vi": "'Cái Bang'"
+ },
+ {
+  "zh": "'石破浪'",
+  "vi": "'Thạch Phá Lãng'"
+ },
+ {
+  "zh": "'打狗棒法'",
+  "vi": "'Đả Cẩu Bổng Pháp'"
+ },
+ {
+  "zh": "'唐門'",
+  "vi": "'Đường Môn'"
+ },
+ {
+  "zh": "'唐九霄'",
+  "vi": "'Đường Cửu Tiêu'"
+ },
+ {
+  "zh": "'唐門暗器'",
+  "vi": "'Đường Môn Ám Khí'"
+ },
+ {
+  "zh": "'天山派'",
+  "vi": "'Thiên Sơn Phái'"
+ },
+ {
+  "zh": "'雪無塵'",
+  "vi": "'Tuyết Vô Trần'"
+ },
+ {
+  "zh": "'天山劍法'",
+  "vi": "'Thiên Sơn Kiếm Pháp'"
+ },
+ {
+  "zh": "'明教'",
+  "vi": "'Minh Giáo'"
+ },
+ {
+  "zh": "'段烈陽'",
+  "vi": "'Đoàn Liệt Dương'"
+ },
+ {
+  "zh": "'聖火刀法'",
+  "vi": "'Thánh Hỏa Đao Pháp'"
+ },
+ {
+  "zh": "'青城派'",
+  "vi": "'Thanh Thành Phái'"
+ },
+ {
+  "zh": "'松鶴道人'",
+  "vi": "'Tùng Hạc Đạo Nhân'"
+ },
+ {
+  "zh": "'青城劍法'",
+  "vi": "'Thanh Thành Kiếm Pháp'"
+ },
+ {
+  "zh": "'點蒼派'",
+  "vi": "'Điểm Thương Phái'"
+ },
+ {
+  "zh": "'段雲飛'",
+  "vi": "'Đoàn Vân Phi'"
+ },
+ {
+  "zh": "'點蒼劍法'",
+  "vi": "'Điểm Thương Kiếm Pháp'"
+ },
+ {
+  "zh": "'衡山派'",
+  "vi": "'Hành Sơn Phái'"
+ },
+ {
+  "zh": "'劉清弦'",
+  "vi": "'Lưu Thanh Huyền'"
+ },
+ {
+  "zh": "'衡山劍法'",
+  "vi": "'Hành Sơn Kiếm Pháp'"
+ },
+ {
+  "zh": "'泰山派'",
+  "vi": "'Thái Sơn Phái'"
+ },
+ {
+  "zh": "'石開山'",
+  "vi": "'Thạch Khai Sơn'"
+ },
+ {
+  "zh": "'泰山劍法'",
+  "vi": "'Thái Sơn Kiếm Pháp'"
+ },
+ {
+  "zh": "'嵩山派'",
+  "vi": "'Tung Sơn Phái'"
+ },
+ {
+  "zh": "'陸擎天'",
+  "vi": "'Lục Kình Thiên'"
+ },
+ {
+  "zh": "'嵩山劍法'",
+  "vi": "'Tung Sơn Kiếm Pháp'"
+ },
+ {
+  "zh": "'恆山派'",
+  "vi": "'Hằng Sơn Phái'"
+ },
+ {
+  "zh": "'慧心師太'",
+  "vi": "'Tuệ Tâm Sư Thái'"
+ },
+ {
+  "zh": "'恆山劍法'",
+  "vi": "'Hằng Sơn Kiếm Pháp'"
+ },
+ {
+  "zh": "'五毒教'",
+  "vi": "'Ngũ Độc Giáo'"
+ },
+ {
+  "zh": "'苗紅蝶'",
+  "vi": "'Miêu Hồng Điệp'"
+ },
+ {
+  "zh": "'五毒神功'",
+  "vi": "'Ngũ Độc Thần Công'"
+ },
+ {
+  "zh": "'神拳門'",
+  "vi": "'Thần Quyền Môn'"
+ },
+ {
+  "zh": "'鐵震南'",
+  "vi": "'Thiết Chấn Nam'"
+ },
+ {
+  "zh": "'神拳'",
+  "vi": "'Thần Quyền'"
+ },
+ {
+  "zh": "'龍門'",
+  "vi": "'Long Môn'"
+ },
+ {
+  "zh": "'龍門關'",
+  "vi": "'Long Môn Quan'"
+ },
+ {
+  "zh": "'天山'",
+  "vi": "'Thiên Sơn'"
+ },
+ {
+  "zh": "'天池'",
+  "vi": "'Thiên Trì'"
+ },
+ {
+  "zh": "'崑崙山'",
+  "vi": "'Côn Lôn Sơn'"
+ },
+ {
+  "zh": "'光明頂'",
+  "vi": "'Quang Minh Đỉnh'"
+ },
+ {
+  "zh": "'崆峒山'",
+  "vi": "'Không Động Sơn'"
+ },
+ {
+  "zh": "'平涼'",
+  "vi": "'Bình Lương'"
+ },
+ {
+  "zh": "'華山'",
+  "vi": "'Hoa Sơn'"
+ },
+ {
+  "zh": "'華陰'",
+  "vi": "'Hoa Âm'"
+ },
+ {
+  "zh": "'北嶽恆山'",
+  "vi": "'Bắc Nhạc Hằng Sơn'"
+ },
+ {
+  "zh": "'渾源'",
+  "vi": "'Hồn Nguyên'"
+ },
+ {
+  "zh": "'蜀中'",
+  "vi": "'Thục Trung'"
+ },
+ {
+  "zh": "'成都'",
+  "vi": "'Thành Đô'"
+ },
+ {
+  "zh": "'嵩山'",
+  "vi": "'Tung Sơn'"
+ },
+ {
+  "zh": "'登封'",
+  "vi": "'Đăng Phong'"
+ },
+ {
+  "zh": "'武當山'",
+  "vi": "'Võ Đang Sơn'"
+ },
+ {
+  "zh": "'均州'",
+  "vi": "'Quân Châu'"
+ },
+ {
+  "zh": "'峨嵋山'",
+  "vi": "'Nga My Sơn'"
+ },
+ {
+  "zh": "'嘉州'",
+  "vi": "'Gia Châu'"
+ },
+ {
+  "zh": "'燕京'",
+  "vi": "'Yên Kinh'"
+ },
+ {
+  "zh": "'開封'",
+  "vi": "'Khai Phong'"
+ },
+ {
+  "zh": "'汴梁'",
+  "vi": "'Biện Lương'"
+ },
+ {
+  "zh": "'長白山'",
+  "vi": "'Trường Bạch Sơn'"
+ },
+ {
+  "zh": "'大理'",
+  "vi": "'Đại Lý'"
+ },
+ {
+  "zh": "'蒼山'",
+  "vi": "'Thương Sơn'"
+ },
+ {
+  "zh": "'苗疆'",
+  "vi": "'Miêu Cương'"
+ },
+ {
+  "zh": "'黔東'",
+  "vi": "'Kiềm Đông'"
+ },
+ {
+  "zh": "'南嶽衡山'",
+  "vi": "'Nam Nhạc Hành Sơn'"
+ },
+ {
+  "zh": "'衡陽'",
+  "vi": "'Hành Dương'"
+ },
+ {
+  "zh": "'江南'",
+  "vi": "'Giang Nam'"
+ },
+ {
+  "zh": "'臨安'",
+  "vi": "'Lâm An'"
+ },
+ {
+  "zh": "'泰山'",
+  "vi": "'Thái Sơn'"
+ },
+ {
+  "zh": "'泰安'",
+  "vi": "'Thái An'"
+ },
+ {
+  "zh": "'嶺南'",
+  "vi": "'Lĩnh Nam'"
+ },
+ {
+  "zh": "'番禺'",
+  "vi": "'Phiên Ngung'"
+ },
+ {
+  "zh": "'張王李趙劉陳楊黃周吳徐孫馬朱胡郭何高林羅鄭梁謝宋唐許韓馮鄧曹彭曾蕭田董袁潘蔣蔡余杜葉程蘇魏呂丁任沈姚盧姜崔鍾譚陸汪范金石廖賈夏韋方白鄒孟熊秦邱江尹薛閻段雷侯龍史陶黎賀顧毛郝龔邵萬錢嚴武戴莫孔向湯'",
+  "vi": "'Trương Vương Lý Triệu Lưu Trần Dương Hoàng Chu Ngô Từ Tôn Mã Chu Hồ Quách Hà Cao Lâm La Trịnh Lương Tạ Tống Đường Hứa Hàn Phùng Đặng Tào Bành Tăng Tiêu Điền Đổng Viên Phan Tưởng Thái Dư Đỗ Diệp Trình Tô Ngụy Lã Đinh Nhậm Thẩm Diêu Lư Khương Thôi Chung Đàm Lục Uông Phạm Kim Thạch Liêu Giả Hạ Vi Phương Bạch Trâu Mạnh Hùng Tần Khâu Giang Doãn Tiết Diêm Đoàn Lôi Hầu Long Sử Đào Lê Hạ Cố Mao Hác Cung Thiệu Vạn Tiền Nghiêm Võ Đái Mạc Khổng Hướng Thang'"
+ },
+ {
+  "zh": "'歐陽'",
+  "vi": "'Âu Dương'"
+ },
+ {
+  "zh": "'慕容'",
+  "vi": "'Mộ Dung'"
+ },
+ {
+  "zh": "'司馬'",
+  "vi": "'Tư Mã'"
+ },
+ {
+  "zh": "'上官'",
+  "vi": "'Thượng Quan'"
+ },
+ {
+  "zh": "'東方'",
+  "vi": "'Đông Phương'"
+ },
+ {
+  "zh": "'西門'",
+  "vi": "'Tây Môn'"
+ },
+ {
+  "zh": "'公孫'",
+  "vi": "'Công Tôn'"
+ },
+ {
+  "zh": "'南宮'",
+  "vi": "'Nam Cung'"
+ },
+ {
+  "zh": "'諸葛'",
+  "vi": "'Gia Cát'"
+ },
+ {
+  "zh": "'獨孤'",
+  "vi": "'Độc Cô'"
+ },
+ {
+  "zh": "'軒轅'",
+  "vi": "'Hiên Viên'"
+ },
+ {
+  "zh": "'皇甫'",
+  "vi": "'Hoàng Phủ'"
+ },
+ {
+  "zh": "'天雲風雷霜劍鋒嘯飛鵬龍虎鶴鴻凌峰岳山川海江河青玄清明星辰夜寒烈傲狂逸塵羽翔仁義忠信勇武英豪傑俊遠嵐松柏石崖潮驚滄浩'",
+  "vi": "'Thiên Vân Phong Lôi Sương Kiếm Phong Khiếu Phi Bằng Long Hổ Hạc Hồng Lăng Phong Nhạc Sơn Xuyên Hải Giang Hà Thanh Huyền Thanh Minh Tinh Thần Dạ Hàn Liệt Ngạo Cuồng Dật Trần Vũ Tường Nhân Nghĩa Trung Tín Dũng Võ Anh Hào Kiệt Tuấn Viễn Lam Tùng Bách Thạch Nhai Triều Kinh Thương Hạo'"
+ },
+ {
+  "zh": "'雪月燕霞蝶蓉婉靈素芷嫣瑤琴玉霜蘭梅竹鳳鸞秋水憐若晴心如紅綺'",
+  "vi": "'Tuyết Nguyệt Yến Hà Điệp Dung Uyển Linh Tố Chỉ Yên Dao Cầm Ngọc Sương Lan Mai Trúc Phụng Loan Thu Thủy Liên Nhược Tình Tâm Như Hồng Ỷ'"
+ },
+ {
+  "zh": "'快刀'",
+  "vi": "'Khoái Đao'"
+ },
+ {
+  "zh": "'鐵臂'",
+  "vi": "'Thiết Tý'"
+ },
+ {
+  "zh": "'追風'",
+  "vi": "'Truy Phong'"
+ },
+ {
+  "zh": "'玉面'",
+  "vi": "'Ngọc Diện'"
+ },
+ {
+  "zh": "'神槍'",
+  "vi": "'Thần Thương'"
+ },
+ {
+  "zh": "'金刀'",
+  "vi": "'Kim Đao'"
+ },
+ {
+  "zh": "'銀劍'",
+  "vi": "'Ngân Kiếm'"
+ },
+ {
+  "zh": "'飛燕'",
+  "vi": "'Phi Yến'"
+ },
+ {
+  "zh": "'霹靂'",
+  "vi": "'Phích Lịch'"
+ },
+ {
+  "zh": "'白衣'",
+  "vi": "'Bạch Y'"
+ },
+ {
+  "zh": "'黑煞'",
+  "vi": "'Hắc Sát'"
+ },
+ {
+  "zh": "'醉仙'",
+  "vi": "'Túy Tiên'"
+ },
+ {
+  "zh": "'笑面'",
+  "vi": "'Tiếu Diện'"
+ },
+ {
+  "zh": "'冷面'",
+  "vi": "'Lãnh Diện'"
+ },
+ {
+  "zh": "'雷霆'",
+  "vi": "'Lôi Đình'"
+ },
+ {
+  "zh": "'無影'",
+  "vi": "'Vô Ảnh'"
+ },
+ {
+  "zh": "'赤髮'",
+  "vi": "'Xích Phát'"
+ },
+ {
+  "zh": "'青衫'",
+  "vi": "'Thanh Sam'"
+ },
+ {
+  "zh": "'紫電'",
+  "vi": "'Tử Điện'"
+ },
+ {
+  "zh": "'斷魂'",
+  "vi": "'Đoạn Hồn'"
+ },
+ {
+  "zh": "'奪命'",
+  "vi": "'Đoạt Mệnh'"
+ },
+ {
+  "zh": "'碧眼'",
+  "vi": "'Bích Nhãn'"
+ },
+ {
+  "zh": "'獨臂'",
+  "vi": "'Độc Tý'"
+ },
+ {
+  "zh": "'千手'",
+  "vi": "'Thiên Thủ'"
+ },
+ {
+  "zh": "'鐵扇'",
+  "vi": "'Thiết Phiến'"
+ },
+ {
+  "zh": "'鬼手'",
+  "vi": "'Quỷ Thủ'"
+ },
+ {
+  "zh": "'妙手'",
+  "vi": "'Diệu Thủ'"
+ },
+ {
+  "zh": "'神行'",
+  "vi": "'Thần Hành'"
+ },
+ {
+  "zh": "'一劍'",
+  "vi": "'Nhất Kiếm'"
+ },
+ {
+  "zh": "'閃電'",
+  "vi": "'Thiểm Điện'"
+ },
+ {
+  "zh": "'落霞'",
+  "vi": "'Lạc Hà'"
+ },
+ {
+  "zh": "'孤鴻'",
+  "vi": "'Cô Hồng'"
+ },
+ {
+  "zh": "'驚鴻'",
+  "vi": "'Kinh Hồng'"
+ },
+ {
+  "zh": "'天機'",
+  "vi": "'Thiên Cơ'"
+ },
+ {
+  "zh": "'摘星'",
+  "vi": "'Trích Tinh'"
+ },
+ {
+  "zh": "'踏雪'",
+  "vi": "'Đạp Tuyết'"
+ },
+ {
+  "zh": "'流雲'",
+  "vi": "'Lưu Vân'"
+ },
+ {
+  "zh": "'血手'",
+  "vi": "'Huyết Thủ'"
+ },
+ {
+  "zh": "'九指'",
+  "vi": "'Cửu Chỉ'"
+ },
+ {
+  "zh": "'鐵笛'",
+  "vi": "'Thiết Địch'"
+ },
+ {
+  "zh": "'銅錘'",
+  "vi": "'Đồng Chùy'"
+ },
+ {
+  "zh": "'金面'",
+  "vi": "'Kim Diện'"
+ },
+ {
+  "zh": "'玉笛'",
+  "vi": "'Ngọc Địch'"
+ },
+ {
+  "zh": "'寒霜'",
+  "vi": "'Hàn Sương'"
+ },
+ {
+  "zh": "'烈火'",
+  "vi": "'Liệt Hỏa'"
+ },
+ {
+  "zh": "'神算'",
+  "vi": "'Thần Toán'"
+ },
+ {
+  "zh": "'浪子'",
+  "vi": "'Lãng Tử'"
+ },
+ {
+  "zh": "'書生'",
+  "vi": "'Thư Sinh'"
+ },
+ {
+  "zh": "'酒狂'",
+  "vi": "'Tửu Cuồng'"
+ },
+ {
+  "zh": "'琴魔'",
+  "vi": "'Cầm Ma'"
+ },
+ {
+  "zh": "'棋聖'",
+  "vi": "'Kỳ Thánh'"
+ },
+ {
+  "zh": "'刀王'",
+  "vi": "'Đao Vương'"
+ },
+ {
+  "zh": "'劍癡'",
+  "vi": "'Kiếm Si'"
+ },
+ {
+  "zh": "'拳霸'",
+  "vi": "'Quyền Bá'"
+ },
+ {
+  "zh": "'飛天'",
+  "vi": "'Phi Thiên'"
+ },
+ {
+  "zh": "'遁地'",
+  "vi": "'Độn Địa'"
+ },
+ {
+  "zh": "'夜叉'",
+  "vi": "'Dạ Xoa'"
+ },
+ {
+  "zh": "'修羅'",
+  "vi": "'Tu La'"
+ },
+ {
+  "zh": "'菩薩'",
+  "vi": "'Bồ Tát'"
+ },
+ {
+  "zh": "'羅剎'",
+  "vi": "'La Sát'"
+ },
+ {
+  "zh": "'閻羅'",
+  "vi": "'Diêm La'"
+ },
+ {
+  "zh": "'判官'",
+  "vi": "'Phán Quan'"
+ },
+ {
+  "zh": "'無常'",
+  "vi": "'Vô Thường'"
+ },
+ {
+  "zh": "'金剛'",
+  "vi": "'Kim Cương'"
+ },
+ {
+  "zh": "'鐵塔'",
+  "vi": "'Thiết Tháp'"
+ },
+ {
+  "zh": "'花蝴蝶'",
+  "vi": "'Hoa Hồ Điệp'"
+ },
+ {
+  "zh": "'小李'",
+  "vi": "'Tiểu Lý'",
+  "hard": "gốc 小李 = \"Lý bé\" (gợi Tiểu Lý Phi Đao); giữ \"Tiểu Lý\""
+ },
+ {
+  "zh": "'三絕'",
+  "vi": "'Tam Tuyệt'"
+ },
+ {
+  "zh": "'五湖'",
+  "vi": "'Ngũ Hồ'"
+ },
+ {
+  "zh": "'四海'",
+  "vi": "'Tứ Hải'"
+ },
+ {
+  "zh": "'八臂'",
+  "vi": "'Bát Tý'"
+ },
+ {
+  "zh": "'雙槍'",
+  "vi": "'Song Thương'"
+ },
+ {
+  "zh": "'單刀'",
+  "vi": "'Đơn Đao'"
+ },
+ {
+  "zh": "'鐵掌'",
+  "vi": "'Thiết Chưởng'"
+ },
+ {
+  "zh": "'綿掌'",
+  "vi": "'Miên Chưởng'"
+ },
+ {
+  "zh": "'鴛鴦'",
+  "vi": "'Uyên Ương'"
+ },
+ {
+  "zh": "'蜈蚣'",
+  "vi": "'Ngô Công'"
+ },
+ {
+  "zh": "'毒蛇'",
+  "vi": "'Độc Xà'"
+ },
+ {
+  "zh": "'蠍子'",
+  "vi": "'Hạt Tử'",
+  "hard": "gốc 蠍子 = con bọ cạp; hoặc \"Bọ Cạp\""
+ },
+ {
+  "zh": "'白狐'",
+  "vi": "'Bạch Hồ'"
+ },
+ {
+  "zh": "'黑熊'",
+  "vi": "'Hắc Hùng'"
+ },
+ {
+  "zh": "'蒼狼'",
+  "vi": "'Thương Lang'"
+ },
+ {
+  "zh": "'玉兔'",
+  "vi": "'Ngọc Thố'"
+ },
+ {
+  "zh": "'金雕'",
+  "vi": "'Kim Điêu'"
+ },
+ {
+  "zh": "'海東青'",
+  "vi": "'Hải Đông Thanh'",
+  "hard": "gốc 海東青 = chim cắt săn (gyrfalcon) vùng Đông Bắc; giữ Hán-Việt"
+ },
+ {
+  "zh": "'鐵鷂'",
+  "vi": "'Thiết Diêu'",
+  "hard": "gốc 鐵鷂 = chim diều sắt; hoặc \"Thiết Diều\""
+ },
+ {
+  "zh": "'雲中鶴'",
+  "vi": "'Vân Trung Hạc'"
+ },
+ {
+  "zh": "'風裡刀'",
+  "vi": "'Phong Lý Đao'"
+ },
+ {
+  "zh": "'雪裡紅'",
+  "vi": "'Tuyết Lý Hồng'"
+ },
+ {
+  "zh": "'月下劍'",
+  "vi": "'Nguyệt Hạ Kiếm'"
+ },
+ {
+  "zh": "'天外客'",
+  "vi": "'Thiên Ngoại Khách'"
+ },
+ {
+  "zh": "'過江龍'",
+  "vi": "'Quá Giang Long'"
+ },
+ {
+  "zh": "'坐山虎'",
+  "vi": "'Tọa Sơn Hổ'"
+ },
+ {
+  "zh": "'出洞蛟'",
+  "vi": "'Xuất Động Giao'"
+ },
+ {
+  "zh": "'笑閻王'",
+  "vi": "'Tiếu Diêm Vương'"
+ },
+ {
+  "zh": "'活神仙'",
+  "vi": "'Hoạt Thần Tiên'"
+ },
+ {
+  "zh": "'不倒翁'",
+  "vi": "'Bất Đảo Ông'"
+ },
+ {
+  "zh": "'小霸王'",
+  "vi": "'Tiểu Bá Vương'"
+ },
+ {
+  "zh": "'賽諸葛'",
+  "vi": "'Tái Gia Cát'"
+ },
+ {
+  "zh": "'病關索'",
+  "vi": "'Bệnh Quan Sách'",
+  "hard": "gốc 病關索 = \"Quan Sách ốm yếu\" (biệt hiệu Dương Hùng trong Thủy Hử); hoặc \"Quan Sách Ốm\""
+ },
+ {
+  "zh": "'鬧江湖'",
+  "vi": "'Náo Giang Hồ'",
+  "hard": "gốc 鬧江湖 = khuấy đảo giang hồ; giữ Hán-Việt"
+ },
+ {
+  "zh": "'幫'",
+  "vi": "'Bang'"
+ },
+ {
+  "zh": "'會'",
+  "vi": "'Hội'"
+ },
+ {
+  "zh": "'鏢局'",
+  "vi": "'Tiêu Cục'"
+ },
+ {
+  "zh": "'拳館'",
+  "vi": "'Quyền Quán'"
+ },
+ {
+  "zh": "'劍館'",
+  "vi": "'Kiếm Quán'"
+ },
+ {
+  "zh": "'刀會'",
+  "vi": "'Đao Hội'"
+ },
+ {
+  "zh": "'門'",
+  "vi": "'Môn'"
+ },
+ {
+  "zh": "'莊'",
+  "vi": "'Trang'"
+ },
+ {
+  "zh": "'堂'",
+  "vi": "'Đường'"
+ },
+ {
+  "zh": "'堡'",
+  "vi": "'Bảo'"
+ },
+ {
+  "zh": "'飛鏢門'",
+  "vi": "'Phi Tiêu Môn'"
+ },
+ {
+  "zh": "'鐵掌 黑虎 青龍 白蛇 金錢 赤焰 飛鷹 長江 黃河 五虎 七星 八卦 太行 雙刀 斧頭 鹽梟 漕 海沙 巨鯨 神鷹 閃電 狂風 血手 野狼 毒龍 銅錘 麒麟 朱雀 玄武 天地'",
+  "vi": "'Thiết Chưởng | Hắc Hổ | Thanh Long | Bạch Xà | Kim Tiền | Xích Diệm | Phi Ưng | Trường Giang | Hoàng Hà | Ngũ Hổ | Thất Tinh | Bát Quái | Thái Hành | Song Đao | Phủ Đầu | Diêm Kiêu | Tào | Hải Sa | Cự Kình | Thần Ưng | Thiểm Điện | Cuồng Phong | Huyết Thủ | Dã Lang | Độc Long | Đồng Chùy | Kỳ Lân | Chu Tước | Huyền Vũ | Thiên Địa'"
+ },
+ {
+  "zh": "'家'",
+  "vi": "'Gia'"
+ },
+ {
+  "zh": "'鏢手'",
+  "vi": "'Tiêu Thủ'"
+ },
+ {
+  "zh": "'弟子'",
+  "vi": "'Đệ Tử'"
+ },
+ {
+  "zh": "'家莊'",
+  "vi": "'Gia Trang'"
+ },
+ {
+  "zh": "'莊主'",
+  "vi": "'Trang Chủ'"
+ },
+ {
+  "zh": "'幫主'",
+  "vi": "'Bang Chủ'"
+ },
+ {
+  "zh": "'當家'",
+  "vi": "'Đương Gia'"
+ },
+ {
+  "zh": "`「${h.nick}」${h.name}`",
+  "vi": "`\"${h.nick}\" ${h.name}`"
+ },
+ {
+  "zh": "'無名小卒'",
+  "vi": "'Vô Danh Tiểu Tốt'"
+ },
+ {
+  "zh": "'初出茅廬'",
+  "vi": "'Sơ Xuất Mao Lư'"
+ },
+ {
+  "zh": "'小有名氣'",
+  "vi": "'Tiểu Hữu Danh Khí'"
+ },
+ {
+  "zh": "'名動一方'",
+  "vi": "'Danh Động Nhất Phương'"
+ },
+ {
+  "zh": "'威震江湖'",
+  "vi": "'Uy Chấn Giang Hồ'"
+ },
+ {
+  "zh": "'一代宗師'",
+  "vi": "'Nhất Đại Tông Sư'"
+ },
+ {
+  "zh": "'武林神話'",
+  "vi": "'Võ Lâm Thần Thoại'"
+ },
+ {
+  "zh": "'震古爍今'",
+  "vi": "'Chấn Cổ Thước Kim'",
+  "hard": "gốc 震古爍今 = lừng lẫy xưa nay; hoặc \"Vang Danh Thiên Cổ\""
+ },
+ {
+  "zh": "'拳掌'",
+  "vi": "'Quyền chưởng'",
+  "hard": "loại binh khí \"tay không\" (quyền & chưởng); hoặc \"Quyền cước\""
+ },
+ {
+  "zh": "'初學'",
+  "vi": "'Sơ Học'"
+ },
+ {
+  "zh": "'入門'",
+  "vi": "'Nhập Môn'"
+ },
+ {
+  "zh": "'熟練'",
+  "vi": "'Thục Luyện'"
+ },
+ {
+  "zh": "'精通'",
+  "vi": "'Tinh Thông'"
+ },
+ {
+  "zh": "'大成'",
+  "vi": "'Đại Thành'"
+ },
+ {
+  "zh": "'化境'",
+  "vi": "'Hóa Cảnh'"
+ },
+ {
+  "zh": "'返璞歸真'",
+  "vi": "'Phản Phác Quy Chân'"
+ },
+ {
+  "zh": "'身高'",
+  "vi": "'Chiều cao'"
+ },
+ {
+  "zh": "'體格'",
+  "vi": "'Vóc dáng'"
+ },
+ {
+  "zh": "'肩寬'",
+  "vi": "'Vai rộng'"
+ },
+ {
+  "zh": "'臉寬'",
+  "vi": "'Mặt rộng'"
+ },
+ {
+  "zh": "'臉長'",
+  "vi": "'Mặt dài'"
+ },
+ {
+  "zh": "'手長'",
+  "vi": "'Tay dài'"
+ },
+ {
+  "zh": "'腿長'",
+  "vi": "'Chân dài'"
+ },
+ {
+  "zh": "'駝背'",
+  "vi": "'Gù lưng'"
+ },
+ {
+  "zh": "'分髮'",
+  "vi": "'Rẽ ngôi'"
+ },
+ {
+  "zh": "'平頭'",
+  "vi": "'Đầu đinh'"
+ },
+ {
+  "zh": "'長髮'",
+  "vi": "'Tóc dài'"
+ },
+ {
+  "zh": "'髮髻'",
+  "vi": "'Búi tóc'"
+ },
+ {
+  "zh": "'光頭'",
+  "vi": "'Đầu trọc'"
+ },
+ {
+  "zh": "'盤髻'",
+  "vi": "'Búi cuộn'"
+ },
+ {
+  "zh": "'短髮'",
+  "vi": "'Tóc ngắn'"
+ },
+ {
+  "zh": "'黑'",
+  "vi": "'Đen'"
+ },
+ {
+  "zh": "'棕'",
+  "vi": "'Nâu'"
+ },
+ {
+  "zh": "'赤褐'",
+  "vi": "'Nâu đỏ'"
+ },
+ {
+  "zh": "'灰'",
+  "vi": "'Xám'"
+ },
+ {
+  "zh": "'白'",
+  "vi": "'Trắng'"
+ },
+ {
+  "zh": "'無'",
+  "vi": "'Không'"
+ },
+ {
+  "zh": "'八字鬍'",
+  "vi": "'Ria mép'"
+ },
+ {
+  "zh": "'山羊鬍'",
+  "vi": "'Râu dê'"
+ },
+ {
+  "zh": "'鬍子'",
+  "vi": "'Râu ria'"
+ },
+ {
+  "zh": "'長鬚'",
+  "vi": "'Râu dài'"
+ },
+ {
+  "zh": "'絡腮鬍'",
+  "vi": "'Râu quai nón'"
+ },
+ {
+  "zh": "'頭戴'",
+  "vi": "'Đội đầu'"
+ },
+ {
+  "zh": "'斗笠'",
+  "vi": "'Nón lá'"
+ },
+ {
+  "zh": "'頭巾'",
+  "vi": "'Khăn đầu'"
+ },
+ {
+  "zh": "'髮冠'",
+  "vi": "'Mũ miện'"
+ },
+ {
+  "zh": "'方巾'",
+  "vi": "'Khăn nho'"
+ },
+ {
+  "zh": "'臉'",
+  "vi": "'Mặt'"
+ },
+ {
+  "zh": "'面巾'",
+  "vi": "'Khăn che mặt'"
+ },
+ {
+  "zh": "'眼罩'",
+  "vi": "'Bịt mắt'"
+ },
+ {
+  "zh": "'刀疤'",
+  "vi": "'Sẹo dao'"
+ },
+ {
+  "zh": "'背'",
+  "vi": "'Lưng'"
+ },
+ {
+  "zh": "'披風'",
+  "vi": "'Áo choàng'"
+ },
+ {
+  "zh": "'包袱'",
+  "vi": "'Tay nải'"
+ },
+ {
+  "zh": "'腰'",
+  "vi": "'Eo'"
+ },
+ {
+  "zh": "'腰帶'",
+  "vi": "'Thắt lưng'"
+ },
+ {
+  "zh": "'酒葫蘆'",
+  "vi": "'Hồ lô rượu'"
+ },
+ {
+  "zh": "'兩樣'",
+  "vi": "'Cả hai'"
+ },
+ {
+  "zh": "'佛珠'",
+  "vi": "'Tràng hạt'"
+ },
+ {
+  "zh": "'髮飾'",
+  "vi": "'Trang sức tóc'"
+ },
+ {
+  "zh": "'髮簪'",
+  "vi": "'Trâm cài'"
+ },
+ {
+  "zh": "'敕令'",
+  "vi": "'Sắc Lệnh'",
+  "hard": "chữ vẽ dọc trên bùa trán cương thi: giữ chữ Hán 敕令 cho đẹp hay đổi 'Sắc Lệnh'?"
+ },
+ {
+  "zh": "'九尾狐'",
+  "vi": "'Cửu Vĩ Hồ'"
+ },
+ {
+  "zh": "'虎'",
+  "vi": "'Hổ'",
+  "hard": "chữ vẽ trên khiên: giữ chữ Hán 虎 cho đẹp hay đổi 'Hổ'?"
+ },
+ {
+  "zh": "'空手'",
+  "vi": "'Tay không'"
+ },
+ {
+  "zh": "'刀＋藤牌'",
+  "vi": "'Đao + Khiên mây'"
+ },
+ {
+  "zh": "'弓'",
+  "vi": "'Cung'"
+ },
+ {
+  "zh": "'拳套'",
+  "vi": "'Găng quyền'"
+ }
+]

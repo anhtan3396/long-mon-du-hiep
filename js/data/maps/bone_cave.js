@@ -1,8 +1,8 @@
 // 白骨洞: 白骨夫人's cave in the cliffs above the pass - bone spirits, skeletons, and her in the deepest cavern.
 export default {
   id: 'bone_cave',
-  name: '白骨洞',
-  sub: '龍門關 · 崖下',
+  name: 'Bạch Cốt Động',
+  sub: 'Long Môn Quan · Dưới vách núi',
   level: 9,
   seed: 9910,
   style: 'cave',
@@ -40,5 +40,5 @@ export default {
   champions: 0.3,
   chests: 5,
   boss: { kind: 'bailady', level: 11, guards: ['bone', 'bone', 'bonelet', 'bonelet'] },
-  exits: [{ at: 'entrance', to: 'longmen_pass', name: '出洞', kind: 'out' }],
+  exits: [{ at: 'entrance', to: 'longmen_pass', name: 'Ra khỏi động', kind: 'out' }],
 };

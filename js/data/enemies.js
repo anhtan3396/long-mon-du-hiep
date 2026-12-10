@@ -4,7 +4,7 @@
 // special: big moves every few seconds - charge, stomp, nova (a ring of shots), summon (calls `summon` minions).
 export const ENEMIES = {
   bandit: {
-    name: '沙匪',
+    name: 'Sa Phỉ',
     human: true,
     weapon: 'dao',
     life: 16,
@@ -24,7 +24,7 @@ export const ENEMIES = {
     },
   },
   bandit_spear: {
-    name: '沙匪槍手',
+    name: 'Sa Phỉ Thương Thủ',
     human: true,
     weapon: 'qiang',
     life: 20,
@@ -44,7 +44,7 @@ export const ENEMIES = {
     },
   },
   bandit_dart: {
-    name: '沙匪鏢手',
+    name: 'Sa Phỉ Tiêu Thủ',
     human: true,
     weapon: 'anqi',
     life: 12,
@@ -65,7 +65,7 @@ export const ENEMIES = {
     },
   },
   shanxiao: {
-    name: '山魈',
+    name: 'Sơn Tiêu',
     monster: 'shanxiao',
     life: 10,
     dmg: [1, 3],
@@ -76,7 +76,7 @@ export const ENEMIES = {
     xp: 8,
   },
   jiangshi: {
-    name: '殭屍',
+    name: 'Cương Thi',
     monster: 'jiangshi',
     life: 26,
     dmg: [3, 6],
@@ -88,7 +88,7 @@ export const ENEMIES = {
     poise: 0.7,
   },
   fox: {
-    name: '狐妖',
+    name: 'Hồ Yêu',
     monster: 'fox',
     life: 16,
     dmg: [3, 5],
@@ -100,7 +100,7 @@ export const ENEMIES = {
     xp: 22,
   },
   bull: {
-    name: '牛魔王',
+    name: 'Ngưu Ma Vương',
     monster: 'bull',
     boss: true,
     life: 420,
@@ -114,7 +114,7 @@ export const ENEMIES = {
     poise: 0.95,
   },
   wolf: {
-    name: '狼妖',
+    name: 'Lang Yêu',
     monster: 'wolf',
     life: 14,
     dmg: [2, 5],
@@ -125,7 +125,7 @@ export const ENEMIES = {
     xp: 14,
   },
   bat: {
-    name: '蝠妖',
+    name: 'Bức Yêu',
     monster: 'bat',
     life: 9,
     dmg: [2, 4],
@@ -136,7 +136,7 @@ export const ENEMIES = {
     xp: 12,
   },
   bone: {
-    name: '白骨精',
+    name: 'Bạch Cốt Tinh',
     monster: 'bone',
     life: 18,
     dmg: [3, 6],
@@ -148,7 +148,7 @@ export const ENEMIES = {
     xp: 24,
   },
   bonelet: {
-    name: '小骷髏',
+    name: 'Tiểu Khô Lâu',
     monster: 'bonelet',
     life: 8,
     dmg: [2, 4],
@@ -159,7 +159,7 @@ export const ENEMIES = {
     xp: 6,
   },
   troll: {
-    name: '山魅',
+    name: 'Sơn Mị',
     monster: 'troll',
     life: 70,
     dmg: [7, 12],
@@ -172,7 +172,7 @@ export const ENEMIES = {
     poise: 0.85,
   },
   blackwind: {
-    name: '黑風寨嘍囉',
+    name: 'Hắc Phong Trại Lâu La',
     human: true,
     weapon: 'dao',
     life: 22,
@@ -194,7 +194,7 @@ export const ENEMIES = {
     },
   },
   blackwind_dart: {
-    name: '黑風寨鏢手',
+    name: 'Hắc Phong Trại Tiêu Thủ',
     human: true,
     weapon: 'anqi',
     life: 16,
@@ -216,7 +216,7 @@ export const ENEMIES = {
     },
   },
   xuedao: {
-    name: '血刀門刀客',
+    name: 'Huyết Đao Môn Đao Khách',
     human: true,
     weapon: 'dao',
     life: 28,
@@ -237,7 +237,7 @@ export const ENEMIES = {
     },
   },
   batking: {
-    name: '蝠王',
+    name: 'Bức Vương',
     monster: 'batking',
     boss: true,
     life: 520,
@@ -252,7 +252,7 @@ export const ENEMIES = {
     poise: 0.95,
   },
   shiwang: {
-    name: '屍王',
+    name: 'Thi Vương',
     monster: 'shiwang',
     boss: true,
     life: 820,
@@ -267,7 +267,7 @@ export const ENEMIES = {
     poise: 0.95,
   },
   bailady: {
-    name: '白骨夫人',
+    name: 'Bạch Cốt Phu Nhân',
     monster: 'bailady',
     boss: true,
     life: 980,
@@ -283,7 +283,7 @@ export const ENEMIES = {
     poise: 0.95,
   },
   heifeng: {
-    name: '黑風寨主',
+    name: 'Hắc Phong Trại Chủ',
     human: true,
     boss: true,
     weapon: 'qiang',
@@ -312,10 +312,10 @@ export const ENEMIES = {
 };
 // champions: a random affix or two, a blue name, a coloured ring underfoot
 export const AFFIXES = {
-  strong: { name: '強壯', life: 2.2 },
-  fast: { name: '迅捷', speed: 1.45, aspd: 1.35 },
-  fury: { name: '狂暴', dmg: 1.6 },
-  frost: { name: '冰寒', slow: 1.6, color: 0x80c8ff },
-  fire: { name: '烈焰', fire: 4, color: 0xff7030 },
-  stone: { name: '石膚', armor: 0.5 },
+  strong: { name: 'Cường Tráng', life: 2.2 },
+  fast: { name: 'Tấn Tiệp', speed: 1.45, aspd: 1.35 },
+  fury: { name: 'Cuồng Bạo', dmg: 1.6 },
+  frost: { name: 'Băng Hàn', slow: 1.6, color: 0x80c8ff },
+  fire: { name: 'Liệt Diệm', fire: 4, color: 0xff7030 },
+  stone: { name: 'Thạch Phu', armor: 0.5 },
 };

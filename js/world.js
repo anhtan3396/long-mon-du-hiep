@@ -491,7 +491,7 @@ export class World {
         x: B.at[0],
         z: B.at[1],
         level: B.level,
-        zone: '巢穴',
+        zone: 'Sào Huyệt',
         members: [B.kind, ...B.guards],
         boss: true,
       });
@@ -817,7 +817,7 @@ export class World {
         x: this.bossAt.x,
         z: this.bossAt.z,
         level: D.boss.level,
-        zone: '深處',
+        zone: 'Nơi Sâu Nhất',
         members: [D.boss.kind, ...D.boss.guards],
         boss: true,
       });
@@ -938,7 +938,7 @@ export class World {
     x.font = '900 46px serif';
     x.textAlign = 'center';
     x.textBaseline = 'middle';
-    x.fillText(T.sign || '龍門客棧', 128, 38);
+    x.fillText(T.sign || 'Long Môn Khách Điếm', 128, 38);
     const st = new THREE.CanvasTexture(c);
     st.colorSpace = THREE.SRGBColorSpace;
     const sign = new THREE.Mesh(

@@ -1,0 +1,10379 @@
+[
+ {
+  "file": "js/actors.js",
+  "start": 13214,
+  "end": 13220,
+  "kind": "str",
+  "prop": null,
+  "zh": "'內力不足'",
+  "id": 0
+ },
+ {
+  "file": "js/actors.js",
+  "start": 14324,
+  "end": 14327,
+  "kind": "str",
+  "prop": null,
+  "zh": "'閃'",
+  "id": 1
+ },
+ {
+  "file": "js/actors.js",
+  "start": 14450,
+  "end": 14453,
+  "kind": "str",
+  "prop": null,
+  "zh": "'擋'",
+  "id": 2
+ },
+ {
+  "file": "js/actors.js",
+  "start": 14886,
+  "end": 14889,
+  "kind": "str",
+  "prop": null,
+  "zh": "'罩'",
+  "id": 3
+ },
+ {
+  "file": "js/actors.js",
+  "start": 15841,
+  "end": 15865,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`等級提升！第 ${this.level} 級`",
+  "id": 4
+ },
+ {
+  "file": "js/actors.js",
+  "start": 20601,
+  "end": 20613,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`${S.name}！`",
+  "id": 5
+ },
+ {
+  "file": "js/actors.js",
+  "start": 23165,
+  "end": 23169,
+  "kind": "str",
+  "prop": null,
+  "zh": "'精英'",
+  "id": 6
+ },
+ {
+  "file": "js/actors.js",
+  "start": 34642,
+  "end": 34646,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'分身'",
+  "id": 7
+ },
+ {
+  "file": "js/auto.js",
+  "start": 2183,
+  "end": 2191,
+  "kind": "str",
+  "prop": null,
+  "zh": "'自動練功：開'",
+  "id": 8
+ },
+ {
+  "file": "js/auto.js",
+  "start": 2319,
+  "end": 2327,
+  "kind": "str",
+  "prop": null,
+  "zh": "'自動練功：關'",
+  "id": 9
+ },
+ {
+  "file": "js/auto.js",
+  "start": 4015,
+  "end": 4028,
+  "kind": "str",
+  "prop": null,
+  "zh": "'背包滿了，又沒有回城符'",
+  "id": 10
+ },
+ {
+  "file": "js/auto.js",
+  "start": 4088,
+  "end": 4101,
+  "kind": "str",
+  "prop": null,
+  "zh": "'請到野外再開始自動練功'",
+  "id": 11
+ },
+ {
+  "file": "js/auto.js",
+  "start": 12340,
+  "end": 12354,
+  "kind": "str",
+  "prop": null,
+  "zh": "'這裡清完了，往下一處推進'",
+  "id": 12
+ },
+ {
+  "file": "js/auto.js",
+  "start": 12698,
+  "end": 12730,
+  "kind": "str",
+  "prop": null,
+  "zh": "'這張地圖的小怪都清完了（首領留給你），附近也沒有能去的新地方'",
+  "id": 13
+ },
+ {
+  "file": "js/auto.js",
+  "start": 12747,
+  "end": 12768,
+  "kind": "str",
+  "prop": null,
+  "zh": "'這張地圖清完了，附近也沒有能去的新地方'",
+  "id": 14
+ },
+ {
+  "file": "js/auto.js",
+  "start": 12825,
+  "end": 12845,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`這裡清完了，前往${ex.name}`",
+  "id": 15
+ },
+ {
+  "file": "js/auto.js",
+  "start": 14843,
+  "end": 14878,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`自動補給：賣出 ${sold} 件，買了 ${bought} 瓶藥`",
+  "id": 16
+ },
+ {
+  "file": "js/auto.js",
+  "start": 15416,
+  "end": 15429,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`存入倉庫 ${n} 件`",
+  "id": 17
+ },
+ {
+  "file": "js/auto.js",
+  "start": 15628,
+  "end": 15641,
+  "kind": "str",
+  "prop": null,
+  "zh": "'請到野外再開始自動練功'",
+  "id": 18
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 1243,
+  "end": 1248,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'寒江閣'",
+  "id": 19
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 1302,
+  "end": 1307,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'柳寒煙'",
+  "id": 20
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 1319,
+  "end": 1322,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'劍'",
+  "id": 21
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 1334,
+  "end": 1367,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'寒江閣主柳寒煙，一劍寒江。劍氣縱橫，冰心入骨，身法如踏雪無痕。'",
+  "id": 22
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 1695,
+  "end": 1701,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'寒江劍法'",
+  "id": 23
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 1777,
+  "end": 1781,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'劍氣'",
+  "id": 24
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 1801,
+  "end": 1804,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'氣'",
+  "id": 25
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 2131,
+  "end": 2150,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'揮劍放出一道劍氣，可貫穿兩個敵人。'",
+  "id": 26
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 2221,
+  "end": 2227,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'寒江三疊'",
+  "id": 27
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 2247,
+  "end": 2250,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'疊'",
+  "id": 28
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 2555,
+  "end": 2576,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'三劍疊成一劍，直刺前方，寒氣使敵遲緩。'",
+  "id": 29
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 2647,
+  "end": 2653,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'落雪劍陣'",
+  "id": 30
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 2673,
+  "end": 2676,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'陣'",
+  "id": 31
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 3029,
+  "end": 3048,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'指向一處，飛劍如雪落下，連刺六次。'",
+  "id": 32
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 3120,
+  "end": 3126,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'萬劍歸宗'",
+  "id": 33
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 3146,
+  "end": 3149,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'萬'",
+  "id": 34
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 3524,
+  "end": 3542,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'十八道劍氣自身周圍四面八方射出。'",
+  "id": 35
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 3599,
+  "end": 3604,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'冰心訣'",
+  "id": 36
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 3681,
+  "end": 3685,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'冰心'",
+  "id": 37
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 3705,
+  "end": 3708,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'冰'",
+  "id": 38
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 3828,
+  "end": 3851,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'心如寒冰：內力回復更快，攻擊附帶寒冰傷害。'",
+  "id": 39
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 3925,
+  "end": 3931,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'寒霜護體'",
+  "id": 40
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 3951,
+  "end": 3954,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'霜'",
+  "id": 41
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 4209,
+  "end": 4234,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'寒霜罩體，防禦大增，近身攻擊你的敵人會被凍緩。'",
+  "id": 42
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 4307,
+  "end": 4312,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'凝冰劍'",
+  "id": 43
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 4332,
+  "end": 4335,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'凝'",
+  "id": 44
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 4666,
+  "end": 4685,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'凝寒成劍，中者冰封片刻，動彈不得。'",
+  "id": 45
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 4758,
+  "end": 4764,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'冰封千里'",
+  "id": 46
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 4784,
+  "end": 4787,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'封'",
+  "id": 47
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 5066,
+  "end": 5084,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'寒氣自身爆開，方圓之內盡數冰封。'",
+  "id": 48
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 5141,
+  "end": 5147,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'踏雪身法'",
+  "id": 49
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 5225,
+  "end": 5229,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'輕功'",
+  "id": 50
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 5249,
+  "end": 5252,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'輕'",
+  "id": 51
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 5524,
+  "end": 5546,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'踏風而行，瞬間掠至前方，沿途敵人皆受傷。'",
+  "id": 52
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 5619,
+  "end": 5624,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'旋風劍'",
+  "id": 53
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 5644,
+  "end": 5647,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'旋'",
+  "id": 54
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 5901,
+  "end": 5917,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'旋身連斬，傷及身旁所有敵人。'",
+  "id": 55
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 5987,
+  "end": 5993,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'踏雪無痕'",
+  "id": 56
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 6013,
+  "end": 6016,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'踏'",
+  "id": 57
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 6126,
+  "end": 6146,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'身輕如燕：移動更快，更容易閃開攻擊。'",
+  "id": 58
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 6219,
+  "end": 6225,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'一劍光寒'",
+  "id": 59
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 6245,
+  "end": 6248,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'光'",
+  "id": 60
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 6494,
+  "end": 6513,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'凝神一劍：一段時間內會心一擊大增。'",
+  "id": 61
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 6581,
+  "end": 6586,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'暴龍崖'",
+  "id": 62
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 6642,
+  "end": 6647,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'冷笑天'",
+  "id": 63
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 6659,
+  "end": 6662,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'槍'",
+  "id": 64
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 6674,
+  "end": 6708,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'暴龍崖主冷笑天，一桿長槍挑遍西北。槍出如龍，炎勁焚天，霸體不倒。'",
+  "id": 65
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 7038,
+  "end": 7044,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'暴龍槍法'",
+  "id": 66
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 7118,
+  "end": 7122,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'突刺'",
+  "id": 67
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 7142,
+  "end": 7145,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'刺'",
+  "id": 68
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 7416,
+  "end": 7436,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'直刺而出，前方一線的敵人都會被貫穿。'",
+  "id": 69
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 7508,
+  "end": 7514,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'橫掃千軍'",
+  "id": 70
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 7534,
+  "end": 7537,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'掃'",
+  "id": 71
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 7838,
+  "end": 7857,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'大槍橫掃，擊退前方扇形範圍的敵人。'",
+  "id": 72
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 7930,
+  "end": 7935,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'龍捲槍'",
+  "id": 73
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 7955,
+  "end": 7958,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'捲'",
+  "id": 74
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 8233,
+  "end": 8250,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'舞槍成龍捲，四周敵人盡被捲飛。'",
+  "id": 75
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 8321,
+  "end": 8327,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'暴龍出海'",
+  "id": 76
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 8347,
+  "end": 8350,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'龍'",
+  "id": 77
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 8663,
+  "end": 8684,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'人槍合一化作火龍，貫穿一路，中者燃燒。'",
+  "id": 78
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 8741,
+  "end": 8745,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'龍炎'",
+  "id": 79
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 8822,
+  "end": 8827,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'炎龍勁'",
+  "id": 80
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 8847,
+  "end": 8850,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'炎'",
+  "id": 81
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 8964,
+  "end": 8985,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'槍上帶炎：攻擊附加火焰傷害，灼燒更烈。'",
+  "id": 82
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 9057,
+  "end": 9062,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'火龍槍'",
+  "id": 83
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 9082,
+  "end": 9085,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'火'",
+  "id": 84
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 9413,
+  "end": 9429,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'槍尖擲出一團火龍，中者燃燒。'",
+  "id": 85
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 9501,
+  "end": 9507,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'烈焰槍圈'",
+  "id": 86
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 9527,
+  "end": 9530,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'焰'",
+  "id": 87
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 9807,
+  "end": 9823,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'槍舞成火圈，燒灼身旁的敵人。'",
+  "id": 88
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 9895,
+  "end": 9899,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'焚天'",
+  "id": 89
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 9919,
+  "end": 9922,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'焚'",
+  "id": 90
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 10276,
+  "end": 10290,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'天火降下，一處化作火海。'",
+  "id": 91
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 10347,
+  "end": 10351,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'霸體'",
+  "id": 92
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 10430,
+  "end": 10434,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'衝鋒'",
+  "id": 93
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 10454,
+  "end": 10457,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'衝'",
+  "id": 94
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 10750,
+  "end": 10767,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'挺槍衝鋒，撞上的敵人短暫暈眩。'",
+  "id": 95
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 10837,
+  "end": 10841,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'鐵骨'",
+  "id": 96
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 10861,
+  "end": 10864,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'骨'",
+  "id": 97
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 10978,
+  "end": 10994,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'鐵打的筋骨：生命與防禦提高。'",
+  "id": 98
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 11066,
+  "end": 11070,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'戰吼'",
+  "id": 99
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 11090,
+  "end": 11093,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'吼'",
+  "id": 100
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 11371,
+  "end": 11393,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'一聲暴喝，震暈身旁的敵人，自身攻勢大增。'",
+  "id": 101
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 11464,
+  "end": 11470,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'不動如山'",
+  "id": 102
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 11490,
+  "end": 11493,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'山'",
+  "id": 103
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 11720,
+  "end": 11739,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'站樁如山：一段時間內所受傷害大減。'",
+  "id": 104
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 11806,
+  "end": 11811,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'幽冥教'",
+  "id": 105
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 11865,
+  "end": 11870,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'屠千秋'",
+  "id": 106
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 11882,
+  "end": 11885,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'鏢'",
+  "id": 107
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 11897,
+  "end": 11932,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'幽冥教主屠千秋，袖裡藏針，掌中有毒。暗器、毒功、鬼影，殺人於無形。'",
+  "id": 108
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 12306,
+  "end": 12310,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'暗器'",
+  "id": 109
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 12387,
+  "end": 12393,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'天女散花'",
+  "id": 110
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 12413,
+  "end": 12416,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'散'",
+  "id": 111
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 12762,
+  "end": 12779,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'一手撒出五枚飛鏢，呈扇形飛散。'",
+  "id": 112
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 12849,
+  "end": 12854,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'透骨釘'",
+  "id": 113
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 12874,
+  "end": 12877,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'釘'",
+  "id": 114
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 13197,
+  "end": 13211,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'一枚釘子穿透一整排敵人。'",
+  "id": 115
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 13281,
+  "end": 13287,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'暴雨梨花'",
+  "id": 116
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 13307,
+  "end": 13310,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'雨'",
+  "id": 117
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 13634,
+  "end": 13651,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'機括一響，銀針如暴雨灑落一處。'",
+  "id": 118
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 13723,
+  "end": 13728,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'閻王帖'",
+  "id": 119
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 13748,
+  "end": 13751,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'帖'",
+  "id": 120
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 14045,
+  "end": 14065,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'閻王要你三更死：一張帖子，一擊重創。'",
+  "id": 121
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 14122,
+  "end": 14126,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'毒功'",
+  "id": 122
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 14202,
+  "end": 14206,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'毒鏢'",
+  "id": 123
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 14226,
+  "end": 14229,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'毒'",
+  "id": 124
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 14586,
+  "end": 14601,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'淬毒的飛鏢，中者持續失血。'",
+  "id": 125
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 14670,
+  "end": 14675,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'五毒掌'",
+  "id": 126
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 14695,
+  "end": 14698,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'掌'",
+  "id": 127
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 15029,
+  "end": 15048,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'一掌拍出五毒，前方的敵人全數中毒。'",
+  "id": 128
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 15117,
+  "end": 15121,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'毒霧'",
+  "id": 129
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 15141,
+  "end": 15144,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'霧'",
+  "id": 130
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 15526,
+  "end": 15540,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'擲出毒丸，一處瀰漫毒霧。'",
+  "id": 131
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 15611,
+  "end": 15617,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'萬毒噬心'",
+  "id": 132
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 15637,
+  "end": 15640,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'噬'",
+  "id": 133
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 15747,
+  "end": 15763,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'萬毒歸心：所有毒性傷害大增。'",
+  "id": 134
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 15820,
+  "end": 15824,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'鬼影'",
+  "id": 135
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 15900,
+  "end": 15904,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'煙遁'",
+  "id": 136
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 15924,
+  "end": 15927,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'遁'",
+  "id": 137
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 16206,
+  "end": 16225,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'擲下煙丸遁走，原地煙霧使敵人遲緩。'",
+  "id": 138
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 16297,
+  "end": 16302,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'鬼影步'",
+  "id": 139
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 16322,
+  "end": 16325,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'影'",
+  "id": 140
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 16435,
+  "end": 16453,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'形如鬼魅：更容易閃避，腳步更快。'",
+  "id": 141
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 16525,
+  "end": 16529,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'分身'",
+  "id": 142
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 16549,
+  "end": 16552,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'分'",
+  "id": 143
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 16796,
+  "end": 16811,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'幻化出黑衣分身，替你出手。'",
+  "id": 144
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 16883,
+  "end": 16889,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'幽冥鬼爪'",
+  "id": 145
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 16909,
+  "end": 16912,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'爪'",
+  "id": 146
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 17239,
+  "end": 17259,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'化作黑影一抓而過，沿途敵人中毒重傷。'",
+  "id": 147
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 17325,
+  "end": 17331,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'龍門刀莊'",
+  "id": 148
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 17383,
+  "end": 17387,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'奕叡'",
+  "id": 149
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 17399,
+  "end": 17402,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'刀'",
+  "id": 150
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 17414,
+  "end": 17450,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'龍門刀莊少主奕叡，一把刀守著龍門。刀法剛猛，刀盾難破，刀意越戰越狂。'",
+  "id": 151
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 17782,
+  "end": 17788,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'龍門刀法'",
+  "id": 152
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 17864,
+  "end": 17869,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'劈山刀'",
+  "id": 153
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 17889,
+  "end": 17892,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'劈'",
+  "id": 154
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 18170,
+  "end": 18188,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'一刀劈下，前方扇形範圍皆受重創。'",
+  "id": 155
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 18258,
+  "end": 18264,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'刀氣縱橫'",
+  "id": 156
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 18284,
+  "end": 18287,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'縱'",
+  "id": 157
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 18659,
+  "end": 18670,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'三道刀氣縱橫而出。'",
+  "id": 158
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 18743,
+  "end": 18748,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'連環刀'",
+  "id": 159
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 18768,
+  "end": 18771,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'環'",
+  "id": 160
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 19023,
+  "end": 19040,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'刀刀相連，斬向身邊所有的敵人。'",
+  "id": 161
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 19116,
+  "end": 19121,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'龍門斬'",
+  "id": 162
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 19141,
+  "end": 19144,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'斬'",
+  "id": 163
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 19495,
+  "end": 19514,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'躍起一刀斬落，大地龜裂，敵人暈眩。'",
+  "id": 164
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 19571,
+  "end": 19575,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'刀盾'",
+  "id": 165
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 19650,
+  "end": 19654,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'盾擊'",
+  "id": 166
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 19674,
+  "end": 19677,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'盾'",
+  "id": 167
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 19999,
+  "end": 20013,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'舉牌猛撞，前方敵人暈眩。'",
+  "id": 168
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 20085,
+  "end": 20090,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'藤牌陣'",
+  "id": 169
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 20110,
+  "end": 20113,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'藤'",
+  "id": 170
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 20366,
+  "end": 20386,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'藤牌護身，擋下一定的傷害，防禦提高。'",
+  "id": 171
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 20456,
+  "end": 20460,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'反擊'",
+  "id": 172
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 20480,
+  "end": 20483,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'反'",
+  "id": 173
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 20595,
+  "end": 20620,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'格擋後反擊：有機會擋下攻擊，攻擊你的人會受傷。'",
+  "id": 174
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 20690,
+  "end": 20694,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'鐵壁'",
+  "id": 175
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 20714,
+  "end": 20717,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'壁'",
+  "id": 176
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 20966,
+  "end": 20980,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'固若鐵壁：擋下大量傷害。'",
+  "id": 177
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 21037,
+  "end": 21043,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'刀莊心法'",
+  "id": 178
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 21118,
+  "end": 21122,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'刀意'",
+  "id": 179
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 21142,
+  "end": 21145,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'意'",
+  "id": 180
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 21256,
+  "end": 21271,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'刀隨意走：傷害與會心提高。'",
+  "id": 181
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 21344,
+  "end": 21348,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'狂刀'",
+  "id": 182
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 21368,
+  "end": 21371,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'狂'",
+  "id": 183
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 21619,
+  "end": 21636,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'刀勢狂亂：攻擊速度與傷害大增。'",
+  "id": 184
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 21707,
+  "end": 21711,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'嗜血'",
+  "id": 185
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 21731,
+  "end": 21734,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'血'",
+  "id": 186
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 21837,
+  "end": 21851,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'刀刀見血：攻擊吸取生命。'",
+  "id": 187
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 21923,
+  "end": 21930,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'天下第一刀'",
+  "id": 188
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 21950,
+  "end": 21953,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'天'",
+  "id": 189
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 22075,
+  "end": 22091,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'刀道至極：全面提升刀法威力。'",
+  "id": 190
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 22158,
+  "end": 22163,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'千佛寺'",
+  "id": 191
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 22214,
+  "end": 22218,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'苦禪'",
+  "id": 192
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 22230,
+  "end": 22233,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'拳'",
+  "id": 193
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 22262,
+  "end": 22300,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'千佛寺方丈苦禪，一雙鐵拳度化眾生。羅漢拳剛，金鐘罩不壞，禪心能療傷伏魔。'",
+  "id": 194
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 22653,
+  "end": 22658,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'羅漢拳'",
+  "id": 195
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 22734,
+  "end": 22739,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'羅漢拳'",
+  "id": 196
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 22759,
+  "end": 22762,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'羅'",
+  "id": 197
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 23033,
+  "end": 23048,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'連環重拳，打向面前的敵人。'",
+  "id": 198
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 23120,
+  "end": 23127,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'大力金剛掌'",
+  "id": 199
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 23147,
+  "end": 23150,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'剛'",
+  "id": 200
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 23488,
+  "end": 23507,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'掌風化作金色掌印，推開一路的敵人。'",
+  "id": 201
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 23579,
+  "end": 23584,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'降魔杵'",
+  "id": 202
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 23604,
+  "end": 23607,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'降'",
+  "id": 203
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 23879,
+  "end": 23896,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'雙拳如杵砸地，震暈四周的妖魔。'",
+  "id": 204
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 23966,
+  "end": 23972,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'如來神掌'",
+  "id": 205
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 23992,
+  "end": 23995,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'佛'",
+  "id": 206
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 24345,
+  "end": 24357,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'天降巨掌，萬佛朝宗。'",
+  "id": 207
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 24414,
+  "end": 24419,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'金鐘罩'",
+  "id": 208
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 24497,
+  "end": 24502,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'金鐘罩'",
+  "id": 209
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 24522,
+  "end": 24525,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'鐘'",
+  "id": 210
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 24761,
+  "end": 24776,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'金鐘罩體，擋下一定的傷害。'",
+  "id": 211
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 24846,
+  "end": 24851,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'鐵布衫'",
+  "id": 212
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 24871,
+  "end": 24874,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'衫'",
+  "id": 213
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 24988,
+  "end": 25003,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'橫練功夫：防禦與生命提高。'",
+  "id": 214
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 25073,
+  "end": 25078,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'易筋經'",
+  "id": 215
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 25098,
+  "end": 25101,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'易'",
+  "id": 216
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 25216,
+  "end": 25230,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'洗髓易筋：持續回復生命。'",
+  "id": 217
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 25301,
+  "end": 25307,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'不壞金身'",
+  "id": 218
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 25327,
+  "end": 25330,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'金'",
+  "id": 219
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 25562,
+  "end": 25581,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'金身不壞：一段時間內幾乎刀槍不入。'",
+  "id": 220
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 25638,
+  "end": 25642,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'禪心'",
+  "id": 221
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 25717,
+  "end": 25722,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'獅子吼'",
+  "id": 222
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 25742,
+  "end": 25745,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'吼'",
+  "id": 223
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 26067,
+  "end": 26086,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'佛門獅子吼，震退並震暈前方的敵人。'",
+  "id": 224
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 26160,
+  "end": 26164,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'療傷'",
+  "id": 225
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 26184,
+  "end": 26187,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'療'",
+  "id": 226
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 26384,
+  "end": 26396,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'運功療傷，回復生命。'",
+  "id": 227
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 26468,
+  "end": 26473,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'拈花指'",
+  "id": 228
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 26493,
+  "end": 26496,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'指'",
+  "id": 229
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 26811,
+  "end": 26825,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'拈花一指，指力穿透數人。'",
+  "id": 230
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 26898,
+  "end": 26902,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'禪定'",
+  "id": 231
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 26922,
+  "end": 26925,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'禪'",
+  "id": 232
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 27054,
+  "end": 27076,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'入定如山：內力與生命上限提高，回復更快。'",
+  "id": 233
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 27142,
+  "end": 27147,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'馭妖宗'",
+  "id": 234
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 27201,
+  "end": 27206,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'墨無涯'",
+  "id": 235
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 27218,
+  "end": 27221,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'扇'",
+  "id": 236
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 27233,
+  "end": 27272,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'馭妖宗主墨無涯，一把摺扇號令群妖。召來山魈、狐妖、殭屍，乃至牛魔為己所用。'",
+  "id": 237
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 27600,
+  "end": 27604,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'召妖'",
+  "id": 238
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 27684,
+  "end": 27690,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'召喚山魈'",
+  "id": 239
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 27710,
+  "end": 27713,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'魈'",
+  "id": 240
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 27972,
+  "end": 27992,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'召來山魈為你作戰，等級越高召得越多。'",
+  "id": 241
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 28062,
+  "end": 28068,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'召喚狐妖'",
+  "id": 242
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 28088,
+  "end": 28091,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'狐'",
+  "id": 243
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 28344,
+  "end": 28359,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'召來狐妖，在遠處施放妖風。'",
+  "id": 244
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 28434,
+  "end": 28440,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'召喚殭屍'",
+  "id": 245
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 28460,
+  "end": 28463,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'屍'",
+  "id": 246
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 28721,
+  "end": 28737,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'喚起殭屍替你擋刀，皮糙肉厚。'",
+  "id": 247
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 28808,
+  "end": 28814,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'召喚牛魔'",
+  "id": 248
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 28834,
+  "end": 28837,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'牛'",
+  "id": 249
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 29091,
+  "end": 29107,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'以馭妖令召來牛魔，橫衝直撞。'",
+  "id": 250
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 29164,
+  "end": 29168,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'妖術'",
+  "id": 251
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 29243,
+  "end": 29247,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'狐火'",
+  "id": 252
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 29267,
+  "end": 29270,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'火'",
+  "id": 253
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 29650,
+  "end": 29663,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'揮扇放出兩團藍色狐火。'",
+  "id": 254
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 29735,
+  "end": 29739,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'妖風'",
+  "id": 255
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 29759,
+  "end": 29762,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'風'",
+  "id": 256
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 30088,
+  "end": 30104,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'一扇颳起妖風，吹飛前方敵人。'",
+  "id": 257
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 30175,
+  "end": 30179,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'攝魂'",
+  "id": 258
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 30199,
+  "end": 30202,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'魂'",
+  "id": 259
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 30480,
+  "end": 30497,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'攝人魂魄：四周敵人受傷且遲緩。'",
+  "id": 260
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 30568,
+  "end": 30574,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'百鬼夜行'",
+  "id": 261
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 30594,
+  "end": 30597,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'鬼'",
+  "id": 262
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 30925,
+  "end": 30943,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'百鬼自地底湧出，撕咬一處的敵人。'",
+  "id": 263
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 31000,
+  "end": 31004,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'御妖'",
+  "id": 264
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 31079,
+  "end": 31083,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'妖力'",
+  "id": 265
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 31103,
+  "end": 31106,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'妖'",
+  "id": 266
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 31212,
+  "end": 31231,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'妖力灌注：召喚物的生命與傷害提高。'",
+  "id": 267
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 31301,
+  "end": 31306,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'馭妖令'",
+  "id": 268
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 31326,
+  "end": 31329,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'令'",
+  "id": 269
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 31569,
+  "end": 31589,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'舉令號令群妖：召喚物一段時間內更強。'",
+  "id": 270
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 31662,
+  "end": 31666,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'同命'",
+  "id": 271
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 31686,
+  "end": 31689,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'命'",
+  "id": 272
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 31808,
+  "end": 31828,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'與妖同命：召喚物造成傷害時你會回血。'",
+  "id": 273
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 31899,
+  "end": 31905,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'萬妖朝宗'",
+  "id": 274
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 31925,
+  "end": 31928,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'萬'",
+  "id": 275
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 32053,
+  "end": 32069,
+  "kind": "str",
+  "prop": "desc",
+  "zh": "'群妖臣服：召喚物更強、更多。'",
+  "id": 276
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 32146,
+  "end": 32150,
+  "kind": "str",
+  "prop": "str",
+  "zh": "'力量'",
+  "id": 277
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 32157,
+  "end": 32161,
+  "kind": "str",
+  "prop": "dex",
+  "zh": "'身法'",
+  "id": 278
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 32168,
+  "end": 32172,
+  "kind": "str",
+  "prop": "vit",
+  "zh": "'根骨'",
+  "id": 279
+ },
+ {
+  "file": "js/data/classes.js",
+  "start": 32179,
+  "end": 32183,
+  "kind": "str",
+  "prop": "ene",
+  "zh": "'內力'",
+  "id": 280
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 519,
+  "end": 523,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'沙匪'",
+  "id": 281
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 999,
+  "end": 1005,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'沙匪槍手'",
+  "id": 282
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 1395,
+  "end": 1401,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'沙匪鏢手'",
+  "id": 283
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 1843,
+  "end": 1847,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'山魈'",
+  "id": 284
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 2027,
+  "end": 2031,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'殭屍'",
+  "id": 285
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 2223,
+  "end": 2227,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'狐妖'",
+  "id": 286
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 2455,
+  "end": 2460,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'牛魔王'",
+  "id": 287
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 2721,
+  "end": 2725,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'狼妖'",
+  "id": 288
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 2896,
+  "end": 2900,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'蝠妖'",
+  "id": 289
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 3065,
+  "end": 3070,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'白骨精'",
+  "id": 290
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 3302,
+  "end": 3307,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'小骷髏'",
+  "id": 291
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 3482,
+  "end": 3486,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'山魅'",
+  "id": 292
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 3702,
+  "end": 3709,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'黑風寨嘍囉'",
+  "id": 293
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 4164,
+  "end": 4171,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'黑風寨鏢手'",
+  "id": 294
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 4626,
+  "end": 4633,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'血刀門刀客'",
+  "id": 295
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 5069,
+  "end": 5073,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'蝠王'",
+  "id": 296
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 5384,
+  "end": 5388,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'屍王'",
+  "id": 297
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 5661,
+  "end": 5667,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'白骨夫人'",
+  "id": 298
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 5995,
+  "end": 6001,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'黑風寨主'",
+  "id": 299
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 6690,
+  "end": 6694,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'強壯'",
+  "id": 300
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 6725,
+  "end": 6729,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'迅捷'",
+  "id": 301
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 6774,
+  "end": 6778,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'狂暴'",
+  "id": 302
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 6809,
+  "end": 6813,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'冰寒'",
+  "id": 303
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 6861,
+  "end": 6865,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'烈焰'",
+  "id": 304
+ },
+ {
+  "file": "js/data/enemies.js",
+  "start": 6912,
+  "end": 6916,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'石膚'",
+  "id": 305
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 3482,
+  "end": 3485,
+  "kind": "str",
+  "prop": null,
+  "zh": "'洞'",
+  "id": 306
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 3487,
+  "end": 3490,
+  "kind": "str",
+  "prop": null,
+  "zh": "'窟'",
+  "id": 307
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 3492,
+  "end": 3496,
+  "kind": "str",
+  "prop": null,
+  "zh": "'岩洞'",
+  "id": 308
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 3498,
+  "end": 3502,
+  "kind": "str",
+  "prop": null,
+  "zh": "'地穴'",
+  "id": 309
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 3512,
+  "end": 3516,
+  "kind": "str",
+  "prop": null,
+  "zh": "'古墓'",
+  "id": 310
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 3518,
+  "end": 3522,
+  "kind": "str",
+  "prop": null,
+  "zh": "'地宮'",
+  "id": 311
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 3524,
+  "end": 3528,
+  "kind": "str",
+  "prop": null,
+  "zh": "'墓穴'",
+  "id": 312
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 3530,
+  "end": 3533,
+  "kind": "str",
+  "prop": null,
+  "zh": "'陵'",
+  "id": 313
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 4631,
+  "end": 4634,
+  "kind": "str",
+  "prop": null,
+  "zh": "'往'",
+  "id": 314
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 6335,
+  "end": 6338,
+  "kind": "str",
+  "prop": null,
+  "zh": "'坡'",
+  "id": 315
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 6340,
+  "end": 6343,
+  "kind": "str",
+  "prop": null,
+  "zh": "'林'",
+  "id": 316
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 6345,
+  "end": 6348,
+  "kind": "str",
+  "prop": null,
+  "zh": "'谷'",
+  "id": 317
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 6350,
+  "end": 6353,
+  "kind": "str",
+  "prop": null,
+  "zh": "'嶺'",
+  "id": 318
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 6355,
+  "end": 6358,
+  "kind": "str",
+  "prop": null,
+  "zh": "'寨'",
+  "id": 319
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 6360,
+  "end": 6363,
+  "kind": "str",
+  "prop": null,
+  "zh": "'灘'",
+  "id": 320
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 6365,
+  "end": 6368,
+  "kind": "str",
+  "prop": null,
+  "zh": "'原'",
+  "id": 321
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 6370,
+  "end": 6373,
+  "kind": "str",
+  "prop": null,
+  "zh": "'崗'",
+  "id": 322
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 6375,
+  "end": 6378,
+  "kind": "str",
+  "prop": null,
+  "zh": "'溝'",
+  "id": 323
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 6380,
+  "end": 6383,
+  "kind": "str",
+  "prop": null,
+  "zh": "'峽'",
+  "id": 324
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 7196,
+  "end": 7200,
+  "kind": "str",
+  "prop": null,
+  "zh": "'地盤'",
+  "id": 325
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 7883,
+  "end": 7939,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`這裡是${Rg.name}${Rg.place ? '，' + Rg.place + '一帶' : ''}。`",
+  "id": 326
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 7989,
+  "end": 8076,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`${S.name}${S.rank === 'major' ? '是天下十六大派之一' : '是八小派之一'}，掌門${S.leader}，一手${S.art}名震一方。`",
+  "id": 327
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 8103,
+  "end": 8183,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`這一帶的小門小派：${gangs.map((g) => g.name).join('、')}。${gangs[0].name}最兇，當家的就在地圖的另一頭。`",
+  "id": 328
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 8203,
+  "end": 8234,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`聽說附近有個${caveName}，進去的人很少活著出來。`",
+  "id": 329
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 8250,
+  "end": 8288,
+  "kind": "str",
+  "prop": null,
+  "zh": "'按 J 打開江湖圖，看天下門派、江湖榜上的一百零八位高手，還有你的名聲。'",
+  "id": 330
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 8357,
+  "end": 8361,
+  "kind": "str",
+  "prop": null,
+  "zh": "'山門'",
+  "id": 331
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 8767,
+  "end": 8771,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'倉庫'",
+  "id": 332
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 8883,
+  "end": 8887,
+  "kind": "str",
+  "prop": null,
+  "zh": "'知客'",
+  "id": 333
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 8890,
+  "end": 8894,
+  "kind": "str",
+  "prop": null,
+  "zh": "'掌櫃'",
+  "id": 334
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 9220,
+  "end": 9224,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'鐵匠'",
+  "id": 335
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 9587,
+  "end": 9591,
+  "kind": "str",
+  "prop": null,
+  "zh": "'老者'",
+  "id": 336
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 10591,
+  "end": 10595,
+  "kind": "str",
+  "prop": null,
+  "zh": "'洞窟'",
+  "id": 337
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 10598,
+  "end": 10602,
+  "kind": "str",
+  "prop": null,
+  "zh": "'古墓'",
+  "id": 338
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 10621,
+  "end": 10628,
+  "kind": "str",
+  "prop": null,
+  "zh": "' · 地下'",
+  "id": 339
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 11948,
+  "end": 11951,
+  "kind": "str",
+  "prop": null,
+  "zh": "'出'",
+  "id": 340
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 11973,
+  "end": 11976,
+  "kind": "str",
+  "prop": null,
+  "zh": "'洞'",
+  "id": 341
+ },
+ {
+  "file": "js/data/gen.js",
+  "start": 11979,
+  "end": 11982,
+  "kind": "str",
+  "prop": null,
+  "zh": "'墓'",
+  "id": 342
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 375,
+  "end": 379,
+  "kind": "str",
+  "prop": "weapon",
+  "zh": "'兵器'",
+  "id": 343
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 389,
+  "end": 392,
+  "kind": "str",
+  "prop": "head",
+  "zh": "'頭'",
+  "id": 344
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 402,
+  "end": 405,
+  "kind": "str",
+  "prop": "body",
+  "zh": "'身'",
+  "id": 345
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 414,
+  "end": 417,
+  "kind": "str",
+  "prop": "acc",
+  "zh": "'肩'",
+  "id": 346
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 427,
+  "end": 430,
+  "kind": "str",
+  "prop": "arms",
+  "zh": "'手'",
+  "id": 347
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 440,
+  "end": 443,
+  "kind": "str",
+  "prop": "legs",
+  "zh": "'腿'",
+  "id": 348
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 453,
+  "end": 456,
+  "kind": "str",
+  "prop": "feet",
+  "zh": "'足'",
+  "id": 349
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 468,
+  "end": 471,
+  "kind": "str",
+  "prop": "amulet",
+  "zh": "'頸'",
+  "id": 350
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 481,
+  "end": 484,
+  "kind": "str",
+  "prop": "ring",
+  "zh": "'指'",
+  "id": 351
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 529,
+  "end": 533,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'鐵劍'",
+  "id": 352
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 592,
+  "end": 595,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'劍'",
+  "id": 353
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 616,
+  "end": 621,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'青鋼劍'",
+  "id": 354
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 681,
+  "end": 684,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'劍'",
+  "id": 355
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 705,
+  "end": 710,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'龍泉劍'",
+  "id": 356
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 772,
+  "end": 775,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'劍'",
+  "id": 357
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 795,
+  "end": 800,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'環首刀'",
+  "id": 358
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 858,
+  "end": 861,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'刀'",
+  "id": 359
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 881,
+  "end": 886,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'鬼頭刀'",
+  "id": 360
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 945,
+  "end": 948,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'刀'",
+  "id": 361
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 970,
+  "end": 975,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'白蠟槍'",
+  "id": 362
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 1035,
+  "end": 1038,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'槍'",
+  "id": 363
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 1060,
+  "end": 1065,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'梨花槍'",
+  "id": 364
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 1126,
+  "end": 1129,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'槍'",
+  "id": 365
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 1150,
+  "end": 1155,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'柳葉鏢'",
+  "id": 366
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 1214,
+  "end": 1217,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'鏢'",
+  "id": 367
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 1238,
+  "end": 1243,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'透骨釘'",
+  "id": 368
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 1303,
+  "end": 1306,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'鏢'",
+  "id": 369
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 1327,
+  "end": 1332,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'鐵骨扇'",
+  "id": 370
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 1391,
+  "end": 1394,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'扇'",
+  "id": 371
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 1415,
+  "end": 1420,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'玄鐵扇'",
+  "id": 372
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 1480,
+  "end": 1483,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'扇'",
+  "id": 373
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 1504,
+  "end": 1509,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'紫竹扇'",
+  "id": 374
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 1571,
+  "end": 1574,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'扇'",
+  "id": 375
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 1595,
+  "end": 1600,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'寒鐵劍'",
+  "id": 376
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 1662,
+  "end": 1665,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'劍'",
+  "id": 377
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 1685,
+  "end": 1690,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'斬馬刀'",
+  "id": 378
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 1751,
+  "end": 1754,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'刀'",
+  "id": 379
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 1776,
+  "end": 1781,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'虎頭槍'",
+  "id": 380
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 1844,
+  "end": 1847,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'槍'",
+  "id": 381
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 1868,
+  "end": 1873,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'喪門釘'",
+  "id": 382
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 1934,
+  "end": 1937,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'釘'",
+  "id": 383
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 1958,
+  "end": 1963,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'鐵拳套'",
+  "id": 384
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 2022,
+  "end": 2025,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'拳'",
+  "id": 385
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 2046,
+  "end": 2052,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'金剛指虎'",
+  "id": 386
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 2112,
+  "end": 2115,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'拳'",
+  "id": 387
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 2136,
+  "end": 2142,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'佛光拳套'",
+  "id": 388
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 2204,
+  "end": 2207,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'拳'",
+  "id": 389
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 2228,
+  "end": 2233,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'粗布衣'",
+  "id": 390
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 2298,
+  "end": 2301,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'衣'",
+  "id": 391
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 2322,
+  "end": 2326,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'皮甲'",
+  "id": 392
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 2391,
+  "end": 2394,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'甲'",
+  "id": 393
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 2415,
+  "end": 2420,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'鎖子甲'",
+  "id": 394
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 2486,
+  "end": 2489,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'甲'",
+  "id": 395
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 2510,
+  "end": 2515,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'玄武甲'",
+  "id": 396
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 2582,
+  "end": 2585,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'甲'",
+  "id": 397
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 2610,
+  "end": 2615,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'斗篷帽'",
+  "id": 398
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 2704,
+  "end": 2707,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'帽'",
+  "id": 399
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 2731,
+  "end": 2735,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'鐵笠'",
+  "id": 400
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 2805,
+  "end": 2808,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'笠'",
+  "id": 401
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 2828,
+  "end": 2832,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'護肩'",
+  "id": 402
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 2903,
+  "end": 2906,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'肩'",
+  "id": 403
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 2930,
+  "end": 2936,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'虎紋護肩'",
+  "id": 404
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 3028,
+  "end": 3031,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'肩'",
+  "id": 405
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 3055,
+  "end": 3059,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'布袖'",
+  "id": 406
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 3124,
+  "end": 3127,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'袖'",
+  "id": 407
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 3148,
+  "end": 3153,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'皮護腕'",
+  "id": 408
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 3217,
+  "end": 3220,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'腕'",
+  "id": 409
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 3241,
+  "end": 3246,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'鐵護臂'",
+  "id": 410
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 3311,
+  "end": 3314,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'臂'",
+  "id": 411
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 3335,
+  "end": 3339,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'布褲'",
+  "id": 412
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 3404,
+  "end": 3407,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'褲'",
+  "id": 413
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 3428,
+  "end": 3432,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'皮褲'",
+  "id": 414
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 3496,
+  "end": 3499,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'褲'",
+  "id": 415
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 3520,
+  "end": 3524,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'戰裙'",
+  "id": 416
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 3589,
+  "end": 3592,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'裙'",
+  "id": 417
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 3613,
+  "end": 3617,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'布鞋'",
+  "id": 418
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 3682,
+  "end": 3685,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'鞋'",
+  "id": 419
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 3706,
+  "end": 3710,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'長靴'",
+  "id": 420
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 3780,
+  "end": 3783,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'靴'",
+  "id": 421
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 3808,
+  "end": 3812,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'鐵靴'",
+  "id": 422
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 3903,
+  "end": 3906,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'靴'",
+  "id": 423
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 3931,
+  "end": 3935,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'玉佩'",
+  "id": 424
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 3967,
+  "end": 3970,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'玉'",
+  "id": 425
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 4005,
+  "end": 4009,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'戒指'",
+  "id": 426
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 4039,
+  "end": 4042,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'戒'",
+  "id": 427
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 4103,
+  "end": 4108,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'金創藥'",
+  "id": 428
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 4116,
+  "end": 4119,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'紅'",
+  "id": 429
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 4160,
+  "end": 4165,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'回氣丹'",
+  "id": 430
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 4173,
+  "end": 4176,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'藍'",
+  "id": 431
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 4216,
+  "end": 4221,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'回城符'",
+  "id": 432
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 4229,
+  "end": 4232,
+  "kind": "str",
+  "prop": "icon",
+  "zh": "'符'",
+  "id": 433
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 4388,
+  "end": 4392,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'鋒利'",
+  "id": 434
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 4477,
+  "end": 4481,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'赤焰'",
+  "id": 435
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 4571,
+  "end": 4575,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'飲血'",
+  "id": 436
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 4694,
+  "end": 4698,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'迅捷'",
+  "id": 437
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 4797,
+  "end": 4801,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'堅固'",
+  "id": 438
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 4950,
+  "end": 4954,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'之命'",
+  "id": 439
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 5095,
+  "end": 5099,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'之氣'",
+  "id": 440
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 5218,
+  "end": 5222,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'猛虎'",
+  "id": 441
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 5347,
+  "end": 5351,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'靈猴'",
+  "id": 442
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 5476,
+  "end": 5480,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'蠻牛'",
+  "id": 443
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 5594,
+  "end": 5598,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'仙鶴'",
+  "id": 444
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 5683,
+  "end": 5687,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'疾風'",
+  "id": 445
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 5758,
+  "end": 5762,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'回春'",
+  "id": 446
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 5849,
+  "end": 5853,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'尋寶'",
+  "id": 447
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 5950,
+  "end": 5954,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'宗師'",
+  "id": 448
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 6117,
+  "end": 6121,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'致命'",
+  "id": 449
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 6256,
+  "end": 6260,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'飄逸'",
+  "id": 450
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 6407,
+  "end": 6411,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'銅牆'",
+  "id": 451
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 6549,
+  "end": 6553,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'靜心'",
+  "id": 452
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 6683,
+  "end": 6687,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'馭妖'",
+  "id": 453
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 6790,
+  "end": 6794,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'劇毒'",
+  "id": 454
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 6924,
+  "end": 6928,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'焚燒'",
+  "id": 455
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7051,
+  "end": 7055,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'寒冰'",
+  "id": 456
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7149,
+  "end": 7153,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'長生'",
+  "id": 457
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7287,
+  "end": 7297,
+  "kind": "str",
+  "prop": "dmgPct",
+  "zh": "'傷害 +{v}%'",
+  "id": 458
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7307,
+  "end": 7320,
+  "kind": "str",
+  "prop": "fire",
+  "zh": "'附加火焰傷害 +{v}'",
+  "id": 459
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7331,
+  "end": 7342,
+  "kind": "str",
+  "prop": "leech",
+  "zh": "'吸取生命 {v}%'",
+  "id": 460
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7352,
+  "end": 7364,
+  "kind": "str",
+  "prop": "aspd",
+  "zh": "'攻擊速度 +{v}%'",
+  "id": 461
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7376,
+  "end": 7386,
+  "kind": "str",
+  "prop": "defPct",
+  "zh": "'防禦 +{v}%'",
+  "id": 462
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7396,
+  "end": 7405,
+  "kind": "str",
+  "prop": "life",
+  "zh": "'生命 +{v}'",
+  "id": 463
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7415,
+  "end": 7424,
+  "kind": "str",
+  "prop": "mana",
+  "zh": "'內力 +{v}'",
+  "id": 464
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7433,
+  "end": 7442,
+  "kind": "str",
+  "prop": "str",
+  "zh": "'力量 +{v}'",
+  "id": 465
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7451,
+  "end": 7460,
+  "kind": "str",
+  "prop": "dex",
+  "zh": "'身法 +{v}'",
+  "id": 466
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7469,
+  "end": 7478,
+  "kind": "str",
+  "prop": "vit",
+  "zh": "'根骨 +{v}'",
+  "id": 467
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7487,
+  "end": 7498,
+  "kind": "str",
+  "prop": null,
+  "zh": "'內力上限 +{v}'",
+  "id": 468
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7507,
+  "end": 7511,
+  "kind": "str",
+  "prop": null,
+  "zh": "'上限'",
+  "id": 469
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7526,
+  "end": 7538,
+  "kind": "str",
+  "prop": "move",
+  "zh": "'移動速度 +{v}%'",
+  "id": 470
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7549,
+  "end": 7561,
+  "kind": "str",
+  "prop": "regen",
+  "zh": "'每秒回復生命 {v}'",
+  "id": 471
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7571,
+  "end": 7583,
+  "kind": "str",
+  "prop": "find",
+  "zh": "'尋寶機率 +{v}%'",
+  "id": 472
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7592,
+  "end": 7601,
+  "kind": "str",
+  "prop": "def",
+  "zh": "'防禦 +{v}'",
+  "id": 473
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7610,
+  "end": 7619,
+  "kind": "str",
+  "prop": "dmg",
+  "zh": "'傷害 +{v}'",
+  "id": 474
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7634,
+  "end": 7647,
+  "kind": "str",
+  "prop": "allSkills",
+  "zh": "'所有武學 +{v} 重'",
+  "id": 475
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7657,
+  "end": 7667,
+  "kind": "str",
+  "prop": "crit",
+  "zh": "'會心 +{v}%'",
+  "id": 476
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7678,
+  "end": 7688,
+  "kind": "str",
+  "prop": "dodge",
+  "zh": "'閃避 +{v}%'",
+  "id": 477
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7699,
+  "end": 7709,
+  "kind": "str",
+  "prop": "block",
+  "zh": "'格擋 +{v}%'",
+  "id": 478
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7724,
+  "end": 7736,
+  "kind": "str",
+  "prop": "manaRegen",
+  "zh": "'每秒回復內力 {v}'",
+  "id": 479
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7751,
+  "end": 7764,
+  "kind": "str",
+  "prop": "summonPct",
+  "zh": "'召喚物強度 +{v}%'",
+  "id": 480
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7779,
+  "end": 7791,
+  "kind": "str",
+  "prop": "poisonPct",
+  "zh": "'毒性傷害 +{v}%'",
+  "id": 481
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7804,
+  "end": 7816,
+  "kind": "str",
+  "prop": "burnPct",
+  "zh": "'灼燒傷害 +{v}%'",
+  "id": 482
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7830,
+  "end": 7843,
+  "kind": "str",
+  "prop": "frostDmg",
+  "zh": "'附加寒冰傷害 +{v}'",
+  "id": 483
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7856,
+  "end": 7866,
+  "kind": "str",
+  "prop": "lifePct",
+  "zh": "'生命 +{v}%'",
+  "id": 484
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7883,
+  "end": 7894,
+  "kind": "str",
+  "prop": null,
+  "zh": "'內力修為 +{v}'",
+  "id": 485
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 7998,
+  "end": 8001,
+  "kind": "str",
+  "prop": null,
+  "zh": "'血'",
+  "id": 486
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8005,
+  "end": 8008,
+  "kind": "str",
+  "prop": null,
+  "zh": "'影'",
+  "id": 487
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8012,
+  "end": 8015,
+  "kind": "str",
+  "prop": null,
+  "zh": "'寒'",
+  "id": 488
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8019,
+  "end": 8022,
+  "kind": "str",
+  "prop": null,
+  "zh": "'狂'",
+  "id": 489
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8026,
+  "end": 8029,
+  "kind": "str",
+  "prop": null,
+  "zh": "'玄'",
+  "id": 490
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8033,
+  "end": 8036,
+  "kind": "str",
+  "prop": null,
+  "zh": "'幽'",
+  "id": 491
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8040,
+  "end": 8043,
+  "kind": "str",
+  "prop": null,
+  "zh": "'赤'",
+  "id": 492
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8047,
+  "end": 8050,
+  "kind": "str",
+  "prop": null,
+  "zh": "'霜'",
+  "id": 493
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8054,
+  "end": 8057,
+  "kind": "str",
+  "prop": null,
+  "zh": "'雷'",
+  "id": 494
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8061,
+  "end": 8064,
+  "kind": "str",
+  "prop": null,
+  "zh": "'鬼'",
+  "id": 495
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8068,
+  "end": 8071,
+  "kind": "str",
+  "prop": null,
+  "zh": "'天'",
+  "id": 496
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8075,
+  "end": 8078,
+  "kind": "str",
+  "prop": null,
+  "zh": "'孤'",
+  "id": 497
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8082,
+  "end": 8085,
+  "kind": "str",
+  "prop": null,
+  "zh": "'殘'",
+  "id": 498
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8089,
+  "end": 8092,
+  "kind": "str",
+  "prop": null,
+  "zh": "'斷'",
+  "id": 499
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8096,
+  "end": 8099,
+  "kind": "str",
+  "prop": null,
+  "zh": "'風'",
+  "id": 500
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8103,
+  "end": 8106,
+  "kind": "str",
+  "prop": null,
+  "zh": "'龍'",
+  "id": 501
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8146,
+  "end": 8149,
+  "kind": "str",
+  "prop": null,
+  "zh": "'鋒'",
+  "id": 502
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8151,
+  "end": 8154,
+  "kind": "str",
+  "prop": null,
+  "zh": "'刃'",
+  "id": 503
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8156,
+  "end": 8159,
+  "kind": "str",
+  "prop": null,
+  "zh": "'牙'",
+  "id": 504
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8161,
+  "end": 8164,
+  "kind": "str",
+  "prop": null,
+  "zh": "'嘯'",
+  "id": 505
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8166,
+  "end": 8169,
+  "kind": "str",
+  "prop": null,
+  "zh": "'鳴'",
+  "id": 506
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8181,
+  "end": 8184,
+  "kind": "str",
+  "prop": null,
+  "zh": "'甲'",
+  "id": 507
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8186,
+  "end": 8189,
+  "kind": "str",
+  "prop": null,
+  "zh": "'衣'",
+  "id": 508
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8191,
+  "end": 8194,
+  "kind": "str",
+  "prop": null,
+  "zh": "'袍'",
+  "id": 509
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8206,
+  "end": 8209,
+  "kind": "str",
+  "prop": null,
+  "zh": "'冠'",
+  "id": 510
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8211,
+  "end": 8214,
+  "kind": "str",
+  "prop": null,
+  "zh": "'帽'",
+  "id": 511
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8216,
+  "end": 8219,
+  "kind": "str",
+  "prop": null,
+  "zh": "'巾'",
+  "id": 512
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8230,
+  "end": 8233,
+  "kind": "str",
+  "prop": null,
+  "zh": "'肩'",
+  "id": 513
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8235,
+  "end": 8238,
+  "kind": "str",
+  "prop": null,
+  "zh": "'翼'",
+  "id": 514
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8250,
+  "end": 8253,
+  "kind": "str",
+  "prop": null,
+  "zh": "'腕'",
+  "id": 515
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8255,
+  "end": 8258,
+  "kind": "str",
+  "prop": null,
+  "zh": "'爪'",
+  "id": 516
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8270,
+  "end": 8273,
+  "kind": "str",
+  "prop": null,
+  "zh": "'褲'",
+  "id": 517
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8275,
+  "end": 8278,
+  "kind": "str",
+  "prop": null,
+  "zh": "'裳'",
+  "id": 518
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8290,
+  "end": 8293,
+  "kind": "str",
+  "prop": null,
+  "zh": "'履'",
+  "id": 519
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8295,
+  "end": 8298,
+  "kind": "str",
+  "prop": null,
+  "zh": "'靴'",
+  "id": 520
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8312,
+  "end": 8315,
+  "kind": "str",
+  "prop": null,
+  "zh": "'佩'",
+  "id": 521
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8317,
+  "end": 8320,
+  "kind": "str",
+  "prop": null,
+  "zh": "'璧'",
+  "id": 522
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8332,
+  "end": 8335,
+  "kind": "str",
+  "prop": null,
+  "zh": "'戒'",
+  "id": 523
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8337,
+  "end": 8340,
+  "kind": "str",
+  "prop": null,
+  "zh": "'環'",
+  "id": 524
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8385,
+  "end": 8390,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'龍門劍'",
+  "id": 525
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8502,
+  "end": 8507,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'霸王槍'",
+  "id": 526
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8578,
+  "end": 8584,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'暴雨梨花'",
+  "id": 527
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8654,
+  "end": 8659,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'金縷衣'",
+  "id": 528
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8749,
+  "end": 8755,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'踏雪無痕'",
+  "id": 529
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8840,
+  "end": 8845,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'牛魔角'",
+  "id": 530
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 8934,
+  "end": 8939,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'和氏璧'",
+  "id": 531
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 9021,
+  "end": 9026,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'寒江雪'",
+  "id": 532
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 9149,
+  "end": 9154,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'冷月槍'",
+  "id": 533
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 9238,
+  "end": 9246,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'屠千秋的袖箭'",
+  "id": 534
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 9332,
+  "end": 9340,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'奕叡的龍門刀'",
+  "id": 535
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 9419,
+  "end": 9426,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'苦禪的佛珠'",
+  "id": 536
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 9519,
+  "end": 9528,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'墨無涯的馭妖扇'",
+  "id": 537
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 9630,
+  "end": 9636,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'金剛不壞'",
+  "id": 538
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 9716,
+  "end": 9722,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'蝠王之翼'",
+  "id": 539
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 9809,
+  "end": 9814,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'屍王冠'",
+  "id": 540
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 9906,
+  "end": 9912,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'白骨手鐲'",
+  "id": 541
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 10002,
+  "end": 10011,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'黑風寨主的戰裙'",
+  "id": 542
+ },
+ {
+  "file": "js/data/items.js",
+  "start": 10112,
+  "end": 10116,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'血刀'",
+  "id": 543
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 867,
+  "end": 872,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'寒江閣'",
+  "id": 544
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 964,
+  "end": 969,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'柳寒煙'",
+  "id": 545
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 980,
+  "end": 986,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'寒江劍法'",
+  "id": 546
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 1016,
+  "end": 1021,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'暴龍崖'",
+  "id": 547
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 1113,
+  "end": 1118,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'冷笑天'",
+  "id": 548
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 1129,
+  "end": 1135,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'暴龍槍法'",
+  "id": 549
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 1165,
+  "end": 1170,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'幽冥教'",
+  "id": 550
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 1263,
+  "end": 1268,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'屠千秋'",
+  "id": 551
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 1279,
+  "end": 1285,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'幽冥毒鏢'",
+  "id": 552
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 1315,
+  "end": 1321,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'龍門刀莊'",
+  "id": 553
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 1418,
+  "end": 1422,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'奕叡'",
+  "id": 554
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 1433,
+  "end": 1439,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'龍門刀法'",
+  "id": 555
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 1468,
+  "end": 1473,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'千佛寺'",
+  "id": 556
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 1568,
+  "end": 1572,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'苦禪'",
+  "id": 557
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 1583,
+  "end": 1588,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'千佛掌'",
+  "id": 558
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 1616,
+  "end": 1621,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'馭妖宗'",
+  "id": 559
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 1713,
+  "end": 1718,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'墨無涯'",
+  "id": 560
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 1729,
+  "end": 1734,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'馭妖術'",
+  "id": 561
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 1764,
+  "end": 1769,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'少林寺'",
+  "id": 562
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 1860,
+  "end": 1866,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'了空大師'",
+  "id": 563
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 1877,
+  "end": 1882,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'羅漢拳'",
+  "id": 564
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 1911,
+  "end": 1916,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'武當派'",
+  "id": 565
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 2005,
+  "end": 2011,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'清虛道長'",
+  "id": 566
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 2022,
+  "end": 2027,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'太極劍'",
+  "id": 567
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 2054,
+  "end": 2059,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'峨嵋派'",
+  "id": 568
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 2146,
+  "end": 2152,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'靜慧師太'",
+  "id": 569
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 2163,
+  "end": 2169,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'峨嵋劍法'",
+  "id": 570
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 2199,
+  "end": 2204,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'華山派'",
+  "id": 571
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 2295,
+  "end": 2300,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'白崇山'",
+  "id": 572
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 2311,
+  "end": 2317,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'華山劍法'",
+  "id": 573
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 2346,
+  "end": 2351,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'崑崙派'",
+  "id": 574
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 2440,
+  "end": 2445,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'雲鶴子'",
+  "id": 575
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 2456,
+  "end": 2462,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'崑崙劍法'",
+  "id": 576
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 2493,
+  "end": 2498,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'崆峒派'",
+  "id": 577
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 2589,
+  "end": 2594,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'關鐵峰'",
+  "id": 578
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 2605,
+  "end": 2610,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'七傷拳'",
+  "id": 579
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 2640,
+  "end": 2644,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'丐幫'",
+  "id": 580
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 2736,
+  "end": 2741,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'石破浪'",
+  "id": 581
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 2752,
+  "end": 2758,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'打狗棒法'",
+  "id": 582
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 2788,
+  "end": 2792,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'唐門'",
+  "id": 583
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 2879,
+  "end": 2884,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'唐九霄'",
+  "id": 584
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 2895,
+  "end": 2901,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'唐門暗器'",
+  "id": 585
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 2932,
+  "end": 2937,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'天山派'",
+  "id": 586
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 3029,
+  "end": 3034,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'雪無塵'",
+  "id": 587
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 3045,
+  "end": 3051,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'天山劍法'",
+  "id": 588
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 3082,
+  "end": 3086,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'明教'",
+  "id": 589
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 3174,
+  "end": 3179,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'段烈陽'",
+  "id": 590
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 3190,
+  "end": 3196,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'聖火刀法'",
+  "id": 591
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 3228,
+  "end": 3233,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'青城派'",
+  "id": 592
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 3319,
+  "end": 3325,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'松鶴道人'",
+  "id": 593
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 3336,
+  "end": 3342,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'青城劍法'",
+  "id": 594
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 3373,
+  "end": 3378,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'點蒼派'",
+  "id": 595
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 3466,
+  "end": 3471,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'段雲飛'",
+  "id": 596
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 3482,
+  "end": 3488,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'點蒼劍法'",
+  "id": 597
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 3521,
+  "end": 3526,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'衡山派'",
+  "id": 598
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 3620,
+  "end": 3625,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'劉清弦'",
+  "id": 599
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 3636,
+  "end": 3642,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'衡山劍法'",
+  "id": 600
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 3672,
+  "end": 3677,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'泰山派'",
+  "id": 601
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 3768,
+  "end": 3773,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'石開山'",
+  "id": 602
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 3784,
+  "end": 3790,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'泰山劍法'",
+  "id": 603
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 3821,
+  "end": 3826,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'嵩山派'",
+  "id": 604
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 3917,
+  "end": 3922,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'陸擎天'",
+  "id": 605
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 3933,
+  "end": 3939,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'嵩山劍法'",
+  "id": 606
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 3972,
+  "end": 3977,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'恆山派'",
+  "id": 607
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 4071,
+  "end": 4077,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'慧心師太'",
+  "id": 608
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 4088,
+  "end": 4094,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'恆山劍法'",
+  "id": 609
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 4121,
+  "end": 4126,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'五毒教'",
+  "id": 610
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 4219,
+  "end": 4224,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'苗紅蝶'",
+  "id": 611
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 4235,
+  "end": 4241,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'五毒神功'",
+  "id": 612
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 4272,
+  "end": 4277,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'神拳門'",
+  "id": 613
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 4368,
+  "end": 4373,
+  "kind": "str",
+  "prop": "leader",
+  "zh": "'鐵震南'",
+  "id": 614
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 4384,
+  "end": 4388,
+  "kind": "str",
+  "prop": "art",
+  "zh": "'神拳'",
+  "id": 615
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 4762,
+  "end": 4766,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'龍門'",
+  "id": 616
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 4897,
+  "end": 4902,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'龍門關'",
+  "id": 617
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 5064,
+  "end": 5068,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'天山'",
+  "id": 618
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 5159,
+  "end": 5163,
+  "kind": "str",
+  "prop": "place",
+  "zh": "'天池'",
+  "id": 619
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 5192,
+  "end": 5197,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'崑崙山'",
+  "id": 620
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 5293,
+  "end": 5298,
+  "kind": "str",
+  "prop": "place",
+  "zh": "'光明頂'",
+  "id": 621
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 5329,
+  "end": 5334,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'崆峒山'",
+  "id": 622
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 5462,
+  "end": 5466,
+  "kind": "str",
+  "prop": "place",
+  "zh": "'平涼'",
+  "id": 623
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 5496,
+  "end": 5500,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'華山'",
+  "id": 624
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 5614,
+  "end": 5618,
+  "kind": "str",
+  "prop": "place",
+  "zh": "'華陰'",
+  "id": 625
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 5651,
+  "end": 5657,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'北嶽恆山'",
+  "id": 626
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 5760,
+  "end": 5764,
+  "kind": "str",
+  "prop": "place",
+  "zh": "'渾源'",
+  "id": 627
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 5790,
+  "end": 5794,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'蜀中'",
+  "id": 628
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 5912,
+  "end": 5916,
+  "kind": "str",
+  "prop": "place",
+  "zh": "'成都'",
+  "id": 629
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 5947,
+  "end": 5951,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'嵩山'",
+  "id": 630
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 6058,
+  "end": 6062,
+  "kind": "str",
+  "prop": "place",
+  "zh": "'登封'",
+  "id": 631
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 6091,
+  "end": 6096,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'武當山'",
+  "id": 632
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 6228,
+  "end": 6232,
+  "kind": "str",
+  "prop": "place",
+  "zh": "'均州'",
+  "id": 633
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 6259,
+  "end": 6264,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'峨嵋山'",
+  "id": 634
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 6370,
+  "end": 6374,
+  "kind": "str",
+  "prop": "place",
+  "zh": "'嘉州'",
+  "id": 635
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 6404,
+  "end": 6408,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'燕京'",
+  "id": 636
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 6522,
+  "end": 6526,
+  "kind": "str",
+  "prop": "place",
+  "zh": "'燕京'",
+  "id": 637
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 6556,
+  "end": 6560,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'開封'",
+  "id": 638
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 6683,
+  "end": 6687,
+  "kind": "str",
+  "prop": "place",
+  "zh": "'汴梁'",
+  "id": 639
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 6714,
+  "end": 6719,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'長白山'",
+  "id": 640
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 6782,
+  "end": 6786,
+  "kind": "str",
+  "prop": "place",
+  "zh": "'天池'",
+  "id": 641
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 6810,
+  "end": 6814,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'大理'",
+  "id": 642
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 6912,
+  "end": 6916,
+  "kind": "str",
+  "prop": "place",
+  "zh": "'蒼山'",
+  "id": 643
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 6948,
+  "end": 6952,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'苗疆'",
+  "id": 644
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 7068,
+  "end": 7072,
+  "kind": "str",
+  "prop": "place",
+  "zh": "'黔東'",
+  "id": 645
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 7105,
+  "end": 7111,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'南嶽衡山'",
+  "id": 646
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 7235,
+  "end": 7239,
+  "kind": "str",
+  "prop": "place",
+  "zh": "'衡陽'",
+  "id": 647
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 7270,
+  "end": 7274,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'江南'",
+  "id": 648
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 7397,
+  "end": 7401,
+  "kind": "str",
+  "prop": "place",
+  "zh": "'臨安'",
+  "id": 649
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 7431,
+  "end": 7435,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'泰山'",
+  "id": 650
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 7535,
+  "end": 7539,
+  "kind": "str",
+  "prop": "place",
+  "zh": "'泰安'",
+  "id": 651
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 7569,
+  "end": 7573,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'嶺南'",
+  "id": 652
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 7677,
+  "end": 7681,
+  "kind": "str",
+  "prop": "place",
+  "zh": "'番禺'",
+  "id": 653
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9392,
+  "end": 9491,
+  "kind": "str",
+  "prop": null,
+  "zh": "'張王李趙劉陳楊黃周吳徐孫馬朱胡郭何高林羅鄭梁謝宋唐許韓馮鄧曹彭曾蕭田董袁潘蔣蔡余杜葉程蘇魏呂丁任沈姚盧姜崔鍾譚陸汪范金石廖賈夏韋方白鄒孟熊秦邱江尹薛閻段雷侯龍史陶黎賀顧毛郝龔邵萬錢嚴武戴莫孔向湯'",
+  "id": 654
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9527,
+  "end": 9531,
+  "kind": "str",
+  "prop": null,
+  "zh": "'歐陽'",
+  "id": 655
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9539,
+  "end": 9543,
+  "kind": "str",
+  "prop": null,
+  "zh": "'慕容'",
+  "id": 656
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9551,
+  "end": 9555,
+  "kind": "str",
+  "prop": null,
+  "zh": "'司馬'",
+  "id": 657
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9563,
+  "end": 9567,
+  "kind": "str",
+  "prop": null,
+  "zh": "'上官'",
+  "id": 658
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9575,
+  "end": 9579,
+  "kind": "str",
+  "prop": null,
+  "zh": "'東方'",
+  "id": 659
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9587,
+  "end": 9591,
+  "kind": "str",
+  "prop": null,
+  "zh": "'西門'",
+  "id": 660
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9599,
+  "end": 9603,
+  "kind": "str",
+  "prop": null,
+  "zh": "'公孫'",
+  "id": 661
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9611,
+  "end": 9615,
+  "kind": "str",
+  "prop": null,
+  "zh": "'南宮'",
+  "id": 662
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9623,
+  "end": 9627,
+  "kind": "str",
+  "prop": null,
+  "zh": "'諸葛'",
+  "id": 663
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9635,
+  "end": 9639,
+  "kind": "str",
+  "prop": null,
+  "zh": "'獨孤'",
+  "id": 664
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9647,
+  "end": 9651,
+  "kind": "str",
+  "prop": null,
+  "zh": "'軒轅'",
+  "id": 665
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9659,
+  "end": 9663,
+  "kind": "str",
+  "prop": null,
+  "zh": "'皇甫'",
+  "id": 666
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9688,
+  "end": 9747,
+  "kind": "str",
+  "prop": null,
+  "zh": "'天雲風雷霜劍鋒嘯飛鵬龍虎鶴鴻凌峰岳山川海江河青玄清明星辰夜寒烈傲狂逸塵羽翔仁義忠信勇武英豪傑俊遠嵐松柏石崖潮驚滄浩'",
+  "id": 667
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9783,
+  "end": 9814,
+  "kind": "str",
+  "prop": null,
+  "zh": "'雪月燕霞蝶蓉婉靈素芷嫣瑤琴玉霜蘭梅竹鳳鸞秋水憐若晴心如紅綺'",
+  "id": 668
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9844,
+  "end": 9848,
+  "kind": "str",
+  "prop": null,
+  "zh": "'快刀'",
+  "id": 669
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9852,
+  "end": 9856,
+  "kind": "str",
+  "prop": null,
+  "zh": "'鐵臂'",
+  "id": 670
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9860,
+  "end": 9864,
+  "kind": "str",
+  "prop": null,
+  "zh": "'追風'",
+  "id": 671
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9868,
+  "end": 9872,
+  "kind": "str",
+  "prop": null,
+  "zh": "'玉面'",
+  "id": 672
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9876,
+  "end": 9880,
+  "kind": "str",
+  "prop": null,
+  "zh": "'鬼影'",
+  "id": 673
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9884,
+  "end": 9888,
+  "kind": "str",
+  "prop": null,
+  "zh": "'神槍'",
+  "id": 674
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9892,
+  "end": 9896,
+  "kind": "str",
+  "prop": null,
+  "zh": "'金刀'",
+  "id": 675
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9900,
+  "end": 9904,
+  "kind": "str",
+  "prop": null,
+  "zh": "'銀劍'",
+  "id": 676
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9908,
+  "end": 9912,
+  "kind": "str",
+  "prop": null,
+  "zh": "'飛燕'",
+  "id": 677
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9916,
+  "end": 9920,
+  "kind": "str",
+  "prop": null,
+  "zh": "'霹靂'",
+  "id": 678
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9924,
+  "end": 9928,
+  "kind": "str",
+  "prop": null,
+  "zh": "'白衣'",
+  "id": 679
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9932,
+  "end": 9936,
+  "kind": "str",
+  "prop": null,
+  "zh": "'黑煞'",
+  "id": 680
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9940,
+  "end": 9944,
+  "kind": "str",
+  "prop": null,
+  "zh": "'醉仙'",
+  "id": 681
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9948,
+  "end": 9952,
+  "kind": "str",
+  "prop": null,
+  "zh": "'笑面'",
+  "id": 682
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9956,
+  "end": 9960,
+  "kind": "str",
+  "prop": null,
+  "zh": "'冷面'",
+  "id": 683
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9964,
+  "end": 9968,
+  "kind": "str",
+  "prop": null,
+  "zh": "'雷霆'",
+  "id": 684
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9972,
+  "end": 9976,
+  "kind": "str",
+  "prop": null,
+  "zh": "'無影'",
+  "id": 685
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9980,
+  "end": 9984,
+  "kind": "str",
+  "prop": null,
+  "zh": "'赤髮'",
+  "id": 686
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9988,
+  "end": 9992,
+  "kind": "str",
+  "prop": null,
+  "zh": "'青衫'",
+  "id": 687
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 9996,
+  "end": 10000,
+  "kind": "str",
+  "prop": null,
+  "zh": "'紫電'",
+  "id": 688
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10004,
+  "end": 10008,
+  "kind": "str",
+  "prop": null,
+  "zh": "'斷魂'",
+  "id": 689
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10012,
+  "end": 10016,
+  "kind": "str",
+  "prop": null,
+  "zh": "'奪命'",
+  "id": 690
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10020,
+  "end": 10024,
+  "kind": "str",
+  "prop": null,
+  "zh": "'碧眼'",
+  "id": 691
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10028,
+  "end": 10032,
+  "kind": "str",
+  "prop": null,
+  "zh": "'獨臂'",
+  "id": 692
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10036,
+  "end": 10040,
+  "kind": "str",
+  "prop": null,
+  "zh": "'千手'",
+  "id": 693
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10044,
+  "end": 10048,
+  "kind": "str",
+  "prop": null,
+  "zh": "'鐵扇'",
+  "id": 694
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10052,
+  "end": 10056,
+  "kind": "str",
+  "prop": null,
+  "zh": "'鬼手'",
+  "id": 695
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10060,
+  "end": 10064,
+  "kind": "str",
+  "prop": null,
+  "zh": "'妙手'",
+  "id": 696
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10068,
+  "end": 10072,
+  "kind": "str",
+  "prop": null,
+  "zh": "'神行'",
+  "id": 697
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10076,
+  "end": 10080,
+  "kind": "str",
+  "prop": null,
+  "zh": "'一劍'",
+  "id": 698
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10084,
+  "end": 10088,
+  "kind": "str",
+  "prop": null,
+  "zh": "'閃電'",
+  "id": 699
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10092,
+  "end": 10096,
+  "kind": "str",
+  "prop": null,
+  "zh": "'落霞'",
+  "id": 700
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10100,
+  "end": 10104,
+  "kind": "str",
+  "prop": null,
+  "zh": "'孤鴻'",
+  "id": 701
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10108,
+  "end": 10112,
+  "kind": "str",
+  "prop": null,
+  "zh": "'驚鴻'",
+  "id": 702
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10116,
+  "end": 10120,
+  "kind": "str",
+  "prop": null,
+  "zh": "'天機'",
+  "id": 703
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10124,
+  "end": 10128,
+  "kind": "str",
+  "prop": null,
+  "zh": "'摘星'",
+  "id": 704
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10132,
+  "end": 10136,
+  "kind": "str",
+  "prop": null,
+  "zh": "'踏雪'",
+  "id": 705
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10140,
+  "end": 10144,
+  "kind": "str",
+  "prop": null,
+  "zh": "'流雲'",
+  "id": 706
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10148,
+  "end": 10152,
+  "kind": "str",
+  "prop": null,
+  "zh": "'狂刀'",
+  "id": 707
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10156,
+  "end": 10160,
+  "kind": "str",
+  "prop": null,
+  "zh": "'血手'",
+  "id": 708
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10164,
+  "end": 10168,
+  "kind": "str",
+  "prop": null,
+  "zh": "'九指'",
+  "id": 709
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10172,
+  "end": 10176,
+  "kind": "str",
+  "prop": null,
+  "zh": "'鐵笛'",
+  "id": 710
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10180,
+  "end": 10184,
+  "kind": "str",
+  "prop": null,
+  "zh": "'銅錘'",
+  "id": 711
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10188,
+  "end": 10192,
+  "kind": "str",
+  "prop": null,
+  "zh": "'金面'",
+  "id": 712
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10196,
+  "end": 10200,
+  "kind": "str",
+  "prop": null,
+  "zh": "'玉笛'",
+  "id": 713
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10204,
+  "end": 10208,
+  "kind": "str",
+  "prop": null,
+  "zh": "'寒霜'",
+  "id": 714
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10212,
+  "end": 10216,
+  "kind": "str",
+  "prop": null,
+  "zh": "'烈火'",
+  "id": 715
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10220,
+  "end": 10224,
+  "kind": "str",
+  "prop": null,
+  "zh": "'神算'",
+  "id": 716
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10228,
+  "end": 10232,
+  "kind": "str",
+  "prop": null,
+  "zh": "'浪子'",
+  "id": 717
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10236,
+  "end": 10240,
+  "kind": "str",
+  "prop": null,
+  "zh": "'書生'",
+  "id": 718
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10244,
+  "end": 10248,
+  "kind": "str",
+  "prop": null,
+  "zh": "'酒狂'",
+  "id": 719
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10252,
+  "end": 10256,
+  "kind": "str",
+  "prop": null,
+  "zh": "'琴魔'",
+  "id": 720
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10260,
+  "end": 10264,
+  "kind": "str",
+  "prop": null,
+  "zh": "'棋聖'",
+  "id": 721
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10268,
+  "end": 10272,
+  "kind": "str",
+  "prop": null,
+  "zh": "'刀王'",
+  "id": 722
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10276,
+  "end": 10280,
+  "kind": "str",
+  "prop": null,
+  "zh": "'劍癡'",
+  "id": 723
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10284,
+  "end": 10288,
+  "kind": "str",
+  "prop": null,
+  "zh": "'拳霸'",
+  "id": 724
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10292,
+  "end": 10296,
+  "kind": "str",
+  "prop": null,
+  "zh": "'飛天'",
+  "id": 725
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10300,
+  "end": 10304,
+  "kind": "str",
+  "prop": null,
+  "zh": "'遁地'",
+  "id": 726
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10308,
+  "end": 10312,
+  "kind": "str",
+  "prop": null,
+  "zh": "'夜叉'",
+  "id": 727
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10316,
+  "end": 10320,
+  "kind": "str",
+  "prop": null,
+  "zh": "'修羅'",
+  "id": 728
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10324,
+  "end": 10328,
+  "kind": "str",
+  "prop": null,
+  "zh": "'菩薩'",
+  "id": 729
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10332,
+  "end": 10336,
+  "kind": "str",
+  "prop": null,
+  "zh": "'羅剎'",
+  "id": 730
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10340,
+  "end": 10344,
+  "kind": "str",
+  "prop": null,
+  "zh": "'閻羅'",
+  "id": 731
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10348,
+  "end": 10352,
+  "kind": "str",
+  "prop": null,
+  "zh": "'判官'",
+  "id": 732
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10356,
+  "end": 10360,
+  "kind": "str",
+  "prop": null,
+  "zh": "'無常'",
+  "id": 733
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10364,
+  "end": 10368,
+  "kind": "str",
+  "prop": null,
+  "zh": "'金剛'",
+  "id": 734
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10372,
+  "end": 10376,
+  "kind": "str",
+  "prop": null,
+  "zh": "'鐵塔'",
+  "id": 735
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10380,
+  "end": 10385,
+  "kind": "str",
+  "prop": null,
+  "zh": "'花蝴蝶'",
+  "id": 736
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10389,
+  "end": 10393,
+  "kind": "str",
+  "prop": null,
+  "zh": "'小李'",
+  "id": 737
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10397,
+  "end": 10401,
+  "kind": "str",
+  "prop": null,
+  "zh": "'三絕'",
+  "id": 738
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10405,
+  "end": 10409,
+  "kind": "str",
+  "prop": null,
+  "zh": "'五湖'",
+  "id": 739
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10413,
+  "end": 10417,
+  "kind": "str",
+  "prop": null,
+  "zh": "'四海'",
+  "id": 740
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10421,
+  "end": 10425,
+  "kind": "str",
+  "prop": null,
+  "zh": "'八臂'",
+  "id": 741
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10429,
+  "end": 10433,
+  "kind": "str",
+  "prop": null,
+  "zh": "'雙槍'",
+  "id": 742
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10437,
+  "end": 10441,
+  "kind": "str",
+  "prop": null,
+  "zh": "'單刀'",
+  "id": 743
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10445,
+  "end": 10449,
+  "kind": "str",
+  "prop": null,
+  "zh": "'鐵掌'",
+  "id": 744
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10453,
+  "end": 10457,
+  "kind": "str",
+  "prop": null,
+  "zh": "'綿掌'",
+  "id": 745
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10461,
+  "end": 10465,
+  "kind": "str",
+  "prop": null,
+  "zh": "'神拳'",
+  "id": 746
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10469,
+  "end": 10473,
+  "kind": "str",
+  "prop": null,
+  "zh": "'鴛鴦'",
+  "id": 747
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10477,
+  "end": 10481,
+  "kind": "str",
+  "prop": null,
+  "zh": "'蜈蚣'",
+  "id": 748
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10485,
+  "end": 10489,
+  "kind": "str",
+  "prop": null,
+  "zh": "'毒蛇'",
+  "id": 749
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10493,
+  "end": 10497,
+  "kind": "str",
+  "prop": null,
+  "zh": "'蠍子'",
+  "id": 750
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10501,
+  "end": 10505,
+  "kind": "str",
+  "prop": null,
+  "zh": "'白狐'",
+  "id": 751
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10509,
+  "end": 10513,
+  "kind": "str",
+  "prop": null,
+  "zh": "'黑熊'",
+  "id": 752
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10517,
+  "end": 10521,
+  "kind": "str",
+  "prop": null,
+  "zh": "'蒼狼'",
+  "id": 753
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10525,
+  "end": 10529,
+  "kind": "str",
+  "prop": null,
+  "zh": "'玉兔'",
+  "id": 754
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10533,
+  "end": 10537,
+  "kind": "str",
+  "prop": null,
+  "zh": "'金雕'",
+  "id": 755
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10541,
+  "end": 10546,
+  "kind": "str",
+  "prop": null,
+  "zh": "'海東青'",
+  "id": 756
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10550,
+  "end": 10554,
+  "kind": "str",
+  "prop": null,
+  "zh": "'鐵鷂'",
+  "id": 757
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10558,
+  "end": 10563,
+  "kind": "str",
+  "prop": null,
+  "zh": "'雲中鶴'",
+  "id": 758
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10567,
+  "end": 10572,
+  "kind": "str",
+  "prop": null,
+  "zh": "'風裡刀'",
+  "id": 759
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10576,
+  "end": 10581,
+  "kind": "str",
+  "prop": null,
+  "zh": "'雪裡紅'",
+  "id": 760
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10585,
+  "end": 10590,
+  "kind": "str",
+  "prop": null,
+  "zh": "'月下劍'",
+  "id": 761
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10594,
+  "end": 10599,
+  "kind": "str",
+  "prop": null,
+  "zh": "'天外客'",
+  "id": 762
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10603,
+  "end": 10608,
+  "kind": "str",
+  "prop": null,
+  "zh": "'過江龍'",
+  "id": 763
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10612,
+  "end": 10617,
+  "kind": "str",
+  "prop": null,
+  "zh": "'坐山虎'",
+  "id": 764
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10621,
+  "end": 10626,
+  "kind": "str",
+  "prop": null,
+  "zh": "'出洞蛟'",
+  "id": 765
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10630,
+  "end": 10635,
+  "kind": "str",
+  "prop": null,
+  "zh": "'笑閻王'",
+  "id": 766
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10639,
+  "end": 10644,
+  "kind": "str",
+  "prop": null,
+  "zh": "'活神仙'",
+  "id": 767
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10648,
+  "end": 10653,
+  "kind": "str",
+  "prop": null,
+  "zh": "'不倒翁'",
+  "id": 768
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10657,
+  "end": 10662,
+  "kind": "str",
+  "prop": null,
+  "zh": "'小霸王'",
+  "id": 769
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10666,
+  "end": 10671,
+  "kind": "str",
+  "prop": null,
+  "zh": "'賽諸葛'",
+  "id": 770
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10675,
+  "end": 10680,
+  "kind": "str",
+  "prop": null,
+  "zh": "'病關索'",
+  "id": 771
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10684,
+  "end": 10689,
+  "kind": "str",
+  "prop": null,
+  "zh": "'鬧江湖'",
+  "id": 772
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10901,
+  "end": 10904,
+  "kind": "str",
+  "prop": null,
+  "zh": "'幫'",
+  "id": 773
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10917,
+  "end": 10920,
+  "kind": "str",
+  "prop": null,
+  "zh": "'會'",
+  "id": 774
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10933,
+  "end": 10937,
+  "kind": "str",
+  "prop": null,
+  "zh": "'鏢局'",
+  "id": 775
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10952,
+  "end": 10956,
+  "kind": "str",
+  "prop": null,
+  "zh": "'拳館'",
+  "id": 776
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10970,
+  "end": 10974,
+  "kind": "str",
+  "prop": null,
+  "zh": "'劍館'",
+  "id": 777
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 10988,
+  "end": 10992,
+  "kind": "str",
+  "prop": null,
+  "zh": "'刀會'",
+  "id": 778
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 11005,
+  "end": 11008,
+  "kind": "str",
+  "prop": null,
+  "zh": "'門'",
+  "id": 779
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 11022,
+  "end": 11025,
+  "kind": "str",
+  "prop": null,
+  "zh": "'寨'",
+  "id": 780
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 11038,
+  "end": 11041,
+  "kind": "str",
+  "prop": null,
+  "zh": "'莊'",
+  "id": 781
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 11056,
+  "end": 11059,
+  "kind": "str",
+  "prop": null,
+  "zh": "'堂'",
+  "id": 782
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 11073,
+  "end": 11076,
+  "kind": "str",
+  "prop": null,
+  "zh": "'堡'",
+  "id": 783
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 11092,
+  "end": 11097,
+  "kind": "str",
+  "prop": null,
+  "zh": "'飛鏢門'",
+  "id": 784
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 11132,
+  "end": 11222,
+  "kind": "str",
+  "prop": null,
+  "zh": "'鐵掌 黑虎 青龍 白蛇 金錢 赤焰 飛鷹 長江 黃河 五虎 七星 八卦 太行 雙刀 斧頭 鹽梟 漕 海沙 巨鯨 神鷹 閃電 狂風 血手 野狼 毒龍 銅錘 麒麟 朱雀 玄武 天地'",
+  "id": 785
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 11563,
+  "end": 11566,
+  "kind": "str",
+  "prop": null,
+  "zh": "'家'",
+  "id": 786
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 11597,
+  "end": 11600,
+  "kind": "str",
+  "prop": null,
+  "zh": "'莊'",
+  "id": 787
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 13341,
+  "end": 13345,
+  "kind": "str",
+  "prop": null,
+  "zh": "'鏢手'",
+  "id": 788
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 13348,
+  "end": 13352,
+  "kind": "str",
+  "prop": null,
+  "zh": "'弟子'",
+  "id": 789
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 13549,
+  "end": 13553,
+  "kind": "str",
+  "prop": null,
+  "zh": "'家莊'",
+  "id": 790
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 13557,
+  "end": 13561,
+  "kind": "str",
+  "prop": null,
+  "zh": "'莊主'",
+  "id": 791
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 13582,
+  "end": 13585,
+  "kind": "str",
+  "prop": null,
+  "zh": "'幫'",
+  "id": 792
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 13589,
+  "end": 13593,
+  "kind": "str",
+  "prop": null,
+  "zh": "'幫主'",
+  "id": 793
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 13596,
+  "end": 13600,
+  "kind": "str",
+  "prop": null,
+  "zh": "'當家'",
+  "id": 794
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 15484,
+  "end": 15506,
+  "kind": "tpl",
+  "prop": "name",
+  "zh": "`「${h.nick}」${h.name}`",
+  "id": 795
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 16186,
+  "end": 16208,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`「${h.nick}」${h.name}`",
+  "id": 796
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 16332,
+  "end": 16338,
+  "kind": "str",
+  "prop": null,
+  "zh": "'無名小卒'",
+  "id": 797
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 16349,
+  "end": 16355,
+  "kind": "str",
+  "prop": null,
+  "zh": "'初出茅廬'",
+  "id": 798
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 16366,
+  "end": 16372,
+  "kind": "str",
+  "prop": null,
+  "zh": "'小有名氣'",
+  "id": 799
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 16384,
+  "end": 16390,
+  "kind": "str",
+  "prop": null,
+  "zh": "'名動一方'",
+  "id": 800
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 16402,
+  "end": 16408,
+  "kind": "str",
+  "prop": null,
+  "zh": "'威震江湖'",
+  "id": 801
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 16421,
+  "end": 16427,
+  "kind": "str",
+  "prop": null,
+  "zh": "'一代宗師'",
+  "id": 802
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 16441,
+  "end": 16447,
+  "kind": "str",
+  "prop": null,
+  "zh": "'武林神話'",
+  "id": 803
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 16461,
+  "end": 16467,
+  "kind": "str",
+  "prop": null,
+  "zh": "'震古爍今'",
+  "id": 804
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 16734,
+  "end": 16737,
+  "kind": "str",
+  "prop": "jian",
+  "zh": "'劍'",
+  "id": 805
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 16746,
+  "end": 16749,
+  "kind": "str",
+  "prop": "dao",
+  "zh": "'刀'",
+  "id": 806
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 16760,
+  "end": 16763,
+  "kind": "str",
+  "prop": "qiang",
+  "zh": "'槍'",
+  "id": 807
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 16773,
+  "end": 16777,
+  "kind": "str",
+  "prop": "anqi",
+  "zh": "'暗器'",
+  "id": 808
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 16787,
+  "end": 16790,
+  "kind": "str",
+  "prop": "shan",
+  "zh": "'扇'",
+  "id": 809
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 16800,
+  "end": 16804,
+  "kind": "str",
+  "prop": "fist",
+  "zh": "'拳掌'",
+  "id": 810
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 17107,
+  "end": 17111,
+  "kind": "str",
+  "prop": null,
+  "zh": "'初學'",
+  "id": 811
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 17122,
+  "end": 17126,
+  "kind": "str",
+  "prop": null,
+  "zh": "'入門'",
+  "id": 812
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 17138,
+  "end": 17142,
+  "kind": "str",
+  "prop": null,
+  "zh": "'熟練'",
+  "id": 813
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 17154,
+  "end": 17158,
+  "kind": "str",
+  "prop": null,
+  "zh": "'精通'",
+  "id": 814
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 17171,
+  "end": 17175,
+  "kind": "str",
+  "prop": null,
+  "zh": "'大成'",
+  "id": 815
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 17188,
+  "end": 17192,
+  "kind": "str",
+  "prop": null,
+  "zh": "'宗師'",
+  "id": 816
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 17206,
+  "end": 17210,
+  "kind": "str",
+  "prop": null,
+  "zh": "'化境'",
+  "id": 817
+ },
+ {
+  "file": "js/data/jianghu.js",
+  "start": 17225,
+  "end": 17231,
+  "kind": "str",
+  "prop": null,
+  "zh": "'返璞歸真'",
+  "id": 818
+ },
+ {
+  "file": "js/data/maps/bone_cave.js",
+  "start": 151,
+  "end": 156,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'白骨洞'",
+  "id": 819
+ },
+ {
+  "file": "js/data/maps/bone_cave.js",
+  "start": 165,
+  "end": 175,
+  "kind": "str",
+  "prop": "sub",
+  "zh": "'龍門關 · 崖下'",
+  "id": 820
+ },
+ {
+  "file": "js/data/maps/bone_cave.js",
+  "start": 1067,
+  "end": 1071,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'出洞'",
+  "id": 821
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 263,
+  "end": 269,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'黃沙古道'",
+  "id": 822
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 278,
+  "end": 285,
+  "kind": "str",
+  "prop": "sub",
+  "zh": "'龍門鎮以東'",
+  "id": 823
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 1502,
+  "end": 1506,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'倉庫'",
+  "id": 824
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 1580,
+  "end": 1586,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'客棧掌櫃'",
+  "id": 825
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 1837,
+  "end": 1843,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'鐵匠老韓'",
+  "id": 826
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 2145,
+  "end": 2150,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'說書人'",
+  "id": 827
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 2377,
+  "end": 2409,
+  "kind": "str",
+  "prop": null,
+  "zh": "'東邊的古道不太平了。沙匪佔了烽火台，墳地裡的死人也爬了出來。'",
+  "id": 828
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 2421,
+  "end": 2491,
+  "kind": "str",
+  "prop": null,
+  "zh": "'龍門這地方，六大派的人都來過：寒江閣的柳寒煙、暴龍崖的冷笑天、幽冥教的屠千秋、龍門刀莊的奕叡少主、千佛寺的苦禪方丈，還有馭妖宗的墨無涯。'",
+  "id": 829
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 2503,
+  "end": 2545,
+  "kind": "str",
+  "prop": null,
+  "zh": "'馭妖宗的人說，牛魔王本是他們宗門的妖，不知怎麼掙脫了馭妖令，躲到東邊山谷裡去了。'",
+  "id": 830
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 2557,
+  "end": 2597,
+  "kind": "str",
+  "prop": null,
+  "zh": "'幽冥教跟千佛寺是死對頭，一個用毒，一個療傷。你要是兩邊都碰上，可別說認識我。'",
+  "id": 831
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 2609,
+  "end": 2658,
+  "kind": "str",
+  "prop": null,
+  "zh": "'按 K 看你那一派的武學樹。每升一級多一點武學點數，學了的武學放到 Q W E R 上就能用。'",
+  "id": 832
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 2670,
+  "end": 2705,
+  "kind": "str",
+  "prop": null,
+  "zh": "'聽說最東邊的山谷裡，住著一頭牛魔王。殺了牠的人，能拿到牠頭上的角。'",
+  "id": 833
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 2717,
+  "end": 2744,
+  "kind": "str",
+  "prop": null,
+  "zh": "'刀劍無眼，記得帶夠金創藥。按 1 到 4 就能喝。'",
+  "id": 834
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 2756,
+  "end": 2799,
+  "kind": "str",
+  "prop": null,
+  "zh": "'荒原南邊有個風蝕洞窟，裡頭全是蝙蝠；墳地再往南，是古戰場的墓穴，屍王就睡在最深處。'",
+  "id": 835
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 2811,
+  "end": 2839,
+  "kind": "str",
+  "prop": null,
+  "zh": "'過了牛魔王的山谷，就是龍門關。黑風寨的人把關口佔了。'",
+  "id": 836
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 2972,
+  "end": 2978,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'風蝕荒原'",
+  "id": 837
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 3163,
+  "end": 3169,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'沙匪營寨'",
+  "id": 838
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 3413,
+  "end": 3418,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'野狼坡'",
+  "id": 839
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 3613,
+  "end": 3620,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'古戰場墳地'",
+  "id": 840
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 3858,
+  "end": 3863,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'狐仙林'",
+  "id": 841
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 4064,
+  "end": 4069,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'血刀坡'",
+  "id": 842
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 4478,
+  "end": 4484,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'往龍門關'",
+  "id": 843
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 4559,
+  "end": 4565,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'風蝕洞窟'",
+  "id": 844
+ },
+ {
+  "file": "js/data/maps/desert_road.js",
+  "start": 4672,
+  "end": 4679,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'古戰場墓穴'",
+  "id": 845
+ },
+ {
+  "file": "js/data/maps/longmen_pass.js",
+  "start": 286,
+  "end": 291,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'龍門關'",
+  "id": 846
+ },
+ {
+  "file": "js/data/maps/longmen_pass.js",
+  "start": 300,
+  "end": 308,
+  "kind": "str",
+  "prop": "sub",
+  "zh": "'黃沙古道以東'",
+  "id": 847
+ },
+ {
+  "file": "js/data/maps/longmen_pass.js",
+  "start": 1183,
+  "end": 1188,
+  "kind": "str",
+  "prop": "sign",
+  "zh": "'龍門驛'",
+  "id": 848
+ },
+ {
+  "file": "js/data/maps/longmen_pass.js",
+  "start": 1229,
+  "end": 1233,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'倉庫'",
+  "id": 849
+ },
+ {
+  "file": "js/data/maps/longmen_pass.js",
+  "start": 1308,
+  "end": 1312,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'驛丞'",
+  "id": 850
+ },
+ {
+  "file": "js/data/maps/longmen_pass.js",
+  "start": 1561,
+  "end": 1567,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'鐵匠阿鐵'",
+  "id": 851
+ },
+ {
+  "file": "js/data/maps/longmen_pass.js",
+  "start": 1869,
+  "end": 1874,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'老驛卒'",
+  "id": 852
+ },
+ {
+  "file": "js/data/maps/longmen_pass.js",
+  "start": 2101,
+  "end": 2127,
+  "kind": "str",
+  "prop": null,
+  "zh": "'黑風寨的人守著關口，寨主那桿槍，十個人近不了身。'",
+  "id": 853
+ },
+ {
+  "file": "js/data/maps/longmen_pass.js",
+  "start": 2139,
+  "end": 2167,
+  "kind": "str",
+  "prop": null,
+  "zh": "'北邊崖上的白骨洞，住著白骨夫人，她身邊的骷髏殺不完。'",
+  "id": 854
+ },
+ {
+  "file": "js/data/maps/longmen_pass.js",
+  "start": 2179,
+  "end": 2200,
+  "kind": "str",
+  "prop": null,
+  "zh": "'山裡的山魅力氣大，看見地上紅圈就快跑。'",
+  "id": 855
+ },
+ {
+  "file": "js/data/maps/longmen_pass.js",
+  "start": 2212,
+  "end": 2241,
+  "kind": "str",
+  "prop": null,
+  "zh": "'血刀門的人也到這裡來了，聽說是衝著龍門刀莊的少主來的。'",
+  "id": 856
+ },
+ {
+  "file": "js/data/maps/longmen_pass.js",
+  "start": 2304,
+  "end": 2309,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'松風嶺'",
+  "id": 857
+ },
+ {
+  "file": "js/data/maps/longmen_pass.js",
+  "start": 2489,
+  "end": 2494,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'黑風寨'",
+  "id": 858
+ },
+ {
+  "file": "js/data/maps/longmen_pass.js",
+  "start": 2742,
+  "end": 2747,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'山魅谷'",
+  "id": 859
+ },
+ {
+  "file": "js/data/maps/longmen_pass.js",
+  "start": 2938,
+  "end": 2943,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'亂葬崗'",
+  "id": 860
+ },
+ {
+  "file": "js/data/maps/longmen_pass.js",
+  "start": 3149,
+  "end": 3154,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'血刀營'",
+  "id": 861
+ },
+ {
+  "file": "js/data/maps/longmen_pass.js",
+  "start": 3568,
+  "end": 3575,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'回黃沙古道'",
+  "id": 862
+ },
+ {
+  "file": "js/data/maps/longmen_pass.js",
+  "start": 3667,
+  "end": 3672,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'白骨洞'",
+  "id": 863
+ },
+ {
+  "file": "js/data/maps/longmen_pass.js",
+  "start": 3803,
+  "end": 3808,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'往天山'",
+  "id": 864
+ },
+ {
+  "file": "js/data/maps/longmen_pass.js",
+  "start": 3869,
+  "end": 3875,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'往崑崙山'",
+  "id": 865
+ },
+ {
+  "file": "js/data/maps/longmen_pass.js",
+  "start": 3939,
+  "end": 3945,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'往崆峒山'",
+  "id": 866
+ },
+ {
+  "file": "js/data/maps/old_tomb.js",
+  "start": 155,
+  "end": 162,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'古戰場墓穴'",
+  "id": 867
+ },
+ {
+  "file": "js/data/maps/old_tomb.js",
+  "start": 171,
+  "end": 182,
+  "kind": "str",
+  "prop": "sub",
+  "zh": "'黃沙古道 · 地下'",
+  "id": 868
+ },
+ {
+  "file": "js/data/maps/old_tomb.js",
+  "start": 1092,
+  "end": 1096,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'出墓'",
+  "id": 869
+ },
+ {
+  "file": "js/data/maps/wind_cave.js",
+  "start": 285,
+  "end": 291,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'風蝕洞窟'",
+  "id": 870
+ },
+ {
+  "file": "js/data/maps/wind_cave.js",
+  "start": 300,
+  "end": 311,
+  "kind": "str",
+  "prop": "sub",
+  "zh": "'黃沙古道 · 地下'",
+  "id": 871
+ },
+ {
+  "file": "js/data/maps/wind_cave.js",
+  "start": 1099,
+  "end": 1103,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'出洞'",
+  "id": 872
+ },
+ {
+  "file": "js/items.js",
+  "start": 2177,
+  "end": 2180,
+  "kind": "str",
+  "prop": null,
+  "zh": "'器'",
+  "id": 873
+ },
+ {
+  "file": "js/items.js",
+  "start": 2204,
+  "end": 2207,
+  "kind": "str",
+  "prop": null,
+  "zh": "'的'",
+  "id": 874
+ },
+ {
+  "file": "js/items.js",
+  "start": 4132,
+  "end": 4306,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<div class=\"nm c0\">${it.name}</div><div class=\"ty\">${it.potion === 'tp' ? '按 T 使用：回到龍門客棧' : '放進腰帶，按 1–4 使用'}</div>${price != null ? `<div class=\"cg\">${price} 兩</div>` : ''}`",
+  "id": 875
+ },
+ {
+  "file": "js/items.js",
+  "start": 4476,
+  "end": 4574,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<div class=\"ty\">${SLOTS[it.slot]}${it.kind ? '·' + B.name : ''}　需要等級 ${Math.max(1, B.lvl)}</div>`",
+  "id": 876
+ },
+ {
+  "file": "js/items.js",
+  "start": 4605,
+  "end": 4646,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<div>傷害 ${it.dmg[0]}–${it.dmg[1]}</div>`",
+  "id": 877
+ },
+ {
+  "file": "js/items.js",
+  "start": 4673,
+  "end": 4698,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<div>防禦 ${it.def}</div>`",
+  "id": 878
+ },
+ {
+  "file": "js/items.js",
+  "start": 4863,
+  "end": 4897,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<div class=\"cg\">${price} 兩</div>`",
+  "id": 879
+ },
+ {
+  "file": "js/main.js",
+  "start": 3171,
+  "end": 3190,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`載入模型與動作… ${++n}/4`",
+  "id": 880
+ },
+ {
+  "file": "js/main.js",
+  "start": 6434,
+  "end": 6453,
+  "kind": "str",
+  "prop": null,
+  "zh": "'先打扮一下自己（V 隨時可以再改）'",
+  "id": 881
+ },
+ {
+  "file": "js/main.js",
+  "start": 8309,
+  "end": 8315,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'驛站馬夫'",
+  "id": 882
+ },
+ {
+  "file": "js/main.js",
+  "start": 9765,
+  "end": 9771,
+  "kind": "str",
+  "prop": null,
+  "zh": "'新地點：'",
+  "id": 883
+ },
+ {
+  "file": "js/main.js",
+  "start": 11208,
+  "end": 11218,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`名聲 +${n}`",
+  "id": 884
+ },
+ {
+  "file": "js/main.js",
+  "start": 11253,
+  "end": 11275,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`你擊敗了${what}，名聲 +${n}`",
+  "id": 885
+ },
+ {
+  "file": "js/main.js",
+  "start": 11328,
+  "end": 11350,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`江湖稱號：${title(P.rep)}`",
+  "id": 886
+ },
+ {
+  "file": "js/main.js",
+  "start": 12883,
+  "end": 12887,
+  "kind": "str",
+  "prop": "zone",
+  "zh": "'江湖'",
+  "id": 887
+ },
+ {
+  "file": "js/main.js",
+  "start": 13412,
+  "end": 13440,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`${heroName(h)}：「好功夫！後會有期。」`",
+  "id": 888
+ },
+ {
+  "file": "js/main.js",
+  "start": 14353,
+  "end": 14371,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`在${R.name}挑了一座山寨`",
+  "id": 889
+ },
+ {
+  "file": "js/main.js",
+  "start": 14381,
+  "end": 14401,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`在${R.name}一連擊敗七名好手`",
+  "id": 890
+ },
+ {
+  "file": "js/main.js",
+  "start": 14411,
+  "end": 14431,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`獨闖${R.name}的古墓全身而退`",
+  "id": 891
+ },
+ {
+  "file": "js/main.js",
+  "start": 14441,
+  "end": 14462,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`在${R.name}與人比武，三招取勝`",
+  "id": 892
+ },
+ {
+  "file": "js/main.js",
+  "start": 14472,
+  "end": 14489,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`護送鏢車穿過${R.name}`",
+  "id": 893
+ },
+ {
+  "file": "js/main.js",
+  "start": 14499,
+  "end": 14518,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`在${R.name}除掉了一頭大妖`",
+  "id": 894
+ },
+ {
+  "file": "js/main.js",
+  "start": 14545,
+  "end": 14623,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`${heroName(h)}${deeds[Math.floor(Math.random() * deeds.length)]}，名聲 +${gain}`",
+  "id": 895
+ },
+ {
+  "file": "js/main.js",
+  "start": 15127,
+  "end": 15140,
+  "kind": "str",
+  "prop": null,
+  "zh": "'要在城鎮的驛站才能騎馬'",
+  "id": 896
+ },
+ {
+  "file": "js/main.js",
+  "start": 15231,
+  "end": 15239,
+  "kind": "str",
+  "prop": null,
+  "zh": "'還沒去過那裡'",
+  "id": 897
+ },
+ {
+  "file": "js/main.js",
+  "start": 15380,
+  "end": 15399,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`盤纏不夠（要 ${cost} 兩）`",
+  "id": 898
+ },
+ {
+  "file": "js/main.js",
+  "start": 15631,
+  "end": 15664,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`騎馬到了${MAPS[id].name}（${cost} 兩）`",
+  "id": 899
+ },
+ {
+  "file": "js/main.js",
+  "start": 16500,
+  "end": 16511,
+  "kind": "str",
+  "prop": null,
+  "zh": "'打開了首領的寶箱！'",
+  "id": 900
+ },
+ {
+  "file": "js/main.js",
+  "start": 16514,
+  "end": 16521,
+  "kind": "str",
+  "prop": null,
+  "zh": "'打開了寶箱'",
+  "id": 901
+ },
+ {
+  "file": "js/main.js",
+  "start": 22509,
+  "end": 22518,
+  "kind": "str",
+  "prop": null,
+  "zh": "'已改為手動操作'",
+  "id": 902
+ },
+ {
+  "file": "js/main.js",
+  "start": 27713,
+  "end": 27727,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`${it.gold} 兩`",
+  "id": 903
+ },
+ {
+  "file": "js/main.js",
+  "start": 28447,
+  "end": 28453,
+  "kind": "str",
+  "prop": null,
+  "zh": "'首領寶箱'",
+  "id": 904
+ },
+ {
+  "file": "js/main.js",
+  "start": 28456,
+  "end": 28460,
+  "kind": "str",
+  "prop": null,
+  "zh": "'寶箱'",
+  "id": 905
+ },
+ {
+  "file": "js/main.js",
+  "start": 29018,
+  "end": 29022,
+  "kind": "str",
+  "prop": null,
+  "zh": "'回到'",
+  "id": 906
+ },
+ {
+  "file": "js/main.js",
+  "start": 31053,
+  "end": 31060,
+  "kind": "str",
+  "prop": null,
+  "zh": "'傳說之物：'",
+  "id": 907
+ },
+ {
+  "file": "js/main.js",
+  "start": 31197,
+  "end": 31212,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`+${it.gold} 兩`",
+  "id": 908
+ },
+ {
+  "file": "js/main.js",
+  "start": 31420,
+  "end": 31426,
+  "kind": "str",
+  "prop": null,
+  "zh": "'行囊滿了'",
+  "id": 909
+ },
+ {
+  "file": "js/main.js",
+  "start": 32072,
+  "end": 32078,
+  "kind": "str",
+  "prop": null,
+  "zh": "'腰帶滿了'",
+  "id": 910
+ },
+ {
+  "file": "js/main.js",
+  "start": 32732,
+  "end": 32747,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`需要等級 ${B.lvl}`",
+  "id": 911
+ },
+ {
+  "file": "js/main.js",
+  "start": 32967,
+  "end": 32973,
+  "kind": "str",
+  "prop": null,
+  "zh": "'行囊滿了'",
+  "id": 912
+ },
+ {
+  "file": "js/main.js",
+  "start": 33653,
+  "end": 33659,
+  "kind": "str",
+  "prop": null,
+  "zh": "'銀兩不夠'",
+  "id": 913
+ },
+ {
+  "file": "js/main.js",
+  "start": 34062,
+  "end": 34068,
+  "kind": "str",
+  "prop": null,
+  "zh": "'行囊滿了'",
+  "id": 914
+ },
+ {
+  "file": "js/main.js",
+  "start": 35690,
+  "end": 35696,
+  "kind": "str",
+  "prop": null,
+  "zh": "'倉庫滿了'",
+  "id": 915
+ },
+ {
+  "file": "js/main.js",
+  "start": 35923,
+  "end": 35929,
+  "kind": "str",
+  "prop": null,
+  "zh": "'行囊滿了'",
+  "id": 916
+ },
+ {
+  "file": "js/main.js",
+  "start": 36301,
+  "end": 36307,
+  "kind": "str",
+  "prop": null,
+  "zh": "'已在城中'",
+  "id": 917
+ },
+ {
+  "file": "js/main.js",
+  "start": 36366,
+  "end": 36373,
+  "kind": "str",
+  "prop": null,
+  "zh": "'沒有回城符'",
+  "id": 918
+ },
+ {
+  "file": "js/main.js",
+  "start": 37373,
+  "end": 37377,
+  "kind": "str",
+  "prop": null,
+  "zh": "'回到'",
+  "id": 919
+ },
+ {
+  "file": "js/main.js",
+  "start": 37409,
+  "end": 37415,
+  "kind": "str",
+  "prop": null,
+  "zh": "'龍門客棧'",
+  "id": 920
+ },
+ {
+  "file": "js/main.js",
+  "start": 38114,
+  "end": 38131,
+  "kind": "str",
+  "prop": null,
+  "zh": "'前方道路尚未開通（下一張地圖）'",
+  "id": 921
+ },
+ {
+  "file": "js/main.js",
+  "start": 38466,
+  "end": 38482,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`${e.name} 倒下了！`",
+  "id": 922
+ },
+ {
+  "file": "js/main.js",
+  "start": 39955,
+  "end": 39961,
+  "kind": "str",
+  "prop": null,
+  "zh": "'你倒下了'",
+  "id": 923
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15122,
+  "end": 15126,
+  "kind": "str",
+  "prop": null,
+  "zh": "'身高'",
+  "id": 924
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15153,
+  "end": 15157,
+  "kind": "str",
+  "prop": null,
+  "zh": "'體格'",
+  "id": 925
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15186,
+  "end": 15190,
+  "kind": "str",
+  "prop": null,
+  "zh": "'肩寬'",
+  "id": 926
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15214,
+  "end": 15217,
+  "kind": "str",
+  "prop": null,
+  "zh": "'頭'",
+  "id": 927
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15243,
+  "end": 15247,
+  "kind": "str",
+  "prop": null,
+  "zh": "'臉寬'",
+  "id": 928
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15273,
+  "end": 15277,
+  "kind": "str",
+  "prop": null,
+  "zh": "'臉長'",
+  "id": 929
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15302,
+  "end": 15306,
+  "kind": "str",
+  "prop": null,
+  "zh": "'手長'",
+  "id": 930
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15331,
+  "end": 15335,
+  "kind": "str",
+  "prop": null,
+  "zh": "'腿長'",
+  "id": 931
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15360,
+  "end": 15364,
+  "kind": "str",
+  "prop": null,
+  "zh": "'駝背'",
+  "id": 932
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15441,
+  "end": 15445,
+  "kind": "str",
+  "prop": null,
+  "zh": "'分髮'",
+  "id": 933
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15468,
+  "end": 15472,
+  "kind": "str",
+  "prop": null,
+  "zh": "'平頭'",
+  "id": 934
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15493,
+  "end": 15497,
+  "kind": "str",
+  "prop": null,
+  "zh": "'長髮'",
+  "id": 935
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15518,
+  "end": 15522,
+  "kind": "str",
+  "prop": null,
+  "zh": "'髮髻'",
+  "id": 936
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15536,
+  "end": 15540,
+  "kind": "str",
+  "prop": null,
+  "zh": "'光頭'",
+  "id": 937
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15578,
+  "end": 15582,
+  "kind": "str",
+  "prop": null,
+  "zh": "'盤髻'",
+  "id": 938
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15603,
+  "end": 15607,
+  "kind": "str",
+  "prop": null,
+  "zh": "'長髮'",
+  "id": 939
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15636,
+  "end": 15640,
+  "kind": "str",
+  "prop": null,
+  "zh": "'分髮'",
+  "id": 940
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15669,
+  "end": 15673,
+  "kind": "str",
+  "prop": null,
+  "zh": "'短髮'",
+  "id": 941
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15687,
+  "end": 15691,
+  "kind": "str",
+  "prop": null,
+  "zh": "'光頭'",
+  "id": 942
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15739,
+  "end": 15742,
+  "kind": "str",
+  "prop": null,
+  "zh": "'黑'",
+  "id": 943
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15757,
+  "end": 15760,
+  "kind": "str",
+  "prop": null,
+  "zh": "'棕'",
+  "id": 944
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15776,
+  "end": 15780,
+  "kind": "str",
+  "prop": null,
+  "zh": "'赤褐'",
+  "id": 945
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15794,
+  "end": 15797,
+  "kind": "str",
+  "prop": null,
+  "zh": "'灰'",
+  "id": 946
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15812,
+  "end": 15815,
+  "kind": "str",
+  "prop": null,
+  "zh": "'白'",
+  "id": 947
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15860,
+  "end": 15863,
+  "kind": "str",
+  "prop": null,
+  "zh": "'無'",
+  "id": 948
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15881,
+  "end": 15886,
+  "kind": "str",
+  "prop": null,
+  "zh": "'八字鬍'",
+  "id": 949
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15902,
+  "end": 15907,
+  "kind": "str",
+  "prop": null,
+  "zh": "'山羊鬍'",
+  "id": 950
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15921,
+  "end": 15925,
+  "kind": "str",
+  "prop": null,
+  "zh": "'鬍子'",
+  "id": 951
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15939,
+  "end": 15943,
+  "kind": "str",
+  "prop": null,
+  "zh": "'長鬚'",
+  "id": 952
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 15957,
+  "end": 15962,
+  "kind": "str",
+  "prop": null,
+  "zh": "'絡腮鬍'",
+  "id": 953
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16047,
+  "end": 16051,
+  "kind": "str",
+  "prop": null,
+  "zh": "'頭戴'",
+  "id": 954
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16072,
+  "end": 16075,
+  "kind": "str",
+  "prop": null,
+  "zh": "'無'",
+  "id": 955
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16094,
+  "end": 16098,
+  "kind": "str",
+  "prop": null,
+  "zh": "'斗笠'",
+  "id": 956
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16120,
+  "end": 16124,
+  "kind": "str",
+  "prop": null,
+  "zh": "'頭巾'",
+  "id": 957
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16145,
+  "end": 16149,
+  "kind": "str",
+  "prop": null,
+  "zh": "'髮髻'",
+  "id": 958
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16168,
+  "end": 16172,
+  "kind": "str",
+  "prop": null,
+  "zh": "'髮冠'",
+  "id": 959
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16193,
+  "end": 16197,
+  "kind": "str",
+  "prop": null,
+  "zh": "'方巾'",
+  "id": 960
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16232,
+  "end": 16235,
+  "kind": "str",
+  "prop": null,
+  "zh": "'臉'",
+  "id": 961
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16256,
+  "end": 16259,
+  "kind": "str",
+  "prop": null,
+  "zh": "'無'",
+  "id": 962
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16277,
+  "end": 16281,
+  "kind": "str",
+  "prop": null,
+  "zh": "'面巾'",
+  "id": 963
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16303,
+  "end": 16307,
+  "kind": "str",
+  "prop": null,
+  "zh": "'眼罩'",
+  "id": 964
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16325,
+  "end": 16329,
+  "kind": "str",
+  "prop": null,
+  "zh": "'刀疤'",
+  "id": 965
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16364,
+  "end": 16367,
+  "kind": "str",
+  "prop": null,
+  "zh": "'背'",
+  "id": 966
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16388,
+  "end": 16391,
+  "kind": "str",
+  "prop": null,
+  "zh": "'無'",
+  "id": 967
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16409,
+  "end": 16413,
+  "kind": "str",
+  "prop": null,
+  "zh": "'披風'",
+  "id": 968
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16433,
+  "end": 16437,
+  "kind": "str",
+  "prop": null,
+  "zh": "'包袱'",
+  "id": 969
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16473,
+  "end": 16476,
+  "kind": "str",
+  "prop": null,
+  "zh": "'腰'",
+  "id": 970
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16497,
+  "end": 16500,
+  "kind": "str",
+  "prop": null,
+  "zh": "'無'",
+  "id": 971
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16518,
+  "end": 16522,
+  "kind": "str",
+  "prop": null,
+  "zh": "'腰帶'",
+  "id": 972
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16541,
+  "end": 16546,
+  "kind": "str",
+  "prop": null,
+  "zh": "'酒葫蘆'",
+  "id": 973
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16564,
+  "end": 16568,
+  "kind": "str",
+  "prop": null,
+  "zh": "'兩樣'",
+  "id": 974
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16603,
+  "end": 16606,
+  "kind": "str",
+  "prop": null,
+  "zh": "'頸'",
+  "id": 975
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16627,
+  "end": 16630,
+  "kind": "str",
+  "prop": null,
+  "zh": "'無'",
+  "id": 976
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16649,
+  "end": 16653,
+  "kind": "str",
+  "prop": null,
+  "zh": "'佛珠'",
+  "id": 977
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16687,
+  "end": 16691,
+  "kind": "str",
+  "prop": null,
+  "zh": "'髮飾'",
+  "id": 978
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16712,
+  "end": 16715,
+  "kind": "str",
+  "prop": null,
+  "zh": "'無'",
+  "id": 979
+ },
+ {
+  "file": "js/rig/looks.js",
+  "start": 16736,
+  "end": 16740,
+  "kind": "str",
+  "prop": null,
+  "zh": "'髮簪'",
+  "id": 980
+ },
+ {
+  "file": "js/rig/monsters.js",
+  "start": 2739,
+  "end": 2743,
+  "kind": "str",
+  "prop": null,
+  "zh": "'敕令'",
+  "id": 981
+ },
+ {
+  "file": "js/rig/monsters.js",
+  "start": 5734,
+  "end": 5738,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'狼妖'",
+  "id": 982
+ },
+ {
+  "file": "js/rig/monsters.js",
+  "start": 6334,
+  "end": 6338,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'蝠妖'",
+  "id": 983
+ },
+ {
+  "file": "js/rig/monsters.js",
+  "start": 6887,
+  "end": 6892,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'白骨精'",
+  "id": 984
+ },
+ {
+  "file": "js/rig/monsters.js",
+  "start": 7319,
+  "end": 7324,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'小骷髏'",
+  "id": 985
+ },
+ {
+  "file": "js/rig/monsters.js",
+  "start": 7587,
+  "end": 7591,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'山魅'",
+  "id": 986
+ },
+ {
+  "file": "js/rig/monsters.js",
+  "start": 8057,
+  "end": 8061,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'蝠王'",
+  "id": 987
+ },
+ {
+  "file": "js/rig/monsters.js",
+  "start": 8682,
+  "end": 8686,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'屍王'",
+  "id": 988
+ },
+ {
+  "file": "js/rig/monsters.js",
+  "start": 9571,
+  "end": 9577,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'白骨夫人'",
+  "id": 989
+ },
+ {
+  "file": "js/rig/monsters.js",
+  "start": 10063,
+  "end": 10067,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'殭屍'",
+  "id": 990
+ },
+ {
+  "file": "js/rig/monsters.js",
+  "start": 10968,
+  "end": 10973,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'牛魔王'",
+  "id": 991
+ },
+ {
+  "file": "js/rig/monsters.js",
+  "start": 11568,
+  "end": 11573,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'九尾狐'",
+  "id": 992
+ },
+ {
+  "file": "js/rig/monsters.js",
+  "start": 12356,
+  "end": 12360,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'山魈'",
+  "id": 993
+ },
+ {
+  "file": "js/rig/weapons.js",
+  "start": 7643,
+  "end": 7646,
+  "kind": "str",
+  "prop": null,
+  "zh": "'虎'",
+  "id": 994
+ },
+ {
+  "file": "js/rig/weapons.js",
+  "start": 8261,
+  "end": 8265,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'空手'",
+  "id": 995
+ },
+ {
+  "file": "js/rig/weapons.js",
+  "start": 8431,
+  "end": 8434,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'劍'",
+  "id": 996
+ },
+ {
+  "file": "js/rig/weapons.js",
+  "start": 8649,
+  "end": 8652,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'刀'",
+  "id": 997
+ },
+ {
+  "file": "js/rig/weapons.js",
+  "start": 8850,
+  "end": 8856,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'刀＋藤牌'",
+  "id": 998
+ },
+ {
+  "file": "js/rig/weapons.js",
+  "start": 9098,
+  "end": 9101,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'槍'",
+  "id": 999
+ },
+ {
+  "file": "js/rig/weapons.js",
+  "start": 9513,
+  "end": 9516,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'弓'",
+  "id": 1000
+ },
+ {
+  "file": "js/rig/weapons.js",
+  "start": 9775,
+  "end": 9779,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'暗器'",
+  "id": 1001
+ },
+ {
+  "file": "js/rig/weapons.js",
+  "start": 9999,
+  "end": 10003,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'拳套'",
+  "id": 1002
+ },
+ {
+  "file": "js/rig/weapons.js",
+  "start": 10169,
+  "end": 10172,
+  "kind": "str",
+  "prop": "name",
+  "zh": "'扇'",
+  "id": 1003
+ },
+ {
+  "file": "js/ui.js",
+  "start": 2608,
+  "end": 2635,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`按 ${'QWER'[i]} 施展，或選中後按右鍵`",
+  "id": 1004
+ },
+ {
+  "file": "js/ui.js",
+  "start": 2651,
+  "end": 2696,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<div class=\"hint\">空格：按 K 打開武學樹，把武學放進來</div>`",
+  "id": 1005
+ },
+ {
+  "file": "js/ui.js",
+  "start": 3362,
+  "end": 3409,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`第 ${P.level} 級　經驗 ${P.xp} / ${xpFor(P.level)}`",
+  "id": 1006
+ },
+ {
+  "file": "js/ui.js",
+  "start": 5048,
+  "end": 5052,
+  "kind": "str",
+  "prop": null,
+  "zh": "'行囊'",
+  "id": 1007
+ },
+ {
+  "file": "js/ui.js",
+  "start": 5428,
+  "end": 5435,
+  "kind": "str",
+  "prop": null,
+  "zh": "'點一下卸下'",
+  "id": 1008
+ },
+ {
+  "file": "js/ui.js",
+  "start": 6403,
+  "end": 6425,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`點一下賣出：${value(it)} 兩`",
+  "id": 1009
+ },
+ {
+  "file": "js/ui.js",
+  "start": 6484,
+  "end": 6493,
+  "kind": "str",
+  "prop": null,
+  "zh": "'點一下存進倉庫'",
+  "id": 1010
+ },
+ {
+  "file": "js/ui.js",
+  "start": 6544,
+  "end": 6553,
+  "kind": "str",
+  "prop": null,
+  "zh": "'點一下放進腰帶'",
+  "id": 1011
+ },
+ {
+  "file": "js/ui.js",
+  "start": 6572,
+  "end": 6591,
+  "kind": "str",
+  "prop": null,
+  "zh": "'點一下裝備．Shift＋點一下丟棄'",
+  "id": 1012
+ },
+ {
+  "file": "js/ui.js",
+  "start": 6731,
+  "end": 6810,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`行囊 ${P.inv.filter(Boolean).length} / ${P.inv.length}　銀兩 ${P.gold}　回城符 ${P.tp}`",
+  "id": 1013
+ },
+ {
+  "file": "js/ui.js",
+  "start": 6948,
+  "end": 7001,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<span>${P.C.name}</span><span>第 ${P.level} 級</span>`",
+  "id": 1014
+ },
+ {
+  "file": "js/ui.js",
+  "start": 7038,
+  "end": 7095,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<span>經驗</span><span>${P.xp} / ${xpFor(P.level)}</span>`",
+  "id": 1015
+ },
+ {
+  "file": "js/ui.js",
+  "start": 7132,
+  "end": 7187,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<span>可分配點數</span><span class=\"cg\">${P.points}</span>`",
+  "id": 1016
+ },
+ {
+  "file": "js/ui.js",
+  "start": 7360,
+  "end": 7363,
+  "kind": "str",
+  "prop": null,
+  "zh": "'＋'",
+  "id": 1017
+ },
+ {
+  "file": "js/ui.js",
+  "start": 7606,
+  "end": 7610,
+  "kind": "str",
+  "prop": null,
+  "zh": "'傷害'",
+  "id": 1018
+ },
+ {
+  "file": "js/ui.js",
+  "start": 7612,
+  "end": 7691,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`${Math.round(a * m)}–${Math.round(b * m)}${P.t.fire ? ` ＋火 ${P.t.fire}` : ''}`",
+  "id": 1019
+ },
+ {
+  "file": "js/ui.js",
+  "start": 7701,
+  "end": 7705,
+  "kind": "str",
+  "prop": null,
+  "zh": "'防禦'",
+  "id": 1020
+ },
+ {
+  "file": "js/ui.js",
+  "start": 7722,
+  "end": 7726,
+  "kind": "str",
+  "prop": null,
+  "zh": "'生命'",
+  "id": 1021
+ },
+ {
+  "file": "js/ui.js",
+  "start": 7775,
+  "end": 7779,
+  "kind": "str",
+  "prop": null,
+  "zh": "'內力'",
+  "id": 1022
+ },
+ {
+  "file": "js/ui.js",
+  "start": 7829,
+  "end": 7835,
+  "kind": "str",
+  "prop": null,
+  "zh": "'攻擊速度'",
+  "id": 1023
+ },
+ {
+  "file": "js/ui.js",
+  "start": 7862,
+  "end": 7868,
+  "kind": "str",
+  "prop": null,
+  "zh": "'移動速度'",
+  "id": 1024
+ },
+ {
+  "file": "js/ui.js",
+  "start": 7895,
+  "end": 7899,
+  "kind": "str",
+  "prop": null,
+  "zh": "'吸血'",
+  "id": 1025
+ },
+ {
+  "file": "js/ui.js",
+  "start": 7926,
+  "end": 7930,
+  "kind": "str",
+  "prop": null,
+  "zh": "'尋寶'",
+  "id": 1026
+ },
+ {
+  "file": "js/ui.js",
+  "start": 8066,
+  "end": 8070,
+  "kind": "str",
+  "prop": null,
+  "zh": "'會心'",
+  "id": 1027
+ },
+ {
+  "file": "js/ui.js",
+  "start": 8106,
+  "end": 8110,
+  "kind": "str",
+  "prop": null,
+  "zh": "'閃避'",
+  "id": 1028
+ },
+ {
+  "file": "js/ui.js",
+  "start": 8147,
+  "end": 8151,
+  "kind": "str",
+  "prop": null,
+  "zh": "'格擋'",
+  "id": 1029
+ },
+ {
+  "file": "js/ui.js",
+  "start": 8188,
+  "end": 8192,
+  "kind": "str",
+  "prop": null,
+  "zh": "'減傷'",
+  "id": 1030
+ },
+ {
+  "file": "js/ui.js",
+  "start": 8440,
+  "end": 8543,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<span>運功中</span><span class=\"cg\">${buffs.map((b) => `${b.name} ${Math.ceil(b.t)}秒`).join('、')}</span>`",
+  "id": 1031
+ },
+ {
+  "file": "js/ui.js",
+  "start": 8595,
+  "end": 8599,
+  "kind": "str",
+  "prop": null,
+  "zh": "'江湖'",
+  "id": 1032
+ },
+ {
+  "file": "js/ui.js",
+  "start": 8643,
+  "end": 8708,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<span>名聲</span><span class=\"cg\">${P.rep}　${title(P.rep)}</span>`",
+  "id": 1033
+ },
+ {
+  "file": "js/ui.js",
+  "start": 8783,
+  "end": 8860,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<span>江湖榜</span><span>第 ${this.g.rank()} 名（共 ${HEROES.length + 1} 人）</span>`",
+  "id": 1034
+ },
+ {
+  "file": "js/ui.js",
+  "start": 8908,
+  "end": 8928,
+  "kind": "str",
+  "prop": null,
+  "zh": "'兵器熟練（每出一招就長進，沒有上限）'",
+  "id": 1035
+ },
+ {
+  "file": "js/ui.js",
+  "start": 9102,
+  "end": 9209,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<span>${n}　${profTier(v)}</span><span>${v.toLocaleString()}　<b class=\"cg\">傷害 +${profBonus(v)}%</b></span>`",
+  "id": 1036
+ },
+ {
+  "file": "js/ui.js",
+  "start": 9267,
+  "end": 9271,
+  "kind": "str",
+  "prop": null,
+  "zh": "'武學'",
+  "id": 1037
+ },
+ {
+  "file": "js/ui.js",
+  "start": 9340,
+  "end": 9433,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<span>${P.C.name}．掌門 ${P.C.leader}</span><span>可用武學點數 <b class=\"cg\">${P.spoints}</b></span>`",
+  "id": 1038
+ },
+ {
+  "file": "js/ui.js",
+  "start": 9486,
+  "end": 9496,
+  "kind": "str",
+  "prop": null,
+  "zh": "'打開武學樹（K）'",
+  "id": 1039
+ },
+ {
+  "file": "js/ui.js",
+  "start": 9635,
+  "end": 9646,
+  "kind": "str",
+  "prop": null,
+  "zh": "'紙娃娃・外觀（V）'",
+  "id": 1040
+ },
+ {
+  "file": "js/ui.js",
+  "start": 10130,
+  "end": 10138,
+  "kind": "str",
+  "prop": null,
+  "zh": "'紙娃娃・外觀'",
+  "id": 1041
+ },
+ {
+  "file": "js/ui.js",
+  "start": 10670,
+  "end": 10677,
+  "kind": "str",
+  "prop": null,
+  "zh": "'🎲 隨機'",
+  "id": 1042
+ },
+ {
+  "file": "js/ui.js",
+  "start": 10713,
+  "end": 10717,
+  "kind": "str",
+  "prop": null,
+  "zh": "'還原'",
+  "id": 1043
+ },
+ {
+  "file": "js/ui.js",
+  "start": 11084,
+  "end": 11090,
+  "kind": "str",
+  "prop": null,
+  "zh": "'身形與臉'",
+  "id": 1044
+ },
+ {
+  "file": "js/ui.js",
+  "start": 11600,
+  "end": 11604,
+  "kind": "str",
+  "prop": null,
+  "zh": "'髮型'",
+  "id": 1045
+ },
+ {
+  "file": "js/ui.js",
+  "start": 11671,
+  "end": 11675,
+  "kind": "str",
+  "prop": null,
+  "zh": "'髮色'",
+  "id": 1046
+ },
+ {
+  "file": "js/ui.js",
+  "start": 11745,
+  "end": 11749,
+  "kind": "str",
+  "prop": null,
+  "zh": "'鬍子'",
+  "id": 1047
+ },
+ {
+  "file": "js/ui.js",
+  "start": 11825,
+  "end": 11829,
+  "kind": "str",
+  "prop": null,
+  "zh": "'膚色'",
+  "id": 1048
+ },
+ {
+  "file": "js/ui.js",
+  "start": 12335,
+  "end": 12354,
+  "kind": "str",
+  "prop": null,
+  "zh": "'<span>飾品顏色</span>'",
+  "id": 1049
+ },
+ {
+  "file": "js/ui.js",
+  "start": 12730,
+  "end": 12790,
+  "kind": "str",
+  "prop": null,
+  "zh": "'<span>穿上的裝備會蓋在外觀上（戴了帽子就看不到頭飾與髮簪）。開著這個面板時，鏡頭會拉近你的角色。</span>'",
+  "id": 1050
+ },
+ {
+  "file": "js/ui.js",
+  "start": 13045,
+  "end": 13049,
+  "kind": "str",
+  "prop": null,
+  "zh": "'江湖'",
+  "id": 1051
+ },
+ {
+  "file": "js/ui.js",
+  "start": 13133,
+  "end": 13138,
+  "kind": "str",
+  "prop": null,
+  "zh": "'江湖圖'",
+  "id": 1052
+ },
+ {
+  "file": "js/ui.js",
+  "start": 13156,
+  "end": 13161,
+  "kind": "str",
+  "prop": null,
+  "zh": "'江湖榜'",
+  "id": 1053
+ },
+ {
+  "file": "js/ui.js",
+  "start": 13180,
+  "end": 13184,
+  "kind": "str",
+  "prop": null,
+  "zh": "'門派'",
+  "id": 1054
+ },
+ {
+  "file": "js/ui.js",
+  "start": 13202,
+  "end": 13208,
+  "kind": "str",
+  "prop": null,
+  "zh": "'江湖傳聞'",
+  "id": 1055
+ },
+ {
+  "file": "js/ui.js",
+  "start": 16483,
+  "end": 16512,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`${sel.name}　等級 ${sel.level}`",
+  "id": 1056
+ },
+ {
+  "file": "js/ui.js",
+  "start": 16601,
+  "end": 16715,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<span>門派</span><span>${sects.map((S) => `${S.name}${S.rank === 'major' ? '' : '（小派）'}`).join('、') || '—'}</span>`",
+  "id": 1057
+ },
+ {
+  "file": "js/ui.js",
+  "start": 16862,
+  "end": 16931,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<span>小門小派</span><span>${gangs.map((x) => x.name).join('、')}</span>`",
+  "id": 1058
+ },
+ {
+  "file": "js/ui.js",
+  "start": 17155,
+  "end": 17219,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<span>常在這裡的高手</span><span>${hs.map(heroName).join('、')}</span>`",
+  "id": 1059
+ },
+ {
+  "file": "js/ui.js",
+  "start": 17522,
+  "end": 17540,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`騎驛馬前往（${cost} 兩）`",
+  "id": 1060
+ },
+ {
+  "file": "js/ui.js",
+  "start": 17577,
+  "end": 17594,
+  "kind": "str",
+  "prop": null,
+  "zh": "'還沒去過（從相鄰的地方走過去）'",
+  "id": 1061
+ },
+ {
+  "file": "js/ui.js",
+  "start": 17639,
+  "end": 17652,
+  "kind": "str",
+  "prop": null,
+  "zh": "'要在城鎮的驛站才能騎馬'",
+  "id": 1062
+ },
+ {
+  "file": "js/ui.js",
+  "start": 17671,
+  "end": 17678,
+  "kind": "str",
+  "prop": null,
+  "zh": "'你就在這裡'",
+  "id": 1063
+ },
+ {
+  "file": "js/ui.js",
+  "start": 17883,
+  "end": 17939,
+  "kind": "str",
+  "prop": null,
+  "zh": "'<span>點地圖上的地方看那裡的門派與高手。去過的城鎮可以在驛站騎馬前往。紅點是你所在之處。</span>'",
+  "id": 1064
+ },
+ {
+  "file": "js/ui.js",
+  "start": 18109,
+  "end": 18113,
+  "kind": "str",
+  "prop": null,
+  "zh": "'散人'",
+  "id": 1065
+ },
+ {
+  "file": "js/ui.js",
+  "start": 18447,
+  "end": 18538,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<span>你的名聲 <b class=\"cg\">${P.rep}</b>（${title(P.rep)}）</span><span>第 ${g.rank()} 名</span>`",
+  "id": 1066
+ },
+ {
+  "file": "js/ui.js",
+  "start": 18728,
+  "end": 18868,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<span>${k + 1}</span><span>${r.name}${r.down ? '<i>（負傷）</i>' : ''}</span><span>${r.sect}</span><span>${r.lv} 級</span><span>${r.rep}</span>`",
+  "id": 1067
+ },
+ {
+  "file": "js/ui.js",
+  "start": 19148,
+  "end": 19154,
+  "kind": "str",
+  "prop": null,
+  "zh": "'十六大派'",
+  "id": 1068
+ },
+ {
+  "file": "js/ui.js",
+  "start": 19175,
+  "end": 19180,
+  "kind": "str",
+  "prop": null,
+  "zh": "'八小派'",
+  "id": 1069
+ },
+ {
+  "file": "js/ui.js",
+  "start": 19408,
+  "end": 19501,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<span>${S.name}　<i>${S.art}</i></span><span>${REGIONS[S.region].name}．掌門 ${S.leader}</span>`",
+  "id": 1070
+ },
+ {
+  "file": "js/ui.js",
+  "start": 19571,
+  "end": 19579,
+  "kind": "str",
+  "prop": null,
+  "zh": "'各地小門小派'",
+  "id": 1071
+ },
+ {
+  "file": "js/ui.js",
+  "start": 19752,
+  "end": 19871,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<span>${R.name}</span><span>${smallSchools(id)\n                .map((x) => x.name)\n                .join('、')}</span>`",
+  "id": 1072
+ },
+ {
+  "file": "js/ui.js",
+  "start": 19987,
+  "end": 20058,
+  "kind": "str",
+  "prop": null,
+  "zh": "'<span>江湖上一百零八位有名的高手，也在各地闖蕩、累積名聲。在野外遇到他們（紅色光環），打贏了可以奪下他們一部分的名聲。</span>'",
+  "id": 1073
+ },
+ {
+  "file": "js/ui.js",
+  "start": 20613,
+  "end": 20677,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<div class=\"nm cg\">${S.name}　${lv ? `第 ${lv} 重` : '未習得'}</div>`",
+  "id": 1074
+ },
+ {
+  "file": "js/ui.js",
+  "start": 20786,
+  "end": 21281,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<div class=\"af\">${Object.entries(S.mods)\n          .map(\n            ([k, v]) =>\n              `${{ manaRegen: '內力回復', frostDmg: '寒冰傷害', move: '移動速度%', dodge: '閃避%', fire: '火焰傷害', burnPct: '灼燒%', lifePct: '生命%', defPct: '防禦%', poisonPct: '毒性%', dmgPct: '傷害%', crit: '會心%', thorns: '反傷', block: '格擋%', leech: '吸血%', aspd: '攻速%', regen: '生命回復', mana: '內力', summonPct: '召喚物強度%', summonLeech: '召喚吸血%', summonCount: '召喚數' }[k] || k} +${+(v * n).toFixed(1)}`,\n          )\n          .join('、')}</div>`",
+  "id": 1075
+ },
+ {
+  "file": "js/ui.js",
+  "start": 21319,
+  "end": 21357,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<div>內力 ${S.mana}　冷卻 ${S.cd} 秒</div>`",
+  "id": 1076
+ },
+ {
+  "file": "js/ui.js",
+  "start": 21418,
+  "end": 21523,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<div>威力 ${Math.round((S.dmg[0] + S.dmg[1] * (n - 1)) * 100)}%（每重 +${Math.round(S.dmg[1] * 100)}%）</div>`",
+  "id": 1077
+ },
+ {
+  "file": "js/ui.js",
+  "start": 21594,
+  "end": 21966,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<div class=\"af\">持續 ${S.dur} 秒：${Object.entries(S.mods)\n            .map(\n              ([k, v]) =>\n                `${{ def: '防禦', thornsFrost: '凍緩攻擊者', crit: '會心%', dmgPct: '傷害%', aspd: '攻速%', dr: '減傷%', shield: '護體', defPct: '防禦%', summonPct: '召喚物強度%' }[k] || k} ${Array.isArray(v) ? Math.round(v[0] + v[1] * (n - 1)) : v}`,\n            )\n            .join('、')}</div>`",
+  "id": 1078
+ },
+ {
+  "file": "js/ui.js",
+  "start": 22039,
+  "end": 22130,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<div class=\"af\">召喚 ${Math.floor(S.count[0] + S.count[1] * (n - 1))} 隻，持續 ${S.dur} 秒</div>`",
+  "id": 1079
+ },
+ {
+  "file": "js/ui.js",
+  "start": 22201,
+  "end": 22286,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<div class=\"af\">回復 ${Math.round((S.heal[0] + S.heal[1] * (n - 1)) * 100)}% 生命</div>`",
+  "id": 1080
+ },
+ {
+  "file": "js/ui.js",
+  "start": 22326,
+  "end": 22512,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<div class=\"hint\">需要等級 ${S.req}${prereq(this.g.player.cls, S.id) ? `．需要先學「${skillDef(this.g.player.cls, prereq(this.g.player.cls, S.id)).name}」` : ''}${hint ? '<br>' + hint : ''}</div>`",
+  "id": 1081
+ },
+ {
+  "file": "js/ui.js",
+  "start": 22652,
+  "end": 22665,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`${C.name}武學`",
+  "id": 1082
+ },
+ {
+  "file": "js/ui.js",
+  "start": 22734,
+  "end": 22811,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<span>掌門 ${C.leader}</span><span>武學點數 <b class=\"cg\">${P.spoints}</b></span>`",
+  "id": 1083
+ },
+ {
+  "file": "js/ui.js",
+  "start": 23509,
+  "end": 23520,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`${S.req}級`",
+  "id": 1084
+ },
+ {
+  "file": "js/ui.js",
+  "start": 23657,
+  "end": 23666,
+  "kind": "str",
+  "prop": null,
+  "zh": "'點「＋」學一重'",
+  "id": 1085
+ },
+ {
+  "file": "js/ui.js",
+  "start": 23698,
+  "end": 23715,
+  "kind": "str",
+  "prop": null,
+  "zh": "'點 Q W E R 放上技能欄'",
+  "id": 1086
+ },
+ {
+  "file": "js/ui.js",
+  "start": 23896,
+  "end": 23899,
+  "kind": "str",
+  "prop": null,
+  "zh": "'＋'",
+  "id": 1087
+ },
+ {
+  "file": "js/ui.js",
+  "start": 24596,
+  "end": 24663,
+  "kind": "str",
+  "prop": null,
+  "zh": "'<span>每升一級得一點武學點數（每五級兩點）。學了的武學點 Q W E R 放上技能欄；被動武學學了就一直有效。</span>'",
+  "id": 1088
+ },
+ {
+  "file": "js/ui.js",
+  "start": 25211,
+  "end": 25281,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<span class=\"c${it.rarity}\">${it.icon}</span><span>${price} 兩</span>`",
+  "id": 1089
+ },
+ {
+  "file": "js/ui.js",
+  "start": 25389,
+  "end": 25407,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`點一下買下：${price} 兩`",
+  "id": 1090
+ },
+ {
+  "file": "js/ui.js",
+  "start": 25512,
+  "end": 25573,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<span>點行囊裡的東西就能賣掉</span><span class=\"cg\">${P.gold} 兩</span>`",
+  "id": 1091
+ },
+ {
+  "file": "js/ui.js",
+  "start": 25891,
+  "end": 25896,
+  "kind": "str",
+  "prop": null,
+  "zh": "'再聊聊'",
+  "id": 1092
+ },
+ {
+  "file": "js/ui.js",
+  "start": 26085,
+  "end": 26089,
+  "kind": "str",
+  "prop": null,
+  "zh": "'倉庫'",
+  "id": 1093
+ },
+ {
+  "file": "js/ui.js",
+  "start": 26491,
+  "end": 26500,
+  "kind": "str",
+  "prop": null,
+  "zh": "'點一下取回行囊'",
+  "id": 1094
+ },
+ {
+  "file": "js/ui.js",
+  "start": 26597,
+  "end": 26615,
+  "kind": "str",
+  "prop": null,
+  "zh": "'把行囊裡的黃色、金色裝備全部存入'",
+  "id": 1095
+ },
+ {
+  "file": "js/ui.js",
+  "start": 26685,
+  "end": 26696,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`存入 ${n} 件`",
+  "id": 1096
+ },
+ {
+  "file": "js/ui.js",
+  "start": 26790,
+  "end": 26861,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`倉庫 ${P.stash.filter(Boolean).length} / ${P.stash.length}．點行囊裡的東西就能存進來`",
+  "id": 1097
+ },
+ {
+  "file": "js/ui.js",
+  "start": 27410,
+  "end": 27416,
+  "kind": "str",
+  "prop": null,
+  "zh": "'自動練功'",
+  "id": 1098
+ },
+ {
+  "file": "js/ui.js",
+  "start": 27506,
+  "end": 27517,
+  "kind": "str",
+  "prop": null,
+  "zh": "'停止自動練功（Z）'",
+  "id": 1099
+ },
+ {
+  "file": "js/ui.js",
+  "start": 27520,
+  "end": 27531,
+  "kind": "str",
+  "prop": null,
+  "zh": "'開始自動練功（Z）'",
+  "id": 1100
+ },
+ {
+  "file": "js/ui.js",
+  "start": 28430,
+  "end": 28446,
+  "kind": "str",
+  "prop": null,
+  "zh": "'練功範圍（從開始的地方算起）'",
+  "id": 1101
+ },
+ {
+  "file": "js/ui.js",
+  "start": 28469,
+  "end": 28472,
+  "kind": "str",
+  "prop": null,
+  "zh": "'小'",
+  "id": 1102
+ },
+ {
+  "file": "js/ui.js",
+  "start": 28488,
+  "end": 28491,
+  "kind": "str",
+  "prop": null,
+  "zh": "'中'",
+  "id": 1103
+ },
+ {
+  "file": "js/ui.js",
+  "start": 28507,
+  "end": 28510,
+  "kind": "str",
+  "prop": null,
+  "zh": "'大'",
+  "id": 1104
+ },
+ {
+  "file": "js/ui.js",
+  "start": 28526,
+  "end": 28532,
+  "kind": "str",
+  "prop": null,
+  "zh": "'整張地圖'",
+  "id": 1105
+ },
+ {
+  "file": "js/ui.js",
+  "start": 28609,
+  "end": 28616,
+  "kind": "str",
+  "prop": null,
+  "zh": "'清完地圖後'",
+  "id": 1106
+ },
+ {
+  "file": "js/ui.js",
+  "start": 28638,
+  "end": 28642,
+  "kind": "str",
+  "prop": null,
+  "zh": "'停下'",
+  "id": 1107
+ },
+ {
+  "file": "js/ui.js",
+  "start": 28657,
+  "end": 28677,
+  "kind": "str",
+  "prop": null,
+  "zh": "'去下一處（只去不超過自己 1 級的）'",
+  "id": 1108
+ },
+ {
+  "file": "js/ui.js",
+  "start": 28692,
+  "end": 28704,
+  "kind": "str",
+  "prop": null,
+  "zh": "'去下一處（2 級內）'",
+  "id": 1109
+ },
+ {
+  "file": "js/ui.js",
+  "start": 28719,
+  "end": 28731,
+  "kind": "str",
+  "prop": null,
+  "zh": "'去下一處（4 級內）'",
+  "id": 1110
+ },
+ {
+  "file": "js/ui.js",
+  "start": 28869,
+  "end": 28881,
+  "kind": "str",
+  "prop": null,
+  "zh": "'生命低於多少喝金創藥'",
+  "id": 1111
+ },
+ {
+  "file": "js/ui.js",
+  "start": 29043,
+  "end": 29055,
+  "kind": "str",
+  "prop": null,
+  "zh": "'內力低於多少喝回氣丹'",
+  "id": 1112
+ },
+ {
+  "file": "js/ui.js",
+  "start": 29077,
+  "end": 29081,
+  "kind": "str",
+  "prop": null,
+  "zh": "'不喝'",
+  "id": 1113
+ },
+ {
+  "file": "js/ui.js",
+  "start": 29217,
+  "end": 29228,
+  "kind": "str",
+  "prop": null,
+  "zh": "'使用技能欄上的武學'",
+  "id": 1114
+ },
+ {
+  "file": "js/ui.js",
+  "start": 29338,
+  "end": 29393,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`${'QWER'[i]}　${id ? skillDef(P.cls, id).name : '（空）'}`",
+  "id": 1115
+ },
+ {
+  "file": "js/ui.js",
+  "start": 29429,
+  "end": 29436,
+  "kind": "str",
+  "prop": null,
+  "zh": "'撿哪些東西'",
+  "id": 1116
+ },
+ {
+  "file": "js/ui.js",
+  "start": 29463,
+  "end": 29467,
+  "kind": "str",
+  "prop": null,
+  "zh": "'銀兩'",
+  "id": 1117
+ },
+ {
+  "file": "js/ui.js",
+  "start": 29489,
+  "end": 29493,
+  "kind": "str",
+  "prop": null,
+  "zh": "'藥品'",
+  "id": 1118
+ },
+ {
+  "file": "js/ui.js",
+  "start": 29511,
+  "end": 29515,
+  "kind": "str",
+  "prop": null,
+  "zh": "'白色'",
+  "id": 1119
+ },
+ {
+  "file": "js/ui.js",
+  "start": 29533,
+  "end": 29537,
+  "kind": "str",
+  "prop": null,
+  "zh": "'藍色'",
+  "id": 1120
+ },
+ {
+  "file": "js/ui.js",
+  "start": 29555,
+  "end": 29559,
+  "kind": "str",
+  "prop": null,
+  "zh": "'黃色'",
+  "id": 1121
+ },
+ {
+  "file": "js/ui.js",
+  "start": 29577,
+  "end": 29581,
+  "kind": "str",
+  "prop": null,
+  "zh": "'金色'",
+  "id": 1122
+ },
+ {
+  "file": "js/ui.js",
+  "start": 29672,
+  "end": 29678,
+  "kind": "str",
+  "prop": null,
+  "zh": "'回城補給'",
+  "id": 1123
+ },
+ {
+  "file": "js/ui.js",
+  "start": 29726,
+  "end": 29735,
+  "kind": "str",
+  "prop": null,
+  "zh": "'黃金裝備存倉庫'",
+  "id": 1124
+ },
+ {
+  "file": "js/ui.js",
+  "start": 29788,
+  "end": 29797,
+  "kind": "str",
+  "prop": null,
+  "zh": "'背包滿了就回城'",
+  "id": 1125
+ },
+ {
+  "file": "js/ui.js",
+  "start": 29846,
+  "end": 29855,
+  "kind": "str",
+  "prop": null,
+  "zh": "'紅藥用完就回城'",
+  "id": 1126
+ },
+ {
+  "file": "js/ui.js",
+  "start": 29906,
+  "end": 29911,
+  "kind": "str",
+  "prop": null,
+  "zh": "'賣白色'",
+  "id": 1127
+ },
+ {
+  "file": "js/ui.js",
+  "start": 29962,
+  "end": 29967,
+  "kind": "str",
+  "prop": null,
+  "zh": "'賣藍色'",
+  "id": 1128
+ },
+ {
+  "file": "js/ui.js",
+  "start": 30022,
+  "end": 30031,
+  "kind": "str",
+  "prop": null,
+  "zh": "'避開首領與高手'",
+  "id": 1129
+ },
+ {
+  "file": "js/ui.js",
+  "start": 30082,
+  "end": 30090,
+  "kind": "str",
+  "prop": null,
+  "zh": "'清完往前推進'",
+  "id": 1130
+ },
+ {
+  "file": "js/ui.js",
+  "start": 30164,
+  "end": 30256,
+  "kind": "str",
+  "prop": null,
+  "zh": "'<span>回城會用掉一張回城符，補給時自動賣裝、把黃色和金色的裝備存進倉庫、補藥、補符，再從傳送門回到原處繼續。黃色和金色的裝備不會賣。手動點地面移動就會停止自動。</span>'",
+  "id": 1131
+ },
+ {
+  "file": "js/ui.js",
+  "start": 30768,
+  "end": 30777,
+  "kind": "str",
+  "prop": null,
+  "zh": "'<br>身上：'",
+  "id": 1132
+ },
+ {
+  "file": "js/ui.js",
+  "start": 32888,
+  "end": 32896,
+  "kind": "str",
+  "prop": null,
+  "zh": "'買賣藥品與符'",
+  "id": 1133
+ },
+ {
+  "file": "js/ui.js",
+  "start": 32946,
+  "end": 32953,
+  "kind": "str",
+  "prop": null,
+  "zh": "'兵器與護具'",
+  "id": 1134
+ },
+ {
+  "file": "js/ui.js",
+  "start": 34007,
+  "end": 34013,
+  "kind": "str",
+  "prop": null,
+  "zh": "'龍門客棧'",
+  "id": 1135
+ },
+ {
+  "file": "js/ui.js",
+  "start": 34938,
+  "end": 35003,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`繼續：${saved.name}（${CLASSES[saved.cls].name}　第 ${saved.level} 級）`",
+  "id": 1136
+ },
+ {
+  "file": "js/ui.js",
+  "start": 35106,
+  "end": 35121,
+  "kind": "str",
+  "prop": null,
+  "zh": "'— 或者，創造新的角色 —'",
+  "id": 1137
+ },
+ {
+  "file": "js/ui.js",
+  "start": 35306,
+  "end": 35410,
+  "kind": "tpl",
+  "prop": null,
+  "zh": "`<b>${C.icon}　${C.name}</b><i>掌門 ${C.leader}</i>${C.desc}<br><br>${C.tree.map((t) => t.name).join('・')}`",
+  "id": 1138
+ },
+ {
+  "file": "js/ui.js",
+  "start": 35676,
+  "end": 35679,
+  "kind": "str",
+  "prop": null,
+  "zh": "'男'",
+  "id": 1139
+ },
+ {
+  "file": "js/ui.js",
+  "start": 35699,
+  "end": 35702,
+  "kind": "str",
+  "prop": null,
+  "zh": "'女'",
+  "id": 1140
+ },
+ {
+  "file": "js/ui.js",
+  "start": 36070,
+  "end": 36074,
+  "kind": "str",
+  "prop": null,
+  "zh": "'名號'",
+  "id": 1141
+ },
+ {
+  "file": "js/ui.js",
+  "start": 36118,
+  "end": 36122,
+  "kind": "str",
+  "prop": null,
+  "zh": "'無名'",
+  "id": 1142
+ },
+ {
+  "file": "js/ui.js",
+  "start": 36124,
+  "end": 36128,
+  "kind": "str",
+  "prop": null,
+  "zh": "'寒江'",
+  "id": 1143
+ },
+ {
+  "file": "js/ui.js",
+  "start": 36130,
+  "end": 36134,
+  "kind": "str",
+  "prop": null,
+  "zh": "'孤鴻'",
+  "id": 1144
+ },
+ {
+  "file": "js/ui.js",
+  "start": 36136,
+  "end": 36140,
+  "kind": "str",
+  "prop": null,
+  "zh": "'青衫'",
+  "id": 1145
+ },
+ {
+  "file": "js/ui.js",
+  "start": 36142,
+  "end": 36146,
+  "kind": "str",
+  "prop": null,
+  "zh": "'燕雲'",
+  "id": 1146
+ },
+ {
+  "file": "js/ui.js",
+  "start": 36236,
+  "end": 36242,
+  "kind": "str",
+  "prop": null,
+  "zh": "'踏入江湖'",
+  "id": 1147
+ },
+ {
+  "file": "js/ui.js",
+  "start": 36334,
+  "end": 36338,
+  "kind": "str",
+  "prop": null,
+  "zh": "'無名'",
+  "id": 1148
+ },
+ {
+  "file": "js/ui.js",
+  "start": 36424,
+  "end": 36512,
+  "kind": "str",
+  "prop": null,
+  "zh": "'左鍵移動、攻擊、撿東西．Q W E R 或右鍵施展武學．1–4 喝藥<br>I 行囊．C 角色．K 武學樹．Tab 地圖．T 回城．Z 自動練功．O 自動設定．Esc 關閉'",
+  "id": 1149
+ },
+ {
+  "file": "js/world.js",
+  "start": 16680,
+  "end": 16684,
+  "kind": "str",
+  "prop": "zone",
+  "zh": "'巢穴'",
+  "id": 1150
+ },
+ {
+  "file": "js/world.js",
+  "start": 28236,
+  "end": 28240,
+  "kind": "str",
+  "prop": "zone",
+  "zh": "'深處'",
+  "id": 1151
+ },
+ {
+  "file": "js/world.js",
+  "start": 32370,
+  "end": 32376,
+  "kind": "str",
+  "prop": null,
+  "zh": "'龍門客棧'",
+  "id": 1152
+ }
+]

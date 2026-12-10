@@ -97,7 +97,10 @@ const CAVE_FOES = {
   tomb: ['jiangshi', 'bone', 'bonelet', 'bonelet', 'troll'],
 };
 const CAVE_BOSS = ['batking', 'shiwang', 'bailady', 'bull'];
-const CAVE_NAMES = { cave: ['洞', '窟', '岩洞', '地穴'], tomb: ['古墓', '地宮', '墓穴', '陵'] };
+const CAVE_NAMES = {
+  cave: ['Động', 'Quật', 'Nham Động', 'Địa Huyệt'],
+  tomb: ['Cổ Mộ', 'Địa Cung', 'Mộ Huyệt', 'Lăng'],
+};
 
 export function genRegion(id) {
   const Rg = REGIONS[id],
@@ -136,7 +139,7 @@ export function genRegion(id) {
     exits.push({
       at: at.map(Math.round),
       to: n,
-      name: '往' + N.name,
+      name: 'Đến ' + N.name,
       level: N.level,
       back: [Math.round(at[0] + Math.cos(inw) * 5), Math.round(at[1] + Math.sin(inw) * 5)],
     });
@@ -174,7 +177,7 @@ export function genRegion(id) {
   );
   const kind = B.cave,
     caveId = id + '_cave',
-    caveName = Rg.name + CAVE_NAMES[kind][Math.floor(R() * 4)];
+    caveName = Rg.name + ' ' + CAVE_NAMES[kind][Math.floor(R() * 4)];
   exits.push({
     at: mouth,
     to: caveId,
@@ -189,7 +192,7 @@ export function genRegion(id) {
     branches = exits.map((e) => [mid, e.back]);
   // areas: spread over the map, the nearer the town the easier
   const zones = [];
-  const zn = ['坡', '林', '谷', '嶺', '寨', '灘', '原', '崗', '溝', '峽'];
+  const zn = ['Pha', 'Lâm', 'Cốc', 'Lĩnh', 'Trại', 'Than', 'Nguyên', 'Cương', 'Câu', 'Hiệp'];
   for (let k = 0, t = 0; k < 6 && t < 400; t++) {
     const at = [Math.round(24 + R() * (W - 48)), Math.round(22 + R() * (H - 44))];
     if (
@@ -209,7 +212,7 @@ export function genRegion(id) {
         ]
       : [g, g, B.foes[Math.floor(R() * B.foes.length)]];
     zones.push({
-      name: monsters ? Rg.name.slice(-2) + zn[k % zn.length] : gang.name + '地盤',
+      name: monsters ? Rg.name.split(' ').at(-1) + ' ' + zn[k % zn.length] : gang.name + ' Địa Bàn',
       at,
       radius: 17 + Math.round(R() * 5),
       level: 0,
@@ -230,20 +233,22 @@ export function genRegion(id) {
   // the town's people: who lives here, which sects, the small schools; travellers' talk
   const sects = (Rg.sects || []).map((s) => SECTS[s]),
     main = sects.find((s) => s.rank === 'major') || sects[0];
-  const lines = [`這裡是${Rg.name}${Rg.place ? '，' + Rg.place + '一帶' : ''}。`];
+  const lines = [`Đây là ${Rg.name}${Rg.place ? ', vùng ' + Rg.place : ''}.`];
   for (const S of sects)
     lines.push(
-      `${S.name}${S.rank === 'major' ? '是天下十六大派之一' : '是八小派之一'}，掌門${S.leader}，一手${S.art}名震一方。`,
+      `${S.name}${S.rank === 'major' ? ' là một trong Thập lục đại phái' : ' là một trong Bát tiểu phái'}, chưởng môn ${S.leader} nổi danh một phương nhờ ${S.art}.`,
     );
   lines.push(
-    `這一帶的小門小派：${gangs.map((g) => g.name).join('、')}。${gangs[0].name}最兇，當家的就在地圖的另一頭。`,
+    `Tiểu bang phái quanh vùng: ${gangs.map((g) => g.name).join(', ')}. ${gangs[0].name} hung hãn nhất, kẻ cầm đầu ở tận đầu kia bản đồ.`,
   );
-  lines.push(`聽說附近有個${caveName}，進去的人很少活著出來。`);
-  lines.push('按 J 打開江湖圖，看天下門派、江湖榜上的一百零八位高手，還有你的名聲。');
+  lines.push(`Nghe nói gần đây có ${caveName}, kẻ vào đó hiếm ai sống sót trở ra.`);
+  lines.push(
+    'Bấm J mở Giang Hồ Đồ, xem các môn phái thiên hạ, 108 cao thủ trên Giang Hồ Bảng và Danh vọng của ngươi.',
+  );
   return {
     id,
     name: Rg.name,
-    sub: main ? main.name + '山門' : Rg.place || '',
+    sub: main ? main.name + ' Sơn Môn' : Rg.place || '',
     level: L,
     seed: hash(id) % 100000,
     size: [W, H],
@@ -259,10 +264,10 @@ export function genRegion(id) {
       radius: 14,
       sign: main ? main.name : Rg.place || Rg.name,
       npcs: [
-        { id: 'stash', name: '倉庫', role: 'stash', at: [T[0] - 9, T[1] - 2] },
+        { id: 'stash', name: 'Kho', role: 'stash', at: [T[0] - 9, T[1] - 2] },
         {
           id: 'shop',
-          name: main ? main.name + '知客' : '掌櫃',
+          name: main ? main.name + ' Tri Khách' : 'Chưởng quầy',
           role: 'shop',
           at: [T[0] - 4, T[1] - 6],
           look: {
@@ -274,7 +279,7 @@ export function genRegion(id) {
         },
         {
           id: 'smith',
-          name: '鐵匠',
+          name: 'Thợ rèn',
           role: 'smith',
           at: [T[0] + 6, T[1] + 6],
           look: {
@@ -288,11 +293,11 @@ export function genRegion(id) {
         },
         {
           id: 'elder',
-          name: main ? main.leader : '老者',
+          name: main ? main.leader : 'Ông lão',
           role: 'talk',
           at: [T[0] - 6, T[1] + 6],
           look: {
-            sex: main && /師太|紅蝶|寒煙/.test(main.leader) ? 'female' : 'male',
+            sex: main && /Sư Thái|Hồng Điệp|Hàn Yên/.test(main.leader) ? 'female' : 'male',
             hair: main && main.weapon === 'none' ? null : 'Hair_Beard',
             body: 'Ranger_Body',
             dye: { body: [1, main ? main.hue : 0.1, 0.8] },
@@ -326,8 +331,8 @@ export function genDungeon(id) {
     name = REGIONS[id].name;
   return {
     id: id + '_cave',
-    name: name + (kind === 'cave' ? '洞窟' : '古墓'),
-    sub: name + ' · 地下',
+    name: name + (kind === 'cave' ? ' Động Quật' : ' Cổ Mộ'),
+    sub: name + ' · Dưới lòng đất',
     level: L,
     seed: hash(id + 'cave') % 100000,
     style: kind,
@@ -372,7 +377,9 @@ export function genDungeon(id) {
       level: L + 4,
       guards: [pick(), pick(), pick()],
     },
-    exits: [{ at: 'entrance', to: id, name: '出' + (kind === 'cave' ? '洞' : '墓'), kind: 'out' }],
+    exits: [
+      { at: 'entrance', to: id, name: 'Ra ' + (kind === 'cave' ? 'Động' : 'Mộ'), kind: 'out' },
+    ],
     gang: gang[0].name,
   };
 }

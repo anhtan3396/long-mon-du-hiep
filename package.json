@@ -12,6 +12,8 @@
     "touch-check": "node tools/touch-check.mjs"
   },
   "devDependencies": {
+    "acorn": "^8.19.0",
+    "acorn-walk": "^8.3.5",
     "playwright-core": "^1.65.2",
     "prettier": "^3.10.2",
     "vite": "^6.4.6"

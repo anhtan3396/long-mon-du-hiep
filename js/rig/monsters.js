@@ -85,7 +85,7 @@ export const PARTS = {
     return g;
   },
   talisman: () => {
-    const p = paper('敕令', 0.07, 0.17, '#e8c850', '#b02a1e');
+    const p = paper('Sắc Lệnh', 0.07, 0.17, '#e8c850', '#b02a1e');
     p.position.y = -0.08;
     p.rotation.x = -0.12;
     return p;
@@ -181,7 +181,7 @@ function swayTails(ch, t, k = 1) {
 
 export const MONSTERS = {
   wolf: {
-    name: '狼妖',
+    name: 'Lang Yêu',
     sex: 'male',
     skin: 0x8a8a90,
     hair: 'Hair_Long',
@@ -203,7 +203,7 @@ export const MONSTERS = {
     },
   },
   bat: {
-    name: '蝠妖',
+    name: 'Bức Yêu',
     sex: 'male',
     skin: 0x4a3a48,
     hair: null,
@@ -224,7 +224,7 @@ export const MONSTERS = {
     },
   },
   bone: {
-    name: '白骨精',
+    name: 'Bạch Cốt Tinh',
     sex: 'female',
     skin: 0xeee6d6,
     hair: 'Hair_Long',
@@ -239,7 +239,7 @@ export const MONSTERS = {
     parts: [],
   },
   bonelet: {
-    name: '小骷髏',
+    name: 'Tiểu Khô Lâu',
     sex: 'male',
     skin: 0xe8e0cc,
     hair: null,
@@ -252,7 +252,7 @@ export const MONSTERS = {
     parts: [],
   },
   troll: {
-    name: '山魅',
+    name: 'Sơn Mị',
     sex: 'male',
     skin: 0x5a7a4a,
     hair: null,
@@ -274,7 +274,7 @@ export const MONSTERS = {
     parts: [['Head', 'horns', { u: 0.13 }]],
   },
   batking: {
-    name: '蝠王',
+    name: 'Bức Vương',
     sex: 'male',
     skin: 0x3a2a40,
     hair: null,
@@ -296,7 +296,7 @@ export const MONSTERS = {
     },
   },
   shiwang: {
-    name: '屍王',
+    name: 'Thi Vương',
     sex: 'male',
     skin: 0x8aa898,
     hair: null,
@@ -327,7 +327,7 @@ export const MONSTERS = {
     },
   },
   bailady: {
-    name: '白骨夫人',
+    name: 'Bạch Cốt Phu Nhân',
     sex: 'female',
     skin: 0xf2eadc,
     hair: 'Hair_Long',
@@ -342,7 +342,7 @@ export const MONSTERS = {
     parts: [['Head', 'crown', { u: 0.2 }]],
   },
   jiangshi: {
-    name: '殭屍',
+    name: 'Cương Thi',
     sex: 'male',
     skin: 0xa8c0b0,
     hair: null,
@@ -373,7 +373,7 @@ export const MONSTERS = {
     },
   },
   bull: {
-    name: '牛魔王',
+    name: 'Ngưu Ma Vương',
     sex: 'male',
     skin: 0x9a5038,
     hair: 'Hair_Buzzed',
@@ -395,7 +395,7 @@ export const MONSTERS = {
     ],
   },
   fox: {
-    name: '九尾狐',
+    name: 'Cửu Vĩ Hồ',
     sex: 'female',
     skin: 0xf8e8e0,
     hair: 'Hair_Long',
@@ -426,7 +426,7 @@ export const MONSTERS = {
     },
   },
   shanxiao: {
-    name: '山魈',
+    name: 'Sơn Tiêu',
     sex: 'male',
     skin: 0x7a9a58,
     hair: null,

@@ -2,8 +2,8 @@
 // An interior: style 'cave' grows caverns from noise; bands put packs by how far in they are (0 the mouth, 1 the deepest).
 export default {
   id: 'wind_cave',
-  name: '風蝕洞窟',
-  sub: '黃沙古道 · 地下',
+  name: 'Phong Thực Động Quật',
+  sub: 'Hoàng Sa Cổ Đạo · Dưới lòng đất',
   level: 3,
   seed: 3301,
   style: 'cave',
@@ -29,5 +29,5 @@ export default {
   champions: 0.25,
   chests: 4,
   boss: { kind: 'batking', level: 5, guards: ['bat', 'bat', 'bat', 'wolf'] },
-  exits: [{ at: 'entrance', to: 'desert_road', name: '出洞', kind: 'out' }],
+  exits: [{ at: 'entrance', to: 'desert_road', name: 'Ra khỏi động', kind: 'out' }],
 };

@@ -2,8 +2,8 @@
 // A map is data like this - world.js builds it. Coordinates are metres; x runs west to east, z north to south.
 export default {
   id: 'desert_road',
-  name: '黃沙古道',
-  sub: '龍門鎮以東',
+  name: 'Hoàng Sa Cổ Đạo',
+  sub: 'Phía đông Long Môn Trấn',
   level: 1,
   seed: 1207,
   size: [240, 170],
@@ -60,10 +60,10 @@ export default {
     at: [18, 86],
     radius: 15,
     npcs: [
-      { id: 'stash', name: '倉庫', role: 'stash', at: [9, 84] },
+      { id: 'stash', name: 'Kho', role: 'stash', at: [9, 84] },
       {
         id: 'shop',
-        name: '客棧掌櫃',
+        name: 'Chưởng quầy khách điếm',
         role: 'shop',
         at: [14, 80],
         look: {
@@ -75,7 +75,7 @@ export default {
       },
       {
         id: 'smith',
-        name: '鐵匠老韓',
+        name: 'Thợ rèn lão Hàn',
         role: 'smith',
         at: [24, 92],
         look: {
@@ -89,7 +89,7 @@ export default {
       },
       {
         id: 'elder',
-        name: '說書人',
+        name: 'Người kể chuyện',
         role: 'talk',
         at: [12, 92],
         look: {
@@ -99,15 +99,15 @@ export default {
           dye: { body: [1, 0.55, 0.7] },
         },
         lines: [
-          '東邊的古道不太平了。沙匪佔了烽火台，墳地裡的死人也爬了出來。',
-          '龍門這地方，六大派的人都來過：寒江閣的柳寒煙、暴龍崖的冷笑天、幽冥教的屠千秋、龍門刀莊的奕叡少主、千佛寺的苦禪方丈，還有馭妖宗的墨無涯。',
-          '馭妖宗的人說，牛魔王本是他們宗門的妖，不知怎麼掙脫了馭妖令，躲到東邊山谷裡去了。',
-          '幽冥教跟千佛寺是死對頭，一個用毒，一個療傷。你要是兩邊都碰上，可別說認識我。',
-          '按 K 看你那一派的武學樹。每升一級多一點武學點數，學了的武學放到 Q W E R 上就能用。',
-          '聽說最東邊的山谷裡，住著一頭牛魔王。殺了牠的人，能拿到牠頭上的角。',
-          '刀劍無眼，記得帶夠金創藥。按 1 到 4 就能喝。',
-          '荒原南邊有個風蝕洞窟，裡頭全是蝙蝠；墳地再往南，是古戰場的墓穴，屍王就睡在最深處。',
-          '過了牛魔王的山谷，就是龍門關。黑風寨的人把關口佔了。',
+          'Cổ đạo phía đông hết yên ổn rồi. Sa Phỉ chiếm phong hỏa đài, người chết dưới mộ cũng bò cả dậy.',
+          'Đất Long Môn này, người sáu đại phái đều từng ghé qua: Liễu Hàn Yên của Hàn Giang Các, Lãnh Tiếu Thiên của Bạo Long Nhai, Đồ Thiên Thu của U Minh Giáo, thiếu chủ Dịch Duệ của Long Môn Đao Trang, phương trượng Khổ Thiền của Thiên Phật Tự, và cả Mặc Vô Nhai của Ngự Yêu Tông.',
+          'Người Ngự Yêu Tông bảo Ngưu Ma Vương vốn là yêu vật của tông môn họ, chẳng hiểu sao lại thoát khỏi Ngự Yêu Lệnh, trốn vào sơn cốc phía đông.',
+          'U Minh Giáo với Thiên Phật Tự là oan gia đối đầu, một bên dùng độc, một bên chữa thương. Ngươi mà gặp cả hai, chớ nói là quen ta.',
+          'Bấm K xem Cây võ học của môn phái ngươi. Mỗi lần lên cấp được thêm 1 điểm võ học, võ học đã học đặt vào Q W E R là dùng được.',
+          'Nghe nói trong sơn cốc tận cùng phía đông có một con Ngưu Ma Vương. Ai giết được nó sẽ lấy được sừng trên đầu nó.',
+          'Đao kiếm vô tình, nhớ mang đủ Kim Sang Dược. Bấm 1 đến 4 để uống.',
+          'Phía nam hoang nguyên có Phong Thực Động Quật, bên trong toàn dơi; qua bãi mộ đi tiếp về nam là mộ huyệt cổ chiến trường, Thi Vương ngủ ở nơi sâu nhất.',
+          'Qua sơn cốc của Ngưu Ma Vương là tới Long Môn Quan. Người Hắc Phong Trại đã chiếm cửa ải rồi.',
         ],
       },
     ],
@@ -115,7 +115,7 @@ export default {
   // areas: where packs of which enemies are, how many packs, how big
   zones: [
     {
-      name: '風蝕荒原',
+      name: 'Phong Thực Hoang Nguyên',
       at: [56, 90],
       radius: 22,
       level: 1,
@@ -125,7 +125,7 @@ export default {
       chests: 2,
     },
     {
-      name: '沙匪營寨',
+      name: 'Sa Phỉ Doanh Trại',
       at: [104, 64],
       radius: 20,
       level: 2,
@@ -136,7 +136,7 @@ export default {
       chests: 2,
     },
     {
-      name: '野狼坡',
+      name: 'Dã Lang Pha',
       at: [40, 136],
       radius: 18,
       level: 2,
@@ -146,7 +146,7 @@ export default {
       props: { deadtree: 0.6 },
     },
     {
-      name: '古戰場墳地',
+      name: 'Cổ Chiến Trường Phần Địa',
       at: [150, 116],
       radius: 21,
       level: 3,
@@ -157,7 +157,7 @@ export default {
       chests: 2,
     },
     {
-      name: '狐仙林',
+      name: 'Hồ Tiên Lâm',
       at: [158, 38],
       radius: 18,
       level: 3,
@@ -167,7 +167,7 @@ export default {
       props: { deadtree: 1.2 },
     },
     {
-      name: '血刀坡',
+      name: 'Huyết Đao Pha',
       at: [206, 130],
       radius: 16,
       level: 4,
@@ -185,12 +185,19 @@ export default {
     clear: 11,
   },
   exits: [
-    { at: [232, 86], to: 'longmen_pass', name: '往龍門關', level: 6, back: [226, 86] },
-    { at: [60, 150], to: 'wind_cave', name: '風蝕洞窟', kind: 'cave', level: 3, back: [60, 146] },
+    { at: [232, 86], to: 'longmen_pass', name: 'Đến Long Môn Quan', level: 6, back: [226, 86] },
+    {
+      at: [60, 150],
+      to: 'wind_cave',
+      name: 'Phong Thực Động Quật',
+      kind: 'cave',
+      level: 3,
+      back: [60, 146],
+    },
     {
       at: [176, 145],
       to: 'old_tomb',
-      name: '古戰場墓穴',
+      name: 'Cổ Chiến Trường Mộ Huyệt',
       kind: 'tomb',
       level: 5,
       back: [176, 140],

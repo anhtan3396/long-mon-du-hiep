@@ -86,8 +86,12 @@ export class UI {
       s.onmouseenter = () =>
         this.tip(
           S
-            ? this.skillTip(S, P.lvl(S.id), `按 ${'QWER'[i]} 施展，或選中後按右鍵`)
-            : `<div class="hint">空格：按 K 打開武學樹，把武學放進來</div>`,
+            ? this.skillTip(
+                S,
+                P.lvl(S.id),
+                `Nhấn ${'QWER'[i]} để thi triển, hoặc chọn rồi bấm chuột phải`,
+              )
+            : `<div class="hint">Ô trống: nhấn K mở Cây võ học để gắn võ học vào</div>`,
         );
       s.onmouseleave = () => this.untip();
       box.append(s);
@@ -103,7 +107,7 @@ export class UI {
     document.querySelector('.orb.mana .fill').style.height = (100 * P.mana) / P.maxMana + '%';
     document.querySelector('.orb.mana span').textContent = `${Math.floor(P.mana)} / ${P.maxMana}`;
     $('xp').firstChild.style.width = (100 * P.xp) / xpFor(P.level) + '%';
-    $('xp').title = `第 ${P.level} 級　經驗 ${P.xp} / ${xpFor(P.level)}`;
+    $('xp').title = `Cấp ${P.level} · Kinh nghiệm ${P.xp} / ${xpFor(P.level)}`;
     [...$('belt').children].forEach((s, i) => {
       const b = P.belt[i];
       s.querySelector('.i').textContent = b && b.n ? POTIONS[b.kind].icon : '';
@@ -156,7 +160,7 @@ export class UI {
   }
   inv(box) {
     const P = this.g.player;
-    box.append(el('h3', null, '行囊'));
+    box.append(el('h3', null, 'Hành trang'));
     const eq = el('div', 'equip');
     for (const s of EQ_ORDER) {
       const it = P.equip[s],
@@ -170,7 +174,7 @@ export class UI {
           this.g.unequip(s);
         }
       };
-      this.hoverItem(c, it, () => (it ? '點一下卸下' : ''));
+      this.hoverItem(c, it, () => (it ? 'Bấm để tháo ra' : ''));
       eq.append(c);
     }
     box.append(eq);
@@ -199,12 +203,12 @@ export class UI {
         it,
         () =>
           this.open.R === 'shopPane'
-            ? `點一下賣出：${value(it)} 兩`
+            ? `Bấm để bán: ${value(it)} lượng`
             : this.open.R === 'stashPane'
-              ? '點一下存進倉庫'
+              ? 'Bấm để cất vào kho'
               : it && it.potion
-                ? '點一下放進腰帶'
-                : '點一下裝備．Shift＋點一下丟棄',
+                ? 'Bấm để gắn vào thắt lưng'
+                : 'Bấm để trang bị · Shift+bấm để vứt bỏ',
         true,
       );
       grid.append(c);
@@ -214,19 +218,21 @@ export class UI {
       el(
         'div',
         'gold',
-        `行囊 ${P.inv.filter(Boolean).length} / ${P.inv.length}　銀兩 ${P.gold}　回城符 ${P.tp}`,
+        `Hành trang ${P.inv.filter(Boolean).length} / ${P.inv.length} · Bạc ${P.gold} · Hồi Thành Phù ${P.tp}`,
       ),
     );
   }
   char(box) {
     const P = this.g.player;
     box.append(el('h3', null, P.name));
-    box.append(el('div', 'row2', `<span>${P.C.name}</span><span>第 ${P.level} 級</span>`));
-    box.append(el('div', 'row2', `<span>經驗</span><span>${P.xp} / ${xpFor(P.level)}</span>`));
-    box.append(el('div', 'row2', `<span>可分配點數</span><span class="cg">${P.points}</span>`));
+    box.append(el('div', 'row2', `<span>${P.C.name}</span><span>Cấp ${P.level}</span>`));
+    box.append(
+      el('div', 'row2', `<span>Kinh nghiệm</span><span>${P.xp} / ${xpFor(P.level)}</span>`),
+    );
+    box.append(el('div', 'row2', `<span>Điểm tiềm năng</span><span class="cg">${P.points}</span>`));
     for (const k of ['str', 'dex', 'vit', 'ene']) {
       const r = el('div', 'stat', `<span>${STAT[k]}</span><span>${P[k]}</span>`);
-      const b = el('button', null, '＋');
+      const b = el('button', null, '+');
       b.disabled = !P.points;
       b.onclick = () => this.g.addStat(k);
       r.append(b);
@@ -235,21 +241,24 @@ export class UI {
     const [a, b] = P.wdmg,
       m = 1 + P[P.C.basic.stat] * 0.012 + P.t.dmgPct / 100;
     for (const [k, v] of [
-      ['傷害', `${Math.round(a * m)}–${Math.round(b * m)}${P.t.fire ? ` ＋火 ${P.t.fire}` : ''}`],
-      ['防禦', P.def],
-      ['生命', `${Math.ceil(P.life)} / ${P.maxLife}`],
-      ['內力', `${Math.floor(P.mana)} / ${P.maxMana}`],
-      ['攻擊速度', `+${P.t.aspd}%`],
-      ['移動速度', `+${P.t.move}%`],
-      ['吸血', `${P.t.leech}%`],
-      ['尋寶', `+${P.t.find}%`],
+      [
+        'Sát thương',
+        `${Math.round(a * m)}–${Math.round(b * m)}${P.t.fire ? ` + hỏa ${P.t.fire}` : ''}`,
+      ],
+      ['Phòng thủ', P.def],
+      ['Sinh lực', `${Math.ceil(P.life)} / ${P.maxLife}`],
+      ['Nội lực', `${Math.floor(P.mana)} / ${P.maxMana}`],
+      ['Tốc độ đánh', `+${P.t.aspd}%`],
+      ['Tốc độ chạy', `+${P.t.move}%`],
+      ['Hút máu', `${P.t.leech}%`],
+      ['Tầm Bảo', `+${P.t.find}%`],
     ])
       box.append(el('div', 'row2', `<span>${k}</span><span>${v}</span>`));
     for (const [k, v] of [
-      ['會心', `${Math.round(P.crit)}%`],
-      ['閃避', `${Math.round(P.dodge)}%`],
-      ['格擋', `${Math.round(P.block)}%`],
-      ['減傷', `${Math.round(P.dr)}%`],
+      ['Chí mạng', `${Math.round(P.crit)}%`],
+      ['Né tránh', `${Math.round(P.dodge)}%`],
+      ['Đỡ đòn', `${Math.round(P.block)}%`],
+      ['Giảm sát thương', `${Math.round(P.dr)}%`],
     ])
       box.append(el('div', 'row2', `<span>${k}</span><span>${v}</span>`));
     const buffs = Object.values(P.buffs);
@@ -258,46 +267,46 @@ export class UI {
         el(
           'div',
           'row2',
-          `<span>運功中</span><span class="cg">${buffs.map((b) => `${b.name} ${Math.ceil(b.t)}秒`).join('、')}</span>`,
+          `<span>Đang vận công</span><span class="cg">${buffs.map((b) => `${b.name} ${Math.ceil(b.t)} giây`).join(', ')}</span>`,
         ),
       );
-    box.append(el('h3', null, '江湖'));
+    box.append(el('h3', null, 'Giang hồ'));
     box.append(
-      el('div', 'row2', `<span>名聲</span><span class="cg">${P.rep}　${title(P.rep)}</span>`),
+      el('div', 'row2', `<span>Danh vọng</span><span class="cg">${P.rep} · ${title(P.rep)}</span>`),
     );
     box.append(
       el(
         'div',
         'row2',
-        `<span>江湖榜</span><span>第 ${this.g.rank()} 名（共 ${HEROES.length + 1} 人）</span>`,
+        `<span>Giang Hồ Bảng</span><span>Hạng ${this.g.rank()} (trong ${HEROES.length + 1} người)</span>`,
       ),
     );
-    box.append(el('h4', null, '兵器熟練（每出一招就長進，沒有上限）'));
+    box.append(el('h4', null, 'Thông thạo binh khí (ra chiêu là tăng, không giới hạn)'));
     for (const [k, n] of Object.entries(PROF_NAMES)) {
       const v = (P.prof || {})[k] || 0;
       box.append(
         el(
           'div',
           'row2',
-          `<span>${n}　${profTier(v)}</span><span>${v.toLocaleString()}　<b class="cg">傷害 +${profBonus(v)}%</b></span>`,
+          `<span>${n} · ${profTier(v)}</span><span>${v.toLocaleString()} · <b class="cg">Sát thương +${profBonus(v)}%</b></span>`,
         ),
       );
     }
-    box.append(el('h3', null, '武學'));
+    box.append(el('h3', null, 'Võ học'));
     box.append(
       el(
         'div',
         'row2',
-        `<span>${P.C.name}．掌門 ${P.C.leader}</span><span>可用武學點數 <b class="cg">${P.spoints}</b></span>`,
+        `<span>${P.C.name} · Chưởng môn ${P.C.leader}</span><span>Điểm võ học <b class="cg">${P.spoints}</b></span>`,
       ),
     );
-    const tb = el('button', 'btn', '打開武學樹（K）');
+    const tb = el('button', 'btn', 'Mở Cây võ học (K)');
     tb.onclick = () => {
       this.open.R = 'tree';
       this.render();
     };
     box.append(tb);
-    const lb = el('button', 'btn', '紙娃娃・外觀（V）');
+    const lb = el('button', 'btn', 'Ngoại hình (V)');
     lb.onclick = () => {
       this.open.L = 'look';
       this.render();
@@ -315,7 +324,7 @@ export class UI {
       shape: { ...(old.shape || {}) },
       gear: { ...(old.gear || {}) },
     });
-    box.append(el('h3', null, '紙娃娃・外觀'));
+    box.append(el('h3', null, 'Ngoại hình'));
     const redo = async () => {
       await P.dress();
       g.save();
@@ -335,8 +344,8 @@ export class UI {
       box.append(r);
     };
     const top = el('div', 'toggles'),
-      dice = el('button', 'tg', '🎲 隨機'),
-      reset = el('button', 'tg', '還原');
+      dice = el('button', 'tg', '🎲 Ngẫu nhiên'),
+      reset = el('button', 'tg', 'Hoàn tác');
     dice.onclick = () => {
       const r = randomLook(P.sex);
       P.hair = r.hair;
@@ -352,7 +361,7 @@ export class UI {
     };
     top.append(dice, reset);
     box.append(top);
-    box.append(el('h4', null, '身形與臉'));
+    box.append(el('h4', null, 'Dáng người & mặt'));
     for (const [k, name, lo, hi] of LOOK_SHAPE) {
       const r = el('div', 'slider', `<span>${name}</span>`),
         inp = el('input');
@@ -371,10 +380,10 @@ export class UI {
       r.append(inp);
       box.append(r);
     }
-    btns('髮型', LOOK_HAIR[P.sex], P.hair ?? null, (v) => (P.hair = v));
-    btns('髮色', LOOK_HC, L.hc, (v) => (L.hc = v));
-    if (P.sex !== 'female') btns('鬍子', LOOK_BEARD, L.beard, (v) => (L.beard = v));
-    box.append(el('h4', null, '膚色'));
+    btns('Kiểu tóc', LOOK_HAIR[P.sex], P.hair ?? null, (v) => (P.hair = v));
+    btns('Màu tóc', LOOK_HC, L.hc, (v) => (L.hc = v));
+    if (P.sex !== 'female') btns('Râu ria', LOOK_BEARD, L.beard, (v) => (L.beard = v));
+    box.append(el('h4', null, 'Màu da'));
     const sk = el('div', 'toggles');
     for (const c of LOOK_SKINS) {
       const b = el('button', 'tg swatch' + (P.skin === c ? ' on' : ''));
@@ -390,7 +399,7 @@ export class UI {
       if (k === 'pin' && P.sex !== 'female') continue;
       btns(title, opts, L.gear[k] ?? null, (v) => (L.gear[k] = v));
     }
-    const r = el('div', 'slider', '<span>飾品顏色</span>'),
+    const r = el('div', 'slider', '<span>Màu phụ kiện</span>'),
       hue = el('input');
     Object.assign(hue, { type: 'range', min: 0, max: 1, step: 0.01, value: L.hue });
     hue.style.background = 'linear-gradient(90deg,#f33,#ff3,#3f3,#3ff,#33f,#f3f,#f33)';
@@ -404,7 +413,7 @@ export class UI {
       el(
         'p',
         'row2',
-        '<span>穿上的裝備會蓋在外觀上（戴了帽子就看不到頭飾與髮簪）。開著這個面板時，鏡頭會拉近你的角色。</span>',
+        '<span>Trang bị đang mặc sẽ phủ lên ngoại hình (đội mũ thì không thấy trang sức tóc và trâm cài). Khi mở bảng này, camera sẽ phóng to vào nhân vật.</span>',
       ),
     );
   }
@@ -413,13 +422,13 @@ export class UI {
     const g = this.g,
       P = g.player,
       tab = this.jhTab || 'map';
-    box.append(el('h3', null, '江湖'));
+    box.append(el('h3', null, 'Giang hồ'));
     const tabs = el('div', 'toggles');
     for (const [k, t] of [
-      ['map', '江湖圖'],
-      ['rank', '江湖榜'],
-      ['sects', '門派'],
-      ['news', '江湖傳聞'],
+      ['map', 'Giang Hồ Đồ'],
+      ['rank', 'Giang Hồ Bảng'],
+      ['sects', 'Môn phái'],
+      ['news', 'Tin đồn giang hồ'],
     ]) {
       const b = el('button', 'tg' + (k === tab ? ' on' : ''), t);
       b.onclick = () => {
@@ -516,12 +525,12 @@ export class UI {
       if (sel) {
         const sects = (sel.sects || []).map((k) => SECTS[k]),
           gangs = sel.made ? [] : smallSchools(this.jhSel);
-        box.append(el('h4', null, `${sel.name}　等級 ${sel.level}`));
+        box.append(el('h4', null, `${sel.name} · Cấp ${sel.level}`));
         box.append(
           el(
             'div',
             'row2',
-            `<span>門派</span><span>${sects.map((S) => `${S.name}${S.rank === 'major' ? '' : '（小派）'}`).join('、') || '—'}</span>`,
+            `<span>Môn phái</span><span>${sects.map((S) => `${S.name}${S.rank === 'major' ? '' : ' (tiểu phái)'}`).join(', ') || '—'}</span>`,
           ),
         );
         if (gangs.length)
@@ -529,7 +538,7 @@ export class UI {
             el(
               'div',
               'row2',
-              `<span>小門小派</span><span>${gangs.map((x) => x.name).join('、')}</span>`,
+              `<span>Tiểu bang phái</span><span>${gangs.map((x) => x.name).join(', ')}</span>`,
             ),
           );
         const hs = HEROES.filter((h) => h.home === this.jhSel).slice(0, 6);
@@ -538,7 +547,7 @@ export class UI {
             el(
               'div',
               'row2',
-              `<span>常在這裡的高手</span><span>${hs.map(heroName).join('、')}</span>`,
+              `<span>Cao thủ hay lui tới</span><span>${hs.map(heroName).join(', ')}</span>`,
             ),
           );
         const been = P.visited.includes(this.jhSel),
@@ -548,12 +557,12 @@ export class UI {
           'button',
           'btn',
           can
-            ? `騎驛馬前往（${cost} 兩）`
+            ? `Cưỡi ngựa trạm đến (${cost} lượng)`
             : !been
-              ? '還沒去過（從相鄰的地方走過去）'
+              ? 'Chưa từng đến (đi bộ từ nơi kế bên)'
               : !g.inTown
-                ? '要在城鎮的驛站才能騎馬'
-                : '你就在這裡',
+                ? 'Phải ở trạm dịch trong thành mới cưỡi ngựa được'
+                : 'Ngươi đang ở đây',
         );
         b.disabled = !can;
         b.onclick = () => g.ride(this.jhSel);
@@ -563,13 +572,13 @@ export class UI {
           el(
             'p',
             'row2',
-            '<span>點地圖上的地方看那裡的門派與高手。去過的城鎮可以在驛站騎馬前往。紅點是你所在之處。</span>',
+            '<span>Bấm vào một nơi trên bản đồ để xem môn phái và cao thủ ở đó. Thành trấn đã đến có thể cưỡi ngựa từ trạm dịch. Chấm đỏ là chỗ ngươi đang đứng.</span>',
           ),
         );
     } else if (tab === 'rank') {
       const list = HEROES.map((h) => ({
         name: heroName(h),
-        sect: h.sect ? SECTS[h.sect].name : '散人',
+        sect: h.sect ? SECTS[h.sect].name : 'Tán nhân',
         lv: g.jh.heroes[h.i].lv,
         rep: g.jh.heroes[h.i].rep,
         down: g.jh.heroes[h.i].down > Date.now(),
@@ -580,7 +589,7 @@ export class UI {
         el(
           'div',
           'row2',
-          `<span>你的名聲 <b class="cg">${P.rep}</b>（${title(P.rep)}）</span><span>第 ${g.rank()} 名</span>`,
+          `<span>Danh vọng của ngươi <b class="cg">${P.rep}</b> (${title(P.rep)})</span><span>Hạng ${g.rank()}</span>`,
         ),
       );
       const t = el('div', 'ranks');
@@ -589,7 +598,7 @@ export class UI {
           el(
             'div',
             'rk' + (r.me ? ' me' : ''),
-            `<span>${k + 1}</span><span>${r.name}${r.down ? '<i>（負傷）</i>' : ''}</span><span>${r.sect}</span><span>${r.lv} 級</span><span>${r.rep}</span>`,
+            `<span>${k + 1}</span><span>${r.name}${r.down ? '<i>(bị thương)</i>' : ''}</span><span>${r.sect}</span><span>Cấp ${r.lv}</span><span>${r.rep}</span>`,
           ),
         ),
       );
@@ -600,8 +609,8 @@ export class UI {
       }, 0);
     } else if (tab === 'sects') {
       for (const [rank, head] of [
-        ['major', '十六大派'],
-        ['minor', '八小派'],
+        ['major', 'Thập lục đại phái'],
+        ['minor', 'Bát tiểu phái'],
       ]) {
         box.append(el('h4', null, head));
         for (const S of Object.values(SECTS).filter((x) => x.rank === rank))
@@ -609,11 +618,11 @@ export class UI {
             el(
               'div',
               'row2',
-              `<span>${S.name}　<i>${S.art}</i></span><span>${REGIONS[S.region].name}．掌門 ${S.leader}</span>`,
+              `<span>${S.name} · <i>${S.art}</i></span><span>${REGIONS[S.region].name} · Chưởng môn ${S.leader}</span>`,
             ),
           );
       }
-      box.append(el('h4', null, '各地小門小派'));
+      box.append(el('h4', null, 'Tiểu bang phái các nơi'));
       for (const [id, R] of Object.entries(REGIONS))
         if (!R.made)
           box.append(
@@ -622,7 +631,7 @@ export class UI {
               'row2',
               `<span>${R.name}</span><span>${smallSchools(id)
                 .map((x) => x.name)
-                .join('、')}</span>`,
+                .join(', ')}</span>`,
             ),
           );
     } else {
@@ -630,7 +639,7 @@ export class UI {
         el(
           'p',
           'row2',
-          '<span>江湖上一百零八位有名的高手，也在各地闖蕩、累積名聲。在野外遇到他們（紅色光環），打贏了可以奪下他們一部分的名聲。</span>',
+          '<span>Một trăm lẻ tám cao thủ nổi danh giang hồ cũng đang bôn ba khắp nơi, tích lũy danh vọng. Gặp họ ngoài thành (vòng sáng đỏ), đánh thắng sẽ đoạt được một phần danh vọng của họ.</span>',
         ),
       );
       for (const t of g.jh.log.slice(0, 30)) box.append(el('div', 'row2', `<span>${t}</span>`));
@@ -652,7 +661,7 @@ export class UI {
   skillTip(S, lv, hint = '') {
     const n = Math.max(1, lv),
       rows = [
-        `<div class="nm cg">${S.name}　${lv ? `第 ${lv} 重` : '未習得'}</div>`,
+        `<div class="nm cg">${S.name} · ${lv ? `Tầng ${lv}` : 'Chưa học'}</div>`,
         `<div class="ty">${S.desc}</div>`,
       ];
     if (S.type === 'passive')
@@ -660,36 +669,36 @@ export class UI {
         `<div class="af">${Object.entries(S.mods)
           .map(
             ([k, v]) =>
-              `${{ manaRegen: '內力回復', frostDmg: '寒冰傷害', move: '移動速度%', dodge: '閃避%', fire: '火焰傷害', burnPct: '灼燒%', lifePct: '生命%', defPct: '防禦%', poisonPct: '毒性%', dmgPct: '傷害%', crit: '會心%', thorns: '反傷', block: '格擋%', leech: '吸血%', aspd: '攻速%', regen: '生命回復', mana: '內力', summonPct: '召喚物強度%', summonLeech: '召喚吸血%', summonCount: '召喚數' }[k] || k} +${+(v * n).toFixed(1)}`,
+              `${{ manaRegen: 'Hồi nội lực', frostDmg: 'ST hàn băng', move: 'Tốc chạy%', dodge: 'Né tránh%', fire: 'ST hỏa diệm', burnPct: 'Thiêu đốt%', lifePct: 'Sinh lực%', defPct: 'Phòng thủ%', poisonPct: 'Độc%', dmgPct: 'Sát thương%', crit: 'Chí mạng%', thorns: 'Phản đòn', block: 'Đỡ đòn%', leech: 'Hút máu%', aspd: 'Tốc đánh%', regen: 'Hồi sinh lực', mana: 'Nội lực', summonPct: 'Sức triệu hồi%', summonLeech: 'Triệu hồi hút máu%', summonCount: 'Số triệu hồi' }[k] || k} +${+(v * n).toFixed(1)}`,
           )
-          .join('、')}</div>`,
+          .join(', ')}</div>`,
       );
     else {
-      rows.push(`<div>內力 ${S.mana}　冷卻 ${S.cd} 秒</div>`);
+      rows.push(`<div>Nội lực ${S.mana} · Hồi chiêu ${S.cd} giây</div>`);
       if (S.dmg && S.dmg[0])
         rows.push(
-          `<div>威力 ${Math.round((S.dmg[0] + S.dmg[1] * (n - 1)) * 100)}%（每重 +${Math.round(S.dmg[1] * 100)}%）</div>`,
+          `<div>Uy lực ${Math.round((S.dmg[0] + S.dmg[1] * (n - 1)) * 100)}% (mỗi tầng +${Math.round(S.dmg[1] * 100)}%)</div>`,
         );
       if (S.type === 'buff')
         rows.push(
-          `<div class="af">持續 ${S.dur} 秒：${Object.entries(S.mods)
+          `<div class="af">Kéo dài ${S.dur} giây: ${Object.entries(S.mods)
             .map(
               ([k, v]) =>
-                `${{ def: '防禦', thornsFrost: '凍緩攻擊者', crit: '會心%', dmgPct: '傷害%', aspd: '攻速%', dr: '減傷%', shield: '護體', defPct: '防禦%', summonPct: '召喚物強度%' }[k] || k} ${Array.isArray(v) ? Math.round(v[0] + v[1] * (n - 1)) : v}`,
+                `${{ def: 'Phòng thủ', thornsFrost: 'Làm chậm kẻ đánh', crit: 'Chí mạng%', dmgPct: 'Sát thương%', aspd: 'Tốc đánh%', dr: 'Giảm ST%', shield: 'Hộ thể', defPct: 'Phòng thủ%', summonPct: 'Sức triệu hồi%' }[k] || k} ${Array.isArray(v) ? Math.round(v[0] + v[1] * (n - 1)) : v}`,
             )
-            .join('、')}</div>`,
+            .join(', ')}</div>`,
         );
       if (S.type === 'summon')
         rows.push(
-          `<div class="af">召喚 ${Math.floor(S.count[0] + S.count[1] * (n - 1))} 隻，持續 ${S.dur} 秒</div>`,
+          `<div class="af">Triệu hồi ${Math.floor(S.count[0] + S.count[1] * (n - 1))} con, kéo dài ${S.dur} giây</div>`,
         );
       if (S.type === 'heal')
         rows.push(
-          `<div class="af">回復 ${Math.round((S.heal[0] + S.heal[1] * (n - 1)) * 100)}% 生命</div>`,
+          `<div class="af">Hồi ${Math.round((S.heal[0] + S.heal[1] * (n - 1)) * 100)}% sinh lực</div>`,
         );
     }
     rows.push(
-      `<div class="hint">需要等級 ${S.req}${prereq(this.g.player.cls, S.id) ? `．需要先學「${skillDef(this.g.player.cls, prereq(this.g.player.cls, S.id)).name}」` : ''}${hint ? '<br>' + hint : ''}</div>`,
+      `<div class="hint">Cần cấp ${S.req}${prereq(this.g.player.cls, S.id) ? ` · Cần học trước "${skillDef(this.g.player.cls, prereq(this.g.player.cls, S.id)).name}"` : ''}${hint ? '<br>' + hint : ''}</div>`,
     );
     return rows.join('');
   }
@@ -697,12 +706,12 @@ export class UI {
     const g = this.g,
       P = g.player,
       C = P.C;
-    box.append(el('h3', null, `${C.name}武學`));
+    box.append(el('h3', null, `Võ học ${C.name}`));
     box.append(
       el(
         'div',
         'row2',
-        `<span>掌門 ${C.leader}</span><span>武學點數 <b class="cg">${P.spoints}</b></span>`,
+        `<span>Chưởng môn ${C.leader}</span><span>Điểm võ học <b class="cg">${P.spoints}</b></span>`,
       ),
     );
     const cols = el('div', 'tree');
@@ -718,19 +727,23 @@ export class UI {
           'tnode' + (lv ? ' got' : open ? '' : ' locked') + (S.type === 'passive' ? ' pass' : ''),
           `<div class="ti">${S.icon}</div><div class="tn">${S.name}</div><div class="tl">${lv}/${MAX_SKILL}</div>`,
         );
-        if (!open) t.append(el('div', 'treq', `${S.req}級`));
+        if (!open) t.append(el('div', 'treq', `Cấp ${S.req}`));
         t.onmouseenter = () =>
           this.tip(
             this.skillTip(
               S,
               lv,
-              can ? '點「＋」學一重' : lv && S.type !== 'passive' ? '點 Q W E R 放上技能欄' : '',
+              can
+                ? 'Bấm + để học thêm 1 tầng'
+                : lv && S.type !== 'passive'
+                  ? 'Bấm Q W E R để gắn lên thanh kỹ năng'
+                  : '',
             ),
           );
         t.onmouseleave = () => this.untip();
         const btns = el('div', 'tbtns');
         if (can) {
-          const b = el('button', 'plus', '＋');
+          const b = el('button', 'plus', '+');
           b.onclick = (e) => {
             e.stopPropagation();
             g.addSkill(S.id);
@@ -757,7 +770,7 @@ export class UI {
       el(
         'p',
         'row2',
-        '<span>每升一級得一點武學點數（每五級兩點）。學了的武學點 Q W E R 放上技能欄；被動武學學了就一直有效。</span>',
+        '<span>Mỗi lần lên cấp được 1 điểm võ học (mỗi 5 cấp được 2 điểm). Võ học đã học thì bấm Q W E R để gắn lên thanh kỹ năng; võ học bị động học xong là có hiệu lực mãi.</span>',
       ),
     );
   }
@@ -776,15 +789,19 @@ export class UI {
       const c = el(
         'div',
         'cell',
-        `<span class="c${it.rarity}">${it.icon}</span><span>${price} 兩</span>`,
+        `<span class="c${it.rarity}">${it.icon}</span><span>${price} lượng</span>`,
       );
       c.onclick = () => g.buy(it, price, npc.role !== 'shop');
-      this.hoverItem(c, it, () => `點一下買下：${price} 兩`, false, price);
+      this.hoverItem(c, it, () => `Bấm để mua: ${price} lượng`, false, price);
       list.append(c);
     }
     box.append(list);
     box.append(
-      el('p', 'row2', `<span>點行囊裡的東西就能賣掉</span><span class="cg">${P.gold} 兩</span>`),
+      el(
+        'p',
+        'row2',
+        `<span>Bấm đồ trong hành trang để bán</span><span class="cg">${P.gold} lượng</span>`,
+      ),
     );
   }
   talkPane(box) {
@@ -795,7 +812,7 @@ export class UI {
     p.style.lineHeight = '2';
     p.style.color = '#d8ccb4';
     box.append(p);
-    const b = el('button', 'btn', '再聊聊');
+    const b = el('button', 'btn', 'Nói chuyện tiếp');
     b.onclick = () => {
       this.talkI++;
       this.render();
@@ -805,7 +822,7 @@ export class UI {
   stashPane(box) {
     const g = this.g,
       P = g.player;
-    box.append(el('h3', null, '倉庫'));
+    box.append(el('h3', null, 'Kho'));
     const grid = el('div', 'grid stash');
     P.stash.forEach((it, j) => {
       const c = el('div', 'cell', it ? `<span class="c${it.rarity}">${it.icon}</span>` : '');
@@ -813,22 +830,22 @@ export class UI {
         c.prepend(el('div', 'q', ''));
         c.firstChild.style.background = ['', '#3050c0', '#c0a030', '#a06020'][it.rarity] || '';
         c.onclick = () => g.fromStash(j);
-        this.hoverItem(c, it, () => '點一下取回行囊');
+        this.hoverItem(c, it, () => 'Bấm để lấy về hành trang');
       }
       grid.append(c);
     });
     box.append(grid);
-    const b = el('button', 'btn', '把行囊裡的黃色、金色裝備全部存入');
+    const b = el('button', 'btn', 'Cất hết trang bị Vàng, Hoàng kim trong hành trang');
     b.onclick = () => {
       const n = g.stashRare();
-      g.say(`存入 ${n} 件`);
+      g.say(`Cất vào ${n} món`);
     };
     box.append(b);
     box.append(
       el(
         'div',
         'gold',
-        `倉庫 ${P.stash.filter(Boolean).length} / ${P.stash.length}．點行囊裡的東西就能存進來`,
+        `Kho ${P.stash.filter(Boolean).length} / ${P.stash.length} · Bấm đồ trong hành trang để cất vào`,
       ),
     );
   }
@@ -854,11 +871,11 @@ export class UI {
     const A = this.g.auto,
       S = A.set,
       P = this.g.player;
-    box.append(el('h3', null, '自動練功'));
+    box.append(el('h3', null, 'Treo máy'));
     const go = el(
       'button',
       'bigbtn' + (A.on ? ' on' : ''),
-      A.on ? '停止自動練功（Z）' : '開始自動練功（Z）',
+      A.on ? 'Dừng treo máy (Z)' : 'Bắt đầu treo máy (Z)',
     );
     go.onclick = () => {
       A.toggle();
@@ -894,23 +911,23 @@ export class UI {
       box.append(r);
     };
     row(
-      '練功範圍（從開始的地方算起）',
+      'Phạm vi treo máy (tính từ chỗ bắt đầu)',
       [
-        [15, '小'],
-        [28, '中'],
-        [45, '大'],
-        [80, '整張地圖'],
+        [15, 'Nhỏ'],
+        [28, 'Vừa'],
+        [45, 'Lớn'],
+        [80, 'Cả bản đồ'],
       ],
       S.range,
       (v) => (S.range = v),
     );
     row(
-      '清完地圖後',
+      'Dọn xong bản đồ thì',
       [
-        [0, '停下'],
-        [1, '去下一處（只去不超過自己 1 級的）'],
-        [2, '去下一處（2 級內）'],
-        [4, '去下一處（4 級內）'],
+        [0, 'Dừng lại'],
+        [1, 'Đi nơi kế (chỉ nơi hơn ta tối đa 1 cấp)'],
+        [2, 'Đi nơi kế (chênh trong 2 cấp)'],
+        [4, 'Đi nơi kế (chênh trong 4 cấp)'],
       ],
       S.travel ? S.gap : 0,
       (v) => {
@@ -919,7 +936,7 @@ export class UI {
       },
     );
     row(
-      '生命低於多少喝金創藥',
+      'Sinh lực dưới mức này thì uống Kim Sang Dược',
       [
         [30, '30%'],
         [45, '45%'],
@@ -930,9 +947,9 @@ export class UI {
       (v) => (S.hp = v),
     );
     row(
-      '內力低於多少喝回氣丹',
+      'Nội lực dưới mức này thì uống Hồi Khí Đan',
       [
-        [0, '不喝'],
+        [0, 'Không uống'],
         [25, '25%'],
         [40, '40%'],
         [60, '60%'],
@@ -941,38 +958,38 @@ export class UI {
       (v) => (S.mp = v),
     );
     flags(
-      '使用技能欄上的武學',
+      'Dùng võ học trên thanh kỹ năng',
       P.bar.map((id, i) => [
         () => S.skills[i] !== false,
         (v) => (S.skills[i] = v),
-        `${'QWER'[i]}　${id ? skillDef(P.cls, id).name : '（空）'}`,
+        `${'QWER'[i]} · ${id ? skillDef(P.cls, id).name : '(trống)'}`,
       ]),
     );
     flags(
-      '撿哪些東西',
+      'Nhặt những gì',
       [
-        ['gold', '銀兩'],
-        ['potion', '藥品'],
-        ['r0', '白色'],
-        ['r1', '藍色'],
-        ['r2', '黃色'],
-        ['r3', '金色'],
+        ['gold', 'Bạc'],
+        ['potion', 'Thuốc'],
+        ['r0', 'Trắng'],
+        ['r1', 'Lam'],
+        ['r2', 'Vàng'],
+        ['r3', 'Hoàng kim'],
       ].map(([k, t]) => [() => S.loot[k], (v) => (S.loot[k] = v), t]),
     );
-    flags('回城補給', [
-      [() => S.stash, (v) => (S.stash = v), '黃金裝備存倉庫'],
-      [() => S.sellFull, (v) => (S.sellFull = v), '背包滿了就回城'],
-      [() => S.refill, (v) => (S.refill = v), '紅藥用完就回城'],
-      [() => S.sell.r0, (v) => (S.sell.r0 = v), '賣白色'],
-      [() => S.sell.r1, (v) => (S.sell.r1 = v), '賣藍色'],
-      [() => S.avoidBoss, (v) => (S.avoidBoss = v), '避開首領與高手'],
-      [() => S.advance, (v) => (S.advance = v), '清完往前推進'],
+    flags('Về thành tiếp tế', [
+      [() => S.stash, (v) => (S.stash = v), 'Cất đồ Vàng/Hoàng kim vào kho'],
+      [() => S.sellFull, (v) => (S.sellFull = v), 'Túi đầy thì về thành'],
+      [() => S.refill, (v) => (S.refill = v), 'Hết thuốc đỏ thì về thành'],
+      [() => S.sell.r0, (v) => (S.sell.r0 = v), 'Bán đồ Trắng'],
+      [() => S.sell.r1, (v) => (S.sell.r1 = v), 'Bán đồ Lam'],
+      [() => S.avoidBoss, (v) => (S.avoidBoss = v), 'Né thủ lĩnh và cao thủ'],
+      [() => S.advance, (v) => (S.advance = v), 'Dọn xong thì tiến tới'],
     ]);
     box.append(
       el(
         'p',
         'row2',
-        '<span>回城會用掉一張回城符，補給時自動賣裝、把黃色和金色的裝備存進倉庫、補藥、補符，再從傳送門回到原處繼續。黃色和金色的裝備不會賣。手動點地面移動就會停止自動。</span>',
+        '<span>Về thành sẽ tốn 1 Hồi Thành Phù. Khi tiếp tế sẽ tự bán đồ, cất trang bị Vàng và Hoàng kim vào kho, mua thêm thuốc và phù, rồi đi cổng dịch chuyển về chỗ cũ tiếp tục. Trang bị Vàng và Hoàng kim không bị bán. Bấm đất để tự di chuyển là sẽ tắt treo máy.</span>',
       ),
     );
   }
@@ -987,7 +1004,7 @@ export class UI {
     elem.onmouseenter = () => {
       let cmp = hint();
       if (compare && !it.potion && this.g.player.equip[it.slot])
-        cmp += '<br>身上：' + this.g.player.equip[it.slot].name;
+        cmp += '<br>Đang mặc: ' + this.g.player.equip[it.slot].name;
       this.tip(describe(it, { compare: cmp, price }));
     };
     elem.onmouseleave = () => this.untip();
@@ -1059,9 +1076,9 @@ export class UI {
         ? e.affixes.map((k) => this.g.AFFIXES[k].name).join('・')
         : e.npc
           ? e.role === 'shop'
-            ? '買賣藥品與符'
+            ? 'Mua bán thuốc và phù'
             : e.role === 'smith'
-              ? '兵器與護具'
+              ? 'Binh khí và giáp trụ'
               : ''
           : '';
   }
@@ -1095,7 +1112,7 @@ export class UI {
     x.font = '14px serif';
     if (T) {
       x.fillStyle = '#e8c870';
-      x.fillText(T.sign || '龍門客棧', ox + T.at[0] * s - 24, oy + T.at[1] * s);
+      x.fillText(T.sign || 'Long Môn Khách Điếm', ox + T.at[0] * s - 24, oy + T.at[1] * s);
     }
     for (const c of g.world.chests)
       if (!c.opened && sw[Math.floor(c.z) * W + Math.floor(c.x)]) {
@@ -1123,18 +1140,18 @@ export class UI {
       const c = el(
         'button',
         null,
-        `繼續：${saved.name}（${CLASSES[saved.cls].name}　第 ${saved.level} 級）`,
+        `Tiếp tục: ${saved.name} (${CLASSES[saved.cls].name} · Cấp ${saved.level})`,
       );
       c.onclick = () => onStart(saved);
       box.append(c);
-      box.append(el('p', null, '— 或者，創造新的角色 —'));
+      box.append(el('p', null, '— Hoặc tạo nhân vật mới —'));
     }
     const row = el('div', 'classes');
     for (const [k, C] of Object.entries(CLASSES)) {
       const d = el(
         'div',
         'cls' + (k === cls ? ' on' : ''),
-        `<b>${C.icon}　${C.name}</b><i>掌門 ${C.leader}</i>${C.desc}<br><br>${C.tree.map((t) => t.name).join('・')}`,
+        `<b>${C.icon} ${C.name}</b><i>Chưởng môn ${C.leader}</i>${C.desc}<br><br>${C.tree.map((t) => t.name).join(' · ')}`,
       );
       d.onclick = () => {
         cls = k;
@@ -1145,8 +1162,8 @@ export class UI {
     box.append(row);
     const opts = el('div', 'opts');
     for (const [v, t] of [
-      ['male', '男'],
-      ['female', '女'],
+      ['male', 'Nam'],
+      ['female', 'Nữ'],
     ]) {
       const b = el('button', v === sex ? 'on' : '', t);
       b.onclick = () => {
@@ -1158,18 +1175,21 @@ export class UI {
     }
     box.append(opts);
     const name = el('input');
-    name.placeholder = '名號';
-    name.maxLength = 8;
-    name.value = ['無名', '寒江', '孤鴻', '青衫', '燕雲'][Math.floor(Math.random() * 5)];
+    name.placeholder = 'Danh hiệu';
+    name.maxLength = 16;
+    name.value = ['Vô Danh', 'Hàn Giang', 'Cô Hồng', 'Thanh Sam', 'Yến Vân'][
+      Math.floor(Math.random() * 5)
+    ];
     box.append(name);
-    const go = el('button', null, '踏入江湖');
-    go.onclick = () => onStart({ fresh: true, cls, sex, hair, name: name.value.trim() || '無名' });
+    const go = el('button', null, 'Bước vào giang hồ');
+    go.onclick = () =>
+      onStart({ fresh: true, cls, sex, hair, name: name.value.trim() || 'Vô Danh' });
     box.append(go);
     box.append(
       el(
         'p',
         null,
-        '左鍵移動、攻擊、撿東西．Q W E R 或右鍵施展武學．1–4 喝藥<br>I 行囊．C 角色．K 武學樹．Tab 地圖．T 回城．Z 自動練功．O 自動設定．Esc 關閉',
+        'Chuột trái: di chuyển, tấn công, nhặt đồ · Q W E R hoặc chuột phải: thi triển võ học · 1–4: uống thuốc<br>I Hành trang · C Nhân vật · K Cây võ học · Tab Bản đồ · T Về thành · Z Treo máy · O Cài đặt treo máy · Esc Đóng',
       ),
     );
   }

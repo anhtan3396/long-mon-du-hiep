@@ -62,10 +62,10 @@ export class Auto {
     if (this.on) {
       this.anchor = { x: P.p.x, z: P.p.z };
       if (g.inTown && !g.returnPortal) this.anchor = null;
-      g.say('自動練功：開');
+      g.say('Treo máy: Bật');
       if (g.touch) document.getElementById('autotag').textContent = 'Đang treo máy · chạm để dừng';
     } else {
-      g.say('自動練功：關');
+      g.say('Treo máy: Tắt');
     }
     g.ui.autoState(this.on);
   }
@@ -122,9 +122,9 @@ export class Auto {
         this.state = 'shop';
         return;
       }
-      if (full) return this.stop('背包滿了，又沒有回城符');
+      if (full) return this.stop('Túi đồ đầy mà không còn Hồi Thành Phù');
     }
-    if (g.inTown && !this.anchor) return this.stop('請到野外再開始自動練功');
+    if (g.inTown && !this.anchor) return this.stop('Hãy ra ngoài thành rồi mới bật treo máy');
     // anything chased too long without getting anywhere (out of reach behind rocks) is left alone a while
     for (const [k, t] of this.skip) if (g.time > t) this.skip.delete(k);
     const giveUp = (obj, life, limit) => {
@@ -378,7 +378,7 @@ export class Auto {
       } // chests left anywhere
       if (goal) {
         this.anchor = { x: goal.x, z: goal.z };
-        if (!goal.chest) g.say('這裡清完了，往下一處推進');
+        if (!goal.chest) g.say('Chỗ này đã dọn xong, tiến tới chỗ tiếp theo');
       } else if (
         !g.enemies.some((e) => e.alive && !((e.boss || e.hero != null) && this.set.avoidBoss))
       ) {
@@ -387,11 +387,11 @@ export class Auto {
         if (!ex)
           return this.stop(
             this.set.avoidBoss
-              ? '這張地圖的小怪都清完了（首領留給你），附近也沒有能去的新地方'
-              : '這張地圖清完了，附近也沒有能去的新地方',
+              ? 'Quái thường ở bản đồ này đã dọn xong (thủ lĩnh để dành cho ngươi), gần đây cũng không còn nơi mới để đi'
+              : 'Bản đồ này đã dọn xong, gần đây cũng không còn nơi mới để đi',
           );
         this.travelTo = ex;
-        g.say(`這裡清完了，前往${ex.name}`);
+        g.say(`Chỗ này đã dọn xong, đi tới ${ex.name}`);
         P.order = { type: 'move', x: ex.x, z: ex.z, dirty: true, explore: true, travel: true };
         P.path = null;
         return;
@@ -459,7 +459,7 @@ export class Auto {
         bought++;
       }
       while (P.tp < 2 && P.gold >= POTIONS.tp.value) g.buy(potion('tp'), POTIONS.tp.value);
-      g.say(`自動補給：賣出 ${sold} 件，買了 ${bought} 瓶藥`);
+      g.say(`Tự tiếp tế: bán ${sold} món, mua ${bought} bình thuốc`);
       this.state =
         S.stash && P.inv.some((it) => it && !it.potion && it.rarity >= 2) ? 'stash' : 'leave';
       return;
@@ -476,7 +476,7 @@ export class Auto {
         return;
       }
       const n = g.stashRare();
-      g.say(`存入倉庫 ${n} 件`);
+      g.say(`Đã cất vào kho ${n} món`);
       this.state = 'leave';
       return;
     }
@@ -484,7 +484,7 @@ export class Auto {
       const R = g.returnPortal;
       if (!R) {
         this.state = 'field';
-        if (!this.anchor) this.stop('請到野外再開始自動練功');
+        if (!this.anchor) this.stop('Hãy ra ngoài thành rồi mới bật treo máy');
         return;
       }
       if (!(P.order && P.order.type === 'use'))

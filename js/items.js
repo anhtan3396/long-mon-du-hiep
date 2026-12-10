@@ -59,8 +59,8 @@ export function makeItem(level, { rarity = null, base = null, find = 0 } = {}) {
   }
   it.name =
     rarity === 2
-      ? pick(RARE_A) + pick(RARE_A) + pick(RARE_B[B.slot] || ['器'])
-      : (pre ? pre + '的' : '') + B.name + (suf ? '·' + suf : '');
+      ? [pick(RARE_A), pick(RARE_A), pick(RARE_B[B.slot] || ['Khí'])].join(' ')
+      : (pre ? pre + ' ' : '') + B.name + (suf ? ' · ' + suf : '');
   if (rarity === 2) it.sub = B.name;
   if (B.look)
     it.dye =
@@ -131,18 +131,18 @@ export function totals(equip) {
 // the tooltip: name in its colour, kind, damage or defence, affixes, value
 export function describe(it, { price = null, compare = null } = {}) {
   if (it.potion)
-    return `<div class="nm c0">${it.name}</div><div class="ty">${it.potion === 'tp' ? '按 T 使用：回到龍門客棧' : '放進腰帶，按 1–4 使用'}</div>${price != null ? `<div class="cg">${price} 兩</div>` : ''}`;
+    return `<div class="nm c0">${it.name}</div><div class="ty">${it.potion === 'tp' ? 'Bấm T để dùng: về Long Môn Khách Điếm' : 'Đặt vào Thắt lưng, bấm 1–4 để dùng'}</div>${price != null ? `<div class="cg">${price} lượng</div>` : ''}`;
   const B = BASES[it.base],
     rows = [`<div class="nm c${it.rarity}">${it.name}</div>`];
   if (it.sub) rows.push(`<div class="ty">${it.sub}</div>`);
   rows.push(
-    `<div class="ty">${SLOTS[it.slot]}${it.kind ? '·' + B.name : ''}　需要等級 ${Math.max(1, B.lvl)}</div>`,
+    `<div class="ty">${SLOTS[it.slot]}${it.kind ? ' · ' + B.name : ''} · Cần cấp ${Math.max(1, B.lvl)}</div>`,
   );
-  if (it.dmg) rows.push(`<div>傷害 ${it.dmg[0]}–${it.dmg[1]}</div>`);
-  if (it.def) rows.push(`<div>防禦 ${it.def}</div>`);
+  if (it.dmg) rows.push(`<div>Sát thương ${it.dmg[0]}–${it.dmg[1]}</div>`);
+  if (it.def) rows.push(`<div>Phòng thủ ${it.def}</div>`);
   for (const [k, v] of Object.entries(it.mods || {}))
     rows.push(`<div class="af">${(STATS[k] || k).replace('{v}', v)}</div>`);
-  if (price != null) rows.push(`<div class="cg">${price} 兩</div>`);
+  if (price != null) rows.push(`<div class="cg">${price} lượng</div>`);
   if (compare) rows.push(`<div class="hint">${compare}</div>`);
   return rows.join('');
 }

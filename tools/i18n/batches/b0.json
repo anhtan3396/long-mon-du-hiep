@@ -1,0 +1,1794 @@
+[
+ {
+  "zh": "'寒江閣'",
+  "file": "js/data/classes.js",
+  "line": 17,
+  "prop": "name",
+  "ctx": "name: '寒江閣',"
+ },
+ {
+  "zh": "'柳寒煙'",
+  "file": "js/data/classes.js",
+  "line": 20,
+  "prop": "leader",
+  "ctx": "leader: '柳寒煙',"
+ },
+ {
+  "zh": "'劍'",
+  "file": "js/data/classes.js",
+  "line": 21,
+  "prop": "icon",
+  "ctx": "icon: '劍',"
+ },
+ {
+  "zh": "'寒江閣主柳寒煙，一劍寒江。劍氣縱橫，冰心入骨，身法如踏雪無痕。'",
+  "file": "js/data/classes.js",
+  "line": 22,
+  "prop": "desc",
+  "ctx": "desc: '寒江閣主柳寒煙，一劍寒江。劍氣縱橫，冰心入骨，身法如踏雪無痕。',"
+ },
+ {
+  "zh": "'寒江劍法'",
+  "file": "js/data/classes.js",
+  "line": 36,
+  "prop": "name",
+  "ctx": "name: '寒江劍法',"
+ },
+ {
+  "zh": "'劍氣'",
+  "file": "js/data/classes.js",
+  "line": 40,
+  "prop": "name",
+  "ctx": "name: '劍氣',"
+ },
+ {
+  "zh": "'氣'",
+  "file": "js/data/classes.js",
+  "line": 41,
+  "prop": "icon",
+  "ctx": "icon: '氣',"
+ },
+ {
+  "zh": "'揮劍放出一道劍氣，可貫穿兩個敵人。'",
+  "file": "js/data/classes.js",
+  "line": 54,
+  "prop": "desc",
+  "ctx": "desc: '揮劍放出一道劍氣，可貫穿兩個敵人。',"
+ },
+ {
+  "zh": "'寒江三疊'",
+  "file": "js/data/classes.js",
+  "line": 58,
+  "prop": "name",
+  "ctx": "name: '寒江三疊',"
+ },
+ {
+  "zh": "'疊'",
+  "file": "js/data/classes.js",
+  "line": 59,
+  "prop": "icon",
+  "ctx": "icon: '疊',"
+ },
+ {
+  "zh": "'三劍疊成一劍，直刺前方，寒氣使敵遲緩。'",
+  "file": "js/data/classes.js",
+  "line": 71,
+  "prop": "desc",
+  "ctx": "desc: '三劍疊成一劍，直刺前方，寒氣使敵遲緩。',"
+ },
+ {
+  "zh": "'落雪劍陣'",
+  "file": "js/data/classes.js",
+  "line": 75,
+  "prop": "name",
+  "ctx": "name: '落雪劍陣',"
+ },
+ {
+  "zh": "'陣'",
+  "file": "js/data/classes.js",
+  "line": 76,
+  "prop": "icon",
+  "ctx": "icon: '陣',"
+ },
+ {
+  "zh": "'指向一處，飛劍如雪落下，連刺六次。'",
+  "file": "js/data/classes.js",
+  "line": 90,
+  "prop": "desc",
+  "ctx": "desc: '指向一處，飛劍如雪落下，連刺六次。',"
+ },
+ {
+  "zh": "'萬劍歸宗'",
+  "file": "js/data/classes.js",
+  "line": 94,
+  "prop": "name",
+  "ctx": "name: '萬劍歸宗',"
+ },
+ {
+  "zh": "'萬'",
+  "file": "js/data/classes.js",
+  "line": 95,
+  "prop": "icon",
+  "ctx": "icon: '萬',"
+ },
+ {
+  "zh": "'十八道劍氣自身周圍四面八方射出。'",
+  "file": "js/data/classes.js",
+  "line": 110,
+  "prop": "desc",
+  "ctx": "desc: '十八道劍氣自身周圍四面八方射出。',"
+ },
+ {
+  "zh": "'冰心訣'",
+  "file": "js/data/classes.js",
+  "line": 115,
+  "prop": "name",
+  "ctx": "name: '冰心訣',"
+ },
+ {
+  "zh": "'冰心'",
+  "file": "js/data/classes.js",
+  "line": 119,
+  "prop": "name",
+  "ctx": "name: '冰心',"
+ },
+ {
+  "zh": "'冰'",
+  "file": "js/data/classes.js",
+  "line": 120,
+  "prop": "icon",
+  "ctx": "icon: '冰',"
+ },
+ {
+  "zh": "'心如寒冰：內力回復更快，攻擊附帶寒冰傷害。'",
+  "file": "js/data/classes.js",
+  "line": 124,
+  "prop": "desc",
+  "ctx": "desc: '心如寒冰：內力回復更快，攻擊附帶寒冰傷害。',"
+ },
+ {
+  "zh": "'寒霜護體'",
+  "file": "js/data/classes.js",
+  "line": 128,
+  "prop": "name",
+  "ctx": "name: '寒霜護體',"
+ },
+ {
+  "zh": "'霜'",
+  "file": "js/data/classes.js",
+  "line": 129,
+  "prop": "icon",
+  "ctx": "icon: '霜',"
+ },
+ {
+  "zh": "'寒霜罩體，防禦大增，近身攻擊你的敵人會被凍緩。'",
+  "file": "js/data/classes.js",
+  "line": 138,
+  "prop": "desc",
+  "ctx": "desc: '寒霜罩體，防禦大增，近身攻擊你的敵人會被凍緩。',"
+ },
+ {
+  "zh": "'凝冰劍'",
+  "file": "js/data/classes.js",
+  "line": 142,
+  "prop": "name",
+  "ctx": "name: '凝冰劍',"
+ },
+ {
+  "zh": "'凝'",
+  "file": "js/data/classes.js",
+  "line": 143,
+  "prop": "icon",
+  "ctx": "icon: '凝',"
+ },
+ {
+  "zh": "'凝寒成劍，中者冰封片刻，動彈不得。'",
+  "file": "js/data/classes.js",
+  "line": 156,
+  "prop": "desc",
+  "ctx": "desc: '凝寒成劍，中者冰封片刻，動彈不得。',"
+ },
+ {
+  "zh": "'冰封千里'",
+  "file": "js/data/classes.js",
+  "line": 160,
+  "prop": "name",
+  "ctx": "name: '冰封千里',"
+ },
+ {
+  "zh": "'封'",
+  "file": "js/data/classes.js",
+  "line": 161,
+  "prop": "icon",
+  "ctx": "icon: '封',"
+ },
+ {
+  "zh": "'寒氣自身爆開，方圓之內盡數冰封。'",
+  "file": "js/data/classes.js",
+  "line": 172,
+  "prop": "desc",
+  "ctx": "desc: '寒氣自身爆開，方圓之內盡數冰封。',"
+ },
+ {
+  "zh": "'踏雪身法'",
+  "file": "js/data/classes.js",
+  "line": 177,
+  "prop": "name",
+  "ctx": "name: '踏雪身法',"
+ },
+ {
+  "zh": "'輕功'",
+  "file": "js/data/classes.js",
+  "line": 181,
+  "prop": "name",
+  "ctx": "name: '輕功',"
+ },
+ {
+  "zh": "'輕'",
+  "file": "js/data/classes.js",
+  "line": 182,
+  "prop": "icon",
+  "ctx": "icon: '輕',"
+ },
+ {
+  "zh": "'踏風而行，瞬間掠至前方，沿途敵人皆受傷。'",
+  "file": "js/data/classes.js",
+  "line": 193,
+  "prop": "desc",
+  "ctx": "desc: '踏風而行，瞬間掠至前方，沿途敵人皆受傷。',"
+ },
+ {
+  "zh": "'旋風劍'",
+  "file": "js/data/classes.js",
+  "line": 197,
+  "prop": "name",
+  "ctx": "name: '旋風劍',"
+ },
+ {
+  "zh": "'旋'",
+  "file": "js/data/classes.js",
+  "line": 198,
+  "prop": "icon",
+  "ctx": "icon: '旋',"
+ },
+ {
+  "zh": "'旋身連斬，傷及身旁所有敵人。'",
+  "file": "js/data/classes.js",
+  "line": 208,
+  "prop": "desc",
+  "ctx": "desc: '旋身連斬，傷及身旁所有敵人。',"
+ },
+ {
+  "zh": "'踏雪無痕'",
+  "file": "js/data/classes.js",
+  "line": 212,
+  "prop": "name",
+  "ctx": "name: '踏雪無痕',"
+ },
+ {
+  "zh": "'踏'",
+  "file": "js/data/classes.js",
+  "line": 213,
+  "prop": "icon",
+  "ctx": "icon: '踏',"
+ },
+ {
+  "zh": "'身輕如燕：移動更快，更容易閃開攻擊。'",
+  "file": "js/data/classes.js",
+  "line": 217,
+  "prop": "desc",
+  "ctx": "desc: '身輕如燕：移動更快，更容易閃開攻擊。',"
+ },
+ {
+  "zh": "'一劍光寒'",
+  "file": "js/data/classes.js",
+  "line": 221,
+  "prop": "name",
+  "ctx": "name: '一劍光寒',"
+ },
+ {
+  "zh": "'光'",
+  "file": "js/data/classes.js",
+  "line": 222,
+  "prop": "icon",
+  "ctx": "icon: '光',"
+ },
+ {
+  "zh": "'凝神一劍：一段時間內會心一擊大增。'",
+  "file": "js/data/classes.js",
+  "line": 231,
+  "prop": "desc",
+  "ctx": "desc: '凝神一劍：一段時間內會心一擊大增。',"
+ },
+ {
+  "zh": "'暴龍崖'",
+  "file": "js/data/classes.js",
+  "line": 238,
+  "prop": "name",
+  "ctx": "name: '暴龍崖',"
+ },
+ {
+  "zh": "'冷笑天'",
+  "file": "js/data/classes.js",
+  "line": 241,
+  "prop": "leader",
+  "ctx": "leader: '冷笑天',"
+ },
+ {
+  "zh": "'槍'",
+  "file": "js/data/classes.js",
+  "line": 242,
+  "prop": "icon",
+  "ctx": "icon: '槍',"
+ },
+ {
+  "zh": "'暴龍崖主冷笑天，一桿長槍挑遍西北。槍出如龍，炎勁焚天，霸體不倒。'",
+  "file": "js/data/classes.js",
+  "line": 243,
+  "prop": "desc",
+  "ctx": "desc: '暴龍崖主冷笑天，一桿長槍挑遍西北。槍出如龍，炎勁焚天，霸體不倒。',"
+ },
+ {
+  "zh": "'暴龍槍法'",
+  "file": "js/data/classes.js",
+  "line": 257,
+  "prop": "name",
+  "ctx": "name: '暴龍槍法',"
+ },
+ {
+  "zh": "'突刺'",
+  "file": "js/data/classes.js",
+  "line": 261,
+  "prop": "name",
+  "ctx": "name: '突刺',"
+ },
+ {
+  "zh": "'刺'",
+  "file": "js/data/classes.js",
+  "line": 262,
+  "prop": "icon",
+  "ctx": "icon: '刺',"
+ },
+ {
+  "zh": "'直刺而出，前方一線的敵人都會被貫穿。'",
+  "file": "js/data/classes.js",
+  "line": 273,
+  "prop": "desc",
+  "ctx": "desc: '直刺而出，前方一線的敵人都會被貫穿。',"
+ },
+ {
+  "zh": "'橫掃千軍'",
+  "file": "js/data/classes.js",
+  "line": 277,
+  "prop": "name",
+  "ctx": "name: '橫掃千軍',"
+ },
+ {
+  "zh": "'掃'",
+  "file": "js/data/classes.js",
+  "line": 278,
+  "prop": "icon",
+  "ctx": "icon: '掃',"
+ },
+ {
+  "zh": "'大槍橫掃，擊退前方扇形範圍的敵人。'",
+  "file": "js/data/classes.js",
+  "line": 290,
+  "prop": "desc",
+  "ctx": "desc: '大槍橫掃，擊退前方扇形範圍的敵人。',"
+ },
+ {
+  "zh": "'龍捲槍'",
+  "file": "js/data/classes.js",
+  "line": 294,
+  "prop": "name",
+  "ctx": "name: '龍捲槍',"
+ },
+ {
+  "zh": "'捲'",
+  "file": "js/data/classes.js",
+  "line": 295,
+  "prop": "icon",
+  "ctx": "icon: '捲',"
+ },
+ {
+  "zh": "'舞槍成龍捲，四周敵人盡被捲飛。'",
+  "file": "js/data/classes.js",
+  "line": 306,
+  "prop": "desc",
+  "ctx": "desc: '舞槍成龍捲，四周敵人盡被捲飛。',"
+ },
+ {
+  "zh": "'暴龍出海'",
+  "file": "js/data/classes.js",
+  "line": 310,
+  "prop": "name",
+  "ctx": "name: '暴龍出海',"
+ },
+ {
+  "zh": "'龍'",
+  "file": "js/data/classes.js",
+  "line": 311,
+  "prop": "icon",
+  "ctx": "icon: '龍',"
+ },
+ {
+  "zh": "'人槍合一化作火龍，貫穿一路，中者燃燒。'",
+  "file": "js/data/classes.js",
+  "line": 324,
+  "prop": "desc",
+  "ctx": "desc: '人槍合一化作火龍，貫穿一路，中者燃燒。',"
+ },
+ {
+  "zh": "'龍炎'",
+  "file": "js/data/classes.js",
+  "line": 329,
+  "prop": "name",
+  "ctx": "name: '龍炎',"
+ },
+ {
+  "zh": "'炎龍勁'",
+  "file": "js/data/classes.js",
+  "line": 333,
+  "prop": "name",
+  "ctx": "name: '炎龍勁',"
+ },
+ {
+  "zh": "'炎'",
+  "file": "js/data/classes.js",
+  "line": 334,
+  "prop": "icon",
+  "ctx": "icon: '炎',"
+ },
+ {
+  "zh": "'槍上帶炎：攻擊附加火焰傷害，灼燒更烈。'",
+  "file": "js/data/classes.js",
+  "line": 338,
+  "prop": "desc",
+  "ctx": "desc: '槍上帶炎：攻擊附加火焰傷害，灼燒更烈。',"
+ },
+ {
+  "zh": "'火龍槍'",
+  "file": "js/data/classes.js",
+  "line": 342,
+  "prop": "name",
+  "ctx": "name: '火龍槍',"
+ },
+ {
+  "zh": "'火'",
+  "file": "js/data/classes.js",
+  "line": 343,
+  "prop": "icon",
+  "ctx": "icon: '火',"
+ },
+ {
+  "zh": "'槍尖擲出一團火龍，中者燃燒。'",
+  "file": "js/data/classes.js",
+  "line": 356,
+  "prop": "desc",
+  "ctx": "desc: '槍尖擲出一團火龍，中者燃燒。',"
+ },
+ {
+  "zh": "'烈焰槍圈'",
+  "file": "js/data/classes.js",
+  "line": 360,
+  "prop": "name",
+  "ctx": "name: '烈焰槍圈',"
+ },
+ {
+  "zh": "'焰'",
+  "file": "js/data/classes.js",
+  "line": 361,
+  "prop": "icon",
+  "ctx": "icon: '焰',"
+ },
+ {
+  "zh": "'槍舞成火圈，燒灼身旁的敵人。'",
+  "file": "js/data/classes.js",
+  "line": 372,
+  "prop": "desc",
+  "ctx": "desc: '槍舞成火圈，燒灼身旁的敵人。',"
+ },
+ {
+  "zh": "'焚天'",
+  "file": "js/data/classes.js",
+  "line": 376,
+  "prop": "name",
+  "ctx": "name: '焚天',"
+ },
+ {
+  "zh": "'焚'",
+  "file": "js/data/classes.js",
+  "line": 377,
+  "prop": "icon",
+  "ctx": "icon: '焚',"
+ },
+ {
+  "zh": "'天火降下，一處化作火海。'",
+  "file": "js/data/classes.js",
+  "line": 391,
+  "prop": "desc",
+  "ctx": "desc: '天火降下，一處化作火海。',"
+ },
+ {
+  "zh": "'霸體'",
+  "file": "js/data/classes.js",
+  "line": 396,
+  "prop": "name",
+  "ctx": "name: '霸體',"
+ },
+ {
+  "zh": "'衝鋒'",
+  "file": "js/data/classes.js",
+  "line": 400,
+  "prop": "name",
+  "ctx": "name: '衝鋒',"
+ },
+ {
+  "zh": "'衝'",
+  "file": "js/data/classes.js",
+  "line": 401,
+  "prop": "icon",
+  "ctx": "icon: '衝',"
+ },
+ {
+  "zh": "'挺槍衝鋒，撞上的敵人短暫暈眩。'",
+  "file": "js/data/classes.js",
+  "line": 413,
+  "prop": "desc",
+  "ctx": "desc: '挺槍衝鋒，撞上的敵人短暫暈眩。',"
+ },
+ {
+  "zh": "'鐵骨'",
+  "file": "js/data/classes.js",
+  "line": 417,
+  "prop": "name",
+  "ctx": "name: '鐵骨',"
+ },
+ {
+  "zh": "'骨'",
+  "file": "js/data/classes.js",
+  "line": 418,
+  "prop": "icon",
+  "ctx": "icon: '骨',"
+ },
+ {
+  "zh": "'鐵打的筋骨：生命與防禦提高。'",
+  "file": "js/data/classes.js",
+  "line": 422,
+  "prop": "desc",
+  "ctx": "desc: '鐵打的筋骨：生命與防禦提高。',"
+ },
+ {
+  "zh": "'戰吼'",
+  "file": "js/data/classes.js",
+  "line": 426,
+  "prop": "name",
+  "ctx": "name: '戰吼',"
+ },
+ {
+  "zh": "'吼'",
+  "file": "js/data/classes.js",
+  "line": 427,
+  "prop": "icon",
+  "ctx": "icon: '吼',"
+ },
+ {
+  "zh": "'一聲暴喝，震暈身旁的敵人，自身攻勢大增。'",
+  "file": "js/data/classes.js",
+  "line": 437,
+  "prop": "desc",
+  "ctx": "desc: '一聲暴喝，震暈身旁的敵人，自身攻勢大增。',"
+ },
+ {
+  "zh": "'不動如山'",
+  "file": "js/data/classes.js",
+  "line": 441,
+  "prop": "name",
+  "ctx": "name: '不動如山',"
+ },
+ {
+  "zh": "'山'",
+  "file": "js/data/classes.js",
+  "line": 442,
+  "prop": "icon",
+  "ctx": "icon: '山',"
+ },
+ {
+  "zh": "'站樁如山：一段時間內所受傷害大減。'",
+  "file": "js/data/classes.js",
+  "line": 451,
+  "prop": "desc",
+  "ctx": "desc: '站樁如山：一段時間內所受傷害大減。',"
+ },
+ {
+  "zh": "'幽冥教'",
+  "file": "js/data/classes.js",
+  "line": 458,
+  "prop": "name",
+  "ctx": "name: '幽冥教',"
+ },
+ {
+  "zh": "'屠千秋'",
+  "file": "js/data/classes.js",
+  "line": 461,
+  "prop": "leader",
+  "ctx": "leader: '屠千秋',"
+ },
+ {
+  "zh": "'鏢'",
+  "file": "js/data/classes.js",
+  "line": 462,
+  "prop": "icon",
+  "ctx": "icon: '鏢',"
+ },
+ {
+  "zh": "'幽冥教主屠千秋，袖裡藏針，掌中有毒。暗器、毒功、鬼影，殺人於無形。'",
+  "file": "js/data/classes.js",
+  "line": 463,
+  "prop": "desc",
+  "ctx": "desc: '幽冥教主屠千秋，袖裡藏針，掌中有毒。暗器、毒功、鬼影，殺人於無形。',"
+ },
+ {
+  "zh": "'暗器'",
+  "file": "js/data/classes.js",
+  "line": 478,
+  "prop": "name",
+  "ctx": "name: '暗器',"
+ },
+ {
+  "zh": "'天女散花'",
+  "file": "js/data/classes.js",
+  "line": 482,
+  "prop": "name",
+  "ctx": "name: '天女散花',"
+ },
+ {
+  "zh": "'散'",
+  "file": "js/data/classes.js",
+  "line": 483,
+  "prop": "icon",
+  "ctx": "icon: '散',"
+ },
+ {
+  "zh": "'一手撒出五枚飛鏢，呈扇形飛散。'",
+  "file": "js/data/classes.js",
+  "line": 497,
+  "prop": "desc",
+  "ctx": "desc: '一手撒出五枚飛鏢，呈扇形飛散。',"
+ },
+ {
+  "zh": "'透骨釘'",
+  "file": "js/data/classes.js",
+  "line": 501,
+  "prop": "name",
+  "ctx": "name: '透骨釘',"
+ },
+ {
+  "zh": "'釘'",
+  "file": "js/data/classes.js",
+  "line": 502,
+  "prop": "icon",
+  "ctx": "icon: '釘',"
+ },
+ {
+  "zh": "'一枚釘子穿透一整排敵人。'",
+  "file": "js/data/classes.js",
+  "line": 515,
+  "prop": "desc",
+  "ctx": "desc: '一枚釘子穿透一整排敵人。',"
+ },
+ {
+  "zh": "'暴雨梨花'",
+  "file": "js/data/classes.js",
+  "line": 519,
+  "prop": "name",
+  "ctx": "name: '暴雨梨花',"
+ },
+ {
+  "zh": "'雨'",
+  "file": "js/data/classes.js",
+  "line": 520,
+  "prop": "icon",
+  "ctx": "icon: '雨',"
+ },
+ {
+  "zh": "'機括一響，銀針如暴雨灑落一處。'",
+  "file": "js/data/classes.js",
+  "line": 533,
+  "prop": "desc",
+  "ctx": "desc: '機括一響，銀針如暴雨灑落一處。',"
+ },
+ {
+  "zh": "'閻王帖'",
+  "file": "js/data/classes.js",
+  "line": 537,
+  "prop": "name",
+  "ctx": "name: '閻王帖',"
+ },
+ {
+  "zh": "'帖'",
+  "file": "js/data/classes.js",
+  "line": 538,
+  "prop": "icon",
+  "ctx": "icon: '帖',"
+ },
+ {
+  "zh": "'閻王要你三更死：一張帖子，一擊重創。'",
+  "file": "js/data/classes.js",
+  "line": 550,
+  "prop": "desc",
+  "ctx": "desc: '閻王要你三更死：一張帖子，一擊重創。',"
+ },
+ {
+  "zh": "'毒功'",
+  "file": "js/data/classes.js",
+  "line": 555,
+  "prop": "name",
+  "ctx": "name: '毒功',"
+ },
+ {
+  "zh": "'毒鏢'",
+  "file": "js/data/classes.js",
+  "line": 559,
+  "prop": "name",
+  "ctx": "name: '毒鏢',"
+ },
+ {
+  "zh": "'毒'",
+  "file": "js/data/classes.js",
+  "line": 560,
+  "prop": "icon",
+  "ctx": "icon: '毒',"
+ },
+ {
+  "zh": "'淬毒的飛鏢，中者持續失血。'",
+  "file": "js/data/classes.js",
+  "line": 574,
+  "prop": "desc",
+  "ctx": "desc: '淬毒的飛鏢，中者持續失血。',"
+ },
+ {
+  "zh": "'五毒掌'",
+  "file": "js/data/classes.js",
+  "line": 578,
+  "prop": "name",
+  "ctx": "name: '五毒掌',"
+ },
+ {
+  "zh": "'掌'",
+  "file": "js/data/classes.js",
+  "line": 579,
+  "prop": "icon",
+  "ctx": "icon: '掌',"
+ },
+ {
+  "zh": "'一掌拍出五毒，前方的敵人全數中毒。'",
+  "file": "js/data/classes.js",
+  "line": 592,
+  "prop": "desc",
+  "ctx": "desc: '一掌拍出五毒，前方的敵人全數中毒。',"
+ },
+ {
+  "zh": "'毒霧'",
+  "file": "js/data/classes.js",
+  "line": 596,
+  "prop": "name",
+  "ctx": "name: '毒霧',"
+ },
+ {
+  "zh": "'霧'",
+  "file": "js/data/classes.js",
+  "line": 597,
+  "prop": "icon",
+  "ctx": "icon: '霧',"
+ },
+ {
+  "zh": "'擲出毒丸，一處瀰漫毒霧。'",
+  "file": "js/data/classes.js",
+  "line": 612,
+  "prop": "desc",
+  "ctx": "desc: '擲出毒丸，一處瀰漫毒霧。',"
+ },
+ {
+  "zh": "'萬毒噬心'",
+  "file": "js/data/classes.js",
+  "line": 616,
+  "prop": "name",
+  "ctx": "name: '萬毒噬心',"
+ },
+ {
+  "zh": "'噬'",
+  "file": "js/data/classes.js",
+  "line": 617,
+  "prop": "icon",
+  "ctx": "icon: '噬',"
+ },
+ {
+  "zh": "'萬毒歸心：所有毒性傷害大增。'",
+  "file": "js/data/classes.js",
+  "line": 621,
+  "prop": "desc",
+  "ctx": "desc: '萬毒歸心：所有毒性傷害大增。',"
+ },
+ {
+  "zh": "'鬼影'",
+  "file": "js/data/classes.js",
+  "line": 626,
+  "prop": "name",
+  "ctx": "name: '鬼影',"
+ },
+ {
+  "zh": "'煙遁'",
+  "file": "js/data/classes.js",
+  "line": 630,
+  "prop": "name",
+  "ctx": "name: '煙遁',"
+ },
+ {
+  "zh": "'遁'",
+  "file": "js/data/classes.js",
+  "line": 631,
+  "prop": "icon",
+  "ctx": "icon: '遁',"
+ },
+ {
+  "zh": "'擲下煙丸遁走，原地煙霧使敵人遲緩。'",
+  "file": "js/data/classes.js",
+  "line": 643,
+  "prop": "desc",
+  "ctx": "desc: '擲下煙丸遁走，原地煙霧使敵人遲緩。',"
+ },
+ {
+  "zh": "'鬼影步'",
+  "file": "js/data/classes.js",
+  "line": 647,
+  "prop": "name",
+  "ctx": "name: '鬼影步',"
+ },
+ {
+  "zh": "'影'",
+  "file": "js/data/classes.js",
+  "line": 648,
+  "prop": "icon",
+  "ctx": "icon: '影',"
+ },
+ {
+  "zh": "'形如鬼魅：更容易閃避，腳步更快。'",
+  "file": "js/data/classes.js",
+  "line": 652,
+  "prop": "desc",
+  "ctx": "desc: '形如鬼魅：更容易閃避，腳步更快。',"
+ },
+ {
+  "zh": "'分'",
+  "file": "js/data/classes.js",
+  "line": 657,
+  "prop": "icon",
+  "ctx": "icon: '分',"
+ },
+ {
+  "zh": "'幻化出黑衣分身，替你出手。'",
+  "file": "js/data/classes.js",
+  "line": 667,
+  "prop": "desc",
+  "ctx": "desc: '幻化出黑衣分身，替你出手。',"
+ },
+ {
+  "zh": "'幽冥鬼爪'",
+  "file": "js/data/classes.js",
+  "line": 671,
+  "prop": "name",
+  "ctx": "name: '幽冥鬼爪',"
+ },
+ {
+  "zh": "'爪'",
+  "file": "js/data/classes.js",
+  "line": 672,
+  "prop": "icon",
+  "ctx": "icon: '爪',"
+ },
+ {
+  "zh": "'化作黑影一抓而過，沿途敵人中毒重傷。'",
+  "file": "js/data/classes.js",
+  "line": 685,
+  "prop": "desc",
+  "ctx": "desc: '化作黑影一抓而過，沿途敵人中毒重傷。',"
+ },
+ {
+  "zh": "'龍門刀莊'",
+  "file": "js/data/classes.js",
+  "line": 692,
+  "prop": "name",
+  "ctx": "name: '龍門刀莊',"
+ },
+ {
+  "zh": "'奕叡'",
+  "file": "js/data/classes.js",
+  "line": 695,
+  "prop": "leader",
+  "ctx": "leader: '奕叡',"
+ },
+ {
+  "zh": "'刀'",
+  "file": "js/data/classes.js",
+  "line": 696,
+  "prop": "icon",
+  "ctx": "icon: '刀',"
+ },
+ {
+  "zh": "'龍門刀莊少主奕叡，一把刀守著龍門。刀法剛猛，刀盾難破，刀意越戰越狂。'",
+  "file": "js/data/classes.js",
+  "line": 697,
+  "prop": "desc",
+  "ctx": "desc: '龍門刀莊少主奕叡，一把刀守著龍門。刀法剛猛，刀盾難破，刀意越戰越狂。',"
+ },
+ {
+  "zh": "'龍門刀法'",
+  "file": "js/data/classes.js",
+  "line": 711,
+  "prop": "name",
+  "ctx": "name: '龍門刀法',"
+ },
+ {
+  "zh": "'劈山刀'",
+  "file": "js/data/classes.js",
+  "line": 715,
+  "prop": "name",
+  "ctx": "name: '劈山刀',"
+ },
+ {
+  "zh": "'劈'",
+  "file": "js/data/classes.js",
+  "line": 716,
+  "prop": "icon",
+  "ctx": "icon: '劈',"
+ },
+ {
+  "zh": "'一刀劈下，前方扇形範圍皆受重創。'",
+  "file": "js/data/classes.js",
+  "line": 727,
+  "prop": "desc",
+  "ctx": "desc: '一刀劈下，前方扇形範圍皆受重創。',"
+ },
+ {
+  "zh": "'刀氣縱橫'",
+  "file": "js/data/classes.js",
+  "line": 731,
+  "prop": "name",
+  "ctx": "name: '刀氣縱橫',"
+ },
+ {
+  "zh": "'縱'",
+  "file": "js/data/classes.js",
+  "line": 732,
+  "prop": "icon",
+  "ctx": "icon: '縱',"
+ },
+ {
+  "zh": "'三道刀氣縱橫而出。'",
+  "file": "js/data/classes.js",
+  "line": 747,
+  "prop": "desc",
+  "ctx": "desc: '三道刀氣縱橫而出。',"
+ },
+ {
+  "zh": "'連環刀'",
+  "file": "js/data/classes.js",
+  "line": 751,
+  "prop": "name",
+  "ctx": "name: '連環刀',"
+ },
+ {
+  "zh": "'環'",
+  "file": "js/data/classes.js",
+  "line": 752,
+  "prop": "icon",
+  "ctx": "icon: '環',"
+ },
+ {
+  "zh": "'刀刀相連，斬向身邊所有的敵人。'",
+  "file": "js/data/classes.js",
+  "line": 762,
+  "prop": "desc",
+  "ctx": "desc: '刀刀相連，斬向身邊所有的敵人。',"
+ },
+ {
+  "zh": "'龍門斬'",
+  "file": "js/data/classes.js",
+  "line": 766,
+  "prop": "name",
+  "ctx": "name: '龍門斬',"
+ },
+ {
+  "zh": "'斬'",
+  "file": "js/data/classes.js",
+  "line": 767,
+  "prop": "icon",
+  "ctx": "icon: '斬',"
+ },
+ {
+  "zh": "'躍起一刀斬落，大地龜裂，敵人暈眩。'",
+  "file": "js/data/classes.js",
+  "line": 781,
+  "prop": "desc",
+  "ctx": "desc: '躍起一刀斬落，大地龜裂，敵人暈眩。',"
+ },
+ {
+  "zh": "'刀盾'",
+  "file": "js/data/classes.js",
+  "line": 786,
+  "prop": "name",
+  "ctx": "name: '刀盾',"
+ },
+ {
+  "zh": "'盾擊'",
+  "file": "js/data/classes.js",
+  "line": 790,
+  "prop": "name",
+  "ctx": "name: '盾擊',"
+ },
+ {
+  "zh": "'盾'",
+  "file": "js/data/classes.js",
+  "line": 791,
+  "prop": "icon",
+  "ctx": "icon: '盾',"
+ },
+ {
+  "zh": "'舉牌猛撞，前方敵人暈眩。'",
+  "file": "js/data/classes.js",
+  "line": 804,
+  "prop": "desc",
+  "ctx": "desc: '舉牌猛撞，前方敵人暈眩。',"
+ },
+ {
+  "zh": "'藤牌陣'",
+  "file": "js/data/classes.js",
+  "line": 808,
+  "prop": "name",
+  "ctx": "name: '藤牌陣',"
+ },
+ {
+  "zh": "'藤'",
+  "file": "js/data/classes.js",
+  "line": 809,
+  "prop": "icon",
+  "ctx": "icon: '藤',"
+ },
+ {
+  "zh": "'藤牌護身，擋下一定的傷害，防禦提高。'",
+  "file": "js/data/classes.js",
+  "line": 818,
+  "prop": "desc",
+  "ctx": "desc: '藤牌護身，擋下一定的傷害，防禦提高。',"
+ },
+ {
+  "zh": "'反擊'",
+  "file": "js/data/classes.js",
+  "line": 822,
+  "prop": "name",
+  "ctx": "name: '反擊',"
+ },
+ {
+  "zh": "'反'",
+  "file": "js/data/classes.js",
+  "line": 823,
+  "prop": "icon",
+  "ctx": "icon: '反',"
+ },
+ {
+  "zh": "'格擋後反擊：有機會擋下攻擊，攻擊你的人會受傷。'",
+  "file": "js/data/classes.js",
+  "line": 827,
+  "prop": "desc",
+  "ctx": "desc: '格擋後反擊：有機會擋下攻擊，攻擊你的人會受傷。',"
+ },
+ {
+  "zh": "'鐵壁'",
+  "file": "js/data/classes.js",
+  "line": 831,
+  "prop": "name",
+  "ctx": "name: '鐵壁',"
+ },
+ {
+  "zh": "'壁'",
+  "file": "js/data/classes.js",
+  "line": 832,
+  "prop": "icon",
+  "ctx": "icon: '壁',"
+ },
+ {
+  "zh": "'固若鐵壁：擋下大量傷害。'",
+  "file": "js/data/classes.js",
+  "line": 841,
+  "prop": "desc",
+  "ctx": "desc: '固若鐵壁：擋下大量傷害。',"
+ },
+ {
+  "zh": "'刀莊心法'",
+  "file": "js/data/classes.js",
+  "line": 846,
+  "prop": "name",
+  "ctx": "name: '刀莊心法',"
+ },
+ {
+  "zh": "'刀意'",
+  "file": "js/data/classes.js",
+  "line": 850,
+  "prop": "name",
+  "ctx": "name: '刀意',"
+ },
+ {
+  "zh": "'意'",
+  "file": "js/data/classes.js",
+  "line": 851,
+  "prop": "icon",
+  "ctx": "icon: '意',"
+ },
+ {
+  "zh": "'刀隨意走：傷害與會心提高。'",
+  "file": "js/data/classes.js",
+  "line": 855,
+  "prop": "desc",
+  "ctx": "desc: '刀隨意走：傷害與會心提高。',"
+ },
+ {
+  "zh": "'狂刀'",
+  "file": "js/data/classes.js",
+  "line": 859,
+  "prop": "name",
+  "ctx": "name: '狂刀',"
+ },
+ {
+  "zh": "'狂'",
+  "file": "js/data/classes.js",
+  "line": 860,
+  "prop": "icon",
+  "ctx": "icon: '狂',"
+ },
+ {
+  "zh": "'刀勢狂亂：攻擊速度與傷害大增。'",
+  "file": "js/data/classes.js",
+  "line": 869,
+  "prop": "desc",
+  "ctx": "desc: '刀勢狂亂：攻擊速度與傷害大增。',"
+ },
+ {
+  "zh": "'嗜血'",
+  "file": "js/data/classes.js",
+  "line": 873,
+  "prop": "name",
+  "ctx": "name: '嗜血',"
+ },
+ {
+  "zh": "'血'",
+  "file": "js/data/classes.js",
+  "line": 874,
+  "prop": "icon",
+  "ctx": "icon: '血',"
+ },
+ {
+  "zh": "'刀刀見血：攻擊吸取生命。'",
+  "file": "js/data/classes.js",
+  "line": 878,
+  "prop": "desc",
+  "ctx": "desc: '刀刀見血：攻擊吸取生命。',"
+ },
+ {
+  "zh": "'天下第一刀'",
+  "file": "js/data/classes.js",
+  "line": 882,
+  "prop": "name",
+  "ctx": "name: '天下第一刀',"
+ },
+ {
+  "zh": "'天'",
+  "file": "js/data/classes.js",
+  "line": 883,
+  "prop": "icon",
+  "ctx": "icon: '天',"
+ },
+ {
+  "zh": "'刀道至極：全面提升刀法威力。'",
+  "file": "js/data/classes.js",
+  "line": 887,
+  "prop": "desc",
+  "ctx": "desc: '刀道至極：全面提升刀法威力。',"
+ },
+ {
+  "zh": "'千佛寺'",
+  "file": "js/data/classes.js",
+  "line": 894,
+  "prop": "name",
+  "ctx": "name: '千佛寺',"
+ },
+ {
+  "zh": "'苦禪'",
+  "file": "js/data/classes.js",
+  "line": 897,
+  "prop": "leader",
+  "ctx": "leader: '苦禪',"
+ },
+ {
+  "zh": "'拳'",
+  "file": "js/data/classes.js",
+  "line": 898,
+  "prop": "icon",
+  "ctx": "icon: '拳',"
+ },
+ {
+  "zh": "'千佛寺方丈苦禪，一雙鐵拳度化眾生。羅漢拳剛，金鐘罩不壞，禪心能療傷伏魔。'",
+  "file": "js/data/classes.js",
+  "line": 900,
+  "prop": "desc",
+  "ctx": "desc: '千佛寺方丈苦禪，一雙鐵拳度化眾生。羅漢拳剛，金鐘罩不壞，禪心能療傷伏魔。',"
+ },
+ {
+  "zh": "'羅漢拳'",
+  "file": "js/data/classes.js",
+  "line": 915,
+  "prop": "name",
+  "ctx": "name: '羅漢拳',"
+ },
+ {
+  "zh": "'羅'",
+  "file": "js/data/classes.js",
+  "line": 920,
+  "prop": "icon",
+  "ctx": "icon: '羅',"
+ },
+ {
+  "zh": "'連環重拳，打向面前的敵人。'",
+  "file": "js/data/classes.js",
+  "line": 931,
+  "prop": "desc",
+  "ctx": "desc: '連環重拳，打向面前的敵人。',"
+ },
+ {
+  "zh": "'大力金剛掌'",
+  "file": "js/data/classes.js",
+  "line": 935,
+  "prop": "name",
+  "ctx": "name: '大力金剛掌',"
+ },
+ {
+  "zh": "'剛'",
+  "file": "js/data/classes.js",
+  "line": 936,
+  "prop": "icon",
+  "ctx": "icon: '剛',"
+ },
+ {
+  "zh": "'掌風化作金色掌印，推開一路的敵人。'",
+  "file": "js/data/classes.js",
+  "line": 950,
+  "prop": "desc",
+  "ctx": "desc: '掌風化作金色掌印，推開一路的敵人。',"
+ },
+ {
+  "zh": "'降魔杵'",
+  "file": "js/data/classes.js",
+  "line": 954,
+  "prop": "name",
+  "ctx": "name: '降魔杵',"
+ },
+ {
+  "zh": "'降'",
+  "file": "js/data/classes.js",
+  "line": 955,
+  "prop": "icon",
+  "ctx": "icon: '降',"
+ },
+ {
+  "zh": "'雙拳如杵砸地，震暈四周的妖魔。'",
+  "file": "js/data/classes.js",
+  "line": 966,
+  "prop": "desc",
+  "ctx": "desc: '雙拳如杵砸地，震暈四周的妖魔。',"
+ },
+ {
+  "zh": "'如來神掌'",
+  "file": "js/data/classes.js",
+  "line": 970,
+  "prop": "name",
+  "ctx": "name: '如來神掌',"
+ },
+ {
+  "zh": "'佛'",
+  "file": "js/data/classes.js",
+  "line": 971,
+  "prop": "icon",
+  "ctx": "icon: '佛',"
+ },
+ {
+  "zh": "'天降巨掌，萬佛朝宗。'",
+  "file": "js/data/classes.js",
+  "line": 985,
+  "prop": "desc",
+  "ctx": "desc: '天降巨掌，萬佛朝宗。',"
+ },
+ {
+  "zh": "'金鐘罩'",
+  "file": "js/data/classes.js",
+  "line": 990,
+  "prop": "name",
+  "ctx": "name: '金鐘罩',"
+ },
+ {
+  "zh": "'鐘'",
+  "file": "js/data/classes.js",
+  "line": 995,
+  "prop": "icon",
+  "ctx": "icon: '鐘',"
+ },
+ {
+  "zh": "'金鐘罩體，擋下一定的傷害。'",
+  "file": "js/data/classes.js",
+  "line": 1004,
+  "prop": "desc",
+  "ctx": "desc: '金鐘罩體，擋下一定的傷害。',"
+ },
+ {
+  "zh": "'鐵布衫'",
+  "file": "js/data/classes.js",
+  "line": 1008,
+  "prop": "name",
+  "ctx": "name: '鐵布衫',"
+ },
+ {
+  "zh": "'衫'",
+  "file": "js/data/classes.js",
+  "line": 1009,
+  "prop": "icon",
+  "ctx": "icon: '衫',"
+ },
+ {
+  "zh": "'橫練功夫：防禦與生命提高。'",
+  "file": "js/data/classes.js",
+  "line": 1013,
+  "prop": "desc",
+  "ctx": "desc: '橫練功夫：防禦與生命提高。',"
+ },
+ {
+  "zh": "'易筋經'",
+  "file": "js/data/classes.js",
+  "line": 1017,
+  "prop": "name",
+  "ctx": "name: '易筋經',"
+ },
+ {
+  "zh": "'易'",
+  "file": "js/data/classes.js",
+  "line": 1018,
+  "prop": "icon",
+  "ctx": "icon: '易',"
+ },
+ {
+  "zh": "'洗髓易筋：持續回復生命。'",
+  "file": "js/data/classes.js",
+  "line": 1022,
+  "prop": "desc",
+  "ctx": "desc: '洗髓易筋：持續回復生命。',"
+ },
+ {
+  "zh": "'不壞金身'",
+  "file": "js/data/classes.js",
+  "line": 1026,
+  "prop": "name",
+  "ctx": "name: '不壞金身',"
+ },
+ {
+  "zh": "'金'",
+  "file": "js/data/classes.js",
+  "line": 1027,
+  "prop": "icon",
+  "ctx": "icon: '金',"
+ },
+ {
+  "zh": "'金身不壞：一段時間內幾乎刀槍不入。'",
+  "file": "js/data/classes.js",
+  "line": 1036,
+  "prop": "desc",
+  "ctx": "desc: '金身不壞：一段時間內幾乎刀槍不入。',"
+ },
+ {
+  "zh": "'禪心'",
+  "file": "js/data/classes.js",
+  "line": 1041,
+  "prop": "name",
+  "ctx": "name: '禪心',"
+ },
+ {
+  "zh": "'獅子吼'",
+  "file": "js/data/classes.js",
+  "line": 1045,
+  "prop": "name",
+  "ctx": "name: '獅子吼',"
+ },
+ {
+  "zh": "'佛門獅子吼，震退並震暈前方的敵人。'",
+  "file": "js/data/classes.js",
+  "line": 1059,
+  "prop": "desc",
+  "ctx": "desc: '佛門獅子吼，震退並震暈前方的敵人。',"
+ },
+ {
+  "zh": "'療傷'",
+  "file": "js/data/classes.js",
+  "line": 1063,
+  "prop": "name",
+  "ctx": "name: '療傷',"
+ },
+ {
+  "zh": "'療'",
+  "file": "js/data/classes.js",
+  "line": 1064,
+  "prop": "icon",
+  "ctx": "icon: '療',"
+ },
+ {
+  "zh": "'運功療傷，回復生命。'",
+  "file": "js/data/classes.js",
+  "line": 1072,
+  "prop": "desc",
+  "ctx": "desc: '運功療傷，回復生命。',"
+ },
+ {
+  "zh": "'拈花指'",
+  "file": "js/data/classes.js",
+  "line": 1076,
+  "prop": "name",
+  "ctx": "name: '拈花指',"
+ },
+ {
+  "zh": "'指'",
+  "file": "js/data/classes.js",
+  "line": 1077,
+  "prop": "icon",
+  "ctx": "icon: '指',"
+ },
+ {
+  "zh": "'拈花一指，指力穿透數人。'",
+  "file": "js/data/classes.js",
+  "line": 1090,
+  "prop": "desc",
+  "ctx": "desc: '拈花一指，指力穿透數人。',"
+ },
+ {
+  "zh": "'禪定'",
+  "file": "js/data/classes.js",
+  "line": 1094,
+  "prop": "name",
+  "ctx": "name: '禪定',"
+ },
+ {
+  "zh": "'禪'",
+  "file": "js/data/classes.js",
+  "line": 1095,
+  "prop": "icon",
+  "ctx": "icon: '禪',"
+ },
+ {
+  "zh": "'入定如山：內力與生命上限提高，回復更快。'",
+  "file": "js/data/classes.js",
+  "line": 1099,
+  "prop": "desc",
+  "ctx": "desc: '入定如山：內力與生命上限提高，回復更快。',"
+ },
+ {
+  "zh": "'馭妖宗'",
+  "file": "js/data/classes.js",
+  "line": 1106,
+  "prop": "name",
+  "ctx": "name: '馭妖宗',"
+ },
+ {
+  "zh": "'墨無涯'",
+  "file": "js/data/classes.js",
+  "line": 1109,
+  "prop": "leader",
+  "ctx": "leader: '墨無涯',"
+ },
+ {
+  "zh": "'扇'",
+  "file": "js/data/classes.js",
+  "line": 1110,
+  "prop": "icon",
+  "ctx": "icon: '扇',"
+ },
+ {
+  "zh": "'馭妖宗主墨無涯，一把摺扇號令群妖。召來山魈、狐妖、殭屍，乃至牛魔為己所用。'",
+  "file": "js/data/classes.js",
+  "line": 1111,
+  "prop": "desc",
+  "ctx": "desc: '馭妖宗主墨無涯，一把摺扇號令群妖。召來山魈、狐妖、殭屍，乃至牛魔為己所用。',"
+ },
+ {
+  "zh": "'召妖'",
+  "file": "js/data/classes.js",
+  "line": 1125,
+  "prop": "name",
+  "ctx": "name: '召妖',"
+ },
+ {
+  "zh": "'召喚山魈'",
+  "file": "js/data/classes.js",
+  "line": 1129,
+  "prop": "name",
+  "ctx": "name: '召喚山魈',"
+ },
+ {
+  "zh": "'魈'",
+  "file": "js/data/classes.js",
+  "line": 1130,
+  "prop": "icon",
+  "ctx": "icon: '魈',"
+ },
+ {
+  "zh": "'召來山魈為你作戰，等級越高召得越多。'",
+  "file": "js/data/classes.js",
+  "line": 1140,
+  "prop": "desc",
+  "ctx": "desc: '召來山魈為你作戰，等級越高召得越多。',"
+ },
+ {
+  "zh": "'召喚狐妖'",
+  "file": "js/data/classes.js",
+  "line": 1144,
+  "prop": "name",
+  "ctx": "name: '召喚狐妖',"
+ },
+ {
+  "zh": "'狐'",
+  "file": "js/data/classes.js",
+  "line": 1145,
+  "prop": "icon",
+  "ctx": "icon: '狐',"
+ },
+ {
+  "zh": "'召來狐妖，在遠處施放妖風。'",
+  "file": "js/data/classes.js",
+  "line": 1155,
+  "prop": "desc",
+  "ctx": "desc: '召來狐妖，在遠處施放妖風。',"
+ },
+ {
+  "zh": "'召喚殭屍'",
+  "file": "js/data/classes.js",
+  "line": 1159,
+  "prop": "name",
+  "ctx": "name: '召喚殭屍',"
+ },
+ {
+  "zh": "'屍'",
+  "file": "js/data/classes.js",
+  "line": 1160,
+  "prop": "icon",
+  "ctx": "icon: '屍',"
+ },
+ {
+  "zh": "'喚起殭屍替你擋刀，皮糙肉厚。'",
+  "file": "js/data/classes.js",
+  "line": 1170,
+  "prop": "desc",
+  "ctx": "desc: '喚起殭屍替你擋刀，皮糙肉厚。',"
+ },
+ {
+  "zh": "'召喚牛魔'",
+  "file": "js/data/classes.js",
+  "line": 1174,
+  "prop": "name",
+  "ctx": "name: '召喚牛魔',"
+ },
+ {
+  "zh": "'牛'",
+  "file": "js/data/classes.js",
+  "line": 1175,
+  "prop": "icon",
+  "ctx": "icon: '牛',"
+ },
+ {
+  "zh": "'以馭妖令召來牛魔，橫衝直撞。'",
+  "file": "js/data/classes.js",
+  "line": 1185,
+  "prop": "desc",
+  "ctx": "desc: '以馭妖令召來牛魔，橫衝直撞。',"
+ },
+ {
+  "zh": "'妖術'",
+  "file": "js/data/classes.js",
+  "line": 1190,
+  "prop": "name",
+  "ctx": "name: '妖術',"
+ },
+ {
+  "zh": "'狐火'",
+  "file": "js/data/classes.js",
+  "line": 1194,
+  "prop": "name",
+  "ctx": "name: '狐火',"
+ },
+ {
+  "zh": "'揮扇放出兩團藍色狐火。'",
+  "file": "js/data/classes.js",
+  "line": 1210,
+  "prop": "desc",
+  "ctx": "desc: '揮扇放出兩團藍色狐火。',"
+ },
+ {
+  "zh": "'妖風'",
+  "file": "js/data/classes.js",
+  "line": 1214,
+  "prop": "name",
+  "ctx": "name: '妖風',"
+ },
+ {
+  "zh": "'風'",
+  "file": "js/data/classes.js",
+  "line": 1215,
+  "prop": "icon",
+  "ctx": "icon: '風',"
+ },
+ {
+  "zh": "'一扇颳起妖風，吹飛前方敵人。'",
+  "file": "js/data/classes.js",
+  "line": 1228,
+  "prop": "desc",
+  "ctx": "desc: '一扇颳起妖風，吹飛前方敵人。',"
+ },
+ {
+  "zh": "'攝魂'",
+  "file": "js/data/classes.js",
+  "line": 1232,
+  "prop": "name",
+  "ctx": "name: '攝魂',"
+ },
+ {
+  "zh": "'魂'",
+  "file": "js/data/classes.js",
+  "line": 1233,
+  "prop": "icon",
+  "ctx": "icon: '魂',"
+ },
+ {
+  "zh": "'攝人魂魄：四周敵人受傷且遲緩。'",
+  "file": "js/data/classes.js",
+  "line": 1244,
+  "prop": "desc",
+  "ctx": "desc: '攝人魂魄：四周敵人受傷且遲緩。',"
+ },
+ {
+  "zh": "'百鬼夜行'",
+  "file": "js/data/classes.js",
+  "line": 1248,
+  "prop": "name",
+  "ctx": "name: '百鬼夜行',"
+ },
+ {
+  "zh": "'鬼'",
+  "file": "js/data/classes.js",
+  "line": 1249,
+  "prop": "icon",
+  "ctx": "icon: '鬼',"
+ },
+ {
+  "zh": "'百鬼自地底湧出，撕咬一處的敵人。'",
+  "file": "js/data/classes.js",
+  "line": 1262,
+  "prop": "desc",
+  "ctx": "desc: '百鬼自地底湧出，撕咬一處的敵人。',"
+ },
+ {
+  "zh": "'御妖'",
+  "file": "js/data/classes.js",
+  "line": 1267,
+  "prop": "name",
+  "ctx": "name: '御妖',"
+ },
+ {
+  "zh": "'妖力'",
+  "file": "js/data/classes.js",
+  "line": 1271,
+  "prop": "name",
+  "ctx": "name: '妖力',"
+ },
+ {
+  "zh": "'妖'",
+  "file": "js/data/classes.js",
+  "line": 1272,
+  "prop": "icon",
+  "ctx": "icon: '妖',"
+ },
+ {
+  "zh": "'妖力灌注：召喚物的生命與傷害提高。'",
+  "file": "js/data/classes.js",
+  "line": 1276,
+  "prop": "desc",
+  "ctx": "desc: '妖力灌注：召喚物的生命與傷害提高。',"
+ },
+ {
+  "zh": "'馭妖令'",
+  "file": "js/data/classes.js",
+  "line": 1280,
+  "prop": "name",
+  "ctx": "name: '馭妖令',"
+ },
+ {
+  "zh": "'令'",
+  "file": "js/data/classes.js",
+  "line": 1281,
+  "prop": "icon",
+  "ctx": "icon: '令',"
+ },
+ {
+  "zh": "'舉令號令群妖：召喚物一段時間內更強。'",
+  "file": "js/data/classes.js",
+  "line": 1290,
+  "prop": "desc",
+  "ctx": "desc: '舉令號令群妖：召喚物一段時間內更強。',"
+ },
+ {
+  "zh": "'同命'",
+  "file": "js/data/classes.js",
+  "line": 1294,
+  "prop": "name",
+  "ctx": "name: '同命',"
+ },
+ {
+  "zh": "'命'",
+  "file": "js/data/classes.js",
+  "line": 1295,
+  "prop": "icon",
+  "ctx": "icon: '命',"
+ },
+ {
+  "zh": "'與妖同命：召喚物造成傷害時你會回血。'",
+  "file": "js/data/classes.js",
+  "line": 1299,
+  "prop": "desc",
+  "ctx": "desc: '與妖同命：召喚物造成傷害時你會回血。',"
+ },
+ {
+  "zh": "'萬妖朝宗'",
+  "file": "js/data/classes.js",
+  "line": 1303,
+  "prop": "name",
+  "ctx": "name: '萬妖朝宗',"
+ },
+ {
+  "zh": "'群妖臣服：召喚物更強、更多。'",
+  "file": "js/data/classes.js",
+  "line": 1308,
+  "prop": "desc",
+  "ctx": "desc: '群妖臣服：召喚物更強、更多。',"
+ },
+ {
+  "zh": "'力量'",
+  "file": "js/data/classes.js",
+  "line": 1315,
+  "prop": "str",
+  "ctx": "export const STAT = { str: '力量', dex: '身法', vit: '根骨', ene: '內力' };"
+ },
+ {
+  "zh": "'身法'",
+  "file": "js/data/classes.js",
+  "line": 1315,
+  "prop": "dex",
+  "ctx": "export const STAT = { str: '力量', dex: '身法', vit: '根骨', ene: '內力' };"
+ },
+ {
+  "zh": "'根骨'",
+  "file": "js/data/classes.js",
+  "line": 1315,
+  "prop": "vit",
+  "ctx": "export const STAT = { str: '力量', dex: '身法', vit: '根骨', ene: '內力' };"
+ },
+ {
+  "zh": "'內力'",
+  "file": "js/data/classes.js",
+  "line": 1315,
+  "prop": "ene",
+  "ctx": "export const STAT = { str: '力量', dex: '身法', vit: '根骨', ene: '內力' };"
+ }
+]

@@ -81,7 +81,7 @@ class Game {
     this.lib = new Library('models/');
     let n = 0;
     await this.lib.load(() => {
-      $('loading').querySelector('p').textContent = `載入模型與動作… ${++n}/4`;
+      $('loading').querySelector('p').textContent = `Đang tải mô hình và động tác… ${++n}/4`;
     });
     $('loading').hidden = true;
     let saved = null;
@@ -179,7 +179,7 @@ class Game {
     if (fresh) {
       this.ui.open.L = 'look';
       this.ui.render();
-      this.say('先打扮一下自己（V 隨時可以再改）');
+      this.say('Chỉnh trang dung mạo trước đã (nhấn V để sửa lại bất cứ lúc nào)');
     }
   }
   async loadMap(id, at = null) {
@@ -232,7 +232,7 @@ class Game {
           ...T.npcs,
           {
             id: 'post',
-            name: '驛站馬夫',
+            name: 'Mã Phu Trạm Dịch',
             role: 'travel',
             at: [T.at[0] + 7, T.at[1] - 4],
             look: {
@@ -275,7 +275,7 @@ class Game {
     P.path = null;
     if (!P.visited.includes(id)) {
       P.visited.push(id);
-      this.say('新地點：' + D.name);
+      this.say('Nơi mới: ' + D.name);
       if (!D.style) this.renown(5 + D.level, null);
     } else this.say(D.name);
     this.ui.area(D.name, D.sub);
@@ -320,10 +320,10 @@ class Game {
     const P = this.player,
       before = title(P.rep);
     P.rep += n;
-    this.num(P.p.x, 2.6, P.p.z, `名聲 +${n}`, 'gold');
-    if (what) this.news(`你擊敗了${what}，名聲 +${n}`);
+    this.num(P.p.x, 2.6, P.p.z, `Danh vọng +${n}`, 'gold');
+    if (what) this.news(`Ngươi đã đánh bại ${what}, danh vọng +${n}`);
     if (title(P.rep) !== before) {
-      this.say(`江湖稱號：${title(P.rep)}`);
+      this.say(`Biệt hiệu giang hồ: ${title(P.rep)}`);
       this.fx.ring(P.p.x, P.p.z, 4, 0xff6040, 1);
     }
   }
@@ -370,7 +370,7 @@ class Game {
           x,
           z,
           level: Math.min(L + 6, this.jh.heroes[h.i].lv),
-          zone: '江湖',
+          zone: 'Giang hồ',
           members: [h.id],
           hero: h.i,
         });
@@ -390,7 +390,7 @@ class Game {
       e.p.x,
       e.p.z,
     );
-    this.say(`${heroName(h)}：「好功夫！後會有期。」`);
+    this.say(`${heroName(h)}: "Hảo công phu! Hậu hội hữu kỳ."`);
   }
   // the heroes are not idle: every little while some of them win renown somewhere, and the talk of it goes round
   jianghuTick() {
@@ -414,14 +414,16 @@ class Game {
         gain = Math.round(H[h.i].lv * (6 + Math.random() * 8));
       H[h.i].rep += gain;
       const deeds = [
-        `在${R.name}挑了一座山寨`,
-        `在${R.name}一連擊敗七名好手`,
-        `獨闖${R.name}的古墓全身而退`,
-        `在${R.name}與人比武，三招取勝`,
-        `護送鏢車穿過${R.name}`,
-        `在${R.name}除掉了一頭大妖`,
+        `đã san bằng một sơn trại ở ${R.name}`,
+        `đã liên tiếp đánh bại bảy cao thủ ở ${R.name}`,
+        `đã một mình xông vào cổ mộ ở ${R.name} và trở ra vô sự`,
+        `đã thắng một trận tỉ võ ở ${R.name} chỉ sau ba chiêu`,
+        `đã hộ tống xe tiêu qua ${R.name}`,
+        `đã trừ khử một đại yêu ở ${R.name}`,
       ];
-      this.news(`${heroName(h)}${deeds[Math.floor(Math.random() * deeds.length)]}，名聲 +${gain}`);
+      this.news(
+        `${heroName(h)} ${deeds[Math.floor(Math.random() * deeds.length)]}, danh vọng +${gain}`,
+      );
     }
   }
   // the post station: ride to a town already been to (the further, the dearer)
@@ -443,17 +445,17 @@ class Game {
     const P = this.player,
       here = MAPS[this.mapId].region;
     if (!this.inTown) {
-      this.say('要在城鎮的驛站才能騎馬');
+      this.say('Phải ở trạm dịch trong thành mới cưỡi ngựa được');
       return;
     }
     if (!P.visited.includes(id) || !MAPS[id].town) {
-      this.say('還沒去過那裡');
+      this.say('Chưa từng đến nơi đó');
       return;
     }
     if (id === this.mapId) return;
     const cost = 15 * this.hops(here, id);
     if (P.gold < cost) {
-      this.say(`盤纏不夠（要 ${cost} 兩）`);
+      this.say(`Không đủ lộ phí (cần ${cost} lượng)`);
       return;
     }
     P.gold -= cost;
@@ -462,7 +464,7 @@ class Game {
     const T = MAPS[id].town.at;
     await this.loadMap(id, { x: T[0] + 2, z: T[1] + 3 });
     $('loading').hidden = true;
-    this.say(`騎馬到了${MAPS[id].name}（${cost} 兩）`);
+    this.say(`Đã cưỡi ngựa đến ${MAPS[id].name} (${cost} lượng)`);
     this.save();
   }
   // an enemy called up in a fight (a boss's minions): it comes straight at the hero
@@ -486,7 +488,7 @@ class Game {
     for (const d of rollDrops(c.level, { chest: c.tier, find: this.player.t.find || 0 }))
       this.drop(d, c.x, c.z);
     this.fx.ring(c.x, c.z, 1.5, 0xffd060, 0.6);
-    this.say(c.tier === 2 ? '打開了首領的寶箱！' : '打開了寶箱');
+    this.say(c.tier === 2 ? 'Đã mở Rương thủ lĩnh!' : 'Đã mở rương báu');
   }
   // ---------------------------------------------------------------- the loop
   loop() {
@@ -664,7 +666,7 @@ class Game {
         return;
       }
       const h = this.hoverE;
-      if (this.auto.on) this.auto.stop('已改為手動操作');
+      if (this.auto.on) this.auto.stop('Đã chuyển sang điều khiển tay');
       if (h && h.npc) this.walkUse(h.p, () => this.useNpc(h), 2.2);
       else if (h && h.exit) this.walkUse(h, () => this.useExit(h.exit), 1);
       else if (h && h.portal) this.walkUse(h, () => this.usePortal(), 1.2);
@@ -808,7 +810,7 @@ class Game {
     for (const it of this.items) {
       const d = this.ui.label(
         'i' + it.uid,
-        it.gold ? `${it.gold} 兩` : it.item.name,
+        it.gold ? `${it.gold} lượng` : it.item.name,
         it.gold ? 'cg' : 'c' + it.item.rarity,
         () => this.walkUse(it, () => this.pickUp(it), 1.2),
       );
@@ -828,7 +830,11 @@ class Game {
     }
     for (const c of this.world.chests)
       if (!c.opened) {
-        const d = this.ui.label('c' + c.x + c.z, c.tier === 2 ? '首領寶箱' : '寶箱', 'c2');
+        const d = this.ui.label(
+          'c' + c.x + c.z,
+          c.tier === 2 ? 'Rương thủ lĩnh' : 'Rương báu',
+          'c2',
+        );
         const near = Math.hypot(c.x - P.p.x, c.z - P.p.z) < 18;
         d.hidden = !near;
         if (near) {
@@ -844,7 +850,7 @@ class Game {
       d.style.top = sy + 'px';
     }
     if (this.returnPortal) {
-      const d = this.ui.label('rp', '回到' + this.returnPortal.zone, 'portal npc');
+      const d = this.ui.label('rp', 'Về ' + this.returnPortal.zone, 'portal npc');
       d.hidden = !this.inTown;
       const [sx, sy] = this.screen(this.returnPortal.x, 3.4, this.returnPortal.z);
       d.style.left = sx + 'px';
@@ -906,19 +912,19 @@ class Game {
     }
     this.scene.add(obj);
     this.items.push({ ...d, x, z, obj, uid: Math.random().toString(36).slice(2) });
-    if (d.item && d.item.rarity >= 3) this.say('傳說之物：' + d.item.name);
+    if (d.item && d.item.rarity >= 3) this.say('Bảo vật truyền thuyết: ' + d.item.name);
   }
   pickUp(it) {
     const P = this.player;
     if (it.gold) {
       P.gold += it.gold;
-      this.num(it.x, 1, it.z, `+${it.gold} 兩`, 'gold');
+      this.num(it.x, 1, it.z, `+${it.gold} lượng`, 'gold');
     } else if (it.item.potion === 'tp') P.tp++;
     else if (it.item.potion && this.beltAdd(it.item.potion)) {
     } else {
       const i = P.inv.indexOf(null);
       if (i < 0) {
-        this.say('行囊滿了');
+        this.say('Hành trang đã đầy');
         return;
       }
       P.inv[i] = it.item;
@@ -946,7 +952,7 @@ class Game {
     if (this.beltAdd(it.potion)) {
       P.inv[i] = null;
       this.ui.render();
-    } else this.say('腰帶滿了');
+    } else this.say('Thắt lưng đã đầy');
   }
   usePotion(i) {
     const P = this.player,
@@ -968,7 +974,7 @@ class Game {
     if (!it || it.potion) return;
     const B = BASES[it.base];
     if (B.lvl > P.level + 1) {
-      this.say(`需要等級 ${B.lvl}`);
+      this.say(`Cần cấp ${B.lvl}`);
       return;
     }
     P.inv[i] = P.equip[it.slot] || null;
@@ -979,7 +985,7 @@ class Game {
     const P = this.player,
       i = P.inv.indexOf(null);
     if (i < 0) {
-      this.say('行囊滿了');
+      this.say('Hành trang đã đầy');
       return;
     }
     P.inv[i] = P.equip[s];
@@ -1011,7 +1017,7 @@ class Game {
   buy(it, price, unique) {
     const P = this.player;
     if (P.gold < price) {
-      this.say('銀兩不夠');
+      this.say('Không đủ bạc');
       return;
     }
     let item = it;
@@ -1031,7 +1037,7 @@ class Game {
     }
     const i = P.inv.indexOf(null);
     if (i < 0) {
-      this.say('行囊滿了');
+      this.say('Hành trang đã đầy');
       return;
     }
     P.inv[i] = item;
@@ -1088,7 +1094,7 @@ class Game {
     const P = this.player,
       j = P.stash.indexOf(null);
     if (j < 0) {
-      this.say('倉庫滿了');
+      this.say('Kho đã đầy');
       return false;
     }
     P.stash[j] = P.inv[i];
@@ -1100,7 +1106,7 @@ class Game {
     const P = this.player,
       i = P.inv.indexOf(null);
     if (i < 0) {
-      this.say('行囊滿了');
+      this.say('Hành trang đã đầy');
       return;
     }
     P.inv[i] = P.stash[j];
@@ -1118,11 +1124,11 @@ class Game {
   async townPortal() {
     const P = this.player;
     if (this.inTown) {
-      this.say('已在城中');
+      this.say('Đang ở trong thành rồi');
       return;
     }
     if (P.tp <= 0) {
-      this.say('沒有回城符');
+      this.say('Không có Hồi Thành Phù');
       return;
     }
     P.tp--;
@@ -1152,7 +1158,7 @@ class Game {
     P.path = null;
     this.camT.copy(P.p);
     this.inTown = true;
-    this.say('回到' + (this.world.def.town.sign || '龍門客棧'));
+    this.say('Về ' + (this.world.def.town.sign || 'Long Môn Khách Điếm'));
   }
   async usePortal() {
     const R = this.returnPortal;
@@ -1177,7 +1183,7 @@ class Game {
     this.exitLock = true;
     setTimeout(() => (this.exitLock = false), 2500);
     if (!MAPS[ex.to]) {
-      this.say('前方道路尚未開通（下一張地圖）');
+      this.say('Đường phía trước chưa mở (bản đồ tiếp theo)');
       const P = this.player;
       P.p.x -= 2.5;
       P.order = null;
@@ -1194,7 +1200,7 @@ class Game {
     this.save();
   }
   bossDown(e) {
-    this.say(`${e.name} 倒下了！`);
+    this.say(`${e.name} đã gục ngã!`);
     this.shake(1);
     this.save();
   }
@@ -1243,7 +1249,7 @@ class Game {
   }
   died() {
     this.auto.stop();
-    this.say('你倒下了');
+    this.say('Ngươi đã gục ngã');
     setTimeout(() => {
       $('dead').hidden = false;
     }, 1800);

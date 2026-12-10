@@ -1,0 +1,322 @@
+[
+ {
+  "zh": "'寒江閣主柳寒煙，一劍寒江。劍氣縱橫，冰心入骨，身法如踏雪無痕。'",
+  "vi": "'Các chủ Hàn Giang Các Liễu Hàn Yên, một kiếm lạnh cả dòng sông. Kiếm khí tung hoành, băng tâm thấu xương, thân pháp đạp tuyết không dấu.'",
+  "note": "一劍寒江 chơi chữ tên phái (một kiếm làm lạnh sông). Thay: \"một kiếm Hàn Giang\". Câu dài, có thể rút gọn."
+ },
+ {
+  "zh": "'萬劍歸宗'",
+  "vi": "'Vạn Kiếm Quy Tông'",
+  "note": "萬劍歸宗: vạn kiếm về một gốc. Thay: \"Vạn Kiếm Quy Nhất\"."
+ },
+ {
+  "zh": "'封'",
+  "vi": "'Phong'",
+  "note": "Icon 封 → \"Phong\" trùng với 風 (Yêu Phong). Thay: \"Băng\" (nhưng trùng 冰) / \"Phong\"."
+ },
+ {
+  "zh": "'暴龍崖主冷笑天，一桿長槍挑遍西北。槍出如龍，炎勁焚天，霸體不倒。'",
+  "vi": "'Nhai chủ Bạo Long Nhai Lãnh Tiếu Thiên, một cây trường thương quét khắp Tây Bắc. Thương xuất như rồng, viêm kình thiêu trời, bá thể bất đảo.'",
+  "note": "霸體不倒: super armor không ngã. \"Bá thể bất đảo\" Hán-Việt khó hiểu; thay: \"bá thể không ngã\"."
+ },
+ {
+  "zh": "'烈焰槍圈'",
+  "vi": "'Liệt Diệm Thương Khuyên'",
+  "note": "烈焰槍圈: vòng thương lửa. \"Thương Khuyên\" hơi lạ; thay: \"Liệt Diệm Thương Hoàn\" / \"Vòng Thương Lửa\"."
+ },
+ {
+  "zh": "'霸體'",
+  "vi": "'Bá Thể'",
+  "note": "霸體 = super armor (không bị khống chế). Thay: \"Bá Thể\" giữ / \"Kim Cương Thân\"."
+ },
+ {
+  "zh": "'鏢'",
+  "vi": "'Tiêu'",
+  "note": "Icon 鏢 → \"Tiêu\" trùng với 魈 (Sơn Tiêu). Thay: \"Phi\" / \"Tiêu\"."
+ },
+ {
+  "zh": "'天女散花'",
+  "vi": "'Thiên Nữ Tán Hoa'",
+  "note": "天女散花: tiên nữ rắc hoa (điển Phật). Giữ Hán-Việt hoặc \"Tiên Nữ Rắc Hoa\"."
+ },
+ {
+  "zh": "'暴雨梨花'",
+  "vi": "'Bạo Vũ Lê Hoa'",
+  "note": "暴雨梨花(針): ám khí kinh điển, nghĩa \"mưa rào hoa lê\". Thay: \"Bạo Vũ Lê Hoa Châm\"."
+ },
+ {
+  "zh": "'閻王帖'",
+  "vi": "'Diêm Vương Thiếp'",
+  "note": "閻王帖 = thiếp của Diêm Vương (thiệp báo tử). Giữ Hán-Việt; có thể dịch \"Thiếp Diêm Vương\"."
+ },
+ {
+  "zh": "'閻王要你三更死：一張帖子，一擊重創。'",
+  "vi": "'Diêm Vương bắt chết canh ba: một tấm thiếp, một đòn trọng thương.'",
+  "note": "Thành ngữ 閻王要你三更死(誰敢留人到五更): Diêm Vương bắt chết canh ba, ai dám giữ đến canh năm. Thay: \"Diêm Vương đã gọi, chẳng ai giữ được\" / \"Canh ba phải chết\"."
+ },
+ {
+  "zh": "'分'",
+  "vi": "'Phân'",
+  "note": "Icon 分 (phân thân). Thay: \"Thân\"."
+ },
+ {
+  "zh": "'龍門刀莊少主奕叡，一把刀守著龍門。刀法剛猛，刀盾難破，刀意越戰越狂。'",
+  "vi": "'Thiếu chủ Long Môn Đao Trang Dịch Duệ, một thanh đao trấn giữ Long Môn. Đao pháp cương mãnh, đao thuẫn khó phá, đao ý càng đánh càng cuồng.'",
+  "note": "少主 = thiếu chủ (con chủ trang), không phải chưởng môn như glossary ghi. Cần xác nhận."
+ },
+ {
+  "zh": "'千佛寺方丈苦禪，一雙鐵拳度化眾生。羅漢拳剛，金鐘罩不壞，禪心能療傷伏魔。'",
+  "vi": "'Phương trượng Thiên Phật Tự Khổ Thiền, đôi thiết quyền độ hóa chúng sinh. La Hán Quyền cương mãnh, Kim Chung Tráo bất hoại, thiền tâm trị thương hàng ma.'",
+  "note": "度化眾生: Phật ngữ \"cứu độ chúng sinh\". Câu dài cho mobile; có thể rút: \"Phương trượng Khổ Thiền, thiết quyền độ chúng sinh.\"."
+ },
+ {
+  "zh": "'天降巨掌，萬佛朝宗。'",
+  "vi": "'Cự chưởng từ trời giáng, vạn Phật triều tông.'",
+  "note": "萬佛朝宗: vạn Phật chầu về. Thuật ngữ Phật giáo; thay: \"muôn Phật cùng chầu\" / \"vạn Phật quy về\"."
+ },
+ {
+  "zh": "'洗髓易筋：持續回復生命。'",
+  "vi": "'Tẩy tủy dịch cân: hồi sinh lực liên tục.'",
+  "note": "洗髓易筋: thuật ngữ võ/Đạo, nghĩa rửa tủy đổi gân. Thay: \"Rửa tủy đổi gân\"."
+ },
+ {
+  "zh": "'拈花指'",
+  "vi": "'Niêm Hoa Chỉ'",
+  "note": "拈花指: điển \"Niêm hoa vi tiếu\" (Phật cầm hoa). Thay: \"Niêm Hoa Chỉ\" giữ nguyên / \"Chỉ Cầm Hoa\"."
+ },
+ {
+  "zh": "'扇'",
+  "vi": "'Phiến'",
+  "note": "Icon 扇 Hán-Việt là \"Phiến\" (quạt). Thay: \"Quạt\" dễ hiểu hơn."
+ },
+ {
+  "zh": "'馭妖宗主墨無涯，一把摺扇號令群妖。召來山魈、狐妖、殭屍，乃至牛魔為己所用。'",
+  "vi": "'Tông chủ Ngự Yêu Tông Mặc Vô Nhai, một cây quạt xếp hiệu lệnh quần yêu. Triệu Sơn Tiêu, Hồ Yêu, Cương Thi, cả Ngưu Ma cũng phải phục dịch.'",
+  "note": "Câu dài cho mobile. 牛魔 ở đây không phải 牛魔王 trong glossary; dịch \"Ngưu Ma\"."
+ },
+ {
+  "zh": "'魈'",
+  "vi": "'Tiêu'",
+  "note": "Icon 魈 → \"Tiêu\" trùng với icon 鏢 (Tiêu) của U Minh Giáo. Thay: \"Sơn\" / \"Tiêu\"."
+ },
+ {
+  "zh": "'風'",
+  "vi": "'Phong'",
+  "note": "Icon 風 → \"Phong\" trùng với 封 (Băng Phong Thiên Lý). Thay: \"Gió\"."
+ },
+ {
+  "zh": "'百鬼夜行'",
+  "vi": "'Bách Quỷ Dạ Hành'",
+  "note": "百鬼夜行: trăm quỷ đi đêm (cũng là thành ngữ). Thay: \"Trăm Quỷ Dạ Hành\"."
+ },
+ {
+  "zh": "'強壯'",
+  "vi": "'Cường Tráng'",
+  "note": "gốc 強壯 = khỏe mạnh (tiền tố quái tinh anh); hoặc \"Cuồng Lực\" / \"Khỏe\""
+ },
+ {
+  "zh": "'迅捷'",
+  "vi": "'Tấn Tiệp'",
+  "note": "gốc 迅捷 = nhanh nhẹn; hoặc \"Nhanh Nhẹn\" / \"Thần Tốc\""
+ },
+ {
+  "zh": "'冰寒'",
+  "vi": "'Băng Hàn'",
+  "note": "gốc 冰寒 = lạnh băng; hoặc \"Hàn Băng\" (theo glossary chỉ số)"
+ },
+ {
+  "zh": "'烈焰'",
+  "vi": "'Liệt Diệm'",
+  "note": "gốc 烈焰 = lửa dữ; hoặc \"Hỏa Diệm\" (theo glossary chỉ số)"
+ },
+ {
+  "zh": "'石膚'",
+  "vi": "'Thạch Phu'",
+  "note": "gốc 石膚 = da đá; hoặc \"Da Đá\" / \"Thiết Bì\""
+ },
+ {
+  "zh": "'小李'",
+  "vi": "'Tiểu Lý'",
+  "note": "gốc 小李 = \"Lý bé\" (gợi Tiểu Lý Phi Đao); giữ \"Tiểu Lý\""
+ },
+ {
+  "zh": "'蠍子'",
+  "vi": "'Hạt Tử'",
+  "note": "gốc 蠍子 = con bọ cạp; hoặc \"Bọ Cạp\""
+ },
+ {
+  "zh": "'海東青'",
+  "vi": "'Hải Đông Thanh'",
+  "note": "gốc 海東青 = chim cắt săn (gyrfalcon) vùng Đông Bắc; giữ Hán-Việt"
+ },
+ {
+  "zh": "'鐵鷂'",
+  "vi": "'Thiết Diêu'",
+  "note": "gốc 鐵鷂 = chim diều sắt; hoặc \"Thiết Diều\""
+ },
+ {
+  "zh": "'病關索'",
+  "vi": "'Bệnh Quan Sách'",
+  "note": "gốc 病關索 = \"Quan Sách ốm yếu\" (biệt hiệu Dương Hùng trong Thủy Hử); hoặc \"Quan Sách Ốm\""
+ },
+ {
+  "zh": "'鬧江湖'",
+  "vi": "'Náo Giang Hồ'",
+  "note": "gốc 鬧江湖 = khuấy đảo giang hồ; giữ Hán-Việt"
+ },
+ {
+  "zh": "'震古爍今'",
+  "vi": "'Chấn Cổ Thước Kim'",
+  "note": "gốc 震古爍今 = lừng lẫy xưa nay; hoặc \"Vang Danh Thiên Cổ\""
+ },
+ {
+  "zh": "'拳掌'",
+  "vi": "'Quyền chưởng'",
+  "note": "loại binh khí \"tay không\" (quyền & chưởng); hoặc \"Quyền cước\""
+ },
+ {
+  "zh": "'敕令'",
+  "vi": "'Sắc Lệnh'",
+  "note": "chữ vẽ dọc trên bùa trán cương thi: giữ chữ Hán 敕令 cho đẹp hay đổi 'Sắc Lệnh'?"
+ },
+ {
+  "zh": "'虎'",
+  "vi": "'Hổ'",
+  "note": "chữ vẽ trên khiên: giữ chữ Hán 虎 cho đẹp hay đổi 'Hổ'?"
+ },
+ {
+  "zh": "'精英'",
+  "vi": "'Tinh anh '",
+  "note": "Code nối '精英' + D.name, đã thêm dấu cách cuối: 'Tinh anh <tên quái>'."
+ },
+ {
+  "zh": "'往'",
+  "vi": "'Đến '",
+  "note": "gen.js nối chuỗi không dấu cách ('往'+tên, '出'+..., +'地盤', +'山門', +'知客', +'洞窟'). Đã tự thêm dấu cách đầu/cuối vào các token này (Đến , Ra ,  Địa Bàn,  Sơn Môn,  Tri Khách,  Động Quật). Nếu code tự thêm cách thì bỏ khoảng trắng."
+ },
+ {
+  "zh": "'出'",
+  "vi": "'Ra '",
+  "note": "'出' + ('洞'|'墓') → 'Ra Động'/'Ra Mộ'; '洞' dùng chung token với CAVE_NAMES. Có thể đổi thành 'Rời'."
+ },
+ {
+  "zh": "'衣'",
+  "vi": "'Y'",
+  "note": "Icon dùng chung token với RARE_B (甲 衣 帽 褲 靴 肩...) nên chọn 1 âm Hán-Việt: Y/Mạo/Lạp/Tụ/Uyển/Tý/Khố/Quần/Hài/Ngoa/Giới. Nếu muốn dễ hiểu hơn trên icon: Áo/Mũ/Nón/Quần/Giày/Ủng/Nhẫn."
+ },
+ {
+  "zh": "'鋒利'",
+  "vi": "'Phong Lợi'",
+  "note": "Nhóm AFFIX: sẽ đổi thứ tự tên thành '<base> <prefix> · <suffix>' (vd 'Thiết Kiếm Phong Lợi · Mãnh Hổ'). 之命/之氣 bỏ 之 → Sinh Mệnh/Nội Khí."
+ },
+ {
+  "zh": "'召喚物強度 +{v}%'",
+  "vi": "'Uy lực linh thú +{v}%'",
+  "note": "召喚物強度: nghĩa đen 'sức mạnh vật triệu hồi'. Thay thế: 'Linh thú triệu hồi +{v}%'."
+ },
+ {
+  "zh": "'內力修為 +{v}'",
+  "vi": "'Tu vi nội lực +{v}'",
+  "note": "內力修為: nghĩa đen 'tu vi nội lực'. Thay thế: 'Nội lực tối đa +{v}' (giống ene)."
+ },
+ {
+  "zh": "'金剛不壞'",
+  "vi": "'Kim Cương Bất Hoại'",
+  "note": "金剛不壞 thành ngữ Phật gia 'thân kim cương không thể hủy hoại'; giữ Hán-Việt. Thay thế: 'Kim Cương Bất Hoại Thủ'."
+ },
+ {
+  "zh": "'蝠王之翼'",
+  "vi": "'Bức Vương Chi Dực'",
+  "note": "蝠王之翼 'Cánh của Bức Vương'. Thay thế: 'Bức Vương Dực' / 'Cánh Bức Vương'."
+ },
+ {
+  "zh": "'幽冥教跟千佛寺是死對頭，一個用毒，一個療傷。你要是兩邊都碰上，可別說認識我。'",
+  "vi": "'U Minh Giáo với Thiên Phật Tự là oan gia đối đầu, một bên dùng độc, một bên chữa thương. Ngươi mà gặp cả hai, chớ nói là quen ta.'",
+  "note": "死對頭 'kẻ thù sống chết'; dịch 'oan gia đối đầu'. Thay thế: 'kẻ thù không đội trời chung'."
+ },
+ {
+  "zh": "'龍門驛'",
+  "vi": "'Long Môn Dịch'",
+  "note": "biển hiệu vẽ trên texture 256px (fillText T.sign), chữ dài có thể tràn; có thể rút 'Dịch Trạm'."
+ },
+ {
+  "zh": "'的'",
+  "vi": "' '",
+  "note": "'的' nối prefix + tên đồ, thay bằng 1 dấu cách theo yêu cầu."
+ },
+ {
+  "zh": "'這張地圖的小怪都清完了（首領留給你），附近也沒有能去的新地方'",
+  "vi": "'Quái thường ở bản đồ này đã dọn xong (thủ lĩnh để dành cho ngươi), gần đây cũng không còn nơi mới để đi'",
+  "note": "Hơi dài; có thể rút: \"Đã dọn quái thường (chừa thủ lĩnh cho ngươi), quanh đây hết chỗ mới\""
+ },
+ {
+  "zh": "'驛站馬夫'",
+  "vi": "'Mã Phu Trạm Dịch'",
+  "note": "驛站馬夫 = người giữ ngựa ở trạm; dùng như tên NPC. Khác: \"Mã phu trạm dịch\""
+ },
+ {
+  "zh": "`江湖稱號：${title(P.rep)}`",
+  "vi": "`Biệt hiệu giang hồ: ${title(P.rep)}`",
+  "note": "稱號 = danh xưng theo danh vọng; tránh trùng \"Danh hiệu\" (tên nhân vật). Khác: \"Xưng hiệu giang hồ\", \"Tước hiệu giang hồ\""
+ },
+ {
+  "zh": "`${heroName(h)}：「好功夫！後會有期。」`",
+  "vi": "`${heroName(h)}: \"Hảo công phu! Hậu hội hữu kỳ.\"`",
+  "note": "Gốc: \"Võ công giỏi! Sau này gặp lại.\" Bản thường: `${heroName(h)}: \"Võ công khá lắm! Hẹn ngày gặp lại.\"`"
+ },
+ {
+  "zh": "`在${R.name}挑了一座山寨`",
+  "vi": "`đã san bằng một sơn trại ở ${R.name}`",
+  "note": "Nối sau tên cao thủ (xem #25). 挑山寨 = đánh phá sơn trại. Khác: \"đã dẹp một sơn trại ở…\""
+ },
+ {
+  "zh": "'回到'",
+  "vi": "'Về '",
+  "note": "\"回到\"+zone → \"Về \"+zone (nhãn cổng dịch chuyển). Khác: \"Quay về \""
+ },
+ {
+  "zh": "'還原'",
+  "vi": "'Hoàn tác'",
+  "note": "還原 = khôi phục mặc định ngoại hình. Khác: \"Mặc định\", \"Khôi phục\""
+ },
+ {
+  "zh": "`<div class=\"af\">${Object.entries(S.mods)\n          .map(\n            ([k, v]) =>\n              `${{ manaRegen: '內力回復', frostDmg: '寒冰傷害', move: '移動速度%', dodge: '閃避%', fire: '火焰傷害', burnPct: '灼燒%', lifePct: '生命%', defPct: '防禦%', poisonPct: '毒性%', dmgPct: '傷害%', crit: '會心%', thorns: '反傷', block: '格擋%', leech: '吸血%', aspd: '攻速%', regen: '生命回復', mana: '內力', summonPct: '召喚物強度%', summonLeech: '召喚吸血%', summonCount: '召喚數' }[k] || k} +${+(v * n).toFixed(1)}`,\n          )\n          .join('、')}</div>`",
+  "vi": "`<div class=\"af\">${Object.entries(S.mods)\n          .map(\n            ([k, v]) =>\n              `${{ manaRegen: 'Hồi nội lực', frostDmg: 'ST hàn băng', move: 'Tốc chạy%', dodge: 'Né tránh%', fire: 'ST hỏa diệm', burnPct: 'Thiêu đốt%', lifePct: 'Sinh lực%', defPct: 'Phòng thủ%', poisonPct: 'Độc%', dmgPct: 'Sát thương%', crit: 'Chí mạng%', thorns: 'Phản đòn', block: 'Đỡ đòn%', leech: 'Hút máu%', aspd: 'Tốc đánh%', regen: 'Hồi sinh lực', mana: 'Nội lực', summonPct: 'Sức triệu hồi%', summonLeech: 'Triệu hồi hút máu%', summonCount: 'Số triệu hồi' }[k] || k} +${+(v * n).toFixed(1)}`,\n          )\n          .join(', ')}</div>`",
+  "note": "召喚物強度% → \"Sức triệu hồi%\" (glossary: Linh thú triệu hồi, quá dài cho nhãn). 寒冰/火焰傷害 rút \"ST hàn băng/hỏa diệm\""
+ },
+ {
+  "zh": "`<div class=\"af\">持續 ${S.dur} 秒：${Object.entries(S.mods)\n            .map(\n              ([k, v]) =>\n                `${{ def: '防禦', thornsFrost: '凍緩攻擊者', crit: '會心%', dmgPct: '傷害%', aspd: '攻速%', dr: '減傷%', shield: '護體', defPct: '防禦%', summonPct: '召喚物強度%' }[k] || k} ${Array.isArray(v) ? Math.round(v[0] + v[1] * (n - 1)) : v}`,\n            )\n            .join('、')}</div>`",
+  "vi": "`<div class=\"af\">Kéo dài ${S.dur} giây: ${Object.entries(S.mods)\n            .map(\n              ([k, v]) =>\n                `${{ def: 'Phòng thủ', thornsFrost: 'Làm chậm kẻ đánh', crit: 'Chí mạng%', dmgPct: 'Sát thương%', aspd: 'Tốc đánh%', dr: 'Giảm ST%', shield: 'Hộ thể', defPct: 'Phòng thủ%', summonPct: 'Sức triệu hồi%' }[k] || k} ${Array.isArray(v) ? Math.round(v[0] + v[1] * (n - 1)) : v}`,\n            )\n            .join(', ')}</div>`",
+  "note": "減傷% → \"Giảm ST%\" cho gọn; 凍緩攻擊者 → \"Làm chậm kẻ đánh\""
+ },
+ {
+  "zh": "'去下一處（只去不超過自己 1 級的）'",
+  "vi": "'Đi nơi kế (chỉ nơi hơn ta tối đa 1 cấp)'",
+  "note": "Lit: chỉ đi nơi không quá mình 1 cấp. Khác: \"Đi nơi kế (tối đa +1 cấp)\""
+ },
+ {
+  "zh": "'紅藥用完就回城'",
+  "vi": "'Hết thuốc đỏ thì về thành'",
+  "note": "紅藥 = thuốc đỏ (Kim Sang Dược). Khác: \"Hết Kim Sang Dược thì về thành\""
+ },
+ {
+  "zh": "'<br>身上：'",
+  "vi": "'<br>Đang mặc: '",
+  "note": "身上 = đồ đang mặc (so sánh). Khác: \"Đang dùng: \""
+ },
+ {
+  "zh": "'名號'",
+  "vi": "'Danh hiệu'",
+  "note": "name.maxLength = 8 quá ngắn cho tên tiếng Việt → nâng lên 16"
+ },
+ {
+  "zh": "'無名'",
+  "vi": "'Vô Danh'",
+  "note": "Batch chỉ có 無名/寒江/燕雲; 孤鴻/青衫 cùng mảng (ui.js:1163) không có trong batch → cần dịch \"Cô Hồng\", \"Thanh Sam\". Fallback \"無名\" ở ui.js:1166 cũng → \"Vô Danh\""
+ },
+ {
+  "zh": "'左鍵移動、攻擊、撿東西．Q W E R 或右鍵施展武學．1–4 喝藥<br>I 行囊．C 角色．K 武學樹．Tab 地圖．T 回城．Z 自動練功．O 自動設定．Esc 關閉'",
+  "vi": "'Chuột trái: di chuyển, tấn công, nhặt đồ · Q W E R hoặc chuột phải: thi triển võ học · 1–4: uống thuốc<br>I Hành trang · C Nhân vật · K Cây võ học · Tab Bản đồ · T Về thành · Z Treo máy · O Cài đặt treo máy · Esc Đóng'",
+  "note": "Dòng phím tắt desktop, khá dài; dùng \" · \" ngăn cách"
+ }
+]
