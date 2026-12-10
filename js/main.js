@@ -19,6 +19,7 @@ import { forge as doForge } from './forge.js';
 import { doRebirth } from './rebirth.js';
 import { HEROES, REGIONS, heroName, title } from './data/jianghu.js';
 import { store } from './save/index.js';
+import { Cloud } from './save/cloud.js';
 import { Mobile, isTouch } from './mobile.js';
 
 const $ = (id) => document.getElementById(id);
@@ -61,6 +62,8 @@ class Game {
     this.auto = new Auto(this);
     this.offline = new Offline(this);
     this.daily = new Daily(this);
+    this.cloud = new Cloud();
+    this.cloud.onChange = () => this.ui.cloudState?.();
     if (this.touch) this.mobile = new Mobile(this);
     this.enemies = [];
     this.npcs = [];
@@ -94,7 +97,17 @@ class Game {
     try {
       saved = store.load();
     } catch (e) {}
-    this.ui.create(saved, (s) => this.start(s));
+    // lưu mạng: so bản trên máy với bản trên mạng trước khi vào game
+    let ask = null;
+    if (this.cloud.enabled) {
+      $('loading').hidden = false;
+      $('loading').querySelector('p').textContent = 'Đang đồng bộ với máy chủ…';
+      const r = await this.cloud.reconcile(saved);
+      $('loading').hidden = true;
+      if (r.use === 'remote') saved = store.save(r.data) || r.data;
+      else if (r.use === 'ask') ask = r.remote;
+    }
+    this.ui.create(saved, (s) => this.start(s), ask);
     this.input();
     this.loop();
   }
@@ -735,6 +748,7 @@ class Game {
     else if (k === 'J' || k === 'M') this.ui.toggle('jianghu', 'R');
     else if (k === 'V') this.ui.toggle('look', 'L');
     else if (k === 'N') this.ui.toggle('dailyPane', 'R');
+    else if (k === 'L' && this.cloud.enabled) this.ui.toggle('cloudPane', 'R');
     else if (k === 'Escape' || k === ' ') {
       this.ui.close();
       $('automap').hidden = true;
@@ -1345,7 +1359,7 @@ class Game {
   }
   save() {
     const P = this.player;
-    if (!P) return;
+    if (!P || this.noSave) return;
     this.lastSave = this.time;
     const s = {
       cls: P.cls,
@@ -1384,12 +1398,26 @@ class Game {
       daily: this.daily.toSave(),
     };
     try {
-      store.save(s);
+      const out = store.save(s);
+      if (out) this.cloud.queue(out);
     } catch (e) {}
+  }
+  // chọn bản trên mạng (lúc xung đột / nhập mã chuyển máy): ghi đè bản trên máy rồi tải lại trang
+  useRemote(data, rev) {
+    this.noSave = true;
+    store.save(data);
+    this.cloud.keepRev(rev, data.at || 0);
+    location.reload();
   }
 }
 
 const game = new Game();
 window.__game = game;
+// ẩn tab / tắt app trên điện thoại: lưu ngay, đẩy lên mạng ngay
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'hidden' || !game.player) return;
+  game.save();
+  game.cloud.push();
+});
 $('revive').onclick = () => game.revive();
 game.boot();

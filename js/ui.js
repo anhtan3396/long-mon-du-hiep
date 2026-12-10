@@ -42,6 +42,13 @@ const el = (tag, cls, html) => {
 };
 const EQ_ORDER = ['head', 'amulet', 'acc', 'weapon', 'body', 'arms', 'ring', 'legs', 'feet'];
 
+// tên người chơi khác hiện trong bảng: không cho chèn HTML
+const esc = (t) =>
+  String(t).replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  );
+
 export class UI {
   constructor(g) {
     this.g = g;
@@ -465,6 +472,7 @@ export class UI {
     for (const [k, t] of [
       ['map', 'Giang Hồ Đồ'],
       ['rank', 'Giang Hồ Bảng'],
+      ...(g.cloud.enabled ? [['world', 'Thiên Hạ Bảng']] : []),
       ['sects', 'Môn phái'],
       ['news', 'Tin đồn giang hồ'],
     ]) {
@@ -613,6 +621,8 @@ export class UI {
             '<span>Bấm vào một nơi trên bản đồ để xem môn phái và cao thủ ở đó. Thành trấn đã đến có thể cưỡi ngựa từ trạm dịch. Chấm đỏ là chỗ ngươi đang đứng.</span>',
           ),
         );
+    } else if (tab === 'world') {
+      this.worldRank(box);
     } else if (tab === 'rank') {
       const list = HEROES.map((h) => ({
         name: heroName(h),
@@ -988,6 +998,208 @@ export class UI {
       wrap.append(b);
     }
     box.append(wrap);
+  }
+  // ---------------------------------------------------------------- lưu mạng
+  // mở game: bản trên máy và bản trên mạng đều có tiến độ mới → người chơi chọn
+  askSync(box, local, remote, onStart) {
+    const R = remote.data,
+      ago = (t) => (t ? fmtDur(Math.max(1, (Date.now() - t) / 60000)) + ' trước' : '?'),
+      line = (s) =>
+        `${s.name} · ${CLASSES[s.cls]?.name || ''} · ${s.rebirth ? s.rebirth + ' chuyển · ' : ''}Cấp ${s.level} · ${fmt(s.gold || 0)} lượng`;
+    box.append(el('p', 'sync-q', 'Có 2 bản lưu khác nhau. Ngươi muốn chơi tiếp bản nào?'));
+    const a = el('button', 'sync-opt', `<b>Bản trên mạng</b> (lưu ${ago(R.at)})<br>${line(R)}`);
+    a.onclick = () => this.g.useRemote(R, remote.rev);
+    const b = el(
+      'button',
+      'sync-opt',
+      `<b>Bản trên máy này</b> (lưu ${ago(local.at)})<br>${line(local)}`,
+    );
+    b.onclick = () => {
+      this.g.cloud.keepLocal(remote.rev);
+      onStart(local);
+    };
+    box.append(a, b);
+    box.append(el('p', 'hint', 'Bản không chọn sẽ bị thay thế.'));
+  }
+  cloudState() {
+    const C = this.g.cloud,
+      b = document.getElementById('cloudbtn');
+    if (b) {
+      b.classList.toggle('dot', ['conflict', 'error', 'moved'].includes(C.status));
+    }
+    if (this.open.R === 'cloudPane') this.render();
+  }
+  cloudPane(box) {
+    const g = this.g,
+      C = g.cloud;
+    box.append(el('h3', null, 'Lưu mạng'));
+    const st = {
+      idle: 'Chưa đồng bộ',
+      saving: 'Đang lưu…',
+      ok: 'Đã lưu lên mạng',
+      error: 'Lỗi mạng, sẽ thử lại',
+      conflict: 'Máy khác vừa lưu bản mới hơn',
+      moved: 'Nhân vật đã chuyển sang máy khác',
+      off: 'Chưa bật',
+    }[C.status];
+    box.append(
+      el(
+        'div',
+        'row2',
+        `<span>Trạng thái</span><span class="${C.status === 'ok' ? 'cg' : C.status === 'saving' || C.status === 'idle' ? '' : 'bad'}">${st}</span>`,
+      ),
+    );
+    if (C.lastOk)
+      box.append(
+        el(
+          'div',
+          'row2',
+          `<span>Lần lưu cuối</span><span>${new Date(C.lastOk).toLocaleTimeString('vi-VN')}</span>`,
+        ),
+      );
+    if (C.status === 'error' && C.error) box.append(el('div', 'hint', C.error));
+    if (C.status === 'moved') {
+      box.append(
+        el(
+          'p',
+          'offl',
+          'Nhân vật này đã được chuyển sang máy khác bằng mã. Máy này không còn lưu lên mạng nữa. Muốn lấy lại, hãy tạo mã ở máy kia rồi nhập ở đây.',
+        ),
+      );
+    }
+    if (C.conflict) {
+      const R = C.conflict.data;
+      box.append(
+        el(
+          'p',
+          'offl',
+          `Trên mạng có bản từ máy khác: <b>${R.name}</b> · ${R.rebirth ? R.rebirth + ' chuyển · ' : ''}Cấp ${R.level}. Chọn một bản, bản kia sẽ bị thay thế.`,
+        ),
+      );
+      const a = el('button', 'bigbtn', 'Dùng bản trên mạng');
+      a.onclick = () => g.useRemote(R, C.conflict.rev);
+      const b = el('button', 'tg', 'Giữ bản máy này (ghi đè bản mạng)');
+      b.onclick = () => {
+        g.save();
+        C.push(true);
+      };
+      box.append(a, b);
+      return;
+    }
+    const now = el('button', 'tg', 'Lưu lên mạng ngay');
+    now.onclick = () => {
+      g.save();
+      C.lastPush = 0;
+      C.push();
+    };
+    box.append(now);
+    box.append(el('h3', null, 'Chuyển sang máy khác'));
+    box.append(
+      el(
+        'div',
+        'hint',
+        'Ở máy đang chơi: bấm Tạo mã. Ở máy mới: mở game, bấm ☁️, nhập mã. Mã dùng 1 lần, hết hạn sau 15 phút.',
+      ),
+    );
+    if (this.code && this.code.until > Date.now())
+      box.append(el('div', 'code', this.code.code.replace(/(.{4})/, '$1 ')));
+    const mk = el('button', 'tg', 'Tạo mã');
+    mk.onclick = async () => {
+      mk.disabled = true;
+      g.save();
+      mk.textContent = 'Đang lưu lên mạng…';
+      if (!(await C.flush()) && C.status !== 'ok') {
+        g.say('Chưa lưu lên mạng được, thử lại sau');
+        return this.render();
+      }
+      try {
+        const r = await C.makeCode();
+        this.code = { code: r.code, until: Date.now() + r.expires_in * 1000 };
+      } catch (e) {
+        g.say('Không tạo được mã: ' + e.message);
+      }
+      this.render();
+    };
+    box.append(mk);
+    const row = el('div', 'coderow'),
+      inp = el('input');
+    inp.placeholder = 'Nhập mã từ máy khác';
+    inp.maxLength = 10;
+    inp.autocapitalize = 'characters';
+    const go = el('button', 'tg', this.claimArm ? 'Bấm lần nữa: thay nhân vật máy này' : 'Nhận');
+    go.onclick = async () => {
+      const code = inp.value.replace(/\s/g, '');
+      if (code.length < 8) return g.say('Mã gồm 8 ký tự');
+      if (!this.claimArm) {
+        this.claimArm = code;
+        this.render();
+        return;
+      }
+      this.claimArm = null;
+      try {
+        const r = await C.claimCode(code);
+        if (!r.ok) return g.say(r.error || 'Mã không đúng');
+        g.useRemote(r.data, r.rev);
+      } catch (e) {
+        g.say('Lỗi: ' + e.message);
+      }
+    };
+    if (this.claimArm) inp.value = this.claimArm;
+    row.append(inp, go);
+    box.append(row);
+    box.append(
+      el('div', 'hint', 'Nhận mã sẽ thay nhân vật đang có ở máy này bằng nhân vật từ máy kia.'),
+    );
+  }
+  // bảng xếp hạng người chơi thật (lấy từ máy chủ)
+  worldRank(box) {
+    const C = this.g.cloud,
+      kind = this.wrKind || 'level';
+    const tabs = el('div', 'toggles');
+    for (const [k, t] of [
+      ['level', 'Cấp & chuyển sinh'],
+      ['rep', 'Danh vọng'],
+    ]) {
+      const b = el('button', 'tg' + (k === kind ? ' on' : ''), t);
+      b.onclick = () => {
+        this.wrKind = k;
+        this.wr = null;
+        this.render();
+      };
+      tabs.append(b);
+    }
+    box.append(tabs);
+    const t = el('div', 'ranks');
+    box.append(t);
+    const draw = (r) => {
+      t.innerHTML = '';
+      if (!r) return (t.textContent = 'Đang tải…');
+      if (r.err) return (t.textContent = 'Không tải được: ' + r.err);
+      if (!r.top.length) return (t.textContent = 'Chưa có ai trên bảng.');
+      for (const x of r.top)
+        t.append(
+          el(
+            'div',
+            'rk' + (x.me ? ' me' : ''),
+            `<span>${x.rank}</span><span>${esc(x.name)}</span><span>${CLASSES[x.cls]?.name || ''}</span><span>${x.rebirth ? x.rebirth + ' chuyển · ' : ''}Cấp ${x.level}</span><span>${x.rep}</span>`,
+          ),
+        );
+      if (r.me && !r.top.some((x) => x.me))
+        t.append(
+          el(
+            'div',
+            'rk me',
+            `<span>${r.me.rank}</span><span>${esc(r.me.name)} (ngươi)</span><span></span><span>Cấp ${r.me.level}</span><span>${r.me.rep}</span>`,
+          ),
+        );
+      t.append(el('div', 'hint', `${r.total} người chơi · cập nhật mỗi lần lưu mạng`));
+    };
+    if (this.wr && this.wr.kind === kind && Date.now() - this.wr.t < 30000) return draw(this.wr.r);
+    draw(null);
+    C.top(kind)
+      .then((r) => (this.wr = { kind, t: Date.now(), r }))
+      .catch((e) => (this.wr = { kind, t: Date.now() - 25000, r: { err: e.message } }))
+      .finally(() => draw(this.wr.r));
   }
   dailyDot(on = this.g.daily?.ready()) {
     document.getElementById('dailybtn')?.classList.toggle('dot', !!on);
@@ -1454,9 +1666,11 @@ export class UI {
     x.fill();
   }
   // ---------------------------------------------------------------- making a hero
-  create(saved, onStart) {
+  create(saved, onStart, ask = null) {
     const box = $('create');
     box.innerHTML = '';
+    document.getElementById('cloudbtn').hidden = !this.g.cloud.enabled;
+    if (ask) return this.askSync(box, saved, ask, onStart);
     let cls = 'jian',
       sex = 'male',
       hair = 'Hair_SimpleParted';

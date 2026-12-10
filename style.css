@@ -1406,3 +1406,43 @@ body.touch .cell > span:not(.q) {
   padding-top: 6px;
   border-top: 1px solid #4a3a28;
 }
+
+/* lưu mạng */
+#create .sync-q {
+  font-size: 16px;
+  margin: 8px 0 12px;
+}
+#create .sync-opt {
+  display: block;
+  width: min(460px, 90vw);
+  margin: 8px auto;
+  padding: 10px 14px;
+  text-align: left;
+  line-height: 1.5;
+}
+.panel .code {
+  font: 700 28px/1.2 monospace;
+  letter-spacing: 4px;
+  text-align: center;
+  color: var(--gold);
+  margin: 8px 0;
+  user-select: all;
+}
+.panel .coderow {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+.panel .coderow input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  text-transform: uppercase;
+  background: #120c08;
+  color: var(--gold);
+  border: 1px solid #4a3a28;
+  padding: 4px 8px;
+}
+.panel > .tg {
+  margin: 4px 4px 4px 0;
+}

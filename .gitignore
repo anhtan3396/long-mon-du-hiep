@@ -2,3 +2,4 @@ node_modules/
 dist/
 .shots/
 *.log
+supabase/test/node_modules

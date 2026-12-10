@@ -27,9 +27,12 @@ export class LocalSave {
   }
   save(data) {
     try {
-      localStorage.setItem(this.key, JSON.stringify({ ...data, v: SAVE_VERSION, at: Date.now() }));
+      const out = { ...data, v: SAVE_VERSION, at: data.at ?? Date.now() };
+      localStorage.setItem(this.key, JSON.stringify(out));
+      return out;
     } catch (e) {
       console.warn('[save] ghi save lỗi', e);
+      return null;
     }
   }
   clear() {
