@@ -1313,7 +1313,12 @@ export const CLASSES = {
   },
 };
 export const STAT = { str: 'Sức mạnh', dex: 'Thân pháp', vit: 'Căn cốt', ene: 'Nội lực' };
-export const xpFor = (lvl) => Math.round(80 * Math.pow(lvl, 1.6));
+// Đường kinh nghiệm (giai đoạn 3): cấp 1–10 giữ như bản gốc cho người mới, từ cấp 10 mỗi cấp nặng thêm 8%.
+// Mô phỏng theo tốc độ treo máy đo thật (~10 quái/phút, tools/grind-measure.mjs):
+// cấp 20 ≈ 1 giờ, cấp 30 ≈ 2,4 giờ, cấp 40 (chuyển sinh lần 1) ≈ 4,3 giờ, cấp 50 ≈ 18 giờ treo máy.
+export const XP_CURVE = 0.08;
+export const xpFor = (lvl) =>
+  Math.round(80 * Math.pow(lvl, 1.6) * (1 + Math.max(0, lvl - 10) * XP_CURVE));
 export const MAX_SKILL = 10;
 // every skill of a school, by id
 export const skillsOf = (cls) => CLASSES[cls].tree.flatMap((b) => b.skills);
