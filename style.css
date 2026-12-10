@@ -1350,3 +1350,52 @@ body.touch .cell > span:not(.q) {
 .label.cmat {
   color: #9cc4e8;
 }
+
+/* nhiệm vụ ngày */
+#sys button.dot {
+  position: relative;
+}
+#sys button.dot::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e04030;
+}
+.panel .dq {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  align-items: center;
+  margin: 6px 0;
+}
+.panel .dq.done {
+  opacity: 0.5;
+}
+.panel .dqt {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.panel .dqbar {
+  grid-column: 1;
+  height: 5px;
+  background: #2a2016;
+  border: 1px solid #4a3a28;
+}
+.panel .dqbar i {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+.panel .dq .tg {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  min-width: 64px;
+}
+.panel .dq .tg:disabled {
+  opacity: 0.5;
+}

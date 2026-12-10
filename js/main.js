@@ -14,6 +14,7 @@ import { POTIONS, BASES } from './data/items.js';
 import { makeItem, potion, value, rollDrops } from './items.js';
 import { Auto } from './auto.js';
 import { Offline } from './offline.js';
+import { Daily, today } from './daily.js';
 import { forge as doForge } from './forge.js';
 import { HEROES, REGIONS, heroName, title } from './data/jianghu.js';
 import { store } from './save/index.js';
@@ -58,6 +59,7 @@ class Game {
     this.ui = new UI(this);
     this.auto = new Auto(this);
     this.offline = new Offline(this);
+    this.daily = new Daily(this);
     if (this.touch) this.mobile = new Mobile(this);
     this.enemies = [];
     this.npcs = [];
@@ -171,6 +173,7 @@ class Game {
           };
     this.auto.load(s.auto);
     this.offline.load(s);
+    this.daily.load(s);
     const ch = new Character(this.lib, s.sex);
     this.player = new Player(this, ch, s);
     await this.player.dress();
@@ -187,6 +190,8 @@ class Game {
         this.ui.render();
       }
     }
+    if (this.daily.day !== today()) this.daily.reset();
+    this.ui.dailyDot();
     this.save();
     if (fresh) {
       // điện thoại: bảng ngoại hình che nửa màn hình + che cần điều khiển → không tự mở, chỉ nhắc
@@ -505,6 +510,7 @@ class Game {
     for (const d of rollDrops(c.level, { chest: c.tier, find: this.player.t.find || 0 }))
       this.drop(d, c.x, c.z);
     this.fx.ring(c.x, c.z, 1.5, 0xffd060, 0.6);
+    this.daily.on('chest');
     this.say(c.tier === 2 ? 'Đã mở Rương thủ lĩnh!' : 'Đã mở rương báu');
   }
   // ---------------------------------------------------------------- the loop
@@ -727,6 +733,7 @@ class Game {
     else if (k === 'O') this.ui.toggle('autoPane', 'R');
     else if (k === 'J' || k === 'M') this.ui.toggle('jianghu', 'R');
     else if (k === 'V') this.ui.toggle('look', 'L');
+    else if (k === 'N') this.ui.toggle('dailyPane', 'R');
     else if (k === 'Escape' || k === ' ') {
       this.ui.close();
       $('automap').hidden = true;
@@ -944,6 +951,7 @@ class Game {
     if (it.gold) {
       P.gold += it.gold;
       this.offline.earn('gold', it.gold);
+      this.daily.on('gold', it.gold);
       this.num(it.x, 1, it.z, `+${it.gold} lượng`, 'gold');
     } else if (it.mat) {
       P.mat = (P.mat || 0) + it.mat;
@@ -1077,6 +1085,7 @@ class Game {
   forge(it) {
     const r = doForge(this.player, it);
     if (r.err) return this.say(r.err);
+    this.daily.on('forge');
     if (r.ok) {
       this.say(`Cường hóa thành công! +${r.to}`);
       this.fx.ring(this.player.p.x, this.player.p.z, 2.5, 0xffd060, 0.6);
@@ -1360,6 +1369,7 @@ class Game {
       mana: P.mana,
       auto: this.auto.set,
       offline: this.offline.toSave(),
+      daily: this.daily.toSave(),
     };
     try {
       store.save(s);

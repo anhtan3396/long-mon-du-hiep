@@ -3,6 +3,7 @@
 // automap; and the screen where a new hero is made.
 import * as THREE from 'three';
 import { OFFLINE, fmt, fmtDur } from './offline.js';
+import { today } from './daily.js';
 import { canForge, cost, RATE, MAX_PLUS, DROP_FROM } from './forge.js';
 import { CLASSES, STAT, xpFor, skillDef, prereq, MAX_SKILL } from './data/classes.js';
 import { SLOTS, POTIONS } from './data/items.js';
@@ -932,6 +933,65 @@ export class UI {
         'Huyền Thiết rơi từ quái (tinh anh, thủ lĩnh rơi nhiều hơn) và rương báu, tự nhặt như bạc.',
       ),
     );
+  }
+  dailyDot(on = this.g.daily?.ready()) {
+    document.getElementById('dailybtn')?.classList.toggle('dot', !!on);
+  }
+  // nhiệm vụ ngày
+  dailyPane(box) {
+    const D = this.g.daily;
+    if (D.day !== today()) D.reset();
+    box.append(el('h3', null, 'Nhiệm vụ ngày'));
+    const R = D.reward();
+    box.append(
+      el(
+        'p',
+        'hint',
+        `Mỗi việc: +${fmt(R.xp)} kinh nghiệm, +${fmt(R.gold)} lượng, +${R.mat} Huyền Thiết. Làm mới lúc nửa đêm.`,
+      ),
+    );
+    D.list.forEach((q, i) => {
+      const row = el('div', 'dq' + (q.done ? ' done' : ''));
+      row.append(
+        el(
+          'div',
+          'dqt',
+          `<span>${D.label(q)}</span><span class="${q.n >= q.goal ? 'cg' : ''}">${fmt(q.n)} / ${fmt(q.goal)}</span>`,
+        ),
+      );
+      const bar = el('div', 'dqbar');
+      bar.append(el('i'));
+      bar.firstChild.style.width = Math.min(100, (q.n / q.goal) * 100) + '%';
+      row.append(bar);
+      const b = el(
+        'button',
+        'tg' + (q.n >= q.goal && !q.done ? ' on' : ''),
+        q.done ? 'Đã nhận' : 'Nhận',
+      );
+      b.disabled = q.done || q.n < q.goal;
+      b.onclick = () => {
+        D.claim(i);
+        this.dailyDot();
+        this.render();
+      };
+      row.append(b);
+      box.append(row);
+    });
+    const B = D.bonusReward(),
+      bb = el(
+        'button',
+        'bigbtn',
+        D.bonus
+          ? 'Đã nhận thưởng hoàn thành hôm nay'
+          : `Xong cả 4 việc: +${fmt(B.xp)} KN, +${fmt(B.gold)} lượng, +${B.mat} Huyền Thiết`,
+      );
+    bb.disabled = !D.canBonus();
+    bb.onclick = () => {
+      D.claimBonus();
+      this.dailyDot();
+      this.render();
+    };
+    box.append(bb);
   }
   // thưởng khi vắng mặt: hiện lúc vào lại game
   offlinePane(box) {

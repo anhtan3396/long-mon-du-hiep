@@ -1,52 +1,85 @@
 <!doctype html>
 <html lang="vi">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#1a1008">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="icon" type="image/png" href="./icon-192.png">
-<title>Long Môn Du Hiệp</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700;900&family=Noto+Serif+TC:wght@400;700&display=swap">
-<link rel="stylesheet" href="./style.css">
-</head>
-<body>
-<canvas id="view"></canvas>
-<div id="labels"></div>
-<div id="nums"></div>
-<div id="ui">
-  <div id="area"></div>
-  <div id="target" hidden><div class="tname"></div><div class="tbar"><b></b></div><div class="taff"></div></div>
-  <div id="msg"></div>
-  <div id="autotag" hidden>Đang treo máy · nhấn Z để dừng</div>
-  <canvas id="automap" hidden></canvas>
-  <div id="hud" hidden>
-    <div class="orb life"><div class="fill"></div><span></span></div>
-    <div id="mid">
-      <div id="xp"><b></b></div>
-      <div id="bar">
-        <div id="belt"></div>
-        <div id="skills"></div>
-        <div id="sys"><button data-k="I" title="Hành trang (I)">🎒</button><button data-k="C" title="Nhân vật (C)">👤</button><button data-k="K" title="Võ học (K)">📜</button><button data-k="Tab" title="Bản đồ (Tab)">🗺️</button><button data-k="J" title="Giang Hồ Đồ, Giang Hồ Bảng (J)">⚔️</button><button data-k="T" title="Về thành (T)">🏯</button><button data-k="O" id="autobtn" title="Cài đặt treo máy (O) · bật/tắt (Z)">⚙️</button></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
+    />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="theme-color" content="#1a1008" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <link rel="icon" type="image/png" href="./icon-192.png" />
+    <title>Long Môn Du Hiệp</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700;900&family=Noto+Serif+TC:wght@400;700&display=swap"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="labels"></div>
+    <div id="nums"></div>
+    <div id="ui">
+      <div id="area"></div>
+      <div id="target" hidden>
+        <div class="tname"></div>
+        <div class="tbar"><b></b></div>
+        <div class="taff"></div>
       </div>
+      <div id="msg"></div>
+      <div id="autotag" hidden>Đang treo máy · nhấn Z để dừng</div>
+      <canvas id="automap" hidden></canvas>
+      <div id="hud" hidden>
+        <div class="orb life">
+          <div class="fill"></div>
+          <span></span>
+        </div>
+        <div id="mid">
+          <div id="xp"><b></b></div>
+          <div id="bar">
+            <div id="belt"></div>
+            <div id="skills"></div>
+            <div id="sys">
+              <button data-k="I" title="Hành trang (I)">🎒</button
+              ><button data-k="C" title="Nhân vật (C)">👤</button
+              ><button data-k="K" title="Võ học (K)">📜</button
+              ><button data-k="Tab" title="Bản đồ (Tab)">🗺️</button
+              ><button data-k="J" title="Giang Hồ Đồ, Giang Hồ Bảng (J)">⚔️</button
+              ><button data-k="N" id="dailybtn" title="Nhiệm vụ ngày (N)">📅</button
+              ><button data-k="T" title="Về thành (T)">🏯</button
+              ><button data-k="O" id="autobtn" title="Cài đặt treo máy (O) · bật/tắt (Z)">
+                ⚙️
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="orb mana">
+          <div class="fill"></div>
+          <span></span>
+        </div>
+      </div>
+      <div id="panelL" class="panel" hidden></div>
+      <div id="panelR" class="panel" hidden></div>
+      <div id="tip" hidden></div>
+      <div id="title" class="screen">
+        <h1>Long Môn Du Hiệp</h1>
+        <h2>GIANG HỒ TREO MÁY</h2>
+        <div id="create"></div>
+      </div>
+      <div id="dead" class="screen" hidden>
+        <h1 class="red">Ngươi đã gục ngã</h1>
+        <p>
+          Tỉnh lại, ngươi thấy mình đang ở Long Môn Khách Điếm.<br />Túi bạc đã vơi đi ít nhiều.
+        </p>
+        <button id="revive">Đứng dậy</button>
+      </div>
+      <div id="loading" class="screen"><p>Đang tải nhân vật và động tác…</p></div>
     </div>
-    <div class="orb mana"><div class="fill"></div><span></span></div>
-  </div>
-  <div id="panelL" class="panel" hidden></div>
-  <div id="panelR" class="panel" hidden></div>
-  <div id="tip" hidden></div>
-  <div id="title" class="screen">
-    <h1>Long Môn Du Hiệp</h1>
-    <h2>GIANG HỒ TREO MÁY</h2>
-    <div id="create"></div>
-  </div>
-  <div id="dead" class="screen" hidden><h1 class="red">Ngươi đã gục ngã</h1><p>Tỉnh lại, ngươi thấy mình đang ở Long Môn Khách Điếm.<br>Túi bạc đã vơi đi ít nhiều.</p><button id="revive">Đứng dậy</button></div>
-  <div id="loading" class="screen"><p>Đang tải nhân vật và động tác…</p></div>
-</div>
-<script type="module" src="js/main.js"></script>
-</body>
+    <script type="module" src="js/main.js"></script>
+  </body>
 </html>

@@ -41,6 +41,7 @@ export class Offline {
   }
   // gọi từ gainXp / nhặt bạc
   earn(kind, n) {
+    if (this.mute) return; // (thưởng nhiệm vụ/vắng mặt không tính vào tốc độ treo máy)
     if (this.g.auto.on) this.acc[kind] += n;
   }
   // gọi mỗi khung hình

@@ -962,6 +962,12 @@ export class Enemy extends Actor {
     else if (this.boss) this.g.renown(Math.round(this.level * 6), this.name);
     else if (this.champion) this.g.renown(Math.max(1, Math.round(this.level / 3)), null);
     if (this.pack && --this.pack.left <= 0) this.pack.cleared = true;
+    const D = this.g.daily;
+    if (D) {
+      D.on('kill');
+      if (this.boss) D.on('boss');
+      else if (this.champion) D.on('elite');
+    }
   }
 }
 
