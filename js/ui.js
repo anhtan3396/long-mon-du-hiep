@@ -56,6 +56,14 @@ export class UI {
       $('belt').append(s);
     }
     this.tipEl = $('tip');
+    if (g.touch)
+      addEventListener(
+        'pointerdown',
+        (e) => {
+          if (this.armed && !this.armed.contains(e.target)) this.untip();
+        },
+        true,
+      );
     addEventListener('mousemove', (e) => {
       this.mx = e.clientX;
       this.my = e.clientY;
@@ -71,7 +79,7 @@ export class UI {
       const S = id && skillDef(P.cls, id),
         s = el(
           'div',
-          'slot skill',
+          'slot skill' + (S ? '' : ' empty'),
           `<span class="k">${'QWER'[i]}</span>${S ? S.icon : ''}<div class="cd"></div>`,
         );
       s.onclick = () => {
@@ -166,8 +174,10 @@ export class UI {
       const it = P.equip[s],
         c = el(
           'div',
-          'eq',
-          it ? `<b class="c${it.rarity}">${it.icon}</b>${it.name}` : `${SLOTS[s]}`,
+          'eq' + (it ? '' : ' empty'),
+          it
+            ? `<b class="c${it.rarity}">${it.icon}</b><span class="n">${it.name}</span>`
+            : `<span class="n">${SLOTS[s]}</span>`,
         );
       c.onclick = () => {
         if (it) {
@@ -1001,13 +1011,40 @@ export class UI {
   // ---------------------------------------------------------------- tooltips
   hoverItem(elem, it, hint, compare = false, price = null) {
     if (!it) return;
-    elem.onmouseenter = () => {
+    const show = () => {
       let cmp = hint();
+      if (this.g.touch)
+        cmp = cmp.replace(' · Shift+bấm để vứt bỏ', '').replace(/^Bấm để/, 'Chạm lần nữa để');
       if (compare && !it.potion && this.g.player.equip[it.slot])
         cmp += '<br>Đang mặc: ' + this.g.player.equip[it.slot].name;
       this.tip(describe(it, { compare: cmp, price }));
     };
+    if (this.g.touch) {
+      // điện thoại không có rê chuột: chạm lần 1 hiện thông tin, chạm lần 2 (cùng ô) mới mặc/bán/cất
+      const act = elem.onclick;
+      elem.onclick = (e) => {
+        if (this.armed === elem) {
+          this.armed = null;
+          this.untip();
+          act?.call(elem, e);
+          return;
+        }
+        this.armed = elem;
+        this.tipAt(elem);
+        show();
+      };
+      return;
+    }
+    elem.onmouseenter = show;
     elem.onmouseleave = () => this.untip();
+  }
+  // đặt tooltip theo vị trí ô vừa chạm (điện thoại không có toạ độ chuột)
+  tipAt(elem) {
+    const r = elem.getBoundingClientRect();
+    this.tipSide = elem.closest('#panelL') ? 'L' : elem.closest('#panelR') ? 'R' : null;
+    this.mx = r.left + r.width / 2;
+    this.my = r.top;
+    this.myB = r.bottom;
   }
   tip(html) {
     this.tipEl.innerHTML = html;
@@ -1016,13 +1053,26 @@ export class UI {
   }
   untip() {
     this.tipEl.hidden = true;
+    this.armed = null;
   }
   placeTip() {
     const t = this.tipEl,
       w = t.offsetWidth,
       h = t.offsetHeight;
+    // điện thoại: ô nằm trong bảng trái/phải → tooltip sang nửa màn hình bên kia, không che bảng
+    if (this.g.touch && this.tipSide && this.armed) {
+      const p = $('panel' + this.tipSide).getBoundingClientRect();
+      const x = this.tipSide === 'L' ? p.right + 8 : p.left - w - 8;
+      t.style.left = Math.min(innerWidth - w - 8, Math.max(8, x)) + 'px';
+      t.style.top = Math.min(innerHeight - h - 8, Math.max(8, this.my - 20)) + 'px';
+      return;
+    }
     t.style.left = Math.min(innerWidth - w - 8, Math.max(8, this.mx - w / 2)) + 'px';
-    t.style.top = Math.max(8, this.my - h - 16) + 'px';
+    let top = this.my - h - 16;
+    // điện thoại: ô ở sát mép trên → đặt tooltip xuống dưới ô, không che chính ô đó
+    if (top < 8 && this.g.touch && this.myB != null)
+      top = Math.min(innerHeight - h - 8, this.myB + 8);
+    t.style.top = Math.max(8, top) + 'px';
   }
   // ---------------------------------------------------------------- things over the world
   num(sx, sy, text, cls) {

@@ -1232,3 +1232,73 @@ body.touch #tip {
   display: block;
   margin-top: 2px;
 }
+
+/* ===== Điện thoại: bớt cuộn hành trang, ẩn ô chiêu trống (10/12) ===== */
+/* 9 ô trang bị: chỉ hiện chữ icon, bỏ tên đồ dài → mỗi ô thấp còn 36px */
+body.touch .equip {
+  gap: 4px;
+  margin-bottom: 6px;
+}
+body.touch .eq {
+  height: 36px;
+  padding: 0;
+}
+body.touch .eq .n {
+  display: none;
+}
+body.touch .eq.empty .n {
+  display: block;
+  font-size: 11px;
+}
+body.touch .eq b {
+  font-size: 14px;
+}
+body.touch .panel .gold {
+  font-size: 12px;
+}
+/* ô chiêu chưa gắn võ học: ẩn, cho đỡ chiếm chỗ (gắn chiêu ở Cây võ học) */
+body.touch #skills .slot.empty {
+  display: none;
+}
+/* ô đang được chạm (chờ chạm lần 2) */
+body.touch #tip {
+  pointer-events: none;
+}
+/* hành trang trên điện thoại: 9 ô trang bị 1 hàng + túi 10 cột → không phải cuộn */
+body.touch .equip {
+  grid-template-columns: repeat(9, 1fr);
+  gap: 3px;
+}
+body.touch .eq {
+  height: 34px;
+}
+body.touch .eq.empty .n {
+  font-size: 9px;
+  line-height: 1.1;
+  word-break: break-word;
+}
+body.touch .eq b {
+  font-size: 11px;
+}
+body.touch #panelL .grid:not(.stash):not(.shoplist) {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 2px;
+}
+body.touch .grid.stash {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+body.touch .cell {
+  min-width: 0;
+  font-size: 11px;
+}
+body.touch .equip {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+body.touch .eq {
+  min-width: 0;
+}
+body.touch .cell > span:not(.q) {
+  font-size: 10px;
+  padding: 0;
+  letter-spacing: -0.02em;
+}
