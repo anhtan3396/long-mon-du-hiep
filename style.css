@@ -1172,3 +1172,63 @@ body.touch .slot .i,
 body.touch #skills .slot {
   font-size: 12px;
 }
+
+/* ===== UI review 10/12: sửa trên điện thoại ngang ===== */
+/* 1. Hai bảng trái/phải bị @media (max-width:760px) ép cùng chỗ (left:4vw !important) → chồng lên nhau
+      (Kho + Hành trang, Cửa hàng + Hành trang). Trên cảm ứng: mỗi bảng nửa màn hình, trái/phải. */
+body.touch .panel {
+  width: calc(50vw - 10px - env(safe-area-inset-left));
+  padding: 8px 10px;
+}
+body.touch #panelL {
+  left: calc(4px + env(safe-area-inset-left)) !important;
+  right: auto;
+}
+body.touch #panelR {
+  left: auto !important;
+  right: calc(4px + env(safe-area-inset-right));
+  width: calc(50vw - 10px - env(safe-area-inset-right));
+}
+body.touch .panel h3 {
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+/* 2. Câu nhắc giữa màn hình (#msg) bị nowrap → tràn 2 mép */
+body.touch #msg {
+  white-space: normal;
+  text-align: center;
+  width: max-content;
+  max-width: 80vw;
+  font-size: 15px;
+  top: 16%;
+}
+/* 3. Nút trong bảng quá thấp để chạm (28px, nút +/QWER chỉ 19px) */
+body.touch .tg,
+body.touch .btn {
+  min-height: 34px;
+  padding: 4px 10px;
+}
+body.touch .tbtns button {
+  min-width: 30px;
+  min-height: 30px;
+  font-size: 13px;
+}
+body.touch .stat button {
+  min-width: 40px;
+  min-height: 34px;
+}
+/* 4. Kho 12 cột → ô 28px, khó chạm. Trên điện thoại 8 cột */
+body.touch .grid.stash {
+  grid-template-columns: repeat(8, 1fr);
+}
+/* 5. Tooltip: trên điện thoại không có hover → giới hạn bề rộng, không che quá nửa màn */
+body.touch #tip {
+  max-width: 46vw;
+  font-size: 12px;
+}
+/* 6. Nhãn "Cấp N" trên ô võ học đè lên tên chiêu */
+.treq {
+  position: static;
+  display: block;
+  margin-top: 2px;
+}

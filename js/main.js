@@ -177,9 +177,14 @@ class Game {
     $('loading').hidden = true;
     this.save();
     if (fresh) {
-      this.ui.open.L = 'look';
-      this.ui.render();
-      this.say('Chỉnh trang dung mạo trước đã (nhấn V để sửa lại bất cứ lúc nào)');
+      // điện thoại: bảng ngoại hình che nửa màn hình + che cần điều khiển → không tự mở, chỉ nhắc
+      if (document.body.classList.contains('touch')) {
+        this.say('Chỉnh ngoại hình: bấm 👤 → Ngoại hình');
+      } else {
+        this.ui.open.L = 'look';
+        this.ui.render();
+        this.say('Chỉnh trang dung mạo trước đã (nhấn V để sửa lại bất cứ lúc nào)');
+      }
     }
   }
   async loadMap(id, at = null) {

@@ -1151,7 +1151,7 @@ export class UI {
       const d = el(
         'div',
         'cls' + (k === cls ? ' on' : ''),
-        `<b>${C.icon} ${C.name}</b><i>Chưởng môn ${C.leader}</i>${C.desc}<br><br>${C.tree.map((t) => t.name).join(' · ')}`,
+        `<b>${C.name}</b><i>${C.icon} · Chưởng môn ${C.leader}</i>${C.desc}<br><br>${C.tree.map((t) => t.name).join(' · ')}`,
       );
       d.onclick = () => {
         cls = k;
