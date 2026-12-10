@@ -9,6 +9,7 @@ import { CLASSES, xpFor, skillDef, passiveMods } from './data/classes.js';
 import { ENEMIES, AFFIXES } from './data/enemies.js';
 import { profKind, profBonus } from './data/jianghu.js';
 import { totals, rollDrops, plusMul } from './items.js';
+import { rebirthMods } from './rebirth.js';
 
 export const RANGED = new Set(['anqi', 'shan']);
 const dur = (g, clip) => (g.lib.clips[clip] || g.lib.clips.Idle_Loop).duration;
@@ -129,7 +130,7 @@ export class Player extends Actor {
     for (const b of Object.values(this.buffs || {}))
       for (const [k, v] of Object.entries(b.mods)) bm[k] = (bm[k] || 0) + v;
     const t = (this.t = {});
-    for (const src of [items, pm, bm])
+    for (const src of [items, pm, bm, rebirthMods(this.rebirth || 0)])
       for (const [k, v] of Object.entries(src)) t[k] = (t[k] || 0) + v;
     this.prof = this.prof || {};
     const w0 = this.equip.weapon;
@@ -427,7 +428,8 @@ export class Player extends Actor {
       this.xp -= xpFor(this.level);
       this.level++;
       this.points += 5;
-      this.spoints += this.level % 5 === 0 ? 2 : 1;
+      // (sau chuyển sinh: chỉ cấp vượt đỉnh cũ mới cho điểm võ học, khỏi cày lại vô hạn)
+      if (this.level > (this.peak || 0)) this.spoints += this.level % 5 === 0 ? 2 : 1;
       up = true;
     }
     if (up) {

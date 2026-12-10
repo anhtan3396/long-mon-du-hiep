@@ -1399,3 +1399,10 @@ body.touch .cell > span:not(.q) {
 .panel .dq .tg:disabled {
   opacity: 0.5;
 }
+
+/* chuyển sinh */
+.panel .rb {
+  margin: 8px 0;
+  padding-top: 6px;
+  border-top: 1px solid #4a3a28;
+}

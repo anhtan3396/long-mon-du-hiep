@@ -16,6 +16,7 @@ import { Auto } from './auto.js';
 import { Offline } from './offline.js';
 import { Daily, today } from './daily.js';
 import { forge as doForge } from './forge.js';
+import { doRebirth } from './rebirth.js';
 import { HEROES, REGIONS, heroName, title } from './data/jianghu.js';
 import { store } from './save/index.js';
 import { Mobile, isTouch } from './mobile.js';
@@ -1082,6 +1083,15 @@ class Game {
     if (unique) this.smithStock = this.smithStock.filter((x) => x !== it);
     this.ui.render();
   }
+  rebirth() {
+    const r = doRebirth(this.player);
+    if (r.err) return this.say(r.err);
+    this.say(`Chuyển sinh lần ${r.n}! Trở về cấp 1, công lực tăng thêm`);
+    this.fx.ring(this.player.p.x, this.player.p.z, 5, 0xffe080, 1);
+    this.ui.render();
+    this.ui.refresh();
+    this.save();
+  }
   forge(it) {
     const r = doForge(this.player, it);
     if (r.err) return this.say(r.err);
@@ -1358,6 +1368,8 @@ class Game {
       belt: P.belt,
       tp: P.tp,
       mat: P.mat || 0,
+      rebirth: P.rebirth || 0,
+      peak: P.peak || 0,
       stash: P.stash,
       look: P.look,
       visited: P.visited,

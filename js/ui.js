@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { OFFLINE, fmt, fmtDur } from './offline.js';
 import { today } from './daily.js';
+import { REBIRTH, reqLevel, reqGold, canRebirth } from './rebirth.js';
 import { canForge, cost, RATE, MAX_PLUS, DROP_FROM } from './forge.js';
 import { CLASSES, STAT, xpFor, skillDef, prereq, MAX_SKILL } from './data/classes.js';
 import { SLOTS, POTIONS } from './data/items.js';
@@ -150,6 +151,7 @@ export class UI {
     this.render();
   }
   close(side) {
+    this.rbArm = false;
     // đóng bảng thưởng vắng mặt (×, Esc) cũng tính là nhận, không để mất thưởng
     if ((!side || side === 'R') && this.open.R === 'offlinePane' && this.g.offline?.pending)
       this.g.offline.claim();
@@ -254,7 +256,13 @@ export class UI {
   char(box) {
     const P = this.g.player;
     box.append(el('h3', null, P.name));
-    box.append(el('div', 'row2', `<span>${P.C.name}</span><span>Cấp ${P.level}</span>`));
+    box.append(
+      el(
+        'div',
+        'row2',
+        `<span>${P.C.name}</span><span>${P.rebirth ? `<b class="cg">${P.rebirth} chuyển</b> · ` : ''}Cấp ${P.level}</span>`,
+      ),
+    );
     box.append(
       el('div', 'row2', `<span>Kinh nghiệm</span><span>${P.xp} / ${xpFor(P.level)}</span>`),
     );
@@ -290,6 +298,7 @@ export class UI {
       ['Giảm sát thương', `${Math.round(P.dr)}%`],
     ])
       box.append(el('div', 'row2', `<span>${k}</span><span>${v}</span>`));
+    this.rebirthBox(box);
     const buffs = Object.values(P.buffs);
     if (buffs.length)
       box.append(
@@ -933,6 +942,52 @@ export class UI {
         'Huyền Thiết rơi từ quái (tinh anh, thủ lĩnh rơi nhiều hơn) và rương báu, tự nhặt như bạc.',
       ),
     );
+  }
+  // chuyển sinh: dòng điều kiện + nút (bấm 2 lần mới thực hiện)
+  rebirthBox(box) {
+    const P = this.g.player,
+      n = P.rebirth || 0;
+    if (n >= REBIRTH.MAX) {
+      box.append(el('div', 'hint', `Đã chuyển sinh tối đa ${REBIRTH.MAX} lần.`));
+      return;
+    }
+    const lv = reqLevel(n),
+      gold = reqGold(n),
+      c = canRebirth(P);
+    const wrap = el('div', 'rb');
+    wrap.append(
+      el(
+        'div',
+        'row2',
+        `<span>Chuyển sinh lần ${n + 1}</span><span><span class="${P.level >= lv ? 'cg' : 'bad'}">Cấp ${lv}</span> · <span class="${P.gold >= gold ? 'cg' : 'bad'}">${fmt(gold)} lượng</span></span>`,
+      ),
+    );
+    wrap.append(
+      el(
+        'div',
+        'hint',
+        `Về cấp 1, trả lại điểm tiềm năng để cộng lại. Giữ đồ, bạc, võ học. Mỗi lần: +${REBIRTH.BONUS_POINTS} điểm tiềm năng, +${REBIRTH.DMG}% sát thương, +${REBIRTH.LIFE}% sinh lực.` +
+          (n ? ` Hiện có: +${n * REBIRTH.DMG}% sát thương, +${n * REBIRTH.LIFE}% sinh lực.` : ''),
+      ),
+    );
+    if (c.ok) {
+      const b = el(
+        'button',
+        'bigbtn',
+        this.rbArm ? 'Bấm lần nữa để xác nhận chuyển sinh' : 'Chuyển sinh',
+      );
+      b.onclick = () => {
+        if (!this.rbArm) {
+          this.rbArm = true;
+          this.render();
+          return;
+        }
+        this.rbArm = false;
+        this.g.rebirth();
+      };
+      wrap.append(b);
+    }
+    box.append(wrap);
   }
   dailyDot(on = this.g.daily?.ready()) {
     document.getElementById('dailybtn')?.classList.toggle('dot', !!on);

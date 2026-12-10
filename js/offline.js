@@ -54,7 +54,7 @@ export class Offline {
     const min = this.acc.t / 60,
       now = { xp: this.acc.xp / min, gold: this.acc.gold / min, lvl: P.level };
     // trung bình trượt; lên cấp nhiều so với lúc đo thì bỏ số cũ
-    const old = this.rate && P.level - this.rate.lvl <= 2 ? this.rate : null;
+    const old = this.rate && Math.abs(P.level - this.rate.lvl) <= 2 ? this.rate : null;
     this.rate = old
       ? {
           xp: old.xp * 0.7 + now.xp * 0.3,
@@ -67,7 +67,7 @@ export class Offline {
   // tốc độ dùng để tính thưởng ở cấp hiện tại
   rateFor(lvl) {
     const r = this.rate;
-    if (!r || lvl - r.lvl > 5) return guessRate(lvl);
+    if (!r || Math.abs(lvl - r.lvl) > 5) return guessRate(lvl); // (chuyển sinh → cấp tụt, số cũ cũng bỏ)
     // đo được tốc độ quá thấp (vd treo máy trong thành) → lấy mức ước lượng làm sàn
     const g = guessRate(lvl);
     return { xp: Math.max(r.xp, g.xp * 0.5), gold: Math.max(r.gold, g.gold * 0.5), lvl: r.lvl };
