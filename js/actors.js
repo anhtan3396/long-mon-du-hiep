@@ -8,7 +8,7 @@ import { dressAny, applyLook } from './rig/looks.js';
 import { CLASSES, xpFor, skillDef, passiveMods } from './data/classes.js';
 import { ENEMIES, AFFIXES } from './data/enemies.js';
 import { profKind, profBonus } from './data/jianghu.js';
-import { totals, rollDrops } from './items.js';
+import { totals, rollDrops, plusMul } from './items.js';
 
 export const RANGED = new Set(['anqi', 'shan']);
 const dur = (g, clip) => (g.lib.clips[clip] || g.lib.clips.Idle_Loop).duration;
@@ -155,7 +155,7 @@ export class Player extends Actor {
     const w = this.equip.weapon;
     this.kind = w ? w.kind : 'none';
     this.wdmg = w
-      ? w.dmg
+      ? [Math.round(w.dmg[0] * plusMul(w.plus)), Math.round(w.dmg[1] * plusMul(w.plus))]
       : C.fists
         ? [Math.round(2 + this.level * 0.8), Math.round(5 + this.level * 1.4)]
         : [1, 3];

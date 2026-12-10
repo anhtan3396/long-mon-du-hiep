@@ -14,6 +14,7 @@ import { POTIONS, BASES } from './data/items.js';
 import { makeItem, potion, value, rollDrops } from './items.js';
 import { Auto } from './auto.js';
 import { Offline } from './offline.js';
+import { forge as doForge } from './forge.js';
 import { HEROES, REGIONS, heroName, title } from './data/jianghu.js';
 import { store } from './save/index.js';
 import { Mobile, isTouch } from './mobile.js';
@@ -563,7 +564,7 @@ class Game {
     this.fx.update(dt);
     // gold underfoot is picked up by walking over it
     for (const it of [...this.items])
-      if (it.gold && Math.hypot(it.x - P.p.x, it.z - P.p.z) < 1.1) this.pickUp(it);
+      if ((it.gold || it.mat) && Math.hypot(it.x - P.p.x, it.z - P.p.z) < 1.1) this.pickUp(it);
     for (const ex of W.exits) {
       if (ex.spin) ex.spin.rotation.z += dt;
       if (
@@ -827,8 +828,8 @@ class Game {
     for (const it of this.items) {
       const d = this.ui.label(
         'i' + it.uid,
-        it.gold ? `${it.gold} lượng` : it.item.name,
-        it.gold ? 'cg' : 'c' + it.item.rarity,
+        it.gold ? `${it.gold} lượng` : it.mat ? `Huyền Thiết ×${it.mat}` : it.item.name,
+        it.gold ? 'cg' : it.mat ? 'cmat' : 'c' + it.item.rarity,
         () => this.walkUse(it, () => this.pickUp(it), 1.2),
       );
       const near = Math.hypot(it.x - P.p.x, it.z - P.p.z) < 22;
@@ -898,6 +899,13 @@ class Game {
         new THREE.MeshToonMaterial({ color: 0xe8c040 }),
       );
       obj.position.set(x, 0.05, z);
+    } else if (d.mat) {
+      // Huyền Thiết: thỏi sắt xanh đen
+      obj = new THREE.Mesh(
+        new THREE.BoxGeometry(0.3, 0.1, 0.16),
+        new THREE.MeshToonMaterial({ color: 0x5a7a9a }),
+      );
+      obj.position.set(x, 0.06, z);
     } else {
       const c = d.item.potion
         ? d.item.potion === 'hp'
@@ -937,6 +945,9 @@ class Game {
       P.gold += it.gold;
       this.offline.earn('gold', it.gold);
       this.num(it.x, 1, it.z, `+${it.gold} lượng`, 'gold');
+    } else if (it.mat) {
+      P.mat = (P.mat || 0) + it.mat;
+      this.num(it.x, 1, it.z, `+${it.mat} Huyền Thiết`, 'gold');
     } else if (it.item.potion === 'tp') P.tp++;
     else if (it.item.potion && this.beltAdd(it.item.potion)) {
     } else {
@@ -1062,6 +1073,16 @@ class Game {
     P.gold -= price;
     if (unique) this.smithStock = this.smithStock.filter((x) => x !== it);
     this.ui.render();
+  }
+  forge(it) {
+    const r = doForge(this.player, it);
+    if (r.err) return this.say(r.err);
+    if (r.ok) {
+      this.say(`Cường hóa thành công! +${r.to}`);
+      this.fx.ring(this.player.p.x, this.player.p.z, 2.5, 0xffd060, 0.6);
+    } else
+      this.say(r.to < r.from ? `Thất bại… tụt xuống +${r.to}` : `Thất bại… vẫn giữ +${r.from}`);
+    this.redress();
   }
   addStat(k) {
     const P = this.player;
@@ -1327,6 +1348,7 @@ class Game {
       equip: P.equip,
       belt: P.belt,
       tp: P.tp,
+      mat: P.mat || 0,
       stash: P.stash,
       look: P.look,
       visited: P.visited,

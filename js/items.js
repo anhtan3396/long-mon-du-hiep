@@ -2,6 +2,19 @@
 // they read in a tooltip.
 import { BASES, AFFIX, STATS, RARE_A, RARE_B, UNIQUES, POTIONS, SLOTS } from './data/items.js';
 
+// % cộng thêm ở +n (cường hóa): mỗi cấp +6%, từ +10 thêm +6%/cấp → +15 = +120%
+export const plusBonus = (n) => (n || 0) * 6 + Math.max(0, (n || 0) - 9) * 6;
+export const plusMul = (n) => 1 + plusBonus(n) / 100;
+export const plusName = (it) => (it.plus ? `+${it.plus} ` : '') + it.name;
+// Huyền Thiết (nguyên liệu cường hóa) rơi từ quái/rương
+export function matDrop({ boss = false, champion = false, chest = 0, level = 1 }) {
+  const lv = 1 + Math.floor(level / 10);
+  if (chest) return chest === 2 ? 3 + lv : Math.random() < 0.6 ? lv : 0;
+  if (boss) return 5 + lv * 2;
+  if (champion) return Math.random() < 0.6 ? lv : 0;
+  return Math.random() < 0.06 ? 1 : 0;
+}
+
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const DYE_HUES = [0, 0.05, 0.1, 0.14, 0.33, 0.5, 0.6, 0.66, 0.78, 0.9];
@@ -123,7 +136,7 @@ export function totals(equip) {
   for (const it of Object.values(equip))
     if (it) {
       for (const [k, v] of Object.entries(it.mods || {})) t[k] = (t[k] || 0) + v;
-      if (it.def) t.def += it.def * (1 + (it.mods.defPct || 0) / 100);
+      if (it.def) t.def += it.def * plusMul(it.plus) * (1 + (it.mods.defPct || 0) / 100);
     }
   t.def = Math.round(t.def);
   return t;
@@ -133,13 +146,18 @@ export function describe(it, { price = null, compare = null } = {}) {
   if (it.potion)
     return `<div class="nm c0">${it.name}</div><div class="ty">${it.potion === 'tp' ? 'Bấm T để dùng: về Long Môn Khách Điếm' : 'Đặt vào Thắt lưng, bấm 1–4 để dùng'}</div>${price != null ? `<div class="cg">${price} lượng</div>` : ''}`;
   const B = BASES[it.base],
-    rows = [`<div class="nm c${it.rarity}">${it.name}</div>`];
+    rows = [`<div class="nm c${it.rarity}">${plusName(it)}</div>`];
   if (it.sub) rows.push(`<div class="ty">${it.sub}</div>`);
   rows.push(
     `<div class="ty">${SLOTS[it.slot]}${it.kind ? ' · ' + B.name : ''} · Cần cấp ${Math.max(1, B.lvl)}</div>`,
   );
-  if (it.dmg) rows.push(`<div>Sát thương ${it.dmg[0]}–${it.dmg[1]}</div>`);
-  if (it.def) rows.push(`<div>Phòng thủ ${it.def}</div>`);
+  const m = plusMul(it.plus),
+    up = it.plus ? ` <span class="cg">(+${plusBonus(it.plus)}%)</span>` : '';
+  if (it.dmg)
+    rows.push(
+      `<div>Sát thương ${Math.round(it.dmg[0] * m)}–${Math.round(it.dmg[1] * m)}${up}</div>`,
+    );
+  if (it.def) rows.push(`<div>Phòng thủ ${Math.round(it.def * m)}${up}</div>`);
   for (const [k, v] of Object.entries(it.mods || {}))
     rows.push(`<div class="af">${(STATS[k] || k).replace('{v}', v)}</div>`);
   if (price != null) rows.push(`<div class="cg">${price} lượng</div>`);
@@ -152,6 +170,8 @@ export function rollDrops(level, { boss = false, champion = false, find = 0, che
   if (chest) {
     // a chest: gold, a potion, and one to five things, the boss's chest the better
     out.push({ gold: Math.round((10 + level * 8) * (0.7 + Math.random()) * chest) });
+    const m0 = matDrop({ chest, level });
+    if (m0) out.push({ mat: m0 });
     if (Math.random() < 0.6) out.push({ item: potion(Math.random() < 0.6 ? 'hp' : 'mp') });
     const n = chest === 2 ? 3 + Math.floor(Math.random() * 3) : 1 + Math.floor(Math.random() * 2);
     for (let i = 0; i < n; i++)
@@ -167,6 +187,8 @@ export function rollDrops(level, { boss = false, champion = false, find = 0, che
     out.push({
       gold: Math.round((4 + level * 4) * (0.6 + Math.random()) * (boss ? 12 : champion ? 3 : 1)),
     });
+  const m1 = matDrop({ boss, champion, level });
+  if (m1) out.push({ mat: m1 });
   if (Math.random() < (boss ? 1 : 0.14))
     out.push({ item: potion(Math.random() < 0.6 ? 'hp' : 'mp') });
   if (Math.random() < 0.025) out.push({ item: potion('tp') });

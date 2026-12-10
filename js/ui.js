@@ -3,9 +3,10 @@
 // automap; and the screen where a new hero is made.
 import * as THREE from 'three';
 import { OFFLINE, fmt, fmtDur } from './offline.js';
+import { canForge, cost, RATE, MAX_PLUS, DROP_FROM } from './forge.js';
 import { CLASSES, STAT, xpFor, skillDef, prereq, MAX_SKILL } from './data/classes.js';
 import { SLOTS, POTIONS } from './data/items.js';
-import { describe, value, makeItem, potion } from './items.js';
+import { describe, value, makeItem, potion, plusName, plusMul, plusBonus } from './items.js';
 import {
   SECTS,
   REGIONS,
@@ -180,29 +181,40 @@ export class UI {
           'div',
           'eq' + (it ? '' : ' empty'),
           it
-            ? `<b class="c${it.rarity}">${it.icon}</b><span class="n">${it.name}</span>`
+            ? `<b class="c${it.rarity}">${it.icon}</b>${it.plus ? `<i class="plus">+${it.plus}</i>` : ''}<span class="n">${plusName(it)}</span>`
             : `<span class="n">${SLOTS[s]}</span>`,
         );
+      if (this.forgeSel && this.forgeSel.eq === s) c.classList.add('fsel');
       c.onclick = () => {
-        if (it) {
-          this.g.unequip(s);
-        }
+        if (!it) return;
+        if (this.open.R === 'forgePane') return this.pickForge({ eq: s });
+        this.g.unequip(s);
       };
-      this.hoverItem(c, it, () => (it ? 'Bấm để tháo ra' : ''));
+      this.hoverItem(c, it, () =>
+        this.open.R === 'forgePane' ? 'Bấm để chọn cường hóa' : 'Bấm để tháo ra',
+      );
       eq.append(c);
     }
     box.append(eq);
     const grid = el('div', 'grid');
     for (let i = 0; i < P.inv.length; i++) {
       const it = P.inv[i],
-        c = el('div', 'cell', it ? `<span class="c${it.rarity}">${it.icon}</span>` : '');
+        c = el(
+          'div',
+          'cell',
+          it
+            ? `<span class="c${it.rarity}">${it.icon}</span>${it.plus ? `<i class="plus">+${it.plus}</i>` : ''}`
+            : '',
+        );
       if (it) {
         c.prepend(el('div', 'q', ''));
         c.firstChild.style.background = ['', '#3050c0', '#c0a030', '#a06020'][it.rarity] || '';
       }
+      if (this.forgeSel && this.forgeSel.inv === i) c.classList.add('fsel');
       c.onclick = (e) => {
         if (!it) return;
-        if (this.open.R === 'shopPane') this.g.sell(i);
+        if (this.open.R === 'forgePane') this.pickForge({ inv: i });
+        else if (this.open.R === 'shopPane') this.g.sell(i);
         else if (this.open.R === 'stashPane') this.g.toStash(i);
         else if (e.shiftKey) this.g.dropFromInv(i);
         else if (it.potion) this.g.beltPotion(i);
@@ -216,13 +228,15 @@ export class UI {
         c,
         it,
         () =>
-          this.open.R === 'shopPane'
-            ? `Bấm để bán: ${value(it)} lượng`
-            : this.open.R === 'stashPane'
-              ? 'Bấm để cất vào kho'
-              : it && it.potion
-                ? 'Bấm để gắn vào thắt lưng'
-                : 'Bấm để trang bị · Shift+bấm để vứt bỏ',
+          this.open.R === 'forgePane'
+            ? 'Bấm để chọn cường hóa'
+            : this.open.R === 'shopPane'
+              ? `Bấm để bán: ${value(it)} lượng`
+              : this.open.R === 'stashPane'
+                ? 'Bấm để cất vào kho'
+                : it && it.potion
+                  ? 'Bấm để gắn vào thắt lưng'
+                  : 'Bấm để trang bị · Shift+bấm để vứt bỏ',
         true,
       );
       grid.append(c);
@@ -232,7 +246,7 @@ export class UI {
       el(
         'div',
         'gold',
-        `Hành trang ${P.inv.filter(Boolean).length} / ${P.inv.length} · Bạc ${P.gold} · Hồi Thành Phù ${P.tp}`,
+        `Hành trang ${P.inv.filter(Boolean).length} / ${P.inv.length} · Bạc ${P.gold} · Huyền Thiết ${P.mat || 0} · Hồi Thành Phù ${P.tp}`,
       ),
     );
   }
@@ -793,6 +807,7 @@ export class UI {
       P = g.player,
       npc = this.shopNpc;
     box.append(el('h3', null, npc.name));
+    if (npc.role === 'smith') box.append(this.smithTabs('shopPane'));
     const list = el('div', 'grid shoplist');
     list.style.gridTemplateColumns = 'repeat(4, 1fr)';
     const goods =
@@ -815,6 +830,106 @@ export class UI {
         'p',
         'row2',
         `<span>Bấm đồ trong hành trang để bán</span><span class="cg">${P.gold} lượng</span>`,
+      ),
+    );
+  }
+  // thợ rèn: 2 thẻ Mua đồ / Cường hóa
+  smithTabs(cur) {
+    const tabs = el('div', 'toggles');
+    for (const [k, t] of [
+      ['shopPane', 'Mua đồ'],
+      ['forgePane', 'Cường hóa'],
+    ]) {
+      const b = el('button', 'tg' + (k === cur ? ' on' : ''), t);
+      b.onclick = () => {
+        this.open.R = k;
+        this.open.L = 'inv';
+        this.untip();
+        this.render();
+      };
+      tabs.append(b);
+    }
+    return tabs;
+  }
+  forgeItem() {
+    const P = this.g.player,
+      s = this.forgeSel;
+    if (!s) return null;
+    return s.eq ? P.equip[s.eq] : P.inv[s.inv];
+  }
+  pickForge(sel) {
+    this.forgeSel = sel;
+    this.untip();
+    this.render();
+  }
+  forgePane(box) {
+    const g = this.g,
+      P = g.player;
+    box.append(el('h3', null, this.shopNpc ? this.shopNpc.name : 'Thợ rèn'));
+    box.append(this.smithTabs('forgePane'));
+    const it = this.forgeItem();
+    if (!it || !canForge(it)) {
+      box.append(
+        el(
+          'p',
+          'offl',
+          it
+            ? `${plusName(it)} đã đạt +${MAX_PLUS}, không thể cường hóa thêm.`
+            : 'Chọn một món binh khí hoặc giáp trong hành trang (hoặc đang mặc) để cường hóa.',
+        ),
+      );
+    } else {
+      const n = it.plus || 0,
+        c = cost(it),
+        m0 = plusMul(n),
+        m1 = plusMul(n + 1),
+        stat = it.dmg
+          ? (m) => `Sát thương ${Math.round(it.dmg[0] * m)}–${Math.round(it.dmg[1] * m)}`
+          : (m) => `Phòng thủ ${Math.round(it.def * m)}`;
+      box.append(el('div', 'fname c' + it.rarity, plusName(it)));
+      box.append(
+        el(
+          'div',
+          'row2',
+          `<span>${stat(m0)}${n ? ` <i class="dim">(+${plusBonus(n)}%)</i>` : ''}</span><span class="cg">→ ${stat(m1)} (+${plusBonus(n + 1)}%)</span>`,
+        ),
+      );
+      box.append(
+        el('div', 'row2', `<span>Tỉ lệ thành công</span><span class="cg">${RATE[n]}%</span>`),
+      );
+      box.append(
+        el(
+          'div',
+          'row2',
+          `<span>Huyền Thiết</span><span class="${P.mat >= c.mat ? 'cg' : 'bad'}">${P.mat || 0} / ${c.mat}</span>`,
+        ),
+      );
+      box.append(
+        el(
+          'div',
+          'row2',
+          `<span>Bạc</span><span class="${P.gold >= c.gold ? 'cg' : 'bad'}">${P.gold} / ${c.gold} lượng</span>`,
+        ),
+      );
+      box.append(
+        el(
+          'div',
+          'hint',
+          n >= DROP_FROM
+            ? `Thất bại sẽ tụt xuống +${n - 1}. Đồ không bao giờ bị vỡ.`
+            : `Dưới +${DROP_FROM}: thất bại chỉ mất nguyên liệu, không tụt cấp.`,
+        ),
+      );
+      const b = el('button', 'bigbtn', `Cường hóa lên +${n + 1}`);
+      b.disabled = (P.mat || 0) < c.mat || P.gold < c.gold;
+      b.onclick = () => g.forge(it);
+      box.append(b);
+    }
+    box.append(
+      el(
+        'div',
+        'hint',
+        'Huyền Thiết rơi từ quái (tinh anh, thủ lĩnh rơi nhiều hơn) và rương báu, tự nhặt như bạc.',
       ),
     );
   }
@@ -1065,6 +1180,8 @@ export class UI {
       // điện thoại không có rê chuột: chạm lần 1 hiện thông tin, chạm lần 2 (cùng ô) mới mặc/bán/cất
       const act = elem.onclick;
       elem.onclick = (e) => {
+        // đang ở thẻ Cường hóa: chọn đồ không mất gì → 1 chạm là chọn (bảng bên phải đã hiện chỉ số)
+        if (this.open.R === 'forgePane') return act?.call(elem, e);
         if (this.armed === elem) {
           this.armed = null;
           this.untip();

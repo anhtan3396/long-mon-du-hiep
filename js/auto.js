@@ -256,7 +256,7 @@ export class Auto {
   }
   wants(it) {
     const L = this.set.loot;
-    if (it.gold) return L.gold;
+    if (it.gold || it.mat) return L.gold;
     if (it.item.potion) return L.potion;
     return L['r' + it.item.rarity];
   }
