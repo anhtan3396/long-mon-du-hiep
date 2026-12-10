@@ -8,6 +8,7 @@ import { POTIONS } from './data/items.js';
 import { potion } from './items.js';
 import { RANGED } from './actors.js';
 import { skillDef } from './data/classes.js';
+import { compare, power, canWield } from './gear.js';
 
 export const AUTO_DEFAULT = {
   ver: 2,
@@ -23,7 +24,8 @@ export const AUTO_DEFAULT = {
   loot: { gold: true, potion: true, r0: true, r1: true, r2: true, r3: true },
   sellFull: true,
   refill: true,
-  sell: { r0: true, r1: true },
+  sell: { r0: true, r1: true, worse: true },
+  autoStat: false,
 };
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -111,7 +113,7 @@ export class Auto {
     if (this.state !== 'field') return this.townTrip();
     // home to sell and restock?
     const full = P.inv.indexOf(null) < 0,
-      noRed = !P.belt.some((b) => b && b.kind === 'hp' && b.n > 0);
+      noRed = g.potionCount('hp') === 0;
     if (((full && S.sellFull) || (noRed && S.refill)) && !this.fighting(6)) {
       if (g.inTown) {
         this.state = 'shop';
@@ -221,7 +223,7 @@ export class Auto {
           !P.lvl(id) ||
           this.set.skills[i] === false ||
           (P.cds[S.id] || 0) > 0 ||
-          P.mana < S.mana + 2
+          P.mana < P.manaCost(S) + 2
         )
           continue;
         // only when the skill can reach it: in its range, with nothing in the way (else just walk up first)
@@ -274,6 +276,7 @@ export class Auto {
         it.item.potion &&
         it.item.potion !== 'tp' &&
         !this.beltRoom(it.item.potion) &&
+        !P.inv.some((x) => x && x.potion === it.item.potion) &&
         full
       )
         continue;
@@ -429,32 +432,23 @@ export class Auto {
         return;
       }
       let sold = 0;
+      const base = power(P);
       P.inv.forEach((it, i) => {
-        if (it && !it.potion && S.sell['r' + it.rarity]) {
+        if (!it || it.potion || it.lock) return;
+        // bán theo độ hiếm đã chọn; thêm: đồ Lam trở xuống mà yếu hơn đồ đang mặc / không mặc được
+        const bad =
+          S.sell.worse && it.rarity <= 1 && (!canWield(P.cls, it) || compare(P, it, base) === -1);
+        if (S.sell['r' + it.rarity] || bad) {
           g.sell(i);
           sold++;
         }
       });
       let bought = 0;
-      for (
-        let k = 0;
-        k < 24 &&
-        P.gold >= POTIONS.hp.value &&
-        this.beltRoom('hp') &&
-        P.belt.filter((b) => b && b.kind === 'hp').reduce((s, b) => s + b.n, 0) < 12;
-        k++
-      ) {
+      for (let k = 0; k < 40 && P.gold >= POTIONS.hp.value && g.potionCount('hp') < 30; k++) {
         g.buy(potion('hp'), POTIONS.hp.value);
         bought++;
       }
-      for (
-        let k = 0;
-        k < 12 &&
-        P.gold >= POTIONS.mp.value &&
-        this.beltRoom('mp') &&
-        P.belt.filter((b) => b && b.kind === 'mp').reduce((s, b) => s + b.n, 0) < 6;
-        k++
-      ) {
+      for (let k = 0; k < 20 && P.gold >= POTIONS.mp.value && g.potionCount('mp') < 15; k++) {
         g.buy(potion('mp'), POTIONS.mp.value);
         bought++;
       }

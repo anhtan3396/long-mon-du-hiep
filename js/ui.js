@@ -22,6 +22,7 @@ import {
   profTier,
 } from './data/jianghu.js';
 import { MAPS } from './data/maps/index.js';
+import { canWield, sectFor, compare, power, diffText } from './gear.js';
 import {
   LOOK_SHAPE,
   LOOK_HAIR,
@@ -138,7 +139,7 @@ export class UI {
         S = id && skillDef(P.cls, id);
       s.classList.toggle('sel', i === this.selSkill);
       if (!S) return;
-      s.classList.toggle('nomana', P.mana < S.mana);
+      s.classList.toggle('nomana', P.mana < P.manaCost(S));
       s.querySelector('.cd').style.height =
         100 *
           Math.max(
@@ -181,6 +182,29 @@ export class UI {
       this[w](box);
     }
   }
+  // 1 ô đồ: biểu tượng, +cường hóa, số lượng thuốc, mũi tên so với đồ đang mặc, khóa
+  itemCell(it, base) {
+    const P = this.g.player,
+      c = el(
+        'div',
+        'cell',
+        it
+          ? `<span class="c${it.rarity}">${it.icon}</span>${it.plus ? `<i class="plus">+${it.plus}</i>` : ''}`
+          : '',
+      );
+    if (!it) return c;
+    c.prepend(el('div', 'q', ''));
+    c.firstChild.style.background = ['', '#3050c0', '#c0a030', '#a06020'][it.rarity] || '';
+    if (it.potion) c.append(el('i', 'cnt', '×' + (it.n ?? 1)));
+    else if (!canWield(P.cls, it)) c.classList.add('nouse');
+    else {
+      const v = compare(P, it, base);
+      if (v === 1) c.append(el('i', 'arw up', '▲'));
+      else if (v === -1) c.append(el('i', 'arw dn', '▼'));
+    }
+    if (it.lock) c.append(el('i', 'lk', '🔒'));
+    return c;
+  }
   inv(box) {
     const P = this.g.player;
     box.append(el('h3', null, 'Hành trang'));
@@ -206,21 +230,31 @@ export class UI {
       eq.append(c);
     }
     box.append(eq);
-    const grid = el('div', 'grid');
+    const tools = el('div', 'invtools');
+    for (const [t, f] of [
+      ['Mặc đồ tốt nhất', () => this.g.equipBest()],
+      ['Xếp túi', () => this.g.sortInv()],
+      [
+        this.lockMode ? 'Xong khóa' : 'Khóa đồ 🔒',
+        () => ((this.lockMode = !this.lockMode), this.render()),
+      ],
+    ]) {
+      const b = el('button', 'tg' + (t === 'Xong khóa' ? ' on' : ''), t);
+      b.onclick = f;
+      tools.append(b);
+    }
+    box.append(tools);
+    const grid = el('div', 'grid'),
+      base = power(P);
     for (let i = 0; i < P.inv.length; i++) {
       const it = P.inv[i],
-        c = el(
-          'div',
-          'cell',
-          it
-            ? `<span class="c${it.rarity}">${it.icon}</span>${it.plus ? `<i class="plus">+${it.plus}</i>` : ''}`
-            : '',
-        );
-      if (it) {
-        c.prepend(el('div', 'q', ''));
-        c.firstChild.style.background = ['', '#3050c0', '#c0a030', '#a06020'][it.rarity] || '';
-      }
+        c = this.itemCell(it, base);
       if (this.forgeSel && this.forgeSel.inv === i) c.classList.add('fsel');
+      if (this.lockMode) {
+        c.onclick = () => it && this.g.toggleLock(i);
+        grid.append(c);
+        continue;
+      }
       c.onclick = (e) => {
         if (!it) return;
         if (this.open.R === 'forgePane') this.pickForge({ inv: i });
@@ -245,7 +279,9 @@ export class UI {
               : this.open.R === 'stashPane'
                 ? 'Bấm để cất vào kho'
                 : it && it.potion
-                  ? 'Bấm để gắn vào thắt lưng'
+                  ? it.potion === 'tp'
+                    ? 'Bấm để cất vào túi phù'
+                    : 'Bấm để nạp vào thắt lưng'
                   : 'Bấm để trang bị · Shift+bấm để vứt bỏ',
         true,
       );
@@ -256,7 +292,7 @@ export class UI {
       el(
         'div',
         'gold',
-        `Hành trang ${P.inv.filter(Boolean).length} / ${P.inv.length} · Bạc ${P.gold} · Huyền Thiết ${P.mat || 0} · Hồi Thành Phù ${P.tp}`,
+        `Lực chiến <b class="cg">${base}</b> · Hành trang ${P.inv.filter(Boolean).length} / ${P.inv.length} · Bạc ${P.gold} · Huyền Thiết ${P.mat || 0} · Hồi Thành Phù ${P.tp}`,
       ),
     );
   }
@@ -273,17 +309,54 @@ export class UI {
     box.append(
       el('div', 'row2', `<span>Kinh nghiệm</span><span>${P.xp} / ${xpFor(P.level)}</span>`),
     );
+    box.append(el('div', 'row2', `<span>Lực chiến</span><span class="cg">${power(P)}</span>`));
     box.append(el('div', 'row2', `<span>Điểm tiềm năng</span><span class="cg">${P.points}</span>`));
+    const HINT = {
+      str: '+1,5% sát thương',
+      dex: '+0,6% sát thương, tốc đánh, né, chí mạng',
+      vit: '+4 sinh lực',
+      ene: '+3 nội lực, giảm tiêu hao chiêu',
+    };
     for (const k of ['str', 'dex', 'vit', 'ene']) {
-      const r = el('div', 'stat', `<span>${STAT[k]}</span><span>${P[k]}</span>`);
-      const b = el('button', null, '+');
-      b.disabled = !P.points;
-      b.onclick = () => this.g.addStat(k);
-      r.append(b);
+      const r = el(
+        'div',
+        'stat',
+        `<span>${STAT[k]}<small class="sh">${HINT[k]}</small></span><span>${P[k]}</span>`,
+      );
+      for (const n of [1, 5]) {
+        const b = el('button', null, n === 1 ? '+' : '+5');
+        b.disabled = !P.points;
+        b.onclick = () => this.g.addStat(k, n);
+        r.append(b);
+      }
       box.append(r);
     }
+    const sr = el('div', 'toggles');
+    const all = el('button', 'tg', 'Cộng hết (theo phái)');
+    all.disabled = !P.points;
+    all.onclick = () => this.g.addAllStats();
+    const rc = this.g.respecCost(),
+      rs = el('button', 'tg', rc ? `Tẩy điểm (${rc} lượng)` : 'Tẩy điểm (miễn phí)');
+    rs.onclick = () => {
+      if (this.respecArm !== true) {
+        this.respecArm = true;
+        rs.textContent = 'Bấm lần nữa để tẩy điểm';
+        return;
+      }
+      this.respecArm = false;
+      this.g.respec();
+    };
+    const au = el('button', 'tg' + (this.g.auto.set.autoStat ? ' on' : ''), 'Tự cộng khi lên cấp');
+    au.onclick = () => {
+      this.g.auto.set.autoStat = !this.g.auto.set.autoStat;
+      if (this.g.auto.set.autoStat) this.g.addAllStats();
+      this.g.save();
+      this.render();
+    };
+    sr.append(all, au, rs);
+    box.append(sr);
     const [a, b] = P.wdmg,
-      m = 1 + P[P.C.basic.stat] * 0.012 + P.t.dmgPct / 100;
+      m = P.dmgMul();
     for (const [k, v] of [
       [
         'Sát thương',
@@ -292,7 +365,8 @@ export class UI {
       ['Phòng thủ', P.def],
       ['Sinh lực', `${Math.ceil(P.life)} / ${P.maxLife}`],
       ['Nội lực', `${Math.floor(P.mana)} / ${P.maxMana}`],
-      ['Tốc độ đánh', `+${P.t.aspd}%`],
+      ['Tốc độ đánh', `+${Math.round((P.t.aspd || 0) + P.dexAspd)}%`],
+      ['Giảm tiêu hao chiêu', `${Math.round(P.costCut)}%`],
       ['Tốc độ chạy', `+${P.t.move}%`],
       ['Hút máu', `${P.t.leech}%`],
       ['Tầm Bảo', `+${P.t.find}%`],
@@ -834,17 +908,29 @@ export class UI {
       npc.role === 'shop'
         ? ['hp', 'mp', 'tp'].map((k) => ({ it: potion(k), price: POTIONS[k].value }))
         : g.smithStock.map((it) => ({ it, price: value(it) * 3 }));
+    const base = power(P);
     for (const { it, price } of goods) {
-      const c = el(
-        'div',
-        'cell',
-        `<span class="c${it.rarity}">${it.icon}</span><span>${price} lượng</span>`,
-      );
+      const c = this.itemCell(it, base);
+      c.append(el('span', null, `${price} lượng`));
       c.onclick = () => g.buy(it, price, npc.role !== 'shop');
-      this.hoverItem(c, it, () => `Bấm để mua: ${price} lượng`, false, price);
+      this.hoverItem(c, it, () => `Bấm để mua: ${price} lượng`, !it.potion, price);
       list.append(c);
     }
     box.append(list);
+    if (npc.role === 'shop') {
+      const r = el('div', 'toggles');
+      for (const k of ['hp', 'mp']) {
+        for (const n of [10, 50]) {
+          const b = el('button', 'tg', `Mua ${n} ${POTIONS[k].icon} (${POTIONS[k].value * n})`);
+          b.onclick = () => {
+            for (let q = 0; q < n && P.gold >= POTIONS[k].value; q++)
+              g.buy(potion(k), POTIONS[k].value);
+          };
+          r.append(b);
+        }
+      }
+      box.append(r);
+    }
     box.append(
       el(
         'p',
@@ -1317,14 +1403,13 @@ export class UI {
     const g = this.g,
       P = g.player;
     box.append(el('h3', null, 'Kho'));
-    const grid = el('div', 'grid stash');
+    const grid = el('div', 'grid stash'),
+      base = power(P);
     P.stash.forEach((it, j) => {
-      const c = el('div', 'cell', it ? `<span class="c${it.rarity}">${it.icon}</span>` : '');
+      const c = this.itemCell(it, base);
       if (it) {
-        c.prepend(el('div', 'q', ''));
-        c.firstChild.style.background = ['', '#3050c0', '#c0a030', '#a06020'][it.rarity] || '';
         c.onclick = () => g.fromStash(j);
-        this.hoverItem(c, it, () => 'Bấm để lấy về hành trang');
+        this.hoverItem(c, it, () => 'Bấm để lấy về hành trang', true);
       }
       grid.append(c);
     });
@@ -1476,6 +1561,7 @@ export class UI {
       [() => S.refill, (v) => (S.refill = v), 'Hết thuốc đỏ thì về thành'],
       [() => S.sell.r0, (v) => (S.sell.r0 = v), 'Bán đồ Trắng'],
       [() => S.sell.r1, (v) => (S.sell.r1 = v), 'Bán đồ Lam'],
+      [() => S.sell.worse, (v) => (S.sell.worse = v), 'Bán đồ ▼ yếu hơn (Trắng/Lam)'],
       [() => S.avoidBoss, (v) => (S.avoidBoss = v), 'Né thủ lĩnh và cao thủ'],
       [() => S.advance, (v) => (S.advance = v), 'Dọn xong thì tiến tới'],
     ]);
@@ -1483,7 +1569,7 @@ export class UI {
       el(
         'p',
         'row2',
-        '<span>Về thành sẽ tốn 1 Hồi Thành Phù. Khi tiếp tế sẽ tự bán đồ, cất trang bị Vàng và Hoàng kim vào kho, mua thêm thuốc và phù, rồi đi cổng dịch chuyển về chỗ cũ tiếp tục. Trang bị Vàng và Hoàng kim không bị bán. Bấm đất để tự di chuyển là sẽ tắt treo máy.</span>',
+        '<span>Về thành sẽ tốn 1 Hồi Thành Phù. Khi tiếp tế sẽ tự bán đồ, cất trang bị Vàng và Hoàng kim vào kho, mua thêm thuốc và phù, rồi đi cổng dịch chuyển về chỗ cũ tiếp tục. Trang bị Vàng, Hoàng kim và đồ đã khóa 🔒 không bị bán. Bấm đất để tự di chuyển là sẽ tắt treo máy.</span>',
       ),
     );
   }
@@ -1499,8 +1585,12 @@ export class UI {
       let cmp = hint();
       if (this.g.touch)
         cmp = cmp.replace(' · Shift+bấm để vứt bỏ', '').replace(/^Bấm để/, 'Chạm lần nữa để');
-      if (compare && !it.potion && this.g.player.equip[it.slot])
-        cmp += '<br>Đang mặc: ' + this.g.player.equip[it.slot].name;
+      const P = this.g.player;
+      if (it.lock) cmp = '🔒 Đã khóa, không bị bán · ' + cmp;
+      if (compare && !it.potion && !canWield(P.cls, it))
+        cmp = `<span class="dn">Chỉ ${sectFor(it)} dùng được</span><br>` + cmp;
+      else if (compare && !it.potion && P.equip[it.slot] && P.equip[it.slot] !== it)
+        cmp += '<br>Đang mặc: ' + P.equip[it.slot].name + '<br>' + diffText(P, it);
       this.tip(describe(it, { compare: cmp, price }));
     };
     if (this.g.touch) {

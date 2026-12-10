@@ -21,13 +21,15 @@ const DYE_HUES = [0, 0.05, 0.1, 0.14, 0.33, 0.5, 0.6, 0.66, 0.78, 0.9];
 let uid = 1;
 
 // a new item of a level: rarity 0 plain, 1 magic, 2 rare, 3 unique; base picked from those of that level or below
-export function makeItem(level, { rarity = null, base = null, find = 0 } = {}) {
+// kind: nếu là binh khí thì chỉ lấy loại binh khí này (binh khí rơi đúng phái người chơi)
+export function makeItem(level, { rarity = null, base = null, find = 0, kind = null } = {}) {
+  const okBase = (k) => !kind || BASES[k].slot !== 'weapon' || BASES[k].kind === kind;
   if (rarity == null) {
     const r = (Math.random() * 100) / (1 + find / 100);
     rarity = r < 2 ? 3 : r < 10 ? 2 : r < 38 ? 1 : 0;
   }
   if (rarity === 3) {
-    const u = UNIQUES.filter((x) => BASES[x.base].lvl <= level + 4);
+    const u = UNIQUES.filter((x) => BASES[x.base].lvl <= level + 4 && okBase(x.base));
     if (u.length) {
       const U = pick(u);
       return finish({
@@ -42,7 +44,7 @@ export function makeItem(level, { rarity = null, base = null, find = 0 } = {}) {
     rarity = 2;
   }
   const keys = Object.keys(BASES).filter(
-    (k) => BASES[k].lvl <= level + 1 && (rarity > 0 || !BASES[k].noplain),
+    (k) => BASES[k].lvl <= level + 1 && (rarity > 0 || !BASES[k].noplain) && okBase(k),
   );
   const bk = base || pick(keys),
     B = BASES[bk],
@@ -100,15 +102,16 @@ function finish(it) {
     it.def = Math.round(ri(B.def[0], B.def[1]) * k) + (it.rarity ? it.rarity * 2 : 0);
   return it;
 }
-export const potion = (kind) => ({
+export const potion = (kind, n = 1) => ({
   id: uid++,
   potion: kind,
+  n,
   name: POTIONS[kind].name,
   icon: POTIONS[kind].icon,
   rarity: 0,
 });
 export function value(it) {
-  if (it.potion) return POTIONS[it.potion].value;
+  if (it.potion) return POTIONS[it.potion].value * (it.n || 1);
   return Math.round(
     (10 + (it.level || 1) * 4) * (1 + it.rarity * 1.5 + Object.keys(it.mods || {}).length * 0.4),
   );
@@ -144,7 +147,7 @@ export function totals(equip) {
 // the tooltip: name in its colour, kind, damage or defence, affixes, value
 export function describe(it, { price = null, compare = null } = {}) {
   if (it.potion)
-    return `<div class="nm c0">${it.name}</div><div class="ty">${it.potion === 'tp' ? 'Bấm T để dùng: về Long Môn Khách Điếm' : 'Đặt vào Thắt lưng, bấm 1–4 để dùng'}</div>${price != null ? `<div class="cg">${price} lượng</div>` : ''}`;
+    return `<div class="nm c0">${it.name}${it.n > 1 ? ' ×' + it.n : ''}</div><div class="ty">${it.potion === 'tp' ? 'Bấm T để dùng: về Long Môn Khách Điếm' : 'Thắt lưng hết bình sẽ tự lấy trong túi ra'}</div>${price != null ? `<div class="cg">${price} lượng</div>` : ''}`;
   const B = BASES[it.base],
     rows = [`<div class="nm c${it.rarity}">${plusName(it)}</div>`];
   if (it.sub) rows.push(`<div class="ty">${it.sub}</div>`);
@@ -165,7 +168,10 @@ export function describe(it, { price = null, compare = null } = {}) {
   return rows.join('');
 }
 // what drops when something dies
-export function rollDrops(level, { boss = false, champion = false, find = 0, chest = 0 }) {
+export function rollDrops(
+  level,
+  { boss = false, champion = false, find = 0, chest = 0, kind = null },
+) {
   const out = [];
   if (chest) {
     // a chest: gold, a potion, and one to five things, the boss's chest the better
@@ -179,6 +185,7 @@ export function rollDrops(level, { boss = false, champion = false, find = 0, che
         item: makeItem(level + (chest === 2 ? 1 : 0), {
           rarity: chest === 2 && i === 0 ? (Math.random() < 0.4 ? 3 : 2) : null,
           find: find + (chest === 2 ? 60 : 20),
+          kind,
         }),
       });
     return out;
@@ -205,6 +212,7 @@ export function rollDrops(level, { boss = false, champion = false, find = 0, che
                 ? Math.max(1, Math.random() < 0.3 ? 2 : 1)
                 : null,
         find,
+        kind,
       }),
     });
   return out;

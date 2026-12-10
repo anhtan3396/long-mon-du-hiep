@@ -10,6 +10,7 @@ import { ENEMIES, AFFIXES } from './data/enemies.js';
 import { profKind, profBonus } from './data/jianghu.js';
 import { totals, rollDrops, plusMul } from './items.js';
 import { rebirthMods } from './rebirth.js';
+import { autoAlloc, kindOf } from './gear.js';
 
 export const RANGED = new Set(['anqi', 'shan']);
 const dur = (g, clip) => (g.lib.clips[clip] || g.lib.clips.Idle_Loop).duration;
@@ -139,18 +140,22 @@ export class Player extends Actor {
     for (const k of ['str', 'dex', 'vit', 'ene'])
       this[k] = C.stats[k] + this.alloc[k] + (items[k] || 0);
     this.maxLife = Math.round(
-      (C.life + this.vit * 3 + (this.level - 1) * 4 + (items.life || 0)) *
+      (C.life + this.vit * 4 + (this.level - 1) * 4 + (items.life || 0)) *
         (1 + (t.lifePct || 0) / 100),
     );
-    this.maxMana = Math.round(C.mana + this.ene * 2 + (this.level - 1) * 1.5 + (t.mana || 0));
+    this.maxMana = Math.round(C.mana + this.ene * 3 + (this.level - 1) * 1.5 + (t.mana || 0));
+    // Nội lực: giảm tiêu hao chiêu 0,15%/điểm (tối đa 25%)
+    this.costCut = Math.min(25, this.ene * 0.15);
     this.def = Math.round(
       (items.def + Math.floor(this.dex / 4) + (pm.def || 0) + (bm.def || 0)) *
         (1 + ((pm.defPct || 0) + (bm.defPct || 0)) / 100),
     );
     this.speed = 5.4 * (1 + (t.move || 0) / 100);
-    this.aspd = 1 + (t.aspd || 0) / 100;
-    this.crit = 5 + this.dex * 0.12 + (t.crit || 0);
-    this.dodge = Math.min(40, t.dodge || 0);
+    // Thân pháp: tốc đánh +0,2%/điểm (tối đa 40%), né +0,1%/điểm (tối đa 30%), chí mạng +0,1%/điểm
+    this.dexAspd = Math.min(40, this.dex * 0.2);
+    this.aspd = 1 + ((t.aspd || 0) + this.dexAspd) / 100;
+    this.crit = 5 + this.dex * 0.1 + (t.crit || 0);
+    this.dodge = Math.min(45, Math.min(30, this.dex * 0.1) + (t.dodge || 0));
     this.block = Math.min(40, t.block || 0);
     this.dr = Math.min(80, t.dr || 0);
     const w = this.equip.weapon;
@@ -163,12 +168,20 @@ export class Player extends Actor {
     this.life = Math.min(this.life ?? this.maxLife, this.maxLife);
     this.mana = Math.min(this.mana ?? this.maxMana, this.maxMana);
   }
-  // a damage roll: weapon damage, the class's stat, the items and skills, sometimes a critical
-  roll(mult = 1, stat = this.C.basic.stat) {
+  // hệ số sát thương: Sức mạnh +1,5%/điểm, Thân pháp +0,6%/điểm, cộng % từ đồ và võ học
+  dmgMul() {
+    return 1 + this.str * 0.015 + this.dex * 0.006 + (this.t.dmgPct || 0) / 100;
+  }
+  // nội lực một chiêu cần (sau khi Nội lực giảm tiêu hao)
+  manaCost(S) {
+    return Math.max(0, Math.round(S.mana * (1 - (this.costCut || 0) / 100)));
+  }
+  // a damage roll: weapon damage, the stats, the items and skills, sometimes a critical
+  roll(mult = 1) {
     const t = this.t,
       [a, b] = this.wdmg;
     let d =
-      (a + Math.random() * (b - a)) * (1 + this[stat] * 0.012 + (t.dmgPct || 0) / 100) * mult +
+      (a + Math.random() * (b - a)) * this.dmgMul() * mult +
       ((t.fire || 0) + (t.frostDmg || 0)) * mult * 0.6;
     const crit = Math.random() * 100 < this.crit;
     if (crit) d *= 1.8;
@@ -309,7 +322,7 @@ export class Player extends Actor {
           team: 'player',
           fx: this.kind === 'shan' ? 'wind' : 'dart',
           color: this.kind === 'shan' ? 0xd8f0ff : 0xd0d8e0,
-          dmg: () => this.roll(1, 'dex'),
+          dmg: () => this.roll(1),
           onHit: (t, r) => this.strike(t, r),
         });
       else if (e.alive && dist(this, e) - e.radius <= this.basicRange() + 0.6) {
@@ -352,11 +365,12 @@ export class Player extends Actor {
     if (!S || !lvl || S.type === 'passive' || !this.alive || this.busy > 0.05 || this.stun > 0)
       return false;
     if ((this.cds[S.id] || 0) > 0) return false;
-    if (this.mana < S.mana) {
+    const cost = this.manaCost(S);
+    if (this.mana < cost) {
       this.g.say('Không đủ nội lực');
       return false;
     }
-    this.mana -= S.mana;
+    this.mana -= cost;
     this.cds[S.id] = S.cd / (S.type === 'buff' || S.type === 'summon' ? 1 : this.aspd);
     this.order = null;
     this.path = null;
@@ -433,6 +447,10 @@ export class Player extends Actor {
       up = true;
     }
     if (up) {
+      if (this.g.auto?.set.autoStat && this.points > 0) {
+        autoAlloc(this, this.points);
+        this.points = 0;
+      }
       this.recalc();
       this.life = this.maxLife;
       this.mana = this.maxMana;
@@ -626,7 +644,8 @@ export class Enemy extends Actor {
     const lf = Math.pow(1 + 0.25 * (level - 1), 1.6),
       df = Math.pow(1 + 0.15 * (level - 1), 1.3); // (gentle enough to go on to level 40 and beyond)
     this.maxLife = Math.round(D.life * lf);
-    this.dmg = [D.dmg[0] * df, D.dmg[1] * df];
+    const early = level < 7 ? 0.65 + (level - 1) * 0.06 : 1; // (đầu game bớt khó: cấp 1 đánh nhẹ 35%)
+    this.dmg = [D.dmg[0] * df * early, D.dmg[1] * df * early];
     this.speedBase = D.speed;
     this.aspd = 1;
     this.armor = 0;
@@ -957,6 +976,7 @@ export class Enemy extends Actor {
       boss: this.boss,
       champion: this.champion,
       find: P.t.find || 0,
+      kind: kindOf(P.cls),
     }))
       this.g.drop(dr, this.p.x, this.p.z);
     if (this.boss) this.g.bossDown(this);

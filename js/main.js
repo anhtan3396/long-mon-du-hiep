@@ -21,8 +21,31 @@ import { HEROES, REGIONS, heroName, title } from './data/jianghu.js';
 import { store } from './save/index.js';
 import { Cloud } from './save/cloud.js';
 import { Mobile, isTouch } from './mobile.js';
+import { kindOf, canWield, sectFor, autoAlloc, power } from './gear.js';
 
 const $ = (id) => document.getElementById(id);
+// gom bình thuốc cùng loại trong túi/kho thành 1 ô (save cũ mỗi bình 1 ô)
+function stackPotions(s) {
+  for (const key of ['inv', 'stash']) {
+    const arr = s[key],
+      first = {};
+    for (let i = 0; i < arr.length; i++) {
+      const it = arr[i];
+      if (!it || !it.potion) continue;
+      it.n = it.n ?? 1;
+      if (key === 'inv' && it.potion === 'tp') {
+        s.tp = (s.tp || 0) + it.n;
+        arr[i] = null;
+        continue;
+      }
+      const f = first[it.potion];
+      if (f) {
+        f.n += it.n;
+        arr[i] = null;
+      } else first[it.potion] = it;
+    }
+  }
+}
 export const INV = 60,
   STASH = 120; // backpack and storehouse slots
 
@@ -135,14 +158,14 @@ class Game {
         bar: [first, null, null, null],
         tree: 2,
         gold: 30,
-        inv: Array(INV).fill(null),
+        inv: [potion('hp', 10), ...Array(INV - 1).fill(null)],
         stash: Array(STASH).fill(null),
         equip: C.start ? { weapon: makeItem(1, { rarity: 0, base: C.start }) } : {},
         belt: [
-          { kind: 'hp', n: 4 },
-          { kind: 'hp', n: 3 },
-          { kind: 'mp', n: 3 },
-          { kind: 'mp', n: 2 },
+          { kind: 'hp', n: 6 },
+          { kind: 'hp', n: 6 },
+          { kind: 'mp', n: 6 },
+          { kind: 'mp', n: 4 },
         ],
         tp: 2,
         map: FIRST_MAP,
@@ -174,6 +197,21 @@ class Game {
     s.visited = s.visited || [s.map || FIRST_MAP];
     s.rep = s.rep || 0;
     s.prof = s.prof || {};
+    stackPotions(s);
+    // bản cũ: binh khí sai phái đang cầm thì cất vào túi (hoặc kho)
+    if (s.equip && s.equip.weapon && !canWield(s.cls, s.equip.weapon)) {
+      const w = s.equip.weapon,
+        i = s.inv.indexOf(null),
+        j = s.stash.indexOf(null);
+      if (i >= 0) s.inv[i] = w;
+      else if (j >= 0) s.stash[j] = w;
+      if (i >= 0 || j >= 0) s.equip.weapon = null;
+    }
+    // đổi cách tính điểm tiềm năng: người chơi cũ được tẩy điểm miễn phí 1 lần
+    if (!s.statV) {
+      s.statV = 2;
+      s.freeRespec = (s.level || 1) > 1;
+    }
     // the 108 heroes' renown, level and when they were last beaten (by their number, h.i), and the talk of the 江湖
     this.jh =
       s.jh && s.jh.heroes && s.jh.heroes.length === HEROES.length
@@ -287,7 +325,10 @@ class Game {
     }
     this.heroesHere(W, D);
     this.smithStock = Array.from({ length: 8 }, () =>
-      makeItem(Math.max(1, this.player.level + 1), { rarity: Math.random() < 0.6 ? 1 : 0 }),
+      makeItem(Math.max(1, this.player.level + 1), {
+        rarity: Math.random() < 0.6 ? 1 : 0,
+        kind: kindOf(this.player.cls),
+      }),
     );
     // where to stand: given, else by the way back to where we came from, else in town, else at the entrance
     const P = this.player;
@@ -422,7 +463,12 @@ class Game {
     st.down = Date.now() + 8 * 60000;
     this.renown(gain, heroName(h));
     this.drop(
-      { item: makeItem(e.level + 2, { rarity: Math.random() < 0.25 ? 3 : 2 }) },
+      {
+        item: makeItem(e.level + 2, {
+          rarity: Math.random() < 0.25 ? 3 : 2,
+          kind: kindOf(this.player.cls),
+        }),
+      },
       e.p.x,
       e.p.z,
     );
@@ -521,7 +567,11 @@ class Game {
     c.lid.rotation.x = -1.9;
     this.ui.unlabel('c' + c.x + c.z);
     if (quiet) return;
-    for (const d of rollDrops(c.level, { chest: c.tier, find: this.player.t.find || 0 }))
+    for (const d of rollDrops(c.level, {
+      chest: c.tier,
+      find: this.player.t.find || 0,
+      kind: kindOf(this.player.cls),
+    }))
       this.drop(d, c.x, c.z);
     this.fx.ring(c.x, c.z, 1.5, 0xffd060, 0.6);
     this.daily.on('chest');
@@ -971,8 +1021,9 @@ class Game {
     } else if (it.mat) {
       P.mat = (P.mat || 0) + it.mat;
       this.num(it.x, 1, it.z, `+${it.mat} Huyền Thiết`, 'gold');
-    } else if (it.item.potion === 'tp') P.tp++;
-    else if (it.item.potion && this.beltAdd(it.item.potion)) {
+    } else if (it.item.potion === 'tp') P.tp += it.item.n ?? 1;
+    else if (it.item.potion) {
+      if (!this.addPotion(it.item.potion, it.item.n ?? 1)) return;
     } else {
       const i = P.inv.indexOf(null);
       if (i < 0) {
@@ -985,6 +1036,46 @@ class Game {
     this.ui.unlabel('i' + it.uid);
     this.items = this.items.filter((x) => x !== it);
     this.ui.render();
+  }
+  // bình thuốc: nạp thắt lưng trước, dư thì gom vào 1 ô trong túi (không giới hạn số lượng)
+  addPotion(kind, n = 1) {
+    const P = this.player;
+    while (n > 0 && this.beltAdd(kind)) n--;
+    if (!n) return true;
+    let st = P.inv.find((x) => x && x.potion === kind);
+    if (!st) {
+      const i = P.inv.indexOf(null);
+      if (i < 0) {
+        this.say('Hành trang đã đầy');
+        return false;
+      }
+      st = P.inv[i] = potion(kind, 0);
+    }
+    st.n = (st.n ?? 1) + n;
+    return true;
+  }
+  potionCount(kind) {
+    const P = this.player;
+    return (
+      P.belt.reduce((s, b) => s + (b && b.kind === kind ? b.n : 0), 0) +
+      P.inv.reduce((s, x) => s + (x && x.potion === kind ? (x.n ?? 1) : 0), 0)
+    );
+  }
+  // thắt lưng hết thì tự lấy bình trong túi ra nạp
+  refillBelt() {
+    const P = this.player;
+    let moved = false;
+    for (let i = 0; i < P.inv.length; i++) {
+      const st = P.inv[i];
+      if (!st || !st.potion || st.potion === 'tp') continue;
+      st.n = st.n ?? 1;
+      while (st.n > 0 && this.beltAdd(st.potion)) {
+        st.n--;
+        moved = true;
+      }
+      if (st.n <= 0) P.inv[i] = null;
+    }
+    return moved;
   }
   beltAdd(kind) {
     const P = this.player;
@@ -1001,16 +1092,21 @@ class Game {
   beltPotion(i) {
     const P = this.player,
       it = P.inv[i];
-    if (this.beltAdd(it.potion)) {
+    if (it.potion === 'tp') {
+      P.tp += it.n ?? 1;
       P.inv[i] = null;
       this.ui.render();
-    } else this.say('Thắt lưng đã đầy');
+      return;
+    }
+    if (!this.refillBelt()) this.say('Thắt lưng đã đầy');
+    this.ui.render();
   }
   usePotion(i) {
     const P = this.player,
       b = P.belt[i];
     if (!b || !b.n || !P.alive) return;
     b.n--;
+    if (!b.n) this.refillBelt();
     if (b.kind === 'hp') {
       const h = Math.round(P.maxLife * POTIONS.hp.heal);
       P.life = Math.min(P.maxLife, P.life + h);
@@ -1025,6 +1121,10 @@ class Game {
       it = P.inv[i];
     if (!it || it.potion) return;
     const B = BASES[it.base];
+    if (!canWield(P.cls, it)) {
+      this.say(`Chỉ ${sectFor(it)} dùng được`);
+      return;
+    }
     if (B.lvl > P.level + 1) {
       this.say(`Cần cấp ${B.lvl}`);
       return;
@@ -1058,10 +1158,14 @@ class Game {
     this.drop({ item: it }, P.p.x, P.p.z);
     this.ui.render();
   }
-  sell(i) {
+  sell(i, force = false) {
     const P = this.player,
       it = P.inv[i];
     if (!it) return;
+    if (it.lock && !force) {
+      this.say('Món này đã khóa 🔒');
+      return;
+    }
     P.gold += value(it);
     P.inv[i] = null;
     this.ui.render();
@@ -1074,18 +1178,11 @@ class Game {
     }
     let item = it;
     if (it.potion) {
-      item = potion(it.potion);
-      if (it.potion === 'tp') {
-        P.tp++;
-        P.gold -= price;
-        this.ui.render();
-        return;
-      }
-      if (this.beltAdd(it.potion)) {
-        P.gold -= price;
-        this.ui.render();
-        return;
-      }
+      if (it.potion === 'tp') P.tp++;
+      else if (!this.addPotion(it.potion, 1)) return;
+      P.gold -= price;
+      this.ui.render();
+      return;
     }
     const i = P.inv.indexOf(null);
     if (i < 0) {
@@ -1117,12 +1214,95 @@ class Game {
       this.say(r.to < r.from ? `Thất bại… tụt xuống +${r.to}` : `Thất bại… vẫn giữ +${r.from}`);
     this.redress();
   }
-  addStat(k) {
+  addStat(k, n = 1) {
+    const P = this.player;
+    n = Math.min(n, P.points);
+    if (n <= 0) return;
+    P.points -= n;
+    P.alloc[k] += n;
+    P.recalc();
+    this.ui.render();
+  }
+  // cộng hết điểm theo kiểu đề xuất của phái
+  addAllStats() {
     const P = this.player;
     if (!P.points) return;
-    P.points--;
-    P.alloc[k]++;
+    autoAlloc(P, P.points);
+    P.points = 0;
     P.recalc();
+    this.ui.render();
+    this.save();
+  }
+  respecCost() {
+    const P = this.player;
+    return P.freeRespec ? 0 : 200 + P.level * P.level * 5;
+  }
+  respec() {
+    const P = this.player,
+      c = this.respecCost();
+    if (P.gold < c) return this.say(`Cần ${c} lượng để tẩy điểm`);
+    P.gold -= c;
+    P.freeRespec = false;
+    for (const k of ['str', 'dex', 'vit', 'ene']) {
+      P.points += P.alloc[k];
+      P.alloc[k] = 0;
+    }
+    P.recalc();
+    this.say('Đã tẩy điểm tiềm năng, cộng lại nhé');
+    this.ui.render();
+    this.save();
+  }
+  // mặc đồ tốt nhất trong túi (theo lực chiến)
+  equipBest() {
+    const P = this.player;
+    let n = 0;
+    for (let k = 0; k < 12; k++) {
+      const base = power(P);
+      let best = -1,
+        bv = base;
+      P.inv.forEach((it, i) => {
+        if (!it || it.potion || !canWield(P.cls, it) || BASES[it.base].lvl > P.level + 1) return;
+        const old = P.equip[it.slot];
+        P.equip[it.slot] = it;
+        P.recalc();
+        const v = power(P) + (old ? 0 : 1e6); // (ô trống: mặc gì cũng hơn)
+        P.equip[it.slot] = old;
+        P.recalc();
+        if (v > bv) {
+          bv = v;
+          best = i;
+        }
+      });
+      if (best < 0) break;
+      const it = P.inv[best];
+      P.inv[best] = P.equip[it.slot] || null;
+      P.equip[it.slot] = it;
+      P.recalc();
+      n++;
+    }
+    this.say(n ? `Đã thay ${n} món tốt hơn` : 'Đang mặc đồ tốt nhất rồi');
+    this.redress();
+  }
+  toggleLock(i) {
+    const it = this.player.inv[i];
+    if (!it || it.potion) return;
+    it.lock = !it.lock;
+    this.ui.render();
+  }
+  // xếp túi: thuốc trước, rồi binh khí → giáp…, độ hiếm cao trước
+  sortInv() {
+    const P = this.player,
+      ORD = ['weapon', 'head', 'body', 'acc', 'arms', 'legs', 'feet', 'amulet', 'ring'];
+    const items = P.inv.filter(Boolean);
+    items.sort((a, b) => {
+      if (a.potion || b.potion) return (b.potion ? 1 : 0) - (a.potion ? 1 : 0);
+      return (
+        ORD.indexOf(a.slot) - ORD.indexOf(b.slot) ||
+        b.rarity - a.rarity ||
+        (b.level || 0) - (a.level || 0)
+      );
+    });
+    P.inv = items.concat(Array(P.inv.length - items.length).fill(null));
     this.ui.render();
   }
   addSkill(id) {
@@ -1169,14 +1349,29 @@ class Game {
       this.say('Kho đã đầy');
       return false;
     }
-    P.stash[j] = P.inv[i];
+    const it = P.inv[i],
+      same = it.potion && P.stash.find((x) => x && x.potion === it.potion);
+    if (same) same.n = (same.n ?? 1) + (it.n ?? 1);
+    else P.stash[j] = it;
     P.inv[i] = null;
     this.ui.render();
     return true;
   }
   fromStash(j) {
     const P = this.player,
-      i = P.inv.indexOf(null);
+      it = P.stash[j];
+    if (it && it.potion) {
+      if (it.potion === 'tp') P.tp += it.n ?? 1;
+      else {
+        const st = P.inv.find((x) => x && x.potion === it.potion);
+        if (st) st.n = (st.n ?? 1) + (it.n ?? 1);
+        else if (!this.addPotion(it.potion, it.n ?? 1)) return;
+      }
+      P.stash[j] = null;
+      this.ui.render();
+      return;
+    }
+    const i = P.inv.indexOf(null);
     if (i < 0) {
       this.say('Hành trang đã đầy');
       return;
@@ -1385,6 +1580,8 @@ class Game {
       rebirth: P.rebirth || 0,
       peak: P.peak || 0,
       stash: P.stash,
+      statV: 2,
+      freeRespec: !!P.freeRespec,
       look: P.look,
       visited: P.visited,
       rep: P.rep,
