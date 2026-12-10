@@ -95,7 +95,7 @@
 | 寒江閣 | Hàn Giang Các | 柳寒煙 Liễu Hàn Yên | 劍 Kiếm |
 | 暴龍崖 | Bạo Long Nhai | 冷笑天 Lãnh Tiếu Thiên | 槍 Thương |
 | 幽冥教 | U Minh Giáo | 屠千秋 Đồ Thiên Thu | 暗器 Ám khí |
-| 龍門刀莊 | Long Môn Đao Trang | 奕叡 Dịch Duệ | 刀 Đao (+ khiên mây) |
+| 龍門刀莊 | Long Môn Đao Trang | 奕叡 Dịch Duệ (Thiếu chủ 少主, không phải chưởng môn) | 刀 Đao (+ khiên mây) |
 | 千佛寺 | Thiên Phật Tự | 苦禪 Khổ Thiền | 拳 Quyền |
 | 馭妖宗 | Ngự Yêu Tông | 墨無涯 Mặc Vô Nhai | 扇 Quạt |
 
@@ -177,3 +177,9 @@
 | 踏入江湖 | Bước vào giang hồ |
 | 你倒下了 | Ngươi đã gục ngã |
 | 說書人 / 掌櫃 / 鐵匠 / 驛丞 / 知客 | Người kể chuyện / Chưởng quầy / Thợ rèn / Dịch thừa / Tri khách |
+
+## Icon và nhãn (chốt 10/12)
+- Chữ trên icon đồ: Kiếm, Đao, Thương, Tiêu, Đinh, Quạt, Quyền, Áo, Giáp, Mũ, Nón, Vai, Tay, Quần, Giày, Hia, Ngọc, Nhẫn, Đỏ (thuốc máu), Lam (thuốc nội lực), Phù.
+- Hai icon chiêu trong cùng một phái không được trùng chữ.
+- Chữ vẽ trên mô hình 3D (bùa cương thi 敕令, khiên 虎) giữ chữ Hán.
+- Chi tiết các câu khó: docs/BAN-DICH-CAU-KHO.md

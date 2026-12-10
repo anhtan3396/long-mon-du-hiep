@@ -345,7 +345,7 @@ export class UI {
     };
     const top = el('div', 'toggles'),
       dice = el('button', 'tg', '🎲 Ngẫu nhiên'),
-      reset = el('button', 'tg', 'Hoàn tác');
+      reset = el('button', 'tg', 'Mặc định');
     dice.onclick = () => {
       const r = randomLook(P.sex);
       P.hair = r.hair;
@@ -925,7 +925,7 @@ export class UI {
       'Dọn xong bản đồ thì',
       [
         [0, 'Dừng lại'],
-        [1, 'Đi nơi kế (chỉ nơi hơn ta tối đa 1 cấp)'],
+        [1, 'Đi vùng kế (tối đa hơn ta 1 cấp)'],
         [2, 'Đi nơi kế (chênh trong 2 cấp)'],
         [4, 'Đi nơi kế (chênh trong 4 cấp)'],
       ],
@@ -1175,7 +1175,7 @@ export class UI {
     }
     box.append(opts);
     const name = el('input');
-    name.placeholder = 'Danh hiệu';
+    name.placeholder = 'Tên nhân vật';
     name.maxLength = 16;
     name.value = ['Vô Danh', 'Hàn Giang', 'Cô Hồng', 'Thanh Sam', 'Yến Vân'][
       Math.floor(Math.random() * 5)

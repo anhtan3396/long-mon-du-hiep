@@ -239,7 +239,7 @@ export const build = {
     x.font = 'bold 44px serif';
     x.textAlign = 'center';
     x.textBaseline = 'middle';
-    x.fillText('Hổ', 128, 130);
+    x.fillText('虎', 128, 130);
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     const s = mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 32), [
@@ -340,7 +340,7 @@ export const WEAPONS = {
     parts: [],
   },
   shan: {
-    name: 'Phiến',
+    name: 'Quạt',
     stance: 'Spell_Simple_Idle_Loop',
     attacks: ['Spell_Simple_Shoot'],
     heavy: 'Spell_Simple_Shoot',

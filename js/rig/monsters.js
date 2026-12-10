@@ -85,7 +85,7 @@ export const PARTS = {
     return g;
   },
   talisman: () => {
-    const p = paper('Sắc Lệnh', 0.07, 0.17, '#e8c850', '#b02a1e');
+    const p = paper('敕令', 0.07, 0.17, '#e8c850', '#b02a1e');
     p.position.y = -0.08;
     p.rotation.x = -0.12;
     return p;

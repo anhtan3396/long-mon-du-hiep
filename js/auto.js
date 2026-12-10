@@ -387,7 +387,7 @@ export class Auto {
         if (!ex)
           return this.stop(
             this.set.avoidBoss
-              ? 'Quái thường ở bản đồ này đã dọn xong (thủ lĩnh để dành cho ngươi), gần đây cũng không còn nơi mới để đi'
+              ? 'Đã dọn hết quái thường (chừa thủ lĩnh cho ngươi), quanh đây hết chỗ mới để đi'
               : 'Bản đồ này đã dọn xong, gần đây cũng không còn nơi mới để đi',
           );
         this.travelTo = ex;

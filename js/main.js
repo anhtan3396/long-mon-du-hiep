@@ -390,7 +390,7 @@ class Game {
       e.p.x,
       e.p.z,
     );
-    this.say(`${heroName(h)}: "Hảo công phu! Hậu hội hữu kỳ."`);
+    this.say(`${heroName(h)}: "Hảo công phu! Hẹn ngày tái ngộ."`);
   }
   // the heroes are not idle: every little while some of them win renown somewhere, and the talk of it goes round
   jianghuTick() {
