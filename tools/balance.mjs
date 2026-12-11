@@ -61,6 +61,7 @@ async function one(cls) {
       // đồ trắng cùng cấp cho mọi ô
       const best = {};
       for (const [k, B] of Object.entries(BASES)) {
+        if (B.alt) continue;
         if (B.lvl > LVL) continue;
         if (B.slot === 'weapon' && B.kind !== kindOf(P.cls)) continue;
         if (!best[B.slot] || B.lvl > BASES[best[B.slot]].lvl) best[B.slot] = k;

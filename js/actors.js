@@ -380,7 +380,27 @@ export class Player extends Actor {
     }
     // Ám Ảnh Sát: chí mạng hồi nội lực
     if (r.crit && t.critMana) this.mana = Math.min(this.maxMana, this.mana + t.critMana);
+    // đặc hiệu đồ: Đoạn Mệnh (địch yếu máu), Trảm Tướng (thủ lĩnh/tinh anh)
+    let up = 0;
+    if (t.execPct && e.life < e.maxLife * 0.3) up += t.execPct;
+    if (t.bossPct && (e.boss || e.champion)) up += t.bossPct;
+    if (up) r = { ...r, d: Math.round(r.d * (1 + up / 100)) };
     e.hurt(r.d, this, o);
+    // Lôi Động: sét lan sang 3 địch gần; Truy Ảnh: đánh thêm một đòn
+    if (t.chainPct && Math.random() * 100 < t.chainPct) {
+      const near = this.g.enemies
+        .filter((x) => x.alive && x !== e && Math.hypot(x.p.x - e.p.x, x.p.z - e.p.z) < 5)
+        .slice(0, 3);
+      for (const x of near) {
+        this.g.fx.spark(x.p.x, 1.2, x.p.z, 0x90c0ff);
+        x.hurt(Math.max(1, Math.round(r.d * 0.6)), this, {});
+      }
+      if (near.length) this.g.fx.ring(e.p.x, e.p.z, 1.4, 0x90c0ff, 0.3);
+    }
+    if (t.echoPct && e.alive && Math.random() * 100 < t.echoPct) {
+      this.g.fx.spark(e.p.x, 1.4, e.p.z, 0xe0e0ff);
+      e.hurt(Math.max(1, Math.round(r.d * 0.7)), this, { crit: r.crit });
+    }
     if (!e.alive) return;
     if (S && (S.elem === 'fire' || S.burn))
       e.dot('burn', r.d * 0.2 * (1 + (t.burnPct || 0) / 100), 3, this);
@@ -410,7 +430,8 @@ export class Player extends Actor {
       this.g.say('Không đủ nội lực');
       return false;
     }
-    this.mana -= cost;
+    // Vô Tướng: có lúc dùng chiêu không tốn nội lực
+    if (!(this.t.freeCast && Math.random() * 100 < this.t.freeCast)) this.mana -= cost;
     this.cds[S.id] =
       (S.cd / (S.type === 'buff' || S.type === 'summon' ? 1 : this.aspd)) *
       (1 - Math.min(40, this.t.cdr || 0) / 100); // (giảm hồi chiêu từ đồ, tối đa 40%)
@@ -452,6 +473,7 @@ export class Player extends Actor {
     if (!opts.dot) {
       if (Math.random() * 100 < this.dodge) {
         this.g.num(this.p.x, 1.9, this.p.z, 'Né', 'xp');
+        if (this.t.dodgeMana) this.mana = Math.min(this.maxMana, this.mana + this.t.dodgeMana); // Phiêu Hồn
         return;
       }
       if (Math.random() * 100 < this.block) {
@@ -478,6 +500,28 @@ export class Player extends Actor {
     }
     this.life -= n;
     this.g.num(this.p.x, 1.9, this.p.z, n, 'hurt');
+    const g = this.g,
+      t = this.t;
+    // Kim Chung: máu dưới 40% tạo khiên (20 giây một lần)
+    if (
+      t.guardPct &&
+      this.life > 0 &&
+      this.life < this.maxLife * 0.4 &&
+      g.time >= (this.guardT || 0)
+    ) {
+      this.guardT = g.time + 20;
+      this.shield = Math.max(this.shield, (this.maxLife * Math.min(60, t.guardPct)) / 100);
+      this.buffs.guard = { t: 8, mods: { shield: 1 }, name: 'Kim Chung', icon: 'Chung' };
+      g.fx.ring(this.p.x, this.p.z, 1.8, 0xffd060, 0.6);
+      g.num(this.p.x, 2.3, this.p.z, 'Kim Chung', 'gold');
+    }
+    // Hàn Băng: bị đánh có lúc đóng băng địch quanh mình
+    if (t.novaPct && !opts.dot && Math.random() * 100 < t.novaPct) {
+      for (const e of g.enemies)
+        if (e.alive && Math.hypot(e.p.x - this.p.x, e.p.z - this.p.z) < 3.5)
+          e.stun = Math.max(e.stun, e.boss ? 0.36 : 1.2);
+      g.fx.ring(this.p.x, this.p.z, 3.5, 0x80d0ff, 0.5);
+    }
     if (opts.slow) this.slowT = Math.max(this.slowT, opts.slow);
     if (opts.melee && src && src.alive && src.hurt) {
       if (this.t.thorns) src.hurt(this.t.thorns, this, {});
@@ -537,6 +581,13 @@ function killEffects(g, P, dead) {
     for (const e of near(3.5))
       e.dot('poison', (dead.poison.dps * Math.min(100, t.poisonSpread)) / 100, 4, P);
     g.fx.ring(dead.p.x, dead.p.z, 3.5, 0x60d040, 0.5);
+  }
+  // Huyết Bạo: hạ địch có lúc nổ xác
+  if (t.corpseBlast && Math.random() * 100 < t.corpseBlast) {
+    g.fx.ring(dead.p.x, dead.p.z, 3, 0xd03030, 0.5);
+    g.fx.dust(dead.p.x, dead.p.z, 0xc02020, 6, 0.6);
+    const r = P.roll(0.8);
+    for (const e of near(3)) e.hurt(r.d, P, { crit: r.crit });
   }
   if (t.burnBlast && dead.burn && dead.burn.t > 0) {
     g.fx.ring(dead.p.x, dead.p.z, 3, 0xff7030, 0.6);

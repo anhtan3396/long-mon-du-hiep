@@ -314,6 +314,83 @@ for (const [key, list] of Object.entries(MORE)) {
     prev = B;
   }
 }
+// đợt 5: dòng đồ thứ hai (alt) có "dòng gốc" riêng, để cùng cấp có nhiều lựa chọn theo lối chơi.
+// Sát thương/phòng thủ thấp hơn dòng chính ~5–25%, bù bằng dòng gốc.
+const ALT = {
+  jian: [
+    [22, 'Nhuyễn Ngân Kiếm', { aspd: 12 }],
+    [38, 'Lưu Quang Kiếm', { aspd: 15, crit: 3 }],
+  ],
+  dao: [
+    [22, 'Hổ Phách Đao', { critDmg: 20 }],
+    [38, 'Huyết Ẩm Đao', { leech: 5, critDmg: 15 }],
+  ],
+  qiang: [
+    [22, 'Xà Mâu', { crit: 5 }],
+    [38, 'Phương Thiên Kích', { critDmg: 30 }],
+  ],
+  anqi: [
+    [22, 'Phi Hoàng Thạch', { aspd: 12 }],
+    [38, 'Lục Độc Châm', { poisonPct: 25, aspd: 8 }],
+  ],
+  shan: [
+    [22, 'Thiết Vũ Phiến', { summonPct: 15 }],
+    [38, 'Thất Bảo Phiến', { manaRegen: 2, summonPct: 15 }],
+  ],
+  fist: [
+    [22, 'Huyền Thiết Thủ', { aspd: 12 }],
+    [38, 'Phục Hổ Quyền Sáo', { crit: 5, critDmg: 15 }],
+  ],
+  // giáp nhẹ: phòng thủ thấp, né tránh và tốc chạy
+  body: [
+    [16, 'Dạ Hành Y', { dodge: 4, move: 5 }],
+    [28, 'Phi Vân Bào', { dodge: 5, move: 6 }],
+    [38, 'Thiên Tàm Y', { dodge: 6, move: 8 }],
+  ],
+  head: [
+    [20, 'Phi Yến Cân', { dodge: 3, crit: 2 }],
+    [34, 'Thanh Vân Quan', { dodge: 4, crit: 3 }],
+  ],
+  feet: [
+    [22, 'Thảo Thượng Phi', { move: 10, dodge: 3 }],
+    [36, 'Lăng Ba Hài', { move: 12, dodge: 4 }],
+  ],
+  arms: [
+    [24, 'Tiễn Thủ Hộ Uyển', { aspd: 8 }],
+    [36, 'Bách Chiến Hộ Uyển', { aspd: 10, crit: 2 }],
+  ],
+};
+for (const [key, list] of Object.entries(ALT)) {
+  const same = (B) => (B.kind ? B.kind === key : B.slot === key) && !B.alt;
+  for (const [lvl, name, imp] of list) {
+    // dòng chính gần nhất (≤ cấp này)
+    const ref = Object.values(BASES)
+      .filter((B) => same(B) && B.lvl <= lvl)
+      .sort((a, b) => b.lvl - a.lvl)[0];
+    const grow = 1 + Math.max(0, lvl - ref.lvl) * 0.035,
+      kd = 0.92 * grow,
+      kf = 0.75 * grow, // (giáp nhẹ: phòng thủ thấp hơn hẳn)
+      sc = (r, k) => [Math.round(r[0] * k), Math.round(r[1] * k)];
+    const B = { ...ref, name, lvl, imp, alt: true };
+    if (ref.dmg) B.dmg = sc(ref.dmg, kd);
+    if (ref.def) B.def = sc(ref.def, kf);
+    BASES[key + lvl + 'b'] = B;
+  }
+}
+// nhẫn, ngọc bội: nhiều loại, mỗi loại một dòng gốc
+const JEWEL = [
+  ['ring12', 'Huyết Ngọc Giới', 'ring', 12, { leech: 3 }, 'Giới'],
+  ['ring20', 'Hàn Thiết Hoàn', 'ring', 20, { crit: 4 }, 'Hoàn'],
+  ['ring30', 'Tử Kim Giới', 'ring', 30, { critDmg: 15 }, 'Giới'],
+  ['ring38', 'Long Văn Giới', 'ring', 38, { cdr: 5 }, 'Giới'],
+  ['amulet10', 'Hộ Thân Ngọc', 'amulet', 10, { lifePct: 5 }, 'Ngọc'],
+  ['amulet18', 'Bích Ngọc Bội', 'amulet', 18, { manaRegen: 1 }, 'Ngọc'],
+  ['amulet28', 'Tử Ngọc Bội', 'amulet', 28, { regen: 3 }, 'Ngọc'],
+  ['amulet38', 'Thiên Châu', 'amulet', 38, { xpPct: 5 }, 'Châu'],
+];
+for (const [k, name, slot, lvl, imp, icon] of JEWEL)
+  BASES[k] = { name, slot, lvl, icon, imp, noplain: true, alt: true };
+
 export const POTIONS = {
   hp: { name: 'Kim Sang Dược', icon: 'Đỏ', heal: 0.45, value: 25 },
   mp: { name: 'Hồi Khí Đan', icon: 'Lam', mana: 0.5, value: 25 },
@@ -428,6 +505,7 @@ export const AFFIX = [
     name: 'Ngự Yêu',
     slots: ['amulet', 'head', 'weapon'],
     stat: 'summonPct',
+    kinds: ['shan'], // (trên binh khí: chỉ loại này)
     r: [10, 25],
   },
   {
@@ -436,6 +514,7 @@ export const AFFIX = [
     pre: true,
     slots: ['weapon', 'ring', 'arms'],
     stat: 'poisonPct',
+    kinds: ['anqi'], // (trên binh khí: chỉ loại này)
     r: [8, 20],
   },
   {
@@ -444,6 +523,7 @@ export const AFFIX = [
     pre: true,
     slots: ['weapon', 'ring', 'amulet'],
     stat: 'burnPct',
+    kinds: ['qiang'], // (trên binh khí: chỉ loại này)
     r: [8, 20],
   },
   { id: 'frost', name: 'Hàn Băng', pre: true, slots: ['weapon'], stat: 'frostDmg', r: [2, 6] },
@@ -508,6 +588,75 @@ export const AFFIX = [
     flat: true,
   },
 ];
+// đợt 5: dòng ĐẶC HIỆU, kích hoạt khi đánh/bị đánh/hạ địch. Mỗi món tối đa 1 dòng; chỉ đồ Vàng (35%) và Lam (8%) mới có.
+// (giá trị cố định, không lớn theo cấp)
+export const PROCS = [
+  {
+    id: 'p_chain',
+    name: 'Lôi Động',
+    slots: ['weapon', 'arms', 'ring'],
+    stat: 'chainPct',
+    r: [8, 15],
+  },
+  {
+    id: 'p_echo',
+    name: 'Truy Ảnh',
+    slots: ['weapon', 'arms', 'amulet'],
+    stat: 'echoPct',
+    r: [8, 15],
+  },
+  {
+    id: 'p_exec',
+    name: 'Đoạn Mệnh',
+    slots: ['weapon', 'ring', 'head'],
+    stat: 'execPct',
+    r: [15, 30],
+  },
+  {
+    id: 'p_boss',
+    name: 'Trảm Tướng',
+    slots: ['weapon', 'ring', 'amulet'],
+    stat: 'bossPct',
+    r: [12, 25],
+  },
+  {
+    id: 'p_free',
+    name: 'Vô Tướng',
+    slots: ['amulet', 'head', 'ring'],
+    stat: 'freeCast',
+    r: [6, 12],
+  },
+  {
+    id: 'p_blast',
+    name: 'Huyết Bạo',
+    slots: ['weapon', 'amulet', 'legs'],
+    stat: 'corpseBlast',
+    r: [10, 20],
+  },
+  {
+    id: 'p_guard',
+    name: 'Kim Chung',
+    slots: ['body', 'acc', 'amulet'],
+    stat: 'guardPct',
+    r: [12, 22],
+  },
+  {
+    id: 'p_nova',
+    name: 'Hàn Băng',
+    slots: ['body', 'head', 'legs', 'acc'],
+    stat: 'novaPct',
+    r: [8, 15],
+  },
+  {
+    id: 'p_dmana',
+    name: 'Phiêu Hồn',
+    slots: ['feet', 'legs', 'acc'],
+    stat: 'dodgeMana',
+    r: [3, 6],
+  },
+].map((a) => ({ ...a, flat: true, proc: true }));
+export const PROC_STATS = new Set(PROCS.map((a) => a.stat));
+
 export const STATS = {
   dmgPct: 'Sát thương +{v}%',
   fire: 'Thêm sát thương Hỏa diệm +{v}',
@@ -553,6 +702,16 @@ export const STATS = {
   allyDmg: 'Mỗi linh thú đang sống +{v}% sát thương',
   killRush: 'Hạ địch: tốc đánh +{v}% trong 4 giây',
   nextCrit: 'Dùng chiêu: {v}% đòn sau chắc chí mạng',
+  // đặc hiệu
+  chainPct: 'Lôi Động: {v}% đòn trúng phóng sét lan 3 địch gần (60% sát thương)',
+  echoPct: 'Truy Ảnh: {v}% đòn trúng đánh thêm một đòn (70%)',
+  execPct: 'Đoạn Mệnh: địch dưới 30% máu chịu thêm {v}% sát thương',
+  bossPct: 'Trảm Tướng: +{v}% sát thương lên thủ lĩnh và tinh anh',
+  freeCast: 'Vô Tướng: {v}% dùng chiêu không tốn nội lực',
+  corpseBlast: 'Huyết Bạo: hạ địch {v}% nổ xác (80% sát thương quanh 3 trượng)',
+  guardPct: 'Kim Chung: máu dưới 40% tạo khiên {v}% sinh lực (20 giây một lần)',
+  novaPct: 'Hàn Băng: bị đánh {v}% đóng băng địch quanh mình 1,2 giây',
+  dodgeMana: 'Phiêu Hồn: né được đòn hồi {v} nội lực',
 };
 STATS.ene = 'Tu vi nội lực +{v}';
 // yellow item names: two random syllables and a word for the kind of thing
@@ -711,6 +870,29 @@ export const UNIQUES = [
     dye: [3, 0, 1],
   },
   { name: 'Thiết Thủ Thần Tý', base: 'arms30', mods: { aspd: 20, critDmg: 25, crit: 6, str: 8 } },
+  // đợt 5: đồ Hoàng kim mang đặc hiệu (mạnh hơn dòng đặc hiệu ngẫu nhiên)
+  { name: 'Lôi Thần Kiếm', base: 'jian18', mods: { chainPct: 22, dmgPct: 50, crit: 5 } },
+  { name: 'Đoạn Hồn Bá Đao', base: 'dao18', mods: { execPct: 45, dmgPct: 55, leech: 4 } },
+  { name: 'Truy Phong Thương', base: 'qiang18', mods: { echoPct: 22, aspd: 15, dmgPct: 45 } },
+  { name: 'Vô Ảnh Châm', base: 'anqi18', mods: { freeCast: 18, crit: 6, poisonPct: 30 } },
+  { name: 'Hỗn Nguyên Phiến', base: 'shan18', mods: { corpseBlast: 28, summonPct: 40, ene: 10 } },
+  { name: 'La Hán Kim Thủ', base: 'fist18', mods: { novaPct: 18, dmgPct: 50, vit: 10 } },
+  {
+    name: 'Kim Chung Tráo',
+    base: 'body22',
+    mods: { guardPct: 32, defPct: 70, vit: 10 },
+    dye: [1, 0.12, 1],
+  },
+  {
+    name: 'Hàn Băng Khôi',
+    base: 'head16',
+    mods: { novaPct: 18, life: 60, frostDmg: 6 },
+    dye: [3, 0, 1],
+  },
+  { name: 'Phiêu Hồn Ngoa', base: 'feet18', mods: { dodgeMana: 8, dodge: 6, move: 25 } },
+  { name: 'Trảm Tướng Giới', base: 'ring20', mods: { bossPct: 35, crit: 5, critDmg: 20 } },
+  { name: 'Huyết Bạo Bội', base: 'amulet18', mods: { corpseBlast: 25, killHeal: 2, lifePct: 8 } },
+  { name: 'Lôi Âm Thủ Trạc', base: 'arms18', mods: { chainPct: 16, aspd: 15, dex: 8 } },
 ];
 
 // đợt 3: bộ đồ theo phái (màu lục). Mặc 2 món / 4 món cùng bộ được thêm hiệu ứng.

@@ -10,6 +10,7 @@ import {
   POTIONS,
   SLOTS,
   SETS,
+  PROCS,
 } from './data/items.js';
 
 // % cộng thêm ở +n (cường hóa): mỗi cấp +6%, từ +10 thêm +6%/cấp → +15 = +120%
@@ -25,6 +26,7 @@ export function matDrop({ boss = false, champion = false, chest = 0, level = 1 }
   return Math.random() < 0.06 ? 1 : 0;
 }
 
+const PROC_SET = new Set(PROCS.map((a) => a.stat));
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const DYE_HUES = [0, 0.05, 0.1, 0.14, 0.33, 0.5, 0.6, 0.66, 0.78, 0.9];
@@ -49,7 +51,13 @@ function bestBase(base, level) {
   const B0 = BASES[base];
   let best = base;
   for (const [k, B] of Object.entries(BASES))
-    if (B.slot === B0.slot && B.kind === B0.kind && B.lvl <= level + 1 && B.lvl > BASES[best].lvl)
+    if (
+      B.slot === B0.slot &&
+      B.kind === B0.kind &&
+      !B.alt === !B0.alt &&
+      B.lvl <= level + 1 &&
+      B.lvl > BASES[best].lvl
+    )
       best = k;
   return best;
 }
@@ -153,7 +161,9 @@ export function makeItem(level, { rarity = null, base = null, find = 0, kind = n
     B = BASES[bk],
     it = { base: bk, rarity, mods: {}, level };
   const n = rarity === 1 ? ri(1, 2) : rarity === 2 ? ri(3, 4) : 0,
-    pool = AFFIX.filter((a) => a.slots.includes(B.slot)),
+    pool = AFFIX.filter(
+      (a) => a.slots.includes(B.slot) && (!a.kinds || !B.kind || a.kinds.includes(B.kind)),
+    ),
     used = new Set();
   let pre = null,
     suf = null;
@@ -176,6 +186,13 @@ export function makeItem(level, { rarity = null, base = null, find = 0, kind = n
     it.mods[a.stat] = (it.mods[a.stat] || 0) + v;
     if (a.pre && !pre) pre = a.name;
     else if (!a.pre && !suf) suf = a.name;
+  }
+  // đặc hiệu: đồ Vàng 35%, Lam 8% có thêm 1 dòng kích hoạt (không lớn theo cấp)
+  const pp = PROCS.filter((a) => a.slots.includes(B.slot));
+  if (pp.length && Math.random() < (rarity === 2 ? 0.35 : rarity === 1 ? 0.08 : 0)) {
+    const a = pick(pp);
+    it.mods[a.stat] = ri(a.r[0], a.r[1]);
+    if (!suf) suf = a.name;
   }
   it.name =
     rarity === 2
@@ -243,6 +260,8 @@ export function totals(equip) {
   for (const it of Object.values(equip))
     if (it) {
       for (const [k, v] of Object.entries(it.mods || {})) t[k] = (t[k] || 0) + v;
+      // dòng gốc của loại đồ (dòng đồ thứ hai, nhẫn/ngọc bội)
+      for (const [k, v] of Object.entries(BASES[it.base]?.imp || {})) t[k] = (t[k] || 0) + v;
       if (it.def) t.def += it.def * plusMul(it.plus) * (1 + (it.mods.defPct || 0) / 100);
     }
   t.def = Math.round(t.def);
@@ -276,8 +295,12 @@ export function describe(it, { price = null, compare = null, equip = null } = {}
       `<div>Sát thương ${Math.round(it.dmg[0] * m)}–${Math.round(it.dmg[1] * m)}${up}</div>`,
     );
   if (it.def) rows.push(`<div>Phòng thủ ${Math.round(it.def * m)}${up}</div>`);
+  for (const [k, v] of Object.entries(B.imp || {}))
+    rows.push(`<div class="imp">${(STATS[k] || k).replace('{v}', v)}</div>`);
   for (const [k, v] of Object.entries(it.mods || {}))
-    rows.push(`<div class="af">${(STATS[k] || k).replace('{v}', v)}</div>`);
+    rows.push(
+      `<div class="${PROC_SET.has(k) ? 'pr' : 'af'}">${(STATS[k] || k).replace('{v}', v)}</div>`,
+    );
   const S = it.set && SETS[it.set];
   if (S) {
     const worn = equip ? Object.values(equip).filter((e) => e && e.set === it.set) : [],

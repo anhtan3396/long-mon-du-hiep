@@ -69,6 +69,16 @@ export function power(P) {
   if (BURN.has(P.cls)) dps *= 1 + (t.burnPct || 0) / 300;
   if (SUMMON.has(P.cls)) dps *= 1 + (t.summonPct || 0) / 150;
   dps *= 1 + Math.min(4, t.manaRegen || 0) * 0.02;
+  // đặc hiệu (ước lượng theo xác suất kích hoạt)
+  dps *=
+    1 +
+    ((t.chainPct || 0) * 1.2 +
+      (t.echoPct || 0) * 0.7 +
+      (t.execPct || 0) * 0.2 +
+      (t.bossPct || 0) * 0.15 +
+      (t.freeCast || 0) * 0.4 +
+      (t.corpseBlast || 0) * 0.3) /
+      100;
   const k = 1 - P.def / (P.def + 40 + P.level * 6),
     ehp =
       (P.maxLife / Math.max(0.05, k) / Math.max(0.3, 1 - P.dodge / 100) / (1 - P.dr / 100)) *
@@ -77,7 +87,10 @@ export function power(P) {
         Math.min(20, t.leech || 0) * 0.02 +
         Math.min(10, t.regen || 0) * 0.01 +
         Math.min(5, t.killHeal || 0) * 0.03 +
-        Math.min(60, t.thorns || 0) * 0.002);
+        Math.min(60, t.thorns || 0) * 0.002 +
+        Math.min(60, t.guardPct || 0) * 0.004 +
+        Math.min(30, t.novaPct || 0) * 0.005 +
+        Math.min(10, t.dodgeMana || 0) * 0.003);
   return Math.round(Math.sqrt(dps * ehp) * 4);
 }
 // lực chiến nếu mặc thêm `it` (thử mặc rồi trả lại như cũ)

@@ -139,6 +139,14 @@ body {
 .c4 {
   color: #50e080;
 }
+/* dòng gốc của loại đồ, dòng đặc hiệu */
+.imp {
+  color: #d8c8a0;
+  font-style: italic;
+}
+.pr {
+  color: #ff9a50;
+}
 .cg {
   color: var(--gold);
 }
