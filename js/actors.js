@@ -93,7 +93,12 @@ export class Actor {
       this.stuckT = 0;
       this.stuckN = (this.stuckN || 0) + 1; // (đếm số lần kẹt: tools/balance.mjs đo)
       const side = Math.random() < 0.5 ? 1 : -1;
-      W.slide(this.p, (-dz / d) * 0.5 * side - (dx / d) * 0.25, (dx / d) * 0.5 * side - (dz / d) * 0.25, 0.3);
+      W.slide(
+        this.p,
+        (-dz / d) * 0.5 * side - (dx / d) * 0.25,
+        (dx / d) * 0.5 * side - (dz / d) * 0.25,
+        0.3,
+      );
       this.path = null;
       if (this.order) this.order.dirty = true;
       return false;
@@ -183,7 +188,11 @@ export class Player extends Actor {
   }
   // hệ số sát thương: Sức mạnh +1,5%/điểm, Thân pháp +0,6%/điểm, cộng % từ đồ và võ học
   dmgMul() {
-    return 1 + this.str * 0.015 + this.dex * 0.006 + (this.t.dmgPct || 0) / 100;
+    const t = this.t,
+      // cộng dồn (Long Nộ): mỗi đòn trúng liên tiếp +%; linh thú đang sống (Yêu Vương Uy) +% mỗi con, tối đa 8 con
+      stack = t.stackDmg ? (this.stackN || 0) * t.stackDmg : 0,
+      pack = t.allyDmg ? Math.min(8, this.g.allies.filter((a) => a.alive).length) * t.allyDmg : 0;
+    return 1 + this.str * 0.015 + this.dex * 0.006 + ((t.dmgPct || 0) + stack + pack) / 100;
   }
   // nội lực một chiêu cần (sau khi Nội lực giảm tiêu hao)
   manaCost(S) {
@@ -250,6 +259,7 @@ export class Player extends Actor {
       this.mana + (0.9 + this.ene * 0.06 + (t.manaRegen || 0)) * dt * (this.g.inTown ? 4 : 1),
     );
     for (const k in this.cds) this.cds[k] -= dt;
+    if (this.stackN && (this.stackT = (this.stackT || 0) - dt) <= 0) this.stackN = 0; // (ngừng đánh 3 giây: mất cộng dồn)
     let ended = false;
     for (const [id, b] of Object.entries(this.buffs)) {
       b.t -= dt;
@@ -360,6 +370,14 @@ export class Player extends Actor {
       if (S.elem === 'stun') o.stun = Math.max(o.stun || 0, 1.1);
     }
     if (t.frostDmg && Math.random() < 0.3) o.slow = Math.max(o.slow || 0, 1.5);
+    // Kim Cương Nộ Mục: đánh kẻ đang choáng mạnh hơn
+    if (t.stunDmg && e.stun > 0) r = { ...r, d: Math.round(r.d * (1 + t.stunDmg / 100)) };
+    if (t.stackDmg) {
+      this.stackN = Math.min(10, (this.stackN || 0) + 1);
+      this.stackT = 3;
+    }
+    // Ám Ảnh Sát: chí mạng hồi nội lực
+    if (r.crit && t.critMana) this.mana = Math.min(this.maxMana, this.mana + t.critMana);
     e.hurt(r.d, this, o);
     if (!e.alive) return;
     if (S && (S.elem === 'fire' || S.burn))
@@ -406,14 +424,14 @@ export class Player extends Actor {
     if (mult) this.lastCast = { id: S.id, at: now };
     if (mult && this.t.nextCrit && Math.random() * 100 < this.t.nextCrit) this.sureCrit = true;
     const d = this.act(
-        S.clip,
-        this.aspd * 1.2,
-        ['dash', 'blink'].includes(S.type)
-          ? 0.3
-          : ['buff', 'heal', 'summon'].includes(S.type)
-            ? 0.5
-            : 0.7,
-      );
+      S.clip,
+      this.aspd * 1.2,
+      ['dash', 'blink'].includes(S.type)
+        ? 0.3
+        : ['buff', 'heal', 'summon'].includes(S.type)
+          ? 0.5
+          : 0.7,
+    );
     castSkill(this.g, this, S, mult, lvl, tx, tz, d);
     if (S.dmg && S.dmg[0]) this.practise(2);
     return true;
@@ -434,12 +452,17 @@ export class Player extends Actor {
       }
       if (Math.random() * 100 < this.block) {
         this.g.num(this.p.x, 1.9, this.p.z, 'Đỡ', 'gold');
+        // Đáng Cách: đỡ được đòn thì hồi máu
+        if (this.t.blockHeal)
+          this.life = Math.min(this.maxLife, this.life + (this.maxLife * this.t.blockHeal) / 100);
         if (src && src.hurt && this.t.thorns) src.hurt(this.t.thorns * 2, this, {});
         return;
       }
     }
     const k = opts.dot ? 1 : 1 - this.def / (this.def + 40 + this.level * 6);
-    n = Math.max(1, Math.round(n * k * (1 - this.dr / 100)));
+    // Cuồng Huyết: máu dưới 35% thì giảm sát thương nhận (tối đa 40%)
+    const low = this.t.lowDr && this.life < this.maxLife * 0.35 ? Math.min(40, this.t.lowDr) : 0;
+    n = Math.max(1, Math.round(n * k * (1 - this.dr / 100) * (1 - low / 100)));
     if (this.shield > 0) {
       const a = Math.min(this.shield, n);
       this.shield -= a;
@@ -490,6 +513,35 @@ export class Player extends Actor {
   }
 }
 
+// bị động kích hoạt khi hạ địch (đợt 2): hồi máu, tăng tốc đánh, độc lây, xác cháy nổ
+function killEffects(g, P, dead) {
+  const t = P.t,
+    near = (r) =>
+      g.enemies.filter((e) => e.alive && Math.hypot(e.p.x - dead.p.x, e.p.z - dead.p.z) < r);
+  if (t.killHeal) P.life = Math.min(P.maxLife, P.life + (P.maxLife * t.killHeal) / 100);
+  if (t.killRush) {
+    const had = !!P.buffs.killRush;
+    P.buffs.killRush = {
+      t: 4,
+      mods: { aspd: Math.min(40, t.killRush) },
+      name: 'Thực Hồn',
+      icon: 'Hồn',
+    };
+    if (!had) P.recalc();
+  }
+  if (t.poisonSpread && dead.poison && dead.poison.t > 0) {
+    for (const e of near(3.5))
+      e.dot('poison', (dead.poison.dps * Math.min(100, t.poisonSpread)) / 100, 4, P);
+    g.fx.ring(dead.p.x, dead.p.z, 3.5, 0x60d040, 0.5);
+  }
+  if (t.burnBlast && dead.burn && dead.burn.t > 0) {
+    g.fx.ring(dead.p.x, dead.p.z, 3, 0xff7030, 0.6);
+    g.fx.dust(dead.p.x, dead.p.z, 0xff7030, 6, 0.6);
+    const r = P.roll(t.burnBlast / 100);
+    for (const e of near(3)) e.hurt(r.d, P, { crit: r.crit, dot: 'burn' });
+  }
+}
+
 // ---------------------------------------------------------------- skills
 export function castSkill(g, pl, S, mult, lvl, tx, tz, d) {
   const quick = ['dash', 'blink', 'buff', 'heal', 'summon'].includes(S.type),
@@ -507,7 +559,11 @@ export function castSkill(g, pl, S, mult, lvl, tx, tz, d) {
       fx = Math.sin(face),
       fz = Math.cos(face);
     if (S.type === 'proj') {
-      const n = S.count || 1;
+      const n =
+        (S.count || 1) +
+        (pl.t.extraProj && Math.random() * 100 < pl.t.extraProj
+          ? Math.max(1, Math.round((S.count || 1) * 0.3))
+          : 0);
       for (let k = 0; k < n; k++) {
         const a = S.ring
           ? face + (k / n) * Math.PI * 2
@@ -1001,7 +1057,9 @@ export class Enemy extends Actor {
     }
     const P = this.g.player;
     // hạ địch: mọi chiêu hồi nhanh thêm (Tuyết Lạc Vô Thanh…)
-    if (P.t.killCd) for (const k of Object.keys(P.cds)) P.cds[k] = Math.max(0, P.cds[k] - P.t.killCd);
+    if (P.t.killCd)
+      for (const k of Object.keys(P.cds)) P.cds[k] = Math.max(0, P.cds[k] - P.t.killCd);
+    killEffects(this.g, P, this);
     P.gainXp(Math.round(this.xp * Math.max(0.2, 1 - Math.max(0, P.level - this.level - 3) * 0.15)));
     for (const dr of rollDrops(this.level, {
       boss: this.boss,
