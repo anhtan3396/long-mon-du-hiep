@@ -421,7 +421,7 @@ export class World {
                 wz = z + (ry ? t : u);
               this.block[Math.floor(wz) * W + Math.floor(wx)] = 1;
             }
-        } else if (P.r) blockAround(x, z, P.r * s);
+        } else if (P.r) blockAround(x, z, P.r * s * 0.8); // (vùng chặn nhỏ hơn hình vẽ một chút: bớt vướng mép đá)
       }
     };
     // the zones' own things first (camps, graves), then the wild everywhere
@@ -1134,7 +1134,39 @@ export class World {
       p.z += dz;
       return true;
     }
+    // vướng góc đá: thử lách lệch 35° rồi 70° sang hai bên (đỡ kẹt cứng ở mép ô chặn)
+    const l = Math.hypot(dx, dz);
+    if (l > 0)
+      for (const a of [0.6, -0.6, 1.2, -1.2]) {
+        const c = Math.cos(a),
+          s = Math.sin(a),
+          nx = (dx * c - dz * s) * 0.8,
+          nz = (dx * s + dz * c) * 0.8;
+        if (ok(p.x + nx, p.z + nz)) {
+          p.x += nx;
+          p.z += nz;
+          return true;
+        }
+      }
     return false;
+  }
+  // đi thẳng được từ a tới b với thân rộng r (không chỉ đường tâm): dùng khi rút gọn đường đi
+  clearR(ax, az, bx, bz, r = 0.32) {
+    const d = Math.hypot(bx - ax, bz - az),
+      n = Math.ceil(d * 3);
+    for (let i = 1; i <= n; i++) {
+      const t = i / n,
+        x = ax + (bx - ax) * t,
+        z = az + (bz - az) * t;
+      if (
+        !this.walk(x - r, z - r) ||
+        !this.walk(x + r, z - r) ||
+        !this.walk(x - r, z + r) ||
+        !this.walk(x + r, z + r)
+      )
+        return false;
+    }
+    return true;
   }
   // can one see (walk) straight from a to b
   clear(ax, az, bx, bz) {
@@ -1152,7 +1184,7 @@ export class World {
       H = this.H,
       s = Math.floor(az) * W + Math.floor(ax);
     let g = Math.floor(bz) * W + Math.floor(bx);
-    if (this.clear(ax, az, bx, bz)) return [{ x: bx, z: bz }];
+    if (this.clearR(ax, az, bx, bz)) return [{ x: bx, z: bz }];
     if (this.block[g]) {
       // aim at the nearest open cell to the goal
       let best = -1,
@@ -1251,7 +1283,7 @@ export class World {
       k = 0;
     while (k < pts.length) {
       let j = pts.length - 1;
-      while (j > k && !this.clear(cx, cz, pts[j].x, pts[j].z)) j--;
+      while (j > k && !this.clearR(cx, cz, pts[j].x, pts[j].z)) j--;
       out.push(pts[j]);
       cx = pts[j].x;
       cz = pts[j].z;

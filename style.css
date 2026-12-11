@@ -1019,13 +1019,13 @@ body.touch .slot {
   height: 40px;
   font-size: 18px;
 }
-/* 4 ô chiêu: lưới 2x2 sát nút Đánh */
+/* 6 ô chiêu: lưới 3 cột x 2 hàng sát nút Đánh */
 body.touch #skills {
   position: fixed;
   right: calc(120px + env(safe-area-inset-right));
   bottom: 14px;
   display: grid;
-  grid-template-columns: repeat(2, 50px);
+  grid-template-columns: repeat(3, 50px);
   gap: 6px;
   z-index: 3;
 }

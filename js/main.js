@@ -8,10 +8,10 @@ import { UI } from './ui.js';
 import { Player, makeEnemy, makeNPC, makeAlly } from './actors.js';
 import { Character } from './rig/rig.js';
 import { MAPS, FIRST_MAP } from './data/maps/index.js';
-import { CLASSES, skillDef, prereq } from './data/classes.js';
+import { CLASSES, skillDef, prereq, BAR, KEYS } from './data/classes.js';
 import { AFFIXES } from './data/enemies.js';
 import { POTIONS, BASES } from './data/items.js';
-import { makeItem, potion, value, rollDrops } from './items.js';
+import { makeItem, potion, value, rollDrops, upgradeUnique } from './items.js';
 import { Auto } from './auto.js';
 import { Offline } from './offline.js';
 import { Daily, today } from './daily.js';
@@ -155,7 +155,7 @@ class Game {
         points: 0,
         spoints: 1,
         skills: { [first]: 1 },
-        bar: [first, null, null, null],
+        bar: [first, null, null, null, null, null],
         tree: 2,
         gold: 30,
         inv: [potion('hp', 10), ...Array(INV - 1).fill(null)],
@@ -184,12 +184,12 @@ class Game {
       s.skills = s.skills || {};
       for (const id of keep) s.skills[id] = Math.max(1, s.skills[id] || 0);
       for (const id of keep) if (!skillDef(s.cls, id)) delete s.skills[id];
-      s.bar = [...keep, null];
+      s.bar = [...keep, null, null, null];
       s.tree = 2;
       s.spoints = (s.spoints || 0) + 1;
     }
-    s.bar = s.bar || [null, null, null, null];
-    while (s.bar.length < 4) s.bar.push(null);
+    s.bar = s.bar || [];
+    while (s.bar.length < BAR) s.bar.push(null); // (thanh võ học 4 → 6 ô: save cũ thêm 2 ô trống)
     s.inv = s.inv || [];
     while (s.inv.length < INV) s.inv.push(null);
     s.stash = s.stash || [];
@@ -198,6 +198,10 @@ class Game {
     s.rep = s.rep || 0;
     s.prof = s.prof || {};
     stackPotions(s);
+    // đồ Hoàng kim cũ (chỉ số cố định, yếu hơn đồ Lam ở cấp cao): làm lại theo cấp rơi, giữ cường hóa và khóa
+    s.inv = s.inv.map(upgradeUnique);
+    s.stash = s.stash.map(upgradeUnique);
+    if (s.equip) for (const k of Object.keys(s.equip)) s.equip[k] = upgradeUnique(s.equip[k]);
     // bản cũ: binh khí sai phái đang cầm thì cất vào túi (hoặc kho)
     if (s.equip && s.equip.weapon && !canWield(s.cls, s.equip.weapon)) {
       const w = s.equip.weapon,
@@ -786,7 +790,7 @@ class Game {
   }
   key(k) {
     if (!this.player) return;
-    if ('QWER'.includes(k) && k.length === 1) this.castAtMouse('QWER'.indexOf(k));
+    if (KEYS.includes(k) && k.length === 1) this.castAtMouse(KEYS.indexOf(k));
     else if (k === 'K') this.ui.toggle('tree', 'R');
     else if (k >= '1' && k <= '4') this.usePotion(+k - 1);
     else if (k === 'I') this.ui.toggle('inv', 'L');

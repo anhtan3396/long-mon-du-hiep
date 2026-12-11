@@ -50,14 +50,29 @@ export function autoAlloc(P, n) {
   }
 }
 
-// lực chiến: trung bình nhân của sát thương mỗi giây và lượng máu "thật" (tính cả phòng thủ, né)
+// lực chiến: trung bình nhân của sát thương mỗi giây và lượng máu "thật" (tính cả phòng thủ, né).
+// Tính cả những dòng phụ thuộc lối đánh của phái: tầng võ học, độc (U Minh), thiêu đốt (Bạo Long), linh thú (Thiên Phật),
+// hút máu, hồi nội lực — để mũi tên ▲▼ và "Mặc đồ tốt nhất" chọn đúng cho từng phái.
+const SUMMON = new Set(['yao']),
+  POISON = new Set(['anqi']),
+  BURN = new Set(['qiang']);
 export function power(P) {
   const [a, b] = P.wdmg,
-    hit = ((a + b) / 2) * P.dmgMul() + ((P.t.fire || 0) + (P.t.frostDmg || 0)) * 0.6,
-    dps = hit * (1 + (Math.min(95, P.crit) / 100) * 0.8) * P.aspd,
-    k = 1 - P.def / (P.def + 40 + P.level * 6),
-    ehp = P.maxLife / Math.max(0.05, k) / Math.max(0.3, 1 - P.dodge / 100) / (1 - P.dr / 100);
-  return Math.round(Math.sqrt(dps * ehp) * 4 + (P.t.leech || 0) * 3);
+    t = P.t,
+    hit = ((a + b) / 2) * P.dmgMul() + ((t.fire || 0) + (t.frostDmg || 0)) * 0.6;
+  let dps = hit * (1 + (Math.min(95, P.crit) / 100) * 0.8) * P.aspd;
+  // mỗi tầng võ học ≈ +8% uy lực chiêu
+  dps *= 1 + Math.floor(t.allSkills || 0) * 0.08;
+  if (POISON.has(P.cls)) dps *= 1 + (t.poisonPct || 0) / 200;
+  if (BURN.has(P.cls)) dps *= 1 + (t.burnPct || 0) / 300;
+  if (SUMMON.has(P.cls)) dps *= 1 + (t.summonPct || 0) / 150;
+  dps *= 1 + Math.min(4, t.manaRegen || 0) * 0.02;
+  const k = 1 - P.def / (P.def + 40 + P.level * 6),
+    ehp =
+      (P.maxLife / Math.max(0.05, k) / Math.max(0.3, 1 - P.dodge / 100) / (1 - P.dr / 100)) *
+      (1 + Math.min(40, P.block || 0) / 100) *
+      (1 + Math.min(20, t.leech || 0) * 0.02 + Math.min(10, t.regen || 0) * 0.01);
+  return Math.round(Math.sqrt(dps * ehp) * 4);
 }
 // lực chiến nếu mặc thêm `it` (thử mặc rồi trả lại như cũ)
 export function powerWith(P, it) {

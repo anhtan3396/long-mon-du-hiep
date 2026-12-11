@@ -5,7 +5,7 @@ import { Character } from './rig/rig.js';
 import { weaponDef, WEAPONS } from './rig/weapons.js';
 import { becomeMonster, MONSTERS } from './rig/monsters.js';
 import { dressAny, applyLook } from './rig/looks.js';
-import { CLASSES, xpFor, skillDef, passiveMods } from './data/classes.js';
+import { CLASSES, xpFor, skillDef, passiveMods, XP_MUL } from './data/classes.js';
 import { ENEMIES, AFFIXES } from './data/enemies.js';
 import { profKind, profBonus } from './data/jianghu.js';
 import { totals, rollDrops, plusMul } from './items.js';
@@ -83,16 +83,29 @@ export class Actor {
       dz = z - this.p.z,
       d = Math.hypot(dx, dz);
     if (d < 0.1) return true;
-    const s = Math.min(d, speed * dt);
-    this.g.world.slide(this.p, (dx / d) * s, (dz / d) * s, 0.3);
+    const s = Math.min(d, speed * dt),
+      W = this.g.world,
+      moved = W.slide(this.p, (dx / d) * s, (dz / d) * s, 0.3);
     this.face = Math.atan2(dx, dz);
+    // kẹt (không nhích được) quá 0,4 giây: lùi nửa bước sang bên rồi tìm đường lại
+    if (moved) this.stuckT = 0;
+    else if ((this.stuckT = (this.stuckT || 0) + dt) > 0.4) {
+      this.stuckT = 0;
+      this.stuckN = (this.stuckN || 0) + 1; // (đếm số lần kẹt: tools/balance.mjs đo)
+      const side = Math.random() < 0.5 ? 1 : -1;
+      W.slide(this.p, (-dz / d) * 0.5 * side - (dx / d) * 0.25, (dx / d) * 0.5 * side - (dz / d) * 0.25, 0.3);
+      this.path = null;
+      if (this.order) this.order.dirty = true;
+      return false;
+    }
     return d <= s + 0.05;
   }
   // follow a path (list of points) at speed; true when its end is reached
   follow(speed, dt) {
     if (!this.path || !this.path.length) return true;
     const q = this.path[0];
-    if (this.stepTo(q.x, q.z, speed, dt)) this.path.shift();
+    if (this.stepTo(q.x, q.z, speed, dt) && this.path) this.path.shift();
+    if (!this.path) return false; // (vừa lách khỏi chỗ kẹt: chưa tới, lần sau tìm đường lại)
     return !this.path.length;
   }
   dot(kind, dps, t, src) {
@@ -357,10 +370,13 @@ export class Player extends Actor {
         this,
       );
   }
-  // a skill from the bar (slot 0-3) at a point: checks, the clip, then what the skill does a moment in
+  // a skill from the bar (slot 0-5) at a point
   cast(i, tx, tz) {
-    const id = this.bar && this.bar[i],
-      S = id && skillDef(this.cls, id),
+    return this.castId(this.bar && this.bar[i], tx, tz);
+  }
+  // a learned skill by id at a point: checks, the clip, then what the skill does a moment in
+  castId(id, tx, tz) {
+    const S = id && skillDef(this.cls, id),
       lvl = id ? this.lvl(id) : 0;
     if (!S || !lvl || S.type === 'passive' || !this.alive || this.busy > 0.05 || this.stun > 0)
       return false;
@@ -653,7 +669,7 @@ export class Enemy extends Actor {
     this.fireDmg = 0;
     this.affixes = [];
     this.name = D.name;
-    this.xp = Math.round(D.xp * Math.pow(1 + 0.2 * (level - 1), 1.7));
+    this.xp = Math.round(D.xp * Math.pow(1 + 0.2 * (level - 1), 1.7) * XP_MUL);
     if (champion) {
       const keys = Object.keys(AFFIXES);
       for (let i = 0; i < (Math.random() < 0.4 ? 2 : 1); i++) {

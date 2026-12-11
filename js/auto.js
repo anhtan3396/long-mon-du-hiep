@@ -8,6 +8,7 @@ import { POTIONS } from './data/items.js';
 import { potion } from './items.js';
 import { RANGED } from './actors.js';
 import { skillDef } from './data/classes.js';
+const at = (v, lvl) => (Array.isArray(v) ? v[0] + v[1] * (lvl - 1) : v);
 import { compare, power, canWield } from './gear.js';
 
 export const AUTO_DEFAULT = {
@@ -17,7 +18,9 @@ export const AUTO_DEFAULT = {
   gap: 2,
   hp: 45,
   mp: 25,
-  skills: [true, true, true, true],
+  skills: [true, true, true, true, true, true],
+  extra: true, // dùng cả võ học đã học mà chưa đặt lên thanh
+  style: 'all', // all: dồn chiêu · mid: cân bằng · save: tiết kiệm nội lực
   avoidBoss: true,
   advance: true,
   stash: true,
@@ -206,48 +209,91 @@ export class Auto {
     }
     return best;
   }
+  // the skills the hero may use by itself: those on the bar (unless switched off), then any other learned skill
+  usable() {
+    const P = this.g.player,
+      out = [];
+    const ok = (id) => {
+      const S = id && skillDef(P.cls, id);
+      return S && S.type !== 'passive' && P.lvl(id) ? S : null;
+    };
+    P.bar.forEach((id, i) => {
+      const S = ok(id);
+      if (S && this.set.skills[i] !== false) out.push(S);
+    });
+    if (this.set.extra !== false)
+      for (const id of Object.keys(P.skills || {}))
+        if (!P.bar.includes(id)) {
+          const S = ok(id);
+          if (S) out.push(S);
+        }
+    return out;
+  }
+  // đánh: còn nội lực thì dùng chiêu, chỉ đánh tay khi hết nội lực hoặc mọi chiêu đang hồi.
+  // Mỗi lần chọn chiêu có điểm cao nhất theo tình huống (đông quái ưu tiên diện rộng, máu thấp ưu tiên hồi/thoát).
   fight(e) {
     const g = this.g,
       P = g.player,
-      d = near(e.p, P.p),
-      C = P.C;
-    if (P.busy <= 0.05) {
-      const crowd = g.enemies.filter((o) => o.alive && near(o.p, P.p) < 4).length;
-      const crowdAt = (q, r) => g.enemies.filter((o) => o.alive && near(o.p, q.p) < r).length;
-      for (let i = 0; i < P.bar.length; i++) {
-        const id = P.bar[i],
-          S = id && skillDef(P.cls, id);
-        if (
-          !S ||
-          S.type === 'passive' ||
-          !P.lvl(id) ||
-          this.set.skills[i] === false ||
-          (P.cds[S.id] || 0) > 0 ||
-          P.mana < P.manaCost(S) + 2
-        )
-          continue;
-        // only when the skill can reach it: in its range, with nothing in the way (else just walk up first)
-        let use = false;
-        const seen = g.world.clear(P.p.x, P.p.z, e.p.x, e.p.z);
-        if (S.type === 'aoe' || S.type === 'cone') use = crowd >= 2 && d < (S.radius || 3) + 0.5;
-        else if (S.type === 'line') use = d < S.length && seen;
-        else if (S.type === 'proj')
-          use =
-            seen &&
-            d < S.range * 0.85 &&
-            (S.poison ? !e.poison : d > 3 || RANGED.has(P.kind) || crowd >= 2);
-        else if (S.type === 'dash') use = seen && d > 5 && d < S.dist + 1 && !e.boss;
-        else if (S.type === 'blink') use = P.life < P.maxLife * 0.35 && crowd >= 2;
-        else if (S.type === 'buff') use = !P.buffs[S.id] && d < 9;
-        else if (S.type === 'heal') use = P.life < P.maxLife * 0.55;
-        else if (S.type === 'summon')
-          use = !g.allies.some((a) => a.alive && a.skill === S.id) && d < 15;
-        else if (S.type === 'rain')
-          use = seen && d < S.range && (crowdAt(e, S.radius) >= 2 || e.champion || e.boss);
-        if (use) {
-          const tx = S.type === 'blink' ? P.p.x - (e.p.x - P.p.x) : e.p.x,
-            tz = S.type === 'blink' ? P.p.z - (e.p.z - P.p.z) : e.p.z;
-          if (P.cast(i, tx, tz)) return;
+      d = near(e.p, P.p);
+    if (P.busy <= 0.05 && P.stun <= 0) {
+      const crowd = g.enemies.filter((o) => o.alive && near(o.p, P.p) < 4.5).length,
+        crowdAt = (q, r) => g.enemies.filter((o) => o.alive && near(o.p, q.p) < r).length,
+        seen = g.world.clear(P.p.x, P.p.z, e.p.x, e.p.z),
+        low = P.life < P.maxLife * 0.4,
+        style = this.set.style || 'all',
+        // giữ lại nội lực: Cân bằng giữ 15%, Tiết kiệm giữ 40%; chiêu hồi máu/thoát thân không bị giữ
+        keep = P.maxMana * (style === 'save' ? 0.4 : style === 'mid' ? 0.15 : 0),
+        big = e.boss || e.champion;
+      let best = null,
+        bestV = 0;
+      for (const S of this.usable()) {
+        if ((P.cds[S.id] || 0) > 0) continue;
+        const cost = P.manaCost(S),
+          rescue = S.type === 'heal' || S.type === 'blink';
+        if (P.mana < cost + (rescue ? 0 : keep)) continue;
+        const lvl = P.lvl(S.id),
+          mult = S.dmg ? S.dmg[0] + S.dmg[1] * (lvl - 1) : 0;
+        let v = 0;
+        if (S.type === 'aoe') {
+          const r = (S.radius || 3) + 0.5,
+            n = crowdAt(P, r);
+          if (d < r) v = mult * Math.max(1, n) * (n >= 2 ? 1.3 : 0.9);
+        } else if (S.type === 'cone') {
+          const n = crowdAt(P, (S.radius || 3) + 0.5);
+          if (d < (S.radius || 3) + 0.3) v = mult * Math.max(1, Math.min(n, 4)) * 1.1;
+        } else if (S.type === 'line') {
+          if (seen && d < S.length + 0.5) v = mult * (1 + Math.min(crowd, 3) * 0.2);
+        } else if (S.type === 'proj') {
+          if (seen && d < S.range * 0.9) {
+            const hits = S.ring ? Math.max(1, crowdAt(P, S.range * 0.6)) : Math.max(1, Math.min(S.count || 1, crowd || 1));
+            v = mult * hits;
+            if (S.poison) v = e.poison ? 0 : at(S.poison, lvl) * 1.5 + mult;
+          }
+        } else if (S.type === 'rain') {
+          if (seen && d < S.range) v = mult * (S.ticks || 4) * 0.5 * Math.max(1, crowdAt(e, S.radius || 3));
+        } else if (S.type === 'dash') {
+          if (seen && d > 2.5 && d < (S.dist || 6) + 1) v = mult * 1.2 + (d > 5 ? 1 : 0);
+          else if (seen && d <= 2.5 && mult > 0) v = mult * 0.6; // lướt xuyên qua cũng gây thương tích
+        } else if (S.type === 'blink') {
+          if (low && crowd >= 1) v = 50;
+        } else if (S.type === 'buff') {
+          if (!P.buffs[S.id] && d < 10) v = big ? 8 : 5;
+        } else if (S.type === 'heal') {
+          if (P.life < P.maxLife * 0.6) v = low ? 60 : 6;
+        } else if (S.type === 'summon') {
+          if (!g.allies.some((a) => a.alive && a.skill === S.id) && d < 15) v = 7;
+        }
+        if (v > bestV) {
+          bestV = v;
+          best = S;
+        }
+      }
+      if (best) {
+        const tx = best.type === 'blink' ? P.p.x - (e.p.x - P.p.x) : e.p.x,
+          tz = best.type === 'blink' ? P.p.z - (e.p.z - P.p.z) : e.p.z;
+        if (P.castId(best.id, tx, tz)) {
+          this.casts = (this.casts || 0) + 1;
+          return;
         }
       }
     }

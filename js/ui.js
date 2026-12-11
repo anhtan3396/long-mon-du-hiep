@@ -6,7 +6,7 @@ import { OFFLINE, fmt, fmtDur } from './offline.js';
 import { today } from './daily.js';
 import { REBIRTH, reqLevel, reqGold, canRebirth } from './rebirth.js';
 import { canForge, cost, RATE, MAX_PLUS, DROP_FROM } from './forge.js';
-import { CLASSES, STAT, xpFor, skillDef, prereq, MAX_SKILL } from './data/classes.js';
+import { CLASSES, STAT, xpFor, skillDef, prereq, MAX_SKILL, BAR, KEYS } from './data/classes.js';
 import { SLOTS, POTIONS } from './data/items.js';
 import { describe, value, makeItem, potion, plusName, plusMul, plusBonus } from './items.js';
 import {
@@ -92,7 +92,7 @@ export class UI {
         s = el(
           'div',
           'slot skill' + (S ? '' : ' empty'),
-          `<span class="k">${'QWER'[i]}</span>${S ? S.icon : ''}<div class="cd"></div>`,
+          `<span class="k">${KEYS[i]}</span>${S ? S.icon : ''}<div class="cd"></div>`,
         );
       s.onclick = () => {
         this.selSkill = i;
@@ -109,7 +109,7 @@ export class UI {
             ? this.skillTip(
                 S,
                 P.lvl(S.id),
-                `Nhấn ${'QWER'[i]} để thi triển, hoặc chọn rồi bấm chuột phải`,
+                `Nhấn ${KEYS[i]} để thi triển, hoặc chọn rồi bấm chuột phải`,
               )
             : `<div class="hint">Ô trống: nhấn K mở Cây võ học để gắn võ học vào</div>`,
         );
@@ -874,8 +874,8 @@ export class UI {
           btns.append(b);
         }
         if (lv && S.type !== 'passive')
-          for (let i = 0; i < 4; i++) {
-            const b = el('button', 'key' + (P.bar[i] === S.id ? ' on' : ''), 'QWER'[i]);
+          for (let i = 0; i < BAR; i++) {
+            const b = el('button', 'key' + (P.bar[i] === S.id ? ' on' : ''), KEYS[i]);
             b.onclick = (e) => {
               e.stopPropagation();
               g.bindSkill(i, S.id);
@@ -892,7 +892,7 @@ export class UI {
       el(
         'p',
         'row2',
-        '<span>Mỗi lần lên cấp được 1 điểm võ học (mỗi 5 cấp được 2 điểm). Võ học đã học thì bấm Q W E R để gắn lên thanh kỹ năng; võ học bị động học xong là có hiệu lực mãi.</span>',
+        '<span>Mỗi lần lên cấp được 1 điểm võ học (mỗi 5 cấp được 2 điểm). Võ học đã học thì bấm Q W E R D F để gắn lên thanh kỹ năng (6 ô); treo máy tự dùng cả võ học chưa gắn; võ học bị động học xong là có hiệu lực mãi.</span>',
       ),
     );
   }
@@ -1536,12 +1536,25 @@ export class UI {
       S.mp,
       (v) => (S.mp = v),
     );
+    row(
+      'Kiểu đánh',
+      [
+        ['all', 'Dồn chiêu'],
+        ['mid', 'Cân bằng'],
+        ['save', 'Tiết kiệm nội lực'],
+      ],
+      S.style || 'all',
+      (v) => (S.style = v),
+    );
+    flags('Võ học chưa gắn lên thanh', [
+      [() => S.extra !== false, (v) => (S.extra = v), 'Tự dùng cả võ học đã học mà chưa gắn'],
+    ]);
     flags(
       'Dùng võ học trên thanh kỹ năng',
       P.bar.map((id, i) => [
         () => S.skills[i] !== false,
         (v) => (S.skills[i] = v),
-        `${'QWER'[i]} · ${id ? skillDef(P.cls, id).name : '(trống)'}`,
+        `${KEYS[i]} · ${id ? skillDef(P.cls, id).name : '(trống)'}`,
       ]),
     );
     flags(

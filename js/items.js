@@ -20,6 +20,66 @@ const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const DYE_HUES = [0, 0.05, 0.1, 0.14, 0.33, 0.5, 0.6, 0.66, 0.78, 0.9];
 let uid = 1;
 
+// sát thương/phòng thủ gốc theo độ hiếm: trắng < lam < vàng < hoàng kim (cùng cấp đồ thì đồ hiếm hơn luôn mạnh hơn)
+const RARITY_BASE = [1, 1.06, 1.15, 1.3];
+// chỉ số không lớn theo cấp: những dòng đồ thường cũng không lớn (flat) hoặc không có ở đồ thường (tầng võ học…)
+const isFlat = (stat) => {
+  const a = AFFIX.find((x) => x.stat === stat);
+  return !a || !!a.flat;
+};
+// giá trị cao nhất một dòng chỉ số đồ Vàng có thể ra ở cấp này
+function affixMax(stat, level) {
+  const a = AFFIX.find((x) => x.stat === stat);
+  if (!a) return 0;
+  return Math.round(a.r[1] * (a.flat ? 1 : 1 + level * 0.08) * 1.1);
+}
+// loại đồ cao nhất cùng ô (và cùng loại binh khí) mặc được ở cấp này
+function bestBase(base, level) {
+  const B0 = BASES[base];
+  let best = base;
+  for (const [k, B] of Object.entries(BASES))
+    if (B.slot === B0.slot && B.kind === B0.kind && B.lvl <= level + 1 && B.lvl > BASES[best].lvl)
+      best = k;
+  return best;
+}
+export const UNIQUE_V = 2;
+// đồ Hoàng kim (cam) theo cấp rơi: loại đồ gốc tốt nhất ở cấp đó (+30% sát thương/phòng thủ gốc),
+// mỗi dòng chỉ số lớn theo cấp, nằm trong khoảng 80%–110% dòng tốt nhất đồ Vàng cùng cấp có thể ra
+export function makeUnique(U, level) {
+  const B0 = BASES[U.base],
+    k0 = 1 + B0.lvl * 0.08,
+    k = 1 + level * 0.08,
+    mods = {};
+  for (const [stat, v] of Object.entries(U.mods)) {
+    if (isFlat(stat)) {
+      mods[stat] = v;
+      continue;
+    }
+    const grown = (v * k) / k0,
+      top = affixMax(stat, level) || grown;
+    mods[stat] = Math.round(Math.min(top * 1.1, Math.max(top * 0.8, grown)));
+  }
+  return finish({
+    base: bestBase(U.base, level),
+    rarity: 3,
+    name: U.name,
+    mods,
+    dye: U.dye,
+    level,
+    uv: UNIQUE_V,
+  });
+}
+// đồ Hoàng kim trong save cũ (chỉ số cố định, loại đồ cấp thấp): làm lại theo cấp rơi của nó, giữ cường hóa/khóa
+export function upgradeUnique(it) {
+  if (!it || it.rarity !== 3 || it.uv === UNIQUE_V) return it;
+  const U = UNIQUES.find((u) => u.name === it.name);
+  if (!U) return it;
+  const n = makeUnique(U, Math.max(it.level || 1, BASES[U.base].lvl));
+  n.id = it.id;
+  if (it.plus) n.plus = it.plus;
+  if (it.lock) n.lock = it.lock;
+  return n;
+}
 // a new item of a level: rarity 0 plain, 1 magic, 2 rare, 3 unique; base picked from those of that level or below
 // kind: nếu là binh khí thì chỉ lấy loại binh khí này (binh khí rơi đúng phái người chơi)
 export function makeItem(level, { rarity = null, base = null, find = 0, kind = null } = {}) {
@@ -29,18 +89,8 @@ export function makeItem(level, { rarity = null, base = null, find = 0, kind = n
     rarity = r < 2 ? 3 : r < 10 ? 2 : r < 38 ? 1 : 0;
   }
   if (rarity === 3) {
-    const u = UNIQUES.filter((x) => BASES[x.base].lvl <= level + 4 && okBase(x.base));
-    if (u.length) {
-      const U = pick(u);
-      return finish({
-        base: U.base,
-        rarity: 3,
-        name: U.name,
-        mods: { ...U.mods },
-        dye: U.dye,
-        level,
-      });
-    }
+    const u = UNIQUES.filter((x) => okBase(x.base));
+    if (u.length) return makeUnique(pick(u), level);
     rarity = 2;
   }
   const keys = Object.keys(BASES).filter(
@@ -66,7 +116,9 @@ export function makeItem(level, { rarity = null, base = null, find = 0, kind = n
       continue;
     } // (some affixes seldom roll)
     const v = Math.round(
-      (a.r[0] + Math.random() * (a.r[1] - a.r[0])) * (a.flat ? 1 : 1 + level * 0.08),
+      (a.r[0] + Math.random() * (a.r[1] - a.r[0])) *
+        (a.flat ? 1 : 1 + level * 0.08) *
+        (rarity === 2 ? 1.1 : 1),
     );
     it.mods[a.stat] = (it.mods[a.stat] || 0) + v;
     if (a.pre && !pre) pre = a.name;
@@ -96,7 +148,7 @@ function finish(it) {
   it.icon = B.icon;
   it.look = B.look;
   const k =
-    (1 + (it.rarity >= 2 ? 0.15 : 0)) * (1 + Math.max(0, (it.level || 1) - B.lvl - 1) * 0.07); // found deeper, made better
+    RARITY_BASE[it.rarity || 0] * (1 + Math.max(0, (it.level || 1) - B.lvl - 1) * 0.07); // found deeper, made better
   if (B.dmg && !it.dmg) it.dmg = [Math.round(B.dmg[0] * k), Math.round(B.dmg[1] * k)];
   if (B.def && !it.def)
     it.def = Math.round(ri(B.def[0], B.def[1]) * k) + (it.rarity ? it.rarity * 2 : 0);
@@ -152,7 +204,7 @@ export function describe(it, { price = null, compare = null } = {}) {
     rows = [`<div class="nm c${it.rarity}">${plusName(it)}</div>`];
   if (it.sub) rows.push(`<div class="ty">${it.sub}</div>`);
   rows.push(
-    `<div class="ty">${SLOTS[it.slot]}${it.kind ? ' · ' + B.name : ''} · Cần cấp ${Math.max(1, B.lvl)}</div>`,
+    `<div class="ty">${SLOTS[it.slot]}${it.kind ? ' · ' + B.name : ''} · Cần cấp ${Math.max(1, B.lvl)}${it.level ? ' · Cấp đồ ' + it.level : ''}</div>`,
   );
   const m = plusMul(it.plus),
     up = it.plus ? ` <span class="cg">(+${plusBonus(it.plus)}%)</span>` : '';
