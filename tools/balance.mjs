@@ -5,6 +5,7 @@ import { chromium } from 'playwright-core';
 const URL = process.env.BAL_URL || 'http://localhost:4180/';
 const SEC = Number(process.env.BAL_SEC || 150);
 const LVL = Number(process.env.BAL_LVL || 1);
+const RAR = Number(process.env.BAL_RAR || 0); // độ hiếm đồ mặc thử: 0 trắng, 2 vàng
 const MAP = process.env.BAL_MAP || (LVL < 6 ? 'desert_road' : LVL < 14 ? 'longmen_pass' : LVL < 24 ? 'huashan' : LVL < 34 ? 'kaifeng' : 'donghai');
 const CLS = (process.argv[2] || 'jian,qiang,anqi,dao,quan,yao').split(',');
 const b = await chromium.launch({
@@ -27,7 +28,7 @@ async function one(cls) {
   await p.waitForFunction(() => window.__game?.player && window.__game.ready, null, { timeout: 90000 });
   await p.waitForTimeout(800);
   await p.evaluate(
-    async ({ LVL, MAP }) => {
+    async ({ LVL, MAP, RAR }) => {
       const G = window.__game;
       G.ui.close();
       const { makeItem } = await import('/js/items.js');
@@ -53,7 +54,7 @@ async function one(cls) {
         if (!best[B.slot] || B.lvl > BASES[best[B.slot]].lvl) best[B.slot] = k;
       }
       for (const [slot, k] of Object.entries(best))
-        P.equip[slot] = makeItem(LVL, { rarity: 0, base: k });
+        P.equip[slot] = makeItem(LVL, { rarity: RAR, base: k });
       P.recalc();
       await P.dress();
       P.life = P.maxLife;
@@ -92,7 +93,7 @@ async function one(cls) {
       };
       if (MAP !== G.mapId) await G.loadMap(MAP);
     },
-    { LVL, MAP },
+    { LVL, MAP, RAR },
   );
   await p.waitForFunction(() => window.__game.enemies.some((e) => e.alive), null, { timeout: 30000 });
   await p.evaluate(() => {

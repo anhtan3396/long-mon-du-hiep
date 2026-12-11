@@ -269,7 +269,8 @@ export class Auto {
               ? Math.max(1, crowdAt(P, S.range * 0.6))
               : Math.max(1, Math.min(S.count || 1, crowd || 1));
             v = mult * hits;
-            if (S.poison) v = e.poison ? 0 : at(S.poison, lvl) * 1.5 + mult;
+            // độc: con chưa trúng độc thì ưu tiên; đã trúng độc vẫn dùng như chiêu thường (trước đây = 0 → đánh tay)
+            if (S.poison) v = e.poison ? mult * hits * 0.8 : at(S.poison, lvl) * 1.5 + mult;
           }
         } else if (S.type === 'rain') {
           if (seen && d < S.range)
