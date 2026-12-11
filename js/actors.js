@@ -293,7 +293,9 @@ export class Player extends Actor {
           if (d <= r && (!this.ranged || this.g.world.clear(this.p.x, this.p.z, e.p.x, e.p.z))) {
             this.lookAt(e.p.x, e.p.z);
             this.path = null;
-            this.basic(e);
+            // treo máy: còn chiêu dùng được thì dùng chiêu thay cho đòn tay
+            const A = this.g.auto;
+            if (!(A && A.on && A.tryCast(e))) this.basic(e);
             if (o.once) this.order = null;
           } else {
             o.re = (o.re || 0) - dt;
@@ -730,8 +732,11 @@ export class Enemy extends Actor {
     this.champion = champion;
     const lf = Math.pow(1 + 0.25 * (level - 1), 1.6),
       df = Math.pow(1 + 0.15 * (level - 1), 1.3); // (gentle enough to go on to level 40 and beyond)
-    this.maxLife = Math.round(D.life * lf);
-    const early = level < 7 ? 0.65 + (level - 1) * 0.06 : 1; // (đầu game bớt khó: cấp 1 đánh nhẹ 35%)
+    // từ cấp 15 quái khỏe dần (đồ cấp cao + treo máy dùng chiêu liên tục khiến cấp 20–30 không còn ai chết):
+    // mỗi cấp trên 15 thêm 2% máu, 3% sát thương; tối đa +40% máu, +60% sát thương ở cấp 35
+    const late = Math.min(20, Math.max(0, level - 15));
+    this.maxLife = Math.round(D.life * lf * (1 + late * 0.02));
+    const early = level < 7 ? 0.65 + (level - 1) * 0.06 : 1 + late * 0.03; // (đầu game bớt khó: cấp 1 đánh nhẹ 35%)
     this.dmg = [D.dmg[0] * df * early, D.dmg[1] * df * early];
     this.speedBase = D.speed;
     this.aspd = 1;

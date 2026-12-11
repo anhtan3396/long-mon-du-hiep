@@ -6,7 +6,17 @@ const URL = process.env.BAL_URL || 'http://localhost:4180/';
 const SEC = Number(process.env.BAL_SEC || 150);
 const LVL = Number(process.env.BAL_LVL || 1);
 const RAR = Number(process.env.BAL_RAR || 0); // độ hiếm đồ mặc thử: 0 trắng, 2 vàng
-const MAP = process.env.BAL_MAP || (LVL < 6 ? 'desert_road' : LVL < 14 ? 'longmen_pass' : LVL < 24 ? 'huashan' : LVL < 34 ? 'kaifeng' : 'donghai');
+const MAP =
+  process.env.BAL_MAP ||
+  (LVL < 6
+    ? 'desert_road'
+    : LVL < 14
+      ? 'longmen_pass'
+      : LVL < 24
+        ? 'huashan'
+        : LVL < 34
+          ? 'kaifeng'
+          : 'donghai');
 const CLS = (process.argv[2] || 'jian,qiang,anqi,dao,quan,yao').split(',');
 const b = await chromium.launch({
   executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -25,7 +35,9 @@ async function one(cls) {
     document.querySelectorAll('#create .cls')[i].click();
     [...document.querySelectorAll('#create button')].at(-1).click();
   }, names[cls]);
-  await p.waitForFunction(() => window.__game?.player && window.__game.ready, null, { timeout: 90000 });
+  await p.waitForFunction(() => window.__game?.player && window.__game.ready, null, {
+    timeout: 90000,
+  });
   await p.waitForTimeout(800);
   await p.evaluate(
     async ({ LVL, MAP, RAR }) => {
@@ -63,17 +75,54 @@ async function one(cls) {
       P.tp = 20;
       G.auto.set.travel = false;
       G.auto.set.avoidBoss = true;
-      window.__m = { kills: 0, dmg: 0, deaths: 0, casts: 0, basics: 0, power: power(P), life: P.maxLife, aspd: P.aspd, dodge: P.dodge, crit: P.crit };
+      window.__m = {
+        kills: 0,
+        dmg: 0,
+        deaths: 0,
+        casts: 0,
+        basics: 0,
+        power: power(P),
+        life: P.maxLife,
+        aspd: P.aspd,
+        dodge: P.dodge,
+        crit: P.crit,
+      };
       const cname = P.castId ? 'castId' : 'cast',
         cid = P[cname].bind(P);
       P[cname] = (...a) => {
         const ok = cid(...a);
-        if (ok) window.__m.casts++;
+        if (ok) {
+          window.__m.casts++;
+          const by = (window.__m.by ||= {});
+          by[a[0]] = (by[a[0]] || 0) + 1;
+          (window.__m.busyAfter ||= []).push(a[0] + ':' + P.busy.toFixed(2));
+        }
         return ok;
       };
       const bas = P.basic.bind(P);
       P.basic = (...a) => {
-        if (P.busy <= 0) window.__m.basics++;
+        if (P.busy <= 0) {
+          window.__m.basics++;
+          // vì sao đánh tay: hết nội lực hay mọi chiêu đang hồi
+          const W = (window.__m.why ||= { mana: 0, cd: 0, other: 0 }),
+            us = G.auto.usable();
+          if (us.every((S) => (P.cds[S.id] || 0) > 0)) W.cd++;
+          else if (us.every((S) => (P.cds[S.id] || 0) > 0 || P.mana < P.manaCost(S))) W.mana++;
+          else {
+            W.other++;
+            const e = P.order && P.order.e;
+            if (e && (window.__m.samp ||= []).length < 6)
+              window.__m.samp.push({
+                d: +Math.hypot(e.p.x - P.p.x, e.p.z - P.p.z).toFixed(1),
+                seen: G.world.clear(P.p.x, P.p.z, e.p.x, e.p.z),
+                mana: Math.round(P.mana),
+                max: Math.round(P.maxMana),
+                ready: us
+                  .filter((S) => !(P.cds[S.id] > 0) && P.mana >= P.manaCost(S))
+                  .map((S) => S.id + ':' + Math.round(P.manaCost(S))),
+              });
+          }
+        }
         return bas(...a);
       };
       P.stuckN = 0;
@@ -81,6 +130,13 @@ async function one(cls) {
       G.daily.on = (ev, n = 1) => {
         if (ev === 'kill') window.__m.kills++;
         return on(ev, n);
+      };
+      const ph = P.hurt.bind(P);
+      P.hurt = (n, ...r) => {
+        const before = P.life;
+        const out = ph(n, ...r);
+        window.__m.hurt = (window.__m.hurt || 0) + Math.max(0, before - P.life);
+        return out;
       };
       const died = G.died.bind(G);
       G.died = () => {
@@ -95,7 +151,9 @@ async function one(cls) {
     },
     { LVL, MAP, RAR },
   );
-  await p.waitForFunction(() => window.__game.enemies.some((e) => e.alive), null, { timeout: 30000 });
+  await p.waitForFunction(() => window.__game.enemies.some((e) => e.alive), null, {
+    timeout: 30000,
+  });
   await p.evaluate(() => {
     const g = window.__game;
     // cộng dồn sát thương người chơi gây ra
@@ -104,14 +162,19 @@ async function one(cls) {
     E.hurt = function (n, src, o) {
       const before = this.life;
       h.call(this, n, src, o);
-      if (src === g.player) window.__m.dmg += Math.max(0, before - Math.max(0, this.life));
+      const d = Math.max(0, before - Math.max(0, this.life));
+      if (src === g.player) window.__m.dmg += d;
+      else if (src && g.allies.includes(src)) window.__m.ally = (window.__m.ally || 0) + d; // linh thú / phân thân
     };
     window.__put = () => {
       const P = g.player,
         W = g.world;
       const foes = g.enemies
         .filter((e) => e.alive && !e.boss)
-        .sort((a, b) => Math.hypot(a.p.x - P.p.x, a.p.z - P.p.z) - Math.hypot(b.p.x - P.p.x, b.p.z - P.p.z));
+        .sort(
+          (a, b) =>
+            Math.hypot(a.p.x - P.p.x, a.p.z - P.p.z) - Math.hypot(b.p.x - P.p.x, b.p.z - P.p.z),
+        );
       for (const e of foes)
         for (let r = 6; r <= 14; r += 2)
           for (let a = 0; a < 6.28; a += 0.5) {
@@ -129,6 +192,35 @@ async function one(cls) {
     };
     window.__put();
   });
+  await p.evaluate(() => {
+    const g = window.__game;
+    window.__m.st = {};
+    setInterval(() => {
+      const P = g.player,
+        A = g.auto,
+        o = P.order,
+        near = g.enemies.filter(
+          (e) => e.alive && Math.hypot(e.p.x - P.p.x, e.p.z - P.p.z) < 12,
+        ).length;
+      const k = !A.on
+        ? 'autoOff'
+        : !P.alive
+          ? 'dead'
+          : P.busy > 0.05
+            ? 'busy'
+            : o
+              ? 'order:' +
+                (o.type || (o.loot ? 'loot' : o.chest ? 'chest' : '?')) +
+                (near ? '' : '-noFoe')
+              : P.path
+                ? 'path'
+                : near
+                  ? 'idleFoe'
+                  : 'idle';
+      window.__m.st[k] = (window.__m.st[k] || 0) + 1;
+    }, 500);
+  });
+  await p.evaluate(() => (window.__m.g0 = window.__game.time));
   const t0 = Date.now();
   while (Date.now() - t0 < SEC * 1000) {
     await p.waitForTimeout(10000);
@@ -137,8 +229,15 @@ async function one(cls) {
       if (g.player.alive && !g.auto.on) window.__put();
     });
   }
-  const m = await p.evaluate(() => ({ ...window.__m, stuck: window.__game.player.stuckN || 0, lvlEnd: window.__game.player.level }));
-  const min = SEC / 60;
+  const m = await p.evaluate(() => ({
+    ...window.__m,
+    gsec: window.__game.time - window.__m.g0,
+    autoCasts: window.__game.auto.casts || 0,
+    stuck: window.__game.player.stuckN || 0,
+    lvlEnd: window.__game.player.level,
+  }));
+  // tính theo thời gian trong game (máy chậm thì game chạy chậm; đồng hồ thật làm số sai)
+  const min = Math.max(1, m.gsec) / 60;
   await p.context().close();
   return {
     cls,
@@ -150,11 +249,22 @@ async function one(cls) {
     dodge: Math.round(m.dodge),
     crit: Math.round(m.crit),
     dmgMin: Math.round(m.dmg / min),
+    allyMin: Math.round((m.ally || 0) / min),
+    hurtMin: Math.round((m.hurt || 0) / min),
+    why: m.why,
+    st: m.st,
+    busyAfter: (m.busyAfter || []).slice(0, 12),
+    samp: m.samp,
+    autoCasts: m.autoCasts,
+    casts: m.casts,
+    basics: m.basics,
+    by: m.by,
     killMin: +(m.kills / min).toFixed(1),
     deaths: m.deaths,
     castPct: Math.round((100 * m.casts) / Math.max(1, m.casts + m.basics)),
     stuck: m.stuck,
     lvlUp: m.lvlEnd - LVL,
+    gameSec: Math.round(m.gsec),
     errs: errs.slice(0, 2),
   };
 }

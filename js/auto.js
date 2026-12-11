@@ -232,6 +232,16 @@ export class Auto {
   // đánh: còn nội lực thì dùng chiêu, chỉ đánh tay khi hết nội lực hoặc mọi chiêu đang hồi.
   // Mỗi lần chọn chiêu có điểm cao nhất theo tình huống (đông quái ưu tiên diện rộng, máu thấp ưu tiên hồi/thoát).
   fight(e) {
+    const P = this.g.player;
+    if (this.tryCast(e)) return;
+    if (!(P.order && P.order.type === 'attack' && P.order.e === e)) {
+      P.order = { type: 'attack', e };
+      P.path = null;
+    }
+  }
+  // chọn và dùng chiêu tốt nhất lúc này; Player cũng gọi hàm này ngay trước mỗi đòn đánh tay khi treo máy,
+  // để đòn đánh tay không chen trước chiêu giữa hai nhịp suy nghĩ (trước đây U Minh Giáo chỉ ~40% đòn là chiêu)
+  tryCast(e) {
     const g = this.g,
       P = g.player,
       d = near(e.p, P.p);
@@ -297,14 +307,11 @@ export class Auto {
           tz = best.type === 'blink' ? P.p.z - (e.p.z - P.p.z) : e.p.z;
         if (P.castId(best.id, tx, tz)) {
           this.casts = (this.casts || 0) + 1;
-          return;
+          return true;
         }
       }
     }
-    if (!(P.order && P.order.type === 'attack' && P.order.e === e)) {
-      P.order = { type: 'attack', e };
-      P.path = null;
-    }
+    return false;
   }
   wants(it) {
     const L = this.set.loot;
