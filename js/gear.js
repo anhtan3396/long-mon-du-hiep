@@ -72,8 +72,8 @@ export function power(P) {
   // đặc hiệu (ước lượng theo xác suất kích hoạt)
   dps *=
     1 +
-    ((t.chainPct || 0) * 1.2 +
-      (t.echoPct || 0) * 0.7 +
+    ((t.chainPct || 0) * 1.0 +
+      (t.echoPct || 0) * 0.6 +
       (t.execPct || 0) * 0.2 +
       (t.bossPct || 0) * 0.15 +
       (t.freeCast || 0) * 0.4 +

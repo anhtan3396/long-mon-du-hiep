@@ -2,7 +2,7 @@
 // rig Character with a body and a mind. Also the skills (what each type of skill does when cast) and taking damage.
 import * as THREE from 'three';
 import { Character } from './rig/rig.js';
-import { weaponDef, WEAPONS } from './rig/weapons.js';
+import { weaponDef, glowWeapon, WEAPONS } from './rig/weapons.js';
 import { becomeMonster, MONSTERS } from './rig/monsters.js';
 import { dressAny, applyLook } from './rig/looks.js';
 import { CLASSES, xpFor, skillDef, passiveMods, XP_MUL } from './data/classes.js';
@@ -233,6 +233,8 @@ export class Player extends Actor {
     ch.setSkin(this.skin || null);
     await applyLook(ch, this.look, { hooded: !!(this.equip.head || L.head) }); // (the 紙娃娃: build, face, beard, things worn)
     ch.setWeapon(weaponDef(this.kind === 'none' ? 'none' : this.kind));
+    const w = this.equip.weapon;
+    if (w) glowWeapon(ch.weaponObjs, w.rarity, w.plus);
     this.stance = (WEAPONS[this.kind] || WEAPONS.none).stance;
     this.animName = null;
   }
@@ -393,13 +395,13 @@ export class Player extends Actor {
         .slice(0, 3);
       for (const x of near) {
         this.g.fx.spark(x.p.x, 1.2, x.p.z, 0x90c0ff);
-        x.hurt(Math.max(1, Math.round(r.d * 0.6)), this, {});
+        x.hurt(Math.max(1, Math.round(r.d * 0.5)), this, {});
       }
       if (near.length) this.g.fx.ring(e.p.x, e.p.z, 1.4, 0x90c0ff, 0.3);
     }
     if (t.echoPct && e.alive && Math.random() * 100 < t.echoPct) {
       this.g.fx.spark(e.p.x, 1.4, e.p.z, 0xe0e0ff);
-      e.hurt(Math.max(1, Math.round(r.d * 0.7)), this, { crit: r.crit });
+      e.hurt(Math.max(1, Math.round(r.d * 0.6)), this, { crit: r.crit });
     }
     if (!e.alive) return;
     if (S && (S.elem === 'fire' || S.burn))

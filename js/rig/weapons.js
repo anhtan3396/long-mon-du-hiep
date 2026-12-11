@@ -354,6 +354,27 @@ const PLACE = {
   back: { bone: 'spine_03', u: 0.05, f: -0.17, tilt: -0.45 },
   hip: { bone: 'pelvis', u: -0.02, f: 0.02, r: 0.17 },
 };
+// binh khí sáng theo độ hiếm: lưỡi thép đổi sang chất liệu riêng có màu phát sáng (lam, vàng, cam, lục),
+// càng cường hóa càng sáng. Không đụng vào chất liệu dùng chung.
+const RAR_GLOW = [null, 0x2850ff, 0xffb020, 0xff6010, 0x20e060];
+export function glowWeapon(objs, rarity = 0, plus = 0) {
+  const c = RAR_GLOW[rarity] || (plus >= 7 ? 0xffffff : null);
+  if (!c) return;
+  const k = Math.min(1.4, 0.55 + rarity * 0.12 + (plus || 0) * 0.05),
+    mat = M.steel.clone();
+  mat.emissive = new THREE.Color(c);
+  mat.emissiveIntensity = k;
+  mat.color = new THREE.Color(0xd8dde4).lerp(new THREE.Color(c), 0.35);
+  const gold = M.gold.clone();
+  gold.emissive = new THREE.Color(c);
+  gold.emissiveIntensity = k * 0.4;
+  for (const o of objs || [])
+    o.traverse((m) => {
+      if (!m.isMesh) return;
+      if (m.material === M.steel || m.material === M.white) m.material = mat;
+      else if (m.material === M.gold) m.material = gold;
+    });
+}
 export function weaponDef(id) {
   const w = WEAPONS[id];
   if (!w) return null;

@@ -703,8 +703,8 @@ export const STATS = {
   killRush: 'Hạ địch: tốc đánh +{v}% trong 4 giây',
   nextCrit: 'Dùng chiêu: {v}% đòn sau chắc chí mạng',
   // đặc hiệu
-  chainPct: 'Lôi Động: {v}% đòn trúng phóng sét lan 3 địch gần (60% sát thương)',
-  echoPct: 'Truy Ảnh: {v}% đòn trúng đánh thêm một đòn (70%)',
+  chainPct: 'Lôi Động: {v}% đòn trúng phóng sét lan 3 địch gần (50% sát thương)',
+  echoPct: 'Truy Ảnh: {v}% đòn trúng đánh thêm một đòn (60%)',
   execPct: 'Đoạn Mệnh: địch dưới 30% máu chịu thêm {v}% sát thương',
   bossPct: 'Trảm Tướng: +{v}% sát thương lên thủ lĩnh và tinh anh',
   freeCast: 'Vô Tướng: {v}% dùng chiêu không tốn nội lực',

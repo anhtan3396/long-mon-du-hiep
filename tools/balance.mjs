@@ -5,7 +5,8 @@ import { chromium } from 'playwright-core';
 const URL = process.env.BAL_URL || 'http://localhost:4180/';
 const SEC = Number(process.env.BAL_SEC || 150);
 const LVL = Number(process.env.BAL_LVL || 1);
-const RAR = Number(process.env.BAL_RAR || 0); // độ hiếm đồ mặc thử: 0 trắng, 2 vàng
+const RAR = Number(process.env.BAL_RAR || 0);
+const MODS = JSON.parse(process.env.BAL_MODS || '{}'); // độ hiếm đồ mặc thử: 0 trắng, 2 vàng
 const MAP =
   process.env.BAL_MAP ||
   (LVL < 6
@@ -40,7 +41,7 @@ async function one(cls) {
   });
   await p.waitForTimeout(800);
   await p.evaluate(
-    async ({ LVL, MAP, RAR }) => {
+    async ({ LVL, MAP, RAR, MODS }) => {
       const G = window.__game;
       G.ui.close();
       const { makeItem } = await import('/js/items.js');
@@ -68,6 +69,8 @@ async function one(cls) {
       }
       for (const [slot, k] of Object.entries(best))
         P.equip[slot] = makeItem(LVL, { rarity: RAR, base: k });
+      // BAL_MODS='{"chainPct":15}': gắn thêm dòng vào binh khí để đo một dòng đặc hiệu
+      Object.assign(P.equip.weapon.mods, MODS);
       P.recalc();
       await P.dress();
       P.life = P.maxLife;
@@ -150,7 +153,7 @@ async function one(cls) {
       };
       if (MAP !== G.mapId) await G.loadMap(MAP);
     },
-    { LVL, MAP, RAR },
+    { LVL, MAP, RAR, MODS },
   );
   await p.waitForFunction(() => window.__game.enemies.some((e) => e.alive), null, {
     timeout: 30000,
