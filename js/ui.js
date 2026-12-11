@@ -783,7 +783,7 @@ export class UI {
   skillTip(S, lv, hint = '') {
     const n = Math.max(1, lv),
       rows = [
-        `<div class="nm cg">${S.name} · ${lv ? `Tầng ${lv}` : 'Chưa học'}</div>`,
+        `<div class="nm cg">${S.name}${S.ult ? ' · Tuyệt kỹ' : ''} · ${lv ? `Tầng ${lv}` : 'Chưa học'}</div>`,
         `<div class="ty">${S.desc}</div>`,
       ];
     if (S.type === 'passive')
@@ -791,7 +791,7 @@ export class UI {
         `<div class="af">${Object.entries(S.mods)
           .map(
             ([k, v]) =>
-              `${{ manaRegen: 'Hồi nội lực', frostDmg: 'ST hàn băng', move: 'Tốc chạy%', dodge: 'Né tránh%', fire: 'ST hỏa diệm', burnPct: 'Thiêu đốt%', lifePct: 'Sinh lực%', defPct: 'Phòng thủ%', poisonPct: 'Độc%', dmgPct: 'Sát thương%', crit: 'Chí mạng%', thorns: 'Phản đòn', block: 'Đỡ đòn%', leech: 'Hút máu%', aspd: 'Tốc đánh%', regen: 'Hồi sinh lực', mana: 'Nội lực', summonPct: 'Sức triệu hồi%', summonLeech: 'Triệu hồi hút máu%', summonCount: 'Số triệu hồi' }[k] || k} +${+(v * n).toFixed(1)}`,
+              `${{ manaRegen: 'Hồi nội lực', frostDmg: 'ST hàn băng', move: 'Tốc chạy%', dodge: 'Né tránh%', fire: 'ST hỏa diệm', burnPct: 'Thiêu đốt%', lifePct: 'Sinh lực%', defPct: 'Phòng thủ%', poisonPct: 'Độc%', dmgPct: 'Sát thương%', crit: 'Chí mạng%', thorns: 'Phản đòn', block: 'Đỡ đòn%', leech: 'Hút máu%', aspd: 'Tốc đánh%', regen: 'Hồi sinh lực', mana: 'Nội lực', summonPct: 'Sức triệu hồi%', summonLeech: 'Triệu hồi hút máu%', summonCount: 'Số triệu hồi', comboPct: 'Liên chiêu: chiêu nối sau mạnh thêm%', nextCrit: 'Dùng chiêu: đòn sau chắc chí mạng%', killCd: 'Hạ địch: mọi chiêu hồi nhanh (giây)' }[k] || k} +${+(v * n).toFixed(2)}`,
           )
           .join(', ')}</div>`,
       );
@@ -837,6 +837,7 @@ export class UI {
       ),
     );
     const cols = el('div', 'tree');
+    cols.style.gridTemplateColumns = `repeat(${C.tree.length}, 1fr)`; // (phái có nhánh thứ 4: 4 cột)
     for (const br of C.tree) {
       const col = el('div', 'branch', `<div class="bname">${br.name}</div>`);
       for (const S of br.skills) {

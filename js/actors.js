@@ -196,7 +196,11 @@ export class Player extends Actor {
     let d =
       (a + Math.random() * (b - a)) * this.dmgMul() * mult +
       ((t.fire || 0) + (t.frostDmg || 0)) * mult * 0.6;
-    const crit = Math.random() * 100 < this.crit;
+    let crit = Math.random() * 100 < this.crit;
+    if (this.sureCrit) {
+      crit = true; // (Kiếm Tâm: đòn kế tiếp chắc chắn chí mạng)
+      this.sureCrit = false;
+    }
     if (crit) d *= 1.8;
     return { d: Math.max(1, Math.round(d)), crit };
   }
@@ -391,8 +395,17 @@ export class Player extends Actor {
     this.order = null;
     this.path = null;
     this.lookAt(tx, tz);
-    const mult = S.dmg ? S.dmg[0] + S.dmg[1] * (lvl - 1) : 0,
-      d = this.act(
+    let mult = S.dmg ? S.dmg[0] + S.dmg[1] * (lvl - 1) : 0;
+    // liên chiêu: chiêu gây sát thương nối sau một chiêu khác trong 2 giây thì mạnh hơn
+    const now = performance.now() / 1000,
+      L = this.lastCast;
+    if (mult && this.t.comboPct && L && L.id !== S.id && now - L.at < 2) {
+      mult *= 1 + this.t.comboPct / 100;
+      this.g.num(this.p.x, 2.4, this.p.z, 'Liên chiêu', 'gold');
+    }
+    if (mult) this.lastCast = { id: S.id, at: now };
+    if (mult && this.t.nextCrit && Math.random() * 100 < this.t.nextCrit) this.sureCrit = true;
+    const d = this.act(
         S.clip,
         this.aspd * 1.2,
         ['dash', 'blink'].includes(S.type)
@@ -987,6 +1000,8 @@ export class Enemy extends Actor {
       this.aura = null;
     }
     const P = this.g.player;
+    // hạ địch: mọi chiêu hồi nhanh thêm (Tuyết Lạc Vô Thanh…)
+    if (P.t.killCd) for (const k of Object.keys(P.cds)) P.cds[k] = Math.max(0, P.cds[k] - P.t.killCd);
     P.gainXp(Math.round(this.xp * Math.max(0.2, 1 - Math.max(0, P.level - this.level - 3) * 0.15)));
     for (const dr of rollDrops(this.level, {
       boss: this.boss,
