@@ -234,6 +234,86 @@ export const BASES = {
   amulet: { name: 'Ngọc Bội', slot: 'amulet', lvl: 3, icon: 'Ngọc', noplain: true },
   ring: { name: 'Giới Chỉ', slot: 'ring', lvl: 2, icon: 'Giới', noplain: true },
 };
+// đợt 3: loại đồ cấp cao (cấp 16–42), mỗi bậc mạnh hơn bậc trước ở cùng cấp khoảng 8%
+const MORE = {
+  jian: [
+    [18, 'Thất Tinh Kiếm'],
+    [26, 'Thanh Sương Kiếm'],
+    [34, 'Xích Tiêu Kiếm'],
+    [42, 'Thái A Kiếm'],
+  ],
+  dao: [
+    [18, 'Yển Nguyệt Đao'],
+    [26, 'Phá Quân Đao'],
+    [34, 'Cửu Hoàn Đao'],
+    [42, 'Liệt Nhật Đao'],
+  ],
+  qiang: [
+    [18, 'Phá Trận Thương'],
+    [26, 'Bàn Long Thương'],
+    [34, 'Lượng Ngân Thương'],
+    [42, 'Trấn Thiên Thương'],
+  ],
+  anqi: [
+    [18, 'Mai Hoa Tiêu'],
+    [26, 'Truy Hồn Tiêu'],
+    [34, 'Tụ Lý Châm', 'Châm'],
+    [42, 'Đoạt Mệnh Đinh', 'Đinh'],
+  ],
+  shan: [
+    [18, 'Bạch Ngọc Phiến'],
+    [26, 'Hắc Ngọc Phiến'],
+    [34, 'Cửu U Phiến'],
+    [42, 'Vạn Yêu Phiến'],
+  ],
+  fist: [
+    [18, 'Bích Ngọc Quyền Sáo'],
+    [26, 'Hàng Long Chỉ Hổ'],
+    [34, 'Kim Cương Quyền Sáo'],
+    [42, 'Như Lai Quyền Sáo'],
+  ],
+  body: [
+    [22, 'Ngân Lân Giáp'],
+    [30, 'Tỏa Tử Giáp'],
+    [40, 'Kim Ti Giáp'],
+  ],
+  head: [
+    [16, 'Hộ Đỉnh Khôi', 'Khôi'],
+    [26, 'Tử Kim Quan', 'Quan'],
+    [38, 'Long Lân Khôi', 'Khôi'],
+  ],
+  acc: [
+    [18, 'Ngân Hộ Kiên'],
+    [30, 'Long Văn Hộ Kiên'],
+  ],
+  arms: [
+    [18, 'Ngân Hộ Tý'],
+    [30, 'Long Văn Hộ Tý'],
+  ],
+  legs: [
+    [18, 'Ngân Lân Khố'],
+    [30, 'Long Văn Chiến Quần'],
+  ],
+  feet: [
+    [18, 'Truy Phong Ngoa'],
+    [30, 'Đạp Vân Ngoa'],
+  ],
+};
+for (const [key, list] of Object.entries(MORE)) {
+  const same = (B) => (B.kind ? B.kind === key : B.slot === key);
+  let prev = Object.values(BASES)
+    .filter(same)
+    .sort((a, b) => b.lvl - a.lvl)[0];
+  for (const [lvl, name, icon] of list) {
+    const k = (1 + Math.max(0, lvl - prev.lvl - 1) * 0.07) * 1.08,
+      sc = (r) => [Math.round(r[0] * k), Math.round(r[1] * k)];
+    const B = { ...prev, name, lvl, icon: icon || prev.icon };
+    if (prev.dmg) B.dmg = sc(prev.dmg);
+    if (prev.def) B.def = sc(prev.def);
+    BASES[key + lvl] = B;
+    prev = B;
+  }
+}
 export const POTIONS = {
   hp: { name: 'Kim Sang Dược', icon: 'Đỏ', heal: 0.45, value: 25 },
   mp: { name: 'Hồi Khí Đan', icon: 'Lam', mana: 0.5, value: 25 },
@@ -375,6 +455,58 @@ export const AFFIX = [
     r: [3, 8],
     flat: true,
   },
+  // đợt 3: dòng chỉ số mới
+  {
+    id: 'critd',
+    name: 'Đoạt Mệnh',
+    pre: true,
+    slots: ['weapon', 'amulet', 'ring', 'head'],
+    stat: 'critDmg',
+    r: [8, 20],
+  },
+  {
+    id: 'cdr',
+    name: 'Tật Phong',
+    slots: ['head', 'amulet', 'ring', 'arms'],
+    stat: 'cdr',
+    r: [3, 7],
+    flat: true,
+    rare: 0.5,
+  },
+  {
+    id: 'thorn',
+    name: 'Kinh Cức',
+    slots: ['body', 'acc', 'arms', 'legs'],
+    stat: 'thorns',
+    r: [2, 6],
+  },
+  {
+    id: 'xp',
+    name: 'Ngộ Đạo',
+    slots: ['amulet', 'ring', 'head'],
+    stat: 'xpPct',
+    r: [3, 8],
+    flat: true,
+    rare: 0.4,
+  },
+  {
+    id: 'khill',
+    name: 'Thôn Phệ',
+    pre: true,
+    slots: ['weapon', 'ring', 'amulet'],
+    stat: 'killHeal',
+    r: [1, 2],
+    flat: true,
+    rare: 0.5,
+  },
+  {
+    id: 'cost',
+    name: 'Tĩnh Tâm',
+    slots: ['amulet', 'ring', 'head'],
+    stat: 'costCut',
+    r: [4, 9],
+    flat: true,
+  },
 ];
 export const STATS = {
   dmgPct: 'Sát thương +{v}%',
@@ -403,6 +535,24 @@ export const STATS = {
   burnPct: 'Sát thương thiêu đốt +{v}%',
   frostDmg: 'Thêm sát thương Hàn băng +{v}',
   lifePct: 'Sinh lực +{v}%',
+  critDmg: 'Sát thương chí mạng +{v}%',
+  cdr: 'Giảm hồi chiêu {v}%',
+  thorns: 'Phản đòn {v} sát thương',
+  xpPct: 'Kinh nghiệm +{v}%',
+  killHeal: 'Hạ địch hồi {v}% sinh lực',
+  costCut: 'Giảm tiêu hao nội lực {v}%',
+  // (chỉ có ở hiệu ứng bộ đồ)
+  comboPct: 'Liên chiêu: chiêu nối sau mạnh thêm {v}%',
+  stackDmg: 'Mỗi đòn trúng liên tiếp +{v}% sát thương (tối đa 10 lần)',
+  burnBlast: 'Địch đang cháy chết thì nổ ({v}% sát thương)',
+  poisonSpread: 'Địch trúng độc chết thì độc lây {v}%',
+  extraProj: 'Chiêu phóng có {v}% bắn thêm đạo',
+  blockHeal: 'Đỡ đòn hồi {v}% sinh lực',
+  lowDr: 'Máu dưới 35%: giảm {v}% sát thương nhận',
+  stunDmg: 'Đánh địch đang choáng +{v}% sát thương',
+  allyDmg: 'Mỗi linh thú đang sống +{v}% sát thương',
+  killRush: 'Hạ địch: tốc đánh +{v}% trong 4 giây',
+  nextCrit: 'Dùng chiêu: {v}% đòn sau chắc chí mạng',
 };
 STATS.ene = 'Tu vi nội lực +{v}';
 // yellow item names: two random syllables and a word for the kind of thing
@@ -514,4 +664,147 @@ export const UNIQUES = [
     dye: [2, 0, 1],
   },
   { name: 'Huyết Đao', base: 'dao2', mods: { leech: 10, dmgPct: 55, crit: 6 }, dye: [1, 0, 1] },
+  // đợt 3: đồ Hoàng kim cấp cao, dùng dòng chỉ số mới (chỉ rơi khi đủ cấp)
+  {
+    name: 'Băng Phách Hàn Quang',
+    base: 'jian26',
+    mods: { critDmg: 40, frostDmg: 8, cdr: 8, dmgPct: 60 },
+  },
+  {
+    name: 'Liệt Hỏa Bàn Long',
+    base: 'qiang26',
+    mods: { burnPct: 40, fire: 8, killHeal: 2, dmgPct: 60 },
+  },
+  {
+    name: 'Truy Hồn Đoạt Phách',
+    base: 'anqi26',
+    mods: { poisonPct: 40, critDmg: 30, crit: 6, dex: 10 },
+  },
+  {
+    name: 'Phá Quân Cuồng Đao',
+    base: 'dao26',
+    mods: { dmgPct: 70, thorns: 20, block: 6, killHeal: 2 },
+  },
+  {
+    name: 'Hàng Long Thần Quyền',
+    base: 'fist26',
+    mods: { dmgPct: 60, critDmg: 30, str: 10, lifePct: 8 },
+  },
+  {
+    name: 'Vạn Quỷ Triều Phiến',
+    base: 'shan26',
+    mods: { summonPct: 45, cdr: 10, ene: 12, allSkills: 1 },
+  },
+  {
+    name: 'Tỏa Tử Kim Giáp',
+    base: 'body30',
+    mods: { defPct: 80, thorns: 25, lifePct: 10, regen: 3 },
+    dye: [1, 0.12, 1],
+  },
+  { name: 'Tử Vi Tinh Quan', base: 'head26', mods: { cdr: 10, costCut: 10, mana: 30, ene: 8 } },
+  { name: 'Thiên Cơ Hoàn', base: 'ring', mods: { xpPct: 12, find: 40, crit: 5, critDmg: 20 } },
+  { name: 'Hộ Tâm Ngọc', base: 'amulet', mods: { killHeal: 3, lifePct: 10, block: 5, regen: 4 } },
+  {
+    name: 'Đạp Vân Thần Ngoa',
+    base: 'feet30',
+    mods: { move: 30, dodge: 6, cdr: 6, dex: 10 },
+    dye: [3, 0, 1],
+  },
+  { name: 'Thiết Thủ Thần Tý', base: 'arms30', mods: { aspd: 20, critDmg: 25, crit: 6, str: 8 } },
 ];
+
+// đợt 3: bộ đồ theo phái (màu lục). Mặc 2 món / 4 món cùng bộ được thêm hiệu ứng.
+// Binh khí trong bộ chỉ phái đó dùng được; áo, mũ, nhẫn ai cũng mặc được.
+export const SETS = {
+  jian: {
+    name: 'Hàn Giang Tuyết Y',
+    dye: [3, 0, 1],
+    pieces: [
+      {
+        slot: 'weapon',
+        base: 'jian1',
+        name: 'Hàn Giang Tuyết Kiếm',
+        mods: { dmgPct: 40, frostDmg: 4 },
+      },
+      { slot: 'body', base: 'body1', name: 'Hàn Giang Tuyết Bào', mods: { defPct: 35, dex: 5 } },
+      { slot: 'head', base: 'head1', name: 'Hàn Giang Tuyết Lạp', mods: { crit: 4, mana: 12 } },
+      { slot: 'ring', base: 'ring', name: 'Hàn Giang Tuyết Giới', mods: { critDmg: 15, dex: 4 } },
+    ],
+    bonus: { 2: { crit: 8, critDmg: 20 }, 4: { comboPct: 15, allSkills: 1 } },
+  },
+  qiang: {
+    name: 'Bạo Long Chiến Giáp',
+    dye: [1, 0.03, 1],
+    pieces: [
+      {
+        slot: 'weapon',
+        base: 'qiang1',
+        name: 'Bạo Long Chiến Thương',
+        mods: { dmgPct: 40, fire: 4 },
+      },
+      { slot: 'body', base: 'body1', name: 'Bạo Long Chiến Giáp', mods: { defPct: 35, str: 5 } },
+      { slot: 'head', base: 'head1', name: 'Bạo Long Chiến Khôi', mods: { life: 18, str: 4 } },
+      { slot: 'ring', base: 'ring', name: 'Bạo Long Hỏa Hoàn', mods: { burnPct: 15, aspd: 8 } },
+    ],
+    bonus: { 2: { burnPct: 30, aspd: 10 }, 4: { stackDmg: 2, burnBlast: 40 } },
+  },
+  anqi: {
+    name: 'U Minh Ám Y',
+    dye: [1, 0.3, 0.6],
+    pieces: [
+      {
+        slot: 'weapon',
+        base: 'anqi1',
+        name: 'U Minh Ám Tiêu',
+        mods: { dmgPct: 40, poisonPct: 10 },
+      },
+      { slot: 'body', base: 'body1', name: 'U Minh Ám Y', mods: { defPct: 35, dex: 5 } },
+      { slot: 'head', base: 'head1', name: 'U Minh Quỷ Diện', mods: { crit: 4, dex: 4 } },
+      {
+        slot: 'ring',
+        base: 'ring',
+        name: 'U Minh Độc Giới',
+        mods: { poisonPct: 15, manaRegen: 1 },
+      },
+    ],
+    bonus: { 2: { poisonPct: 30, crit: 5 }, 4: { poisonSpread: 30, extraProj: 15 } },
+  },
+  dao: {
+    name: 'Long Môn Đao Khách',
+    dye: [1, 0.08, 0.7],
+    pieces: [
+      { slot: 'weapon', base: 'dao1', name: 'Long Môn Khách Đao', mods: { dmgPct: 40, leech: 3 } },
+      { slot: 'body', base: 'body1', name: 'Long Môn Khách Giáp', mods: { defPct: 40, vit: 5 } },
+      { slot: 'head', base: 'head1', name: 'Long Môn Khách Lạp', mods: { life: 20, vit: 4 } },
+      { slot: 'ring', base: 'ring', name: 'Long Môn Khách Hoàn', mods: { block: 3, str: 4 } },
+    ],
+    bonus: { 2: { block: 6, lifePct: 8 }, 4: { blockHeal: 3, lowDr: 20 } },
+  },
+  quan: {
+    name: 'Kim Cương Pháp Y',
+    dye: [1, 0.12, 1],
+    pieces: [
+      { slot: 'weapon', base: 'fist1', name: 'Kim Cương Pháp Sáo', mods: { dmgPct: 40, str: 4 } },
+      { slot: 'body', base: 'body1', name: 'Kim Cương Cà Sa', mods: { defPct: 35, vit: 5 } },
+      { slot: 'head', base: 'head1', name: 'Kim Cương Giới Đầu', mods: { life: 18, regen: 1 } },
+      { slot: 'ring', base: 'ring', name: 'Kim Cương Phật Châu', mods: { lifePct: 4, str: 4 } },
+    ],
+    bonus: { 2: { lifePct: 10, regen: 3 }, 4: { stunDmg: 30, killHeal: 2 } },
+  },
+  yao: {
+    name: 'Vạn Yêu Pháp Bào',
+    dye: [1, 0.78, 0.8],
+    pieces: [
+      {
+        slot: 'weapon',
+        base: 'shan1',
+        name: 'Vạn Yêu Pháp Phiến',
+        mods: { summonPct: 20, ene: 4 },
+      },
+      { slot: 'body', base: 'body1', name: 'Vạn Yêu Pháp Bào', mods: { defPct: 35, ene: 5 } },
+      { slot: 'head', base: 'head1', name: 'Vạn Yêu Pháp Quan', mods: { mana: 15, summonPct: 10 } },
+      { slot: 'ring', base: 'ring', name: 'Vạn Yêu Linh Giới', mods: { manaRegen: 1, dex: 4 } },
+    ],
+    bonus: { 2: { summonPct: 30, manaRegen: 2 }, 4: { allyDmg: 3, killRush: 15 } },
+  },
+};

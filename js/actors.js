@@ -163,7 +163,7 @@ export class Player extends Actor {
     );
     this.maxMana = Math.round(C.mana + this.ene * 3 + (this.level - 1) * 1.5 + (t.mana || 0));
     // Nội lực: giảm tiêu hao chiêu 0,15%/điểm (tối đa 25%)
-    this.costCut = Math.min(25, this.ene * 0.15);
+    this.costCut = Math.min(40, Math.min(25, this.ene * 0.15) + (t.costCut || 0)); // (+ đồ Tĩnh Tâm)
     this.def = Math.round(
       (items.def + Math.floor(this.dex / 4) + (pm.def || 0) + (bm.def || 0)) *
         (1 + ((pm.defPct || 0) + (bm.defPct || 0)) / 100),
@@ -210,7 +210,7 @@ export class Player extends Actor {
       crit = true; // (Kiếm Tâm: đòn kế tiếp chắc chắn chí mạng)
       this.sureCrit = false;
     }
-    if (crit) d *= 1.8;
+    if (crit) d *= 1.8 + (t.critDmg || 0) / 100;
     return { d: Math.max(1, Math.round(d)), crit };
   }
   // the paper doll: the school's clothes, replaced by whatever is worn, dyed as the items are; the weapon in hand
@@ -409,7 +409,9 @@ export class Player extends Actor {
       return false;
     }
     this.mana -= cost;
-    this.cds[S.id] = S.cd / (S.type === 'buff' || S.type === 'summon' ? 1 : this.aspd);
+    this.cds[S.id] =
+      (S.cd / (S.type === 'buff' || S.type === 'summon' ? 1 : this.aspd)) *
+      (1 - Math.min(40, this.t.cdr || 0) / 100); // (giảm hồi chiêu từ đồ, tối đa 40%)
     this.order = null;
     this.path = null;
     this.lookAt(tx, tz);
@@ -1060,7 +1062,13 @@ export class Enemy extends Actor {
     if (P.t.killCd)
       for (const k of Object.keys(P.cds)) P.cds[k] = Math.max(0, P.cds[k] - P.t.killCd);
     killEffects(this.g, P, this);
-    P.gainXp(Math.round(this.xp * Math.max(0.2, 1 - Math.max(0, P.level - this.level - 3) * 0.15)));
+    P.gainXp(
+      Math.round(
+        this.xp *
+          Math.max(0.2, 1 - Math.max(0, P.level - this.level - 3) * 0.15) *
+          (1 + (P.t.xpPct || 0) / 100),
+      ),
+    );
     for (const dr of rollDrops(this.level, {
       boss: this.boss,
       champion: this.champion,

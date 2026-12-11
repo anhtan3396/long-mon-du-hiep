@@ -1,6 +1,16 @@
 // Items: making them (rarity, affixes, names, dye), what they add up to on a character, what they are worth, and how
 // they read in a tooltip.
-import { BASES, AFFIX, STATS, RARE_A, RARE_B, UNIQUES, POTIONS, SLOTS } from './data/items.js';
+import {
+  BASES,
+  AFFIX,
+  STATS,
+  RARE_A,
+  RARE_B,
+  UNIQUES,
+  POTIONS,
+  SLOTS,
+  SETS,
+} from './data/items.js';
 
 // % cộng thêm ở +n (cường hóa): mỗi cấp +6%, từ +10 thêm +6%/cấp → +15 = +120%
 export const plusBonus = (n) => (n || 0) * 6 + Math.max(0, (n || 0) - 9) * 6;
@@ -21,7 +31,8 @@ const DYE_HUES = [0, 0.05, 0.1, 0.14, 0.33, 0.5, 0.6, 0.66, 0.78, 0.9];
 let uid = 1;
 
 // sát thương/phòng thủ gốc theo độ hiếm: trắng < lam < vàng < hoàng kim (cùng cấp đồ thì đồ hiếm hơn luôn mạnh hơn)
-const RARITY_BASE = [1, 1.06, 1.15, 1.3];
+// (4 = đồ bộ, màu lục: gốc giữa Vàng và Hoàng kim, mạnh nhờ hiệu ứng bộ)
+const RARITY_BASE = [1, 1.06, 1.15, 1.3, 1.22];
 // chỉ số không lớn theo cấp: những dòng đồ thường cũng không lớn (flat) hoặc không có ở đồ thường (tầng võ học…)
 const isFlat = (stat) => {
   const a = AFFIX.find((x) => x.stat === stat);
@@ -69,6 +80,42 @@ export function makeUnique(U, level) {
     uv: UNIQUE_V,
   });
 }
+// một món đồ bộ của phái `cls` theo cấp rơi: loại đồ gốc tốt nhất ở cấp đó, chỉ số lớn theo cấp (70–100% dòng tốt nhất đồ Vàng)
+export function makeSetItem(cls, level, piece = null) {
+  const S = SETS[cls];
+  if (!S) return null;
+  const P = piece || pick(S.pieces),
+    k = 1 + level * 0.08,
+    k0 = 1 + BASES[P.base].lvl * 0.08,
+    mods = {};
+  for (const [stat, v] of Object.entries(P.mods)) {
+    if (isFlat(stat)) {
+      mods[stat] = v;
+      continue;
+    }
+    const grown = (v * k) / k0,
+      top = affixMax(stat, level) || grown;
+    mods[stat] = Math.round(Math.min(top, Math.max(top * 0.7, grown)));
+  }
+  return finish({
+    base: bestBase(P.base, level),
+    rarity: 4,
+    name: P.name,
+    set: cls,
+    mods,
+    dye: S.dye,
+    level,
+  });
+}
+// phái dùng loại binh khí này
+const SECT_OF = {
+  jian: 'jian',
+  qiang: 'qiang',
+  anqi: 'anqi',
+  dao: 'dao',
+  fist: 'quan',
+  shan: 'yao',
+};
 // đồ Hoàng kim trong save cũ (chỉ số cố định, loại đồ cấp thấp): làm lại theo cấp rơi của nó, giữ cường hóa/khóa
 export function upgradeUnique(it) {
   if (!it || it.rarity !== 3 || it.uv === UNIQUE_V) return it;
@@ -86,10 +133,16 @@ export function makeItem(level, { rarity = null, base = null, find = 0, kind = n
   const okBase = (k) => !kind || BASES[k].slot !== 'weapon' || BASES[k].kind === kind;
   if (rarity == null) {
     const r = (Math.random() * 100) / (1 + find / 100);
-    rarity = r < 2 ? 3 : r < 10 ? 2 : r < 38 ? 1 : 0;
+    rarity = r < 2 ? 3 : r < 3.5 && kind ? 4 : r < 10 ? 2 : r < 38 ? 1 : 0;
+  }
+  if (rarity === 4) {
+    const it = SECT_OF[kind] && makeSetItem(SECT_OF[kind], level);
+    if (it) return it;
+    rarity = 2;
   }
   if (rarity === 3) {
-    const u = UNIQUES.filter((x) => okBase(x.base));
+    // (đồ Hoàng kim cấp cao chỉ rơi khi đủ cấp)
+    const u = UNIQUES.filter((x) => okBase(x.base) && BASES[x.base].lvl <= level + 1);
     if (u.length) return makeUnique(pick(u), level);
     rarity = 2;
   }
@@ -147,8 +200,7 @@ function finish(it) {
   it.kind = B.kind;
   it.icon = B.icon;
   it.look = B.look;
-  const k =
-    RARITY_BASE[it.rarity || 0] * (1 + Math.max(0, (it.level || 1) - B.lvl - 1) * 0.07); // found deeper, made better
+  const k = RARITY_BASE[it.rarity || 0] * (1 + Math.max(0, (it.level || 1) - B.lvl - 1) * 0.07); // found deeper, made better
   if (B.dmg && !it.dmg) it.dmg = [Math.round(B.dmg[0] * k), Math.round(B.dmg[1] * k)];
   if (B.def && !it.def)
     it.def = Math.round(ri(B.def[0], B.def[1]) * k) + (it.rarity ? it.rarity * 2 : 0);
@@ -194,10 +246,21 @@ export function totals(equip) {
       if (it.def) t.def += it.def * plusMul(it.plus) * (1 + (it.mods.defPct || 0) / 100);
     }
   t.def = Math.round(t.def);
+  // hiệu ứng bộ: mặc đủ 2 / 4 món cùng bộ
+  for (const [cls, n] of Object.entries(setCount(equip)))
+    for (const [need, mods] of Object.entries(SETS[cls].bonus))
+      if (n >= +need) for (const [k, v] of Object.entries(mods)) t[k] = (t[k] || 0) + v;
   return t;
 }
+// số món mỗi bộ đang mặc
+export function setCount(equip) {
+  const n = {};
+  for (const it of Object.values(equip || {}))
+    if (it && it.set && SETS[it.set]) n[it.set] = (n[it.set] || 0) + 1;
+  return n;
+}
 // the tooltip: name in its colour, kind, damage or defence, affixes, value
-export function describe(it, { price = null, compare = null } = {}) {
+export function describe(it, { price = null, compare = null, equip = null } = {}) {
   if (it.potion)
     return `<div class="nm c0">${it.name}${it.n > 1 ? ' ×' + it.n : ''}</div><div class="ty">${it.potion === 'tp' ? 'Bấm T để dùng: về Long Môn Khách Điếm' : 'Thắt lưng hết bình sẽ tự lấy trong túi ra'}</div>${price != null ? `<div class="cg">${price} lượng</div>` : ''}`;
   const B = BASES[it.base],
@@ -215,6 +278,22 @@ export function describe(it, { price = null, compare = null } = {}) {
   if (it.def) rows.push(`<div>Phòng thủ ${Math.round(it.def * m)}${up}</div>`);
   for (const [k, v] of Object.entries(it.mods || {}))
     rows.push(`<div class="af">${(STATS[k] || k).replace('{v}', v)}</div>`);
+  const S = it.set && SETS[it.set];
+  if (S) {
+    const worn = equip ? Object.values(equip).filter((e) => e && e.set === it.set) : [],
+      n = worn.length;
+    rows.push(`<div class="c4">Bộ ${S.name} (${n}/${S.pieces.length})</div>`);
+    for (const p of S.pieces)
+      rows.push(
+        `<div class="${worn.some((e) => e.name === p.name) ? 'c4' : 'sdim'}">· ${p.name}</div>`,
+      );
+    for (const [need, mods] of Object.entries(S.bonus))
+      rows.push(
+        `<div class="${n >= +need ? 'c4' : 'sdim'}">${need} món: ${Object.entries(mods)
+          .map(([k, v]) => (STATS[k] || k).replace('{v}', v))
+          .join(', ')}</div>`,
+      );
+  }
   if (price != null) rows.push(`<div class="cg">${price} lượng</div>`);
   if (compare) rows.push(`<div class="hint">${compare}</div>`);
   return rows.join('');

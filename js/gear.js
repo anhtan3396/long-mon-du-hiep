@@ -60,7 +60,9 @@ export function power(P) {
   const [a, b] = P.wdmg,
     t = P.t,
     hit = ((a + b) / 2) * P.dmgMul() + ((t.fire || 0) + (t.frostDmg || 0)) * 0.6;
-  let dps = hit * (1 + (Math.min(95, P.crit) / 100) * 0.8) * P.aspd;
+  let dps = hit * (1 + (Math.min(95, P.crit) / 100) * (0.8 + (t.critDmg || 0) / 100)) * P.aspd;
+  dps *= 1 + Math.min(40, t.cdr || 0) * 0.012; // giảm hồi chiêu
+  dps *= 1 + Math.min(15, t.costCut || 0) * 0.006;
   // mỗi tầng võ học ≈ +8% uy lực chiêu
   dps *= 1 + Math.floor(t.allSkills || 0) * 0.08;
   if (POISON.has(P.cls)) dps *= 1 + (t.poisonPct || 0) / 200;
@@ -71,7 +73,11 @@ export function power(P) {
     ehp =
       (P.maxLife / Math.max(0.05, k) / Math.max(0.3, 1 - P.dodge / 100) / (1 - P.dr / 100)) *
       (1 + Math.min(40, P.block || 0) / 100) *
-      (1 + Math.min(20, t.leech || 0) * 0.02 + Math.min(10, t.regen || 0) * 0.01);
+      (1 +
+        Math.min(20, t.leech || 0) * 0.02 +
+        Math.min(10, t.regen || 0) * 0.01 +
+        Math.min(5, t.killHeal || 0) * 0.03 +
+        Math.min(60, t.thorns || 0) * 0.002);
   return Math.round(Math.sqrt(dps * ehp) * 4);
 }
 // lực chiến nếu mặc thêm `it` (thử mặc rồi trả lại như cũ)

@@ -24,7 +24,7 @@ export const AUTO_DEFAULT = {
   avoidBoss: true,
   advance: true,
   stash: true,
-  loot: { gold: true, potion: true, r0: true, r1: true, r2: true, r3: true },
+  loot: { gold: true, potion: true, r0: true, r1: true, r2: true, r3: true, r4: true },
   sellFull: true,
   refill: true,
   sell: { r0: true, r1: true, worse: true },
@@ -265,12 +265,15 @@ export class Auto {
           if (seen && d < S.length + 0.5) v = mult * (1 + Math.min(crowd, 3) * 0.2);
         } else if (S.type === 'proj') {
           if (seen && d < S.range * 0.9) {
-            const hits = S.ring ? Math.max(1, crowdAt(P, S.range * 0.6)) : Math.max(1, Math.min(S.count || 1, crowd || 1));
+            const hits = S.ring
+              ? Math.max(1, crowdAt(P, S.range * 0.6))
+              : Math.max(1, Math.min(S.count || 1, crowd || 1));
             v = mult * hits;
             if (S.poison) v = e.poison ? 0 : at(S.poison, lvl) * 1.5 + mult;
           }
         } else if (S.type === 'rain') {
-          if (seen && d < S.range) v = mult * (S.ticks || 4) * 0.5 * Math.max(1, crowdAt(e, S.radius || 3));
+          if (seen && d < S.range)
+            v = mult * (S.ticks || 4) * 0.5 * Math.max(1, crowdAt(e, S.radius || 3));
         } else if (S.type === 'dash') {
           if (seen && d > 2.5 && d < (S.dist || 6) + 1) v = mult * 1.2 + (d > 5 ? 1 : 0);
           else if (seen && d <= 2.5 && mult > 0) v = mult * 0.6; // lướt xuyên qua cũng gây thương tích

@@ -989,7 +989,7 @@ class Game {
           : d.item.potion === 'mp'
             ? 0x2040d0
             : 0xe8d090
-        : [0xd8d4cc, 0x6c8cff, 0xf0d050, 0xc8963a][d.item.rarity];
+        : [0xd8d4cc, 0x6c8cff, 0xf0d050, 0xc8963a, 0x40d070][d.item.rarity];
       obj = new THREE.Group();
       const b = new THREE.Mesh(
         new THREE.BoxGeometry(0.35, 0.12, 0.25),
@@ -1013,7 +1013,8 @@ class Game {
     }
     this.scene.add(obj);
     this.items.push({ ...d, x, z, obj, uid: Math.random().toString(36).slice(2) });
-    if (d.item && d.item.rarity >= 3) this.say('Bảo vật truyền thuyết: ' + d.item.name);
+    if (d.item && d.item.rarity === 3) this.say('Bảo vật truyền thuyết: ' + d.item.name);
+    else if (d.item && d.item.rarity === 4) this.say('Đồ bộ môn phái: ' + d.item.name);
   }
   pickUp(it) {
     const P = this.player;

@@ -136,6 +136,9 @@ body {
 .c3 {
   color: var(--unique);
 }
+.c4 {
+  color: #50e080;
+}
 .cg {
   color: var(--gold);
 }
@@ -1499,4 +1502,7 @@ body.touch .cell > span:not(.q) {
 }
 .stat button + button {
   margin-left: 2px;
+}
+.sdim {
+  color: var(--dim);
 }

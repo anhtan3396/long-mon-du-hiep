@@ -194,7 +194,8 @@ export class UI {
       );
     if (!it) return c;
     c.prepend(el('div', 'q', ''));
-    c.firstChild.style.background = ['', '#3050c0', '#c0a030', '#a06020'][it.rarity] || '';
+    c.firstChild.style.background =
+      ['', '#3050c0', '#c0a030', '#a06020', '#30a050'][it.rarity] || '';
     if (it.potion) c.append(el('i', 'cnt', '×' + (it.n ?? 1)));
     else if (!canWield(P.cls, it)) c.classList.add('nouse');
     else {
@@ -1567,10 +1568,11 @@ export class UI {
         ['r1', 'Lam'],
         ['r2', 'Vàng'],
         ['r3', 'Hoàng kim'],
+        ['r4', 'Đồ bộ'],
       ].map(([k, t]) => [() => S.loot[k], (v) => (S.loot[k] = v), t]),
     );
     flags('Về thành tiếp tế', [
-      [() => S.stash, (v) => (S.stash = v), 'Cất đồ Vàng/Hoàng kim vào kho'],
+      [() => S.stash, (v) => (S.stash = v), 'Cất đồ Vàng/Hoàng kim/Bộ vào kho'],
       [() => S.sellFull, (v) => (S.sellFull = v), 'Túi đầy thì về thành'],
       [() => S.refill, (v) => (S.refill = v), 'Hết thuốc đỏ thì về thành'],
       [() => S.sell.r0, (v) => (S.sell.r0 = v), 'Bán đồ Trắng'],
@@ -1605,7 +1607,7 @@ export class UI {
         cmp = `<span class="dn">Chỉ ${sectFor(it)} dùng được</span><br>` + cmp;
       else if (compare && !it.potion && P.equip[it.slot] && P.equip[it.slot] !== it)
         cmp += '<br>Đang mặc: ' + P.equip[it.slot].name + '<br>' + diffText(P, it);
-      this.tip(describe(it, { compare: cmp, price }));
+      this.tip(describe(it, { compare: cmp, price, equip: P.equip }));
     };
     if (this.g.touch) {
       // điện thoại không có rê chuột: chạm lần 1 hiện thông tin, chạm lần 2 (cùng ô) mới mặc/bán/cất
