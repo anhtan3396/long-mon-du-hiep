@@ -786,10 +786,11 @@ export class Enemy extends Actor {
     const lf = Math.pow(1 + 0.25 * (level - 1), 1.6),
       df = Math.pow(1 + 0.15 * (level - 1), 1.3); // (gentle enough to go on to level 40 and beyond)
     // từ cấp 15 quái khỏe dần (đồ cấp cao + treo máy dùng chiêu liên tục khiến cấp 20–30 không còn ai chết):
-    // mỗi cấp trên 15 thêm 2% máu, 3% sát thương; tối đa +40% máu, +60% sát thương ở cấp 35
-    const late = Math.min(20, Math.max(0, level - 15));
-    this.maxLife = Math.round(D.life * lf * (1 + late * 0.02));
-    const early = level < 7 ? 0.65 + (level - 1) * 0.06 : 1 + late * 0.03; // (đầu game bớt khó: cấp 1 đánh nhẹ 35%)
+    // mỗi cấp trên 15 thêm 4% máu, 5% sát thương; tối đa +120% máu, +150% sát thương ở cấp 45
+    // (cấp 30: +60% máu, +75% sát thương). Kinh nghiệm bù theo (xem this.xp) để lên cấp không chậm đi.
+    const late = Math.min(30, Math.max(0, level - 15));
+    this.maxLife = Math.round(D.life * lf * (1 + late * 0.04));
+    const early = level < 7 ? 0.65 + (level - 1) * 0.06 : 1 + late * 0.05; // (đầu game bớt khó: cấp 1 đánh nhẹ 35%)
     this.dmg = [D.dmg[0] * df * early, D.dmg[1] * df * early];
     this.speedBase = D.speed;
     this.aspd = 1;
@@ -798,7 +799,7 @@ export class Enemy extends Actor {
     this.fireDmg = 0;
     this.affixes = [];
     this.name = D.name;
-    this.xp = Math.round(D.xp * Math.pow(1 + 0.2 * (level - 1), 1.7) * XP_MUL);
+    this.xp = Math.round(D.xp * Math.pow(1 + 0.2 * (level - 1), 1.7) * XP_MUL * (1 + late * 0.02));
     if (champion) {
       const keys = Object.keys(AFFIXES);
       for (let i = 0; i < (Math.random() < 0.4 ? 2 : 1); i++) {
