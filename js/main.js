@@ -306,7 +306,7 @@ class Game {
     if (M) {
       for (const k of M.cleared)
         if (W.packs[k] && !W.packs[k].hero)
-          Object.assign(W.packs[k], { spawned: true, cleared: true });
+          Object.assign(W.packs[k], { spawned: true, cleared: true, clearedAt: this.time });
       for (const k of M.chests) this.openChest(W.chests[k], true);
       if (M.seen && M.seen.length === W.seen.length) W.seen.set(M.seen);
     }
@@ -380,6 +380,21 @@ class Game {
     this.ready = true;
     this.auto.arrive();
   }
+  // quái hồi sinh để cày: nhóm đã dọn sau 60 giây (thủ lĩnh bản đồ 5 phút) thì sống lại,
+  // chỉ khi người chơi đang ở xa (không thấy quái hiện ra trước mặt); cao thủ giang hồ không hồi sinh
+  respawnPacks() {
+    const P = this.player;
+    if ((this.respawnT = (this.respawnT || 0) - 1) > 0) return;
+    this.respawnT = 30; // (kiểm tra mỗi ~30 khung hình)
+    for (const pk of this.world.packs) {
+      if (!pk.cleared || pk.hero != null) continue;
+      if (this.time - (pk.clearedAt ?? -1e9) < (pk.boss ? 300 : 60)) continue;
+      if (Math.hypot(pk.x - P.p.x, pk.z - P.p.z) < 46) continue;
+      pk.cleared = false;
+      pk.spawned = false;
+      pk.clearedAt = null;
+    }
+  }
   // packs come to life as the hero nears them (and stay)
   wakePacks() {
     const P = this.player;
@@ -387,6 +402,9 @@ class Game {
       if (pk.spawned || Math.hypot(pk.x - P.p.x, pk.z - P.p.z) > 42) continue;
       pk.spawned = true;
       pk.left = pk.members.length;
+      // boss ngẫu nhiên: 7% nhóm quái thường có thủ lĩnh hóa bá chủ (từ cấp 3)
+      pk.rboss = !pk.boss && pk.hero == null && pk.level >= 3 && Math.random() < 0.07;
+      if (pk.rboss) this.news(`Có bá chủ xuất hiện ở ${pk.zone || 'gần đây'}!`);
       pk.members.forEach(async (id, i) => {
         const a = (i / pk.members.length) * 6.28,
           r = i === 0 ? 0 : 1.6 + Math.random();
@@ -399,6 +417,7 @@ class Game {
         const e = await makeEnemy(this, id, pk.level, {
           champion: i === 0 ? pk.champion : 0,
           boss: pk.boss && i === 0,
+          rboss: pk.rboss && i === 0,
           x,
           z,
         });
@@ -619,6 +638,7 @@ class Game {
     this.offline.update(dt);
     P.update(dt);
     P.ch.update(dt, this.time);
+    this.respawnPacks();
     this.wakePacks();
     for (const e of this.enemies) {
       const d = Math.hypot(e.p.x - P.p.x, e.p.z - P.p.z),

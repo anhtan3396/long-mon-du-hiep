@@ -770,13 +770,13 @@ const dressPerson = (ch, D) =>
     },
     weaponDef,
   );
-export async function makeEnemy(g, id, level, { champion = 0, boss = false, x, z }) {
+export async function makeEnemy(g, id, level, { champion = 0, boss = false, rboss = false, x, z }) {
   const D = ENEMIES[id],
     M = D.monster ? MONSTERS[D.monster] : null,
     ch = new Character(g.lib, M ? M.sex : D.sex || (Math.random() < 0.85 ? 'male' : 'female'));
   if (M) await becomeMonster(ch, D.monster, weaponDef);
   else await dressPerson(ch, D);
-  const e = new Enemy(g, ch, id, level, { champion, boss });
+  const e = new Enemy(g, ch, id, level, { champion, boss, rboss });
   e.p.set(x, 0, z);
   e.home = { x, z };
   e.face = Math.random() * 6.28;
@@ -784,7 +784,7 @@ export async function makeEnemy(g, id, level, { champion = 0, boss = false, x, z
   return e;
 }
 export class Enemy extends Actor {
-  constructor(g, ch, id, level, { champion, boss }) {
+  constructor(g, ch, id, level, { champion, boss, rboss }) {
     super(g, ch);
     const D = (this.D = ENEMIES[id]);
     this.id = id;
@@ -832,6 +832,37 @@ export class Enemy extends Actor {
       }
       ch.shape.height *= 1.12;
       this.aura = g.fx.aura(AFFIXES[this.affixes[0]].color || 0x6c8cff, 1.0);
+    }
+    // boss ngẫu nhiên: quái thường hóa bá chủ (2 dị năng, chiêu lớn ngẫu nhiên, gọi đàn em cùng loại)
+    if (rboss && !D.boss) {
+      this.boss = true;
+      const keys = Object.keys(AFFIXES)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 2);
+      this.affixes = keys;
+      this.maxLife *= 14;
+      this.dmg = [this.dmg[0] * 1.7, this.dmg[1] * 1.7];
+      this.xp *= 12;
+      for (const k of keys) {
+        const A = AFFIXES[k];
+        if (A.life) this.maxLife *= Math.sqrt(A.life);
+        if (A.speed) this.speedBase *= A.speed;
+        if (A.aspd) this.aspd *= A.aspd;
+        if (A.dmg) {
+          this.dmg[0] *= A.dmg;
+          this.dmg[1] *= A.dmg;
+        }
+        if (A.slow) this.slowOnHit = A.slow;
+        if (A.fire) this.fireDmg = A.fire * df;
+        if (A.armor) this.armor = A.armor * 0.6;
+      }
+      const all = ['charge', 'stomp', 'nova', 'summon'];
+      this.moves = all.sort(() => Math.random() - 0.5).slice(0, 2);
+      this.summonKind = id;
+      this.special = 3;
+      const T = ['Bá Chủ', 'Ma Đầu', 'Huyết Thủ', 'Độc Nhãn', 'Thiết Diện', 'Quỷ Vương'];
+      this.name = `${T[Math.floor(Math.random() * T.length)]} ${D.name} (${keys.map((k) => AFFIXES[k].name).join(', ')})`;
+      ch.shape.height *= 1.3;
     }
     if (this.boss) {
       this.aura = g.fx.aura(0xc8963a, 1.6);
@@ -1005,7 +1036,7 @@ export class Enemy extends Actor {
   }
   // a big move, one of the enemy's specials: a charge, a stomp (a red circle, then the ground shakes), a ring of shots, minions called up
   bossMove(P, d) {
-    const moves = this.D.special || ['charge', 'stomp'];
+    const moves = this.moves || this.D.special || ['charge', 'stomp'];
     let m = moves[Math.floor(Math.random() * moves.length)];
     if (m === 'charge' && d <= 5) m = moves.find((x) => x !== 'charge') || 'stomp';
     this.special = (this.boss ? 5 : 7) + Math.random() * 3;
@@ -1077,7 +1108,7 @@ export class Enemy extends Actor {
         for (let k = 0; k < 3; k++) {
           const a = Math.random() * 6.28;
           g.spawnEnemy(
-            this.D.summon,
+            this.summonKind || this.D.summon,
             Math.max(1, this.level - 1),
             x + Math.cos(a) * 2.5,
             z + Math.sin(a) * 2.5,
@@ -1147,7 +1178,10 @@ export class Enemy extends Actor {
     if (this.hero != null) this.g.heroDown(this);
     else if (this.boss) this.g.renown(Math.round(this.level * 6), this.name);
     else if (this.champion) this.g.renown(Math.max(1, Math.round(this.level / 3)), null);
-    if (this.pack && --this.pack.left <= 0) this.pack.cleared = true;
+    if (this.pack && --this.pack.left <= 0) {
+      this.pack.cleared = true;
+      this.pack.clearedAt = this.g.time; // (để hồi sinh sau, xem main.respawnPacks)
+    }
     const D = this.g.daily;
     if (D) {
       D.on('kill');
