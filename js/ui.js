@@ -1165,6 +1165,19 @@ export class UI {
           (n ? ` Hiện có: +${n * REBIRTH.DMG}% sát thương, +${n * REBIRTH.LIFE}% sinh lực.` : ''),
       ),
     );
+    // tự chuyển sinh khi treo máy (cùng cài đặt với bảng Treo máy)
+    const A = this.g.auto.set,
+      tb = el(
+        'button',
+        'tg' + (A.autoRebirth ? ' on' : ''),
+        'Tự chuyển sinh khi treo máy: ' + (A.autoRebirth ? 'Bật' : 'Tắt'),
+      );
+    tb.onclick = () => {
+      A.autoRebirth = !A.autoRebirth;
+      this.g.save();
+      this.render();
+    };
+    wrap.append(tb);
     if (c.ok) {
       const b = el(
         'button',
@@ -1682,6 +1695,11 @@ export class UI {
       ],
       [() => S.sell.keepSet !== false, (v) => (S.sell.keepSet = v), 'Giữ lại đồ bộ (xanh lục)'],
       [() => S.avoidBoss, (v) => (S.avoidBoss = v), 'Né thủ lĩnh và cao thủ'],
+      [
+        () => S.autoRebirth,
+        (v) => (S.autoRebirth = v),
+        'Đủ cấp và bạc thì tự chuyển sinh (về thành đầu cày lại)',
+      ],
       [() => S.advance, (v) => (S.advance = v), 'Dọn xong thì tiến tới'],
     ]);
     box.append(

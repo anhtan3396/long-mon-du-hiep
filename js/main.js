@@ -1322,6 +1322,38 @@ class Game {
     this.ui.refresh();
     this.save();
   }
+  // treo máy tự chuyển sinh: chuyển xong tự cộng điểm, về thành đầu (Hoàng Mạc Cổ Đạo) rồi treo tiếp từ đó
+  async autoRebirth() {
+    const P = this.player;
+    if (this.travelling) return;
+    this.travelling = true;
+    try {
+      const r = doRebirth(P);
+      if (r.err) return;
+      autoAlloc(P, P.points);
+      P.points = 0;
+      P.recalc();
+      P.life = P.maxLife;
+      P.mana = P.maxMana;
+      P.order = null;
+      this.returnPortal = null;
+      this.ui.close();
+      $('loading').hidden = false;
+      const T = MAPS[FIRST_MAP].town.at;
+      await this.loadMap(FIRST_MAP, { x: T[0] + 2, z: T[1] + 3 });
+      $('loading').hidden = true;
+      this.say(`Tự chuyển sinh lần ${r.n}! Về cấp 1 ở ${MAPS[FIRST_MAP].name}, treo máy tiếp`);
+      this.fx.ring(P.p.x, P.p.z, 5, 0xffe080, 1);
+      this.auto.state = 'field';
+      this.auto.anchor = null;
+      this.auto.arrive();
+      this.ui.render();
+      this.ui.refresh();
+      this.save();
+    } finally {
+      this.travelling = false;
+    }
+  }
   forge(it) {
     const r = doForge(this.player, it);
     if (r.err) return this.say(r.err);

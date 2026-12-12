@@ -10,6 +10,7 @@ import { RANGED } from './actors.js';
 import { skillDef } from './data/classes.js';
 const at = (v, lvl) => (Array.isArray(v) ? v[0] + v[1] * (lvl - 1) : v);
 import { compare, power, canWield } from './gear.js';
+import { canRebirth } from './rebirth.js';
 
 export const AUTO_DEFAULT = {
   ver: 2,
@@ -30,6 +31,7 @@ export const AUTO_DEFAULT = {
   sell: { r0: true, r1: true, worse: true, worseAll: false, keepSet: true },
   autoStat: false,
   autoEquip: true, // nhặt được đồ mạnh hơn thì tự mặc
+  autoRebirth: false, // đủ cấp + đủ bạc thì tự chuyển sinh, rồi về Hoàng Mạc Cổ Đạo cày lại
 };
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -114,6 +116,11 @@ export class Auto {
     }
     if (this.think > 0) return;
     this.think = 0.2;
+    // tự chuyển sinh: chỉ khi không đang bị đánh, và không đang đi dở cổng/dịch chuyển
+    if (S.autoRebirth && !g.travelling && !this.fighting(12) && canRebirth(P).ok) {
+      g.autoRebirth();
+      return;
+    }
     if (this.state !== 'field') return this.townTrip();
     // home to sell and restock?
     const full = P.inv.indexOf(null) < 0,
