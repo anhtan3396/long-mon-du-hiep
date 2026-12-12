@@ -110,7 +110,12 @@ export class Library {
         seen.add(o.skeleton);
         o.skeleton.dispose(); // (bone texture riêng của mỗi bộ xương)
       }
-      if (o.geometry && !this.shared.has(o.geometry) && !seen.has(o.geometry)) {
+      if (
+        o.geometry &&
+        !o.geometry.userData.keep &&
+        !this.shared.has(o.geometry) &&
+        !seen.has(o.geometry)
+      ) {
         seen.add(o.geometry);
         o.geometry.dispose();
       }

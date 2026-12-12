@@ -198,7 +198,7 @@ export class Auto {
     let best = null,
       bd = 1e9;
     for (const e of g.enemies) {
-      if (!e.alive || !e.root.visible || this.skip.has(e)) continue;
+      if (!e.alive || e.near === false || this.skip.has(e)) continue;
       const d = near(e.p, P.p);
       if ((e.boss || e.hero != null) && this.set.avoidBoss && e.state !== 'hunt') continue;
       if (near(e.p, A) > R + 6 && !(e.state === 'hunt' && d < 10)) continue;

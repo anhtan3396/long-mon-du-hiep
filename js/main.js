@@ -61,6 +61,9 @@ class Game {
     R.shadowMap.type = THREE.PCFSoftShadowMap;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(38, 1, 0.5, 200);
+    this._fr = new THREE.Frustum();
+    this._pv = new THREE.Matrix4();
+    this._sp = new THREE.Sphere();
     this.zoom = 0.78;
     this.hemi = new THREE.HemisphereLight(0xffe8c8, 0x6a4a2a, 1.3);
     this.scene.add(this.hemi);
@@ -692,17 +695,36 @@ class Game {
     this.respawnPacks();
     this.expireItems();
     this.wakePacks();
+    // chỉ vẽ và tính dáng nhân vật đang nằm trong khung hình (thịt da có xương không tự cắt theo camera được);
+    // quái ngoài khung hình hoặc xa >22m thì chỉ cập nhật dáng mỗi 2 khung hình
+    this.camera.updateMatrixWorld();
+    this._pv.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
+    this._fr.setFromProjectionMatrix(this._pv);
+    this._fn = (this._fn || 0) + 1;
+    const onScreen = (a) => {
+      this._sp.center.set(a.p.x, a.p.y + 1, a.p.z);
+      this._sp.radius = 2.2 * (a.ch.shape?.height || 1) + 0.5;
+      return this._fr.intersectsSphere(this._sp);
+    };
     for (const e of this.enemies) {
       const d = Math.hypot(e.p.x - P.p.x, e.p.z - P.p.z),
-        near = d < 48;
-      e.root.visible = near;
+        near = d < 48,
+        see = near && onScreen(e);
+      e.root.visible = see;
+      e.near = near; // (treo máy chọn mục tiêu theo cái này, không theo root.visible)
       if (near || e.state === 'hunt') {
         e.update(dt);
-        if (near) e.ch.update(dt, this.time);
+        if (near) {
+          const half = !see || d > 22;
+          if (!half) e.ch.update(dt, this.time);
+          else if ((this._fn + (e.ord || (e.ord = 1 + ((Math.random() * 2) | 0)))) % 2 === 0)
+            e.ch.update(dt * 2, this.time);
+        }
       }
     }
     for (const a of [...this.allies]) {
       a.update(dt);
+      a.root.visible = onScreen(a);
       a.ch.update(dt, this.time);
     }
     for (const t of this.timers) t.t -= dt;

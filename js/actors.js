@@ -782,6 +782,33 @@ const dressPerson = (ch, D) =>
     },
     weaponDef,
   );
+// vệt bóng tròn dưới chân (dùng chung geometry/material cho mọi quái)
+let BLOB = null;
+function blobShadow() {
+  if (!BLOB) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const x = c.getContext('2d'),
+      gr = x.createRadialGradient(32, 32, 4, 32, 32, 31);
+    gr.addColorStop(0, 'rgba(0,0,0,0.55)');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = gr;
+    x.fillRect(0, 0, 64, 64);
+    const geo = new THREE.PlaneGeometry(1.4, 1.4),
+      mat = new THREE.MeshBasicMaterial({
+        map: new THREE.CanvasTexture(c),
+        transparent: true,
+        depthWrite: false,
+      });
+    geo.userData.keep = mat.userData.keep = true;
+    BLOB = { geo, mat };
+  }
+  const m = new THREE.Mesh(BLOB.geo, BLOB.mat);
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = 0.03;
+  m.renderOrder = -1;
+  return m;
+}
 export async function makeEnemy(g, id, level, { champion = 0, boss = false, rboss = false, x, z }) {
   const D = ENEMIES[id],
     M = D.monster ? MONSTERS[D.monster] : null,
@@ -789,6 +816,11 @@ export async function makeEnemy(g, id, level, { champion = 0, boss = false, rbos
   if (M) await becomeMonster(ch, D.monster, weaponDef);
   else await dressPerson(ch, D);
   const e = new Enemy(g, ch, id, level, { champion, boss, rboss });
+  // quái thường không đổ bóng thật (mỗi con ~14 nghìn tam giác, vẽ bóng gấp đôi công vẽ): dùng vệt bóng tròn rẻ
+  if (!e.boss) {
+    e.root.traverse((o) => o.isMesh && (o.castShadow = false));
+    e.root.add(blobShadow());
+  }
   e.p.set(x, 0, z);
   e.home = { x, z };
   e.face = Math.random() * 6.28;
