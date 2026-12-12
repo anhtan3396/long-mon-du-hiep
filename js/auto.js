@@ -214,7 +214,7 @@ export class Auto {
     const P = this.g.player,
       out = [];
     const ok = (id) => {
-      const S = id && skillDef(P.cls, id);
+      const S = id && P.skill(id);
       return S && S.type !== 'passive' && P.lvl(id) ? S : null;
     };
     P.bar.forEach((id, i) => {

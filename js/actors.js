@@ -5,7 +5,7 @@ import { Character } from './rig/rig.js';
 import { weaponDef, glowWeapon, WEAPONS } from './rig/weapons.js';
 import { becomeMonster, MONSTERS } from './rig/monsters.js';
 import { dressAny, applyLook } from './rig/looks.js';
-import { CLASSES, xpFor, skillDef, passiveMods, XP_MUL } from './data/classes.js';
+import { CLASSES, xpFor, skillDef, passiveMods, XP_MUL, withVar, VAR_REQ } from './data/classes.js';
 import { ENEMIES, AFFIXES } from './data/enemies.js';
 import { profKind, profBonus } from './data/jianghu.js';
 import { totals, rollDrops, plusMul } from './items.js';
@@ -248,6 +248,13 @@ export class Player extends Actor {
     const b = (this.skills && this.skills[id]) || 0;
     return b ? b + Math.floor((this.t && this.t.allSkills) || 0) : 0;
   } // (items can add to every learned skill)
+  // chiêu đã áp kiểu biến (từ tầng VAR_REQ, xem classes.js withVar)
+  skill(id) {
+    const S = id && skillDef(this.cls, id);
+    if (!S) return null;
+    const v = this.vars && this.vars[id];
+    return v != null && (this.skills[id] || 0) >= VAR_REQ ? withVar(S, v) : S;
+  }
   update(dt) {
     this.tick(dt);
     if (!this.alive) return;
@@ -422,7 +429,7 @@ export class Player extends Actor {
   }
   // a learned skill by id at a point: checks, the clip, then what the skill does a moment in
   castId(id, tx, tz) {
-    const S = id && skillDef(this.cls, id),
+    const S = id && this.skill(id),
       lvl = id ? this.lvl(id) : 0;
     if (!S || !lvl || S.type === 'passive' || !this.alive || this.busy > 0.05 || this.stun > 0)
       return false;

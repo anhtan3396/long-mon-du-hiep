@@ -1718,3 +1718,109 @@ export function passiveMods(cls, skills) {
       for (const [k, v] of Object.entries(s.mods)) out[k] = (out[k] || 0) + v * skills[s.id];
   return out;
 }
+
+// ---------------------------------------------------------------- biến chiêu
+// Chiêu chủ động lên tầng VAR_REQ thì chọn được 1 trong 2 kiểu biến (đổi lúc nào cũng được, miễn phí).
+// Mỗi kiểu đổi vài thông số của chiêu gốc theo loại chiêu; mul nhân, add cộng.
+export const VAR_REQ = 5;
+const VARS = {
+  proj: [
+    {
+      name: 'Tán Xạ',
+      desc: 'Thêm 2 đạo, mỗi đạo yếu hơn 25%',
+      add: { count: 2 },
+      mul: { dmg: 0.75 },
+      spread: 0.3,
+    },
+    {
+      name: 'Trọng Kích',
+      desc: 'Uy lực +35%, xuyên thêm 2 địch, hồi chiêu +25%',
+      add: { pierce: 2 },
+      mul: { dmg: 1.35, cd: 1.25 },
+    },
+  ],
+  aoe: [
+    { name: 'Khuếch Tán', desc: 'Phạm vi +40%, uy lực −15%', mul: { radius: 1.4, dmg: 0.85 } },
+    { name: 'Ngưng Tụ', desc: 'Phạm vi −25%, uy lực +40%', mul: { radius: 0.75, dmg: 1.4 } },
+  ],
+  cone: [
+    {
+      name: 'Hoành Tảo',
+      desc: 'Góc quét +50%, tầm +15%, uy lực −15%',
+      mul: { angle: 1.5, radius: 1.15, dmg: 0.85 },
+    },
+    {
+      name: 'Phá Trận',
+      desc: 'Uy lực +30%, làm choáng 0,6 giây',
+      mul: { dmg: 1.3 },
+      set: { stun: 0.6 },
+    },
+  ],
+  line: [
+    {
+      name: 'Trường Kích',
+      desc: 'Dài +50%, rộng +30%, uy lực −10%',
+      mul: { length: 1.5, width: 1.3, dmg: 0.9 },
+    },
+    { name: 'Phá Giáp', desc: 'Uy lực +40%, tốn nội lực +30%', mul: { dmg: 1.4, mana: 1.3 } },
+  ],
+  rain: [
+    {
+      name: 'Mưa Dày',
+      desc: 'Số lần đánh +50%, mỗi lần yếu hơn 25%',
+      mul: { ticks: 1.5, dmg: 0.75 },
+    },
+    { name: 'Thiên Võng', desc: 'Phạm vi +35%, hồi chiêu +20%', mul: { radius: 1.35, cd: 1.2 } },
+  ],
+  dash: [
+    { name: 'Viễn Lướt', desc: 'Lướt xa +50%, hồi chiêu −20%', mul: { dist: 1.5, cd: 0.8 } },
+    {
+      name: 'Chấn Địa',
+      desc: 'Uy lực +30%, làm choáng 0,8 giây',
+      mul: { dmg: 1.3 },
+      set: { stun: 0.8 },
+    },
+  ],
+  blink: [
+    { name: 'Ảnh Độn', desc: 'Hồi chiêu −35%', mul: { cd: 0.65 } },
+    { name: 'Mê Vụ', desc: 'Khói rộng +50%, làm chậm lâu gấp đôi', mul: { radius: 1.5, slow: 2 } },
+  ],
+  buff: [
+    { name: 'Trường Cửu', desc: 'Kéo dài +60%', mul: { dur: 1.6 } },
+    { name: 'Bộc Phát', desc: 'Hiệu quả +50%, kéo dài −40%', mul: { dur: 0.6 }, mods: 1.5 },
+  ],
+  heal: [
+    { name: 'Đại Hồi', desc: 'Hồi máu +40%, hồi chiêu +30%', mul: { heal: 1.4, cd: 1.3 } },
+    { name: 'Tiểu Hồi', desc: 'Hồi chiêu −40%, hồi máu −25%', mul: { cd: 0.6, heal: 0.75 } },
+  ],
+  summon: [
+    { name: 'Quân Đoàn', desc: 'Thêm 1 con, tồn tại −20%', add: { count: 1 }, mul: { dur: 0.8 } },
+    { name: 'Trường Tồn', desc: 'Tồn tại +50%, hồi chiêu −20%', mul: { dur: 1.5, cd: 0.8 } },
+  ],
+};
+export const varsOf = (S) => (S && VARS[S.type]) || null;
+const VCACHE = new Map();
+// chiêu S sau khi áp kiểu biến v (0 hoặc 1); không có thì trả lại chiêu gốc
+export function withVar(S, v) {
+  const L = varsOf(S);
+  if (!L || v == null || !L[v]) return S;
+  const key = S.id + ':' + v;
+  if (VCACHE.has(key)) return VCACHE.get(key);
+  const V = L[v],
+    o = { ...S, variant: V.name };
+  const scale = (x, m) => (Array.isArray(x) ? x.map((y) => y * m) : x * m);
+  for (const [k, m] of Object.entries(V.mul || {}))
+    if (o[k] != null) o[k] = k === 'ticks' ? Math.round(o[k] * m) : scale(o[k], m);
+  for (const [k, a] of Object.entries(V.add || {}))
+    o[k] = Array.isArray(o[k]) ? [o[k][0] + a, o[k][1]] : (o[k] || (k === 'count' ? 1 : 0)) + a;
+  if (V.spread && !(S.spread > 0) && !S.ring) o.spread = V.spread;
+  Object.assign(o, V.set || {});
+  if (V.mods && S.mods) {
+    o.mods = {};
+    for (const [k, x] of Object.entries(S.mods))
+      o.mods[k] = typeof x === 'number' && k === 'thornsFrost' ? x : scale(x, V.mods);
+  }
+  if (o.angle > 330) o.angle = 330;
+  VCACHE.set(key, o);
+  return o;
+}

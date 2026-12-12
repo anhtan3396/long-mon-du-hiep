@@ -1514,3 +1514,24 @@ body.touch .cell > span:not(.q) {
 .sdim {
   color: var(--dim);
 }
+
+.tvars {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  margin-top: 3px;
+}
+.tvars button {
+  font: inherit;
+  font-size: 10px;
+  padding: 1px 4px;
+  background: #1a1420;
+  color: #a898b8;
+  border: 1px solid #3a3048;
+  cursor: pointer;
+}
+.tvars button.on {
+  background: #3a2060;
+  color: #f0d8ff;
+  border-color: #a070e0;
+}

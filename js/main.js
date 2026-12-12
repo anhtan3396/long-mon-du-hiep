@@ -1327,6 +1327,16 @@ class Game {
     this.ui.render();
     this.save();
   }
+  // biến chiêu: chọn kiểu v (0/1) cho chiêu id, bấm lại kiểu đang chọn thì bỏ
+  setVar(id, v) {
+    const P = this.player;
+    P.vars = P.vars || {};
+    if (P.vars[id] === v) delete P.vars[id];
+    else P.vars[id] = v;
+    this.ui.buildSkills();
+    this.ui.render();
+    this.save();
+  }
   bindSkill(i, id) {
     const P = this.player,
       j = P.bar.indexOf(id);
@@ -1574,6 +1584,7 @@ class Game {
       points: P.points,
       spoints: P.spoints,
       skills: P.skills,
+      vars: P.vars || {},
       bar: P.bar,
       tree: 2,
       gold: P.gold,

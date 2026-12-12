@@ -6,7 +6,18 @@ import { OFFLINE, fmt, fmtDur } from './offline.js';
 import { today } from './daily.js';
 import { REBIRTH, reqLevel, reqGold, canRebirth } from './rebirth.js';
 import { canForge, cost, RATE, MAX_PLUS, DROP_FROM } from './forge.js';
-import { CLASSES, STAT, xpFor, skillDef, prereq, MAX_SKILL, BAR, KEYS } from './data/classes.js';
+import {
+  CLASSES,
+  STAT,
+  xpFor,
+  skillDef,
+  prereq,
+  MAX_SKILL,
+  BAR,
+  KEYS,
+  varsOf,
+  VAR_REQ,
+} from './data/classes.js';
 import { SLOTS, POTIONS } from './data/items.js';
 import { describe, value, makeItem, potion, plusName, plusMul, plusBonus } from './items.js';
 import {
@@ -88,7 +99,7 @@ export class UI {
       box = $('skills');
     box.innerHTML = '';
     P.bar.forEach((id, i) => {
-      const S = id && skillDef(P.cls, id),
+      const S = id && P.skill(id),
         s = el(
           'div',
           'slot skill' + (S ? '' : ' empty'),
@@ -136,7 +147,7 @@ export class UI {
     });
     [...$('skills').children].forEach((s, i) => {
       const id = P.bar[i],
-        S = id && skillDef(P.cls, id);
+        S = id && P.skill(id);
       s.classList.toggle('sel', i === this.selSkill);
       if (!S) return;
       s.classList.toggle('nomana', P.mana < P.manaCost(S));
@@ -784,9 +795,16 @@ export class UI {
   skillTip(S, lv, hint = '') {
     const n = Math.max(1, lv),
       rows = [
-        `<div class="nm cg">${S.name}${S.ult ? ' · Tuyệt kỹ' : ''} · ${lv ? `Tầng ${lv}` : 'Chưa học'}</div>`,
+        `<div class="nm cg">${S.name}${S.variant ? ` (${S.variant})` : ''}${S.ult ? ' · Tuyệt kỹ' : ''} · ${lv ? `Tầng ${lv}` : 'Chưa học'}</div>`,
         `<div class="ty">${S.desc}</div>`,
       ];
+    const VL = varsOf(S);
+    if (VL && S.type !== 'passive') {
+      const cur = this.g.player.vars && this.g.player.vars[S.id];
+      rows.push(
+        `<div class="af">${lv >= VAR_REQ ? 'Biến chiêu' : `Biến chiêu (mở ở tầng ${VAR_REQ})`}: ${VL.map((V, i) => `<span class="${cur === i && lv >= VAR_REQ ? 'cg' : ''}">${V.name}: ${V.desc}</span>`).join(' · ')}</div>`,
+      );
+    }
     if (S.type === 'passive')
       rows.push(
         `<div class="af">${Object.entries(S.mods)
@@ -797,7 +815,7 @@ export class UI {
           .join(', ')}</div>`,
       );
     else {
-      rows.push(`<div>Nội lực ${S.mana} · Hồi chiêu ${S.cd} giây</div>`);
+      rows.push(`<div>Nội lực ${Math.round(S.mana)} · Hồi chiêu ${+S.cd.toFixed(1)} giây</div>`);
       if (S.dmg && S.dmg[0])
         rows.push(
           `<div>Uy lực ${Math.round((S.dmg[0] + S.dmg[1] * (n - 1)) * 100)}% (mỗi tầng +${Math.round(S.dmg[1] * 100)}%)</div>`,
@@ -855,7 +873,7 @@ export class UI {
         t.onmouseenter = () =>
           this.tip(
             this.skillTip(
-              S,
+              P.skill(S.id) || S,
               lv,
               can
                 ? 'Bấm + để học thêm 1 tầng'
@@ -871,9 +889,25 @@ export class UI {
           b.onclick = (e) => {
             e.stopPropagation();
             g.addSkill(S.id);
-            this.tip(this.skillTip(S, P.lvl(S.id)));
+            this.tip(this.skillTip(P.skill(S.id) || S, P.lvl(S.id)));
           };
           btns.append(b);
+        }
+        // biến chiêu: tầng VAR_REQ trở lên chọn 1 trong 2 kiểu
+        const VL = varsOf(S);
+        if (VL && S.type !== 'passive' && lv >= VAR_REQ) {
+          const vb = el('div', 'tvars');
+          VL.forEach((V, vi) => {
+            const b = el('button', 'var' + (P.vars && P.vars[S.id] === vi ? ' on' : ''), V.name);
+            b.title = V.desc;
+            b.onclick = (e) => {
+              e.stopPropagation();
+              g.setVar(S.id, vi);
+              this.tip(this.skillTip(P.skill(S.id), P.lvl(S.id)));
+            };
+            vb.append(b);
+          });
+          t.append(vb);
         }
         if (lv && S.type !== 'passive')
           for (let i = 0; i < BAR; i++) {
@@ -894,7 +928,7 @@ export class UI {
       el(
         'p',
         'row2',
-        '<span>Mỗi lần lên cấp được 1 điểm võ học (mỗi 5 cấp được 2 điểm). Võ học đã học thì bấm Q W E R D F để gắn lên thanh kỹ năng (6 ô); treo máy tự dùng cả võ học chưa gắn; võ học bị động học xong là có hiệu lực mãi.</span>',
+        `<span>Mỗi lần lên cấp được 1 điểm võ học (mỗi 5 cấp được 2 điểm). Võ học đã học thì bấm Q W E R D F để gắn lên thanh kỹ năng (6 ô); treo máy tự dùng cả võ học chưa gắn; võ học bị động học xong là có hiệu lực mãi. Chiêu chủ động lên tầng ${VAR_REQ} thì chọn được 1 trong 2 kiểu biến chiêu, đổi lúc nào cũng được.</span>`,
       ),
     );
   }
