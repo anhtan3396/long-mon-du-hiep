@@ -564,6 +564,7 @@ export class Player extends Actor {
       this.life = this.maxLife;
       this.mana = this.maxMana;
       this.g.say(`Lên cấp! Cấp ${this.level}`);
+      if (this.g.auto?.set.autoEquip !== false) this.g.equipBest?.(true); // (đồ trong túi vừa đủ cấp mặc)
       this.g.fx.ring(this.p.x, this.p.z, 4, 0xffe080, 0.9);
       this.g.ui.refresh();
     }

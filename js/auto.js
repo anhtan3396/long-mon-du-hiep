@@ -29,6 +29,7 @@ export const AUTO_DEFAULT = {
   refill: true,
   sell: { r0: true, r1: true, worse: true },
   autoStat: false,
+  autoEquip: true, // nhặt được đồ mạnh hơn thì tự mặc
 };
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -381,7 +382,7 @@ export class Auto {
     return best;
   }
   beltRoom(kind) {
-    return this.g.player.belt.some((b) => !b || !b.n || (b.kind === kind && b.n < 6));
+    return this.g.player.belt.some((b) => b && b.kind === kind); // (thắt lưng không giới hạn số bình)
   }
   // nothing to fight or pick up: the nearest camp not yet visited in range, else somewhere new in range
   explore(dt) {

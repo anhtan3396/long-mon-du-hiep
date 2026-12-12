@@ -69,7 +69,7 @@ export class UI {
     this.selSkill = 0;
     for (const b of document.querySelectorAll('#sys button')) b.onclick = () => g.key(b.dataset.k);
     $('belt').innerHTML = '';
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 2; i++) {
       const s = el(
         'div',
         'slot',
@@ -245,13 +245,23 @@ export class UI {
     const tools = el('div', 'invtools');
     for (const [t, f] of [
       ['Mặc đồ tốt nhất', () => this.g.equipBest()],
+      [
+        this.g.auto.set.autoEquip !== false ? 'Tự mặc đồ mạnh: Bật' : 'Tự mặc đồ mạnh: Tắt',
+        () => {
+          const A = this.g.auto.set;
+          A.autoEquip = A.autoEquip === false;
+          if (A.autoEquip) this.g.equipBest(true);
+          this.g.save();
+          this.render();
+        },
+      ],
       ['Xếp túi', () => this.g.sortInv()],
       [
         this.lockMode ? 'Xong khóa' : 'Khóa đồ 🔒',
         () => ((this.lockMode = !this.lockMode), this.render()),
       ],
     ]) {
-      const b = el('button', 'tg' + (t === 'Xong khóa' ? ' on' : ''), t);
+      const b = el('button', 'tg' + (t === 'Xong khóa' || t.endsWith(': Bật') ? ' on' : ''), t);
       b.onclick = f;
       tools.append(b);
     }
@@ -1867,7 +1877,7 @@ export class UI {
       el(
         'p',
         null,
-        'Chuột trái: di chuyển, tấn công, nhặt đồ · Q W E R hoặc chuột phải: thi triển võ học · 1–4: uống thuốc<br>I Hành trang · C Nhân vật · K Cây võ học · Tab Bản đồ · T Về thành · Z Treo máy · O Cài đặt treo máy · Esc Đóng',
+        'Chuột trái: di chuyển, tấn công, nhặt đồ · Q W E R hoặc chuột phải: thi triển võ học · 1: bình máu · 2: bình nội lực<br>I Hành trang · C Nhân vật · K Cây võ học · Tab Bản đồ · T Về thành · Z Treo máy · O Cài đặt treo máy · Esc Đóng',
       ),
     );
   }

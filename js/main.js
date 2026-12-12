@@ -162,10 +162,8 @@ class Game {
         stash: Array(STASH).fill(null),
         equip: C.start ? { weapon: makeItem(1, { rarity: 0, base: C.start }) } : {},
         belt: [
-          { kind: 'hp', n: 6 },
-          { kind: 'hp', n: 6 },
-          { kind: 'mp', n: 6 },
-          { kind: 'mp', n: 4 },
+          { kind: 'hp', n: 12 },
+          { kind: 'mp', n: 10 },
         ],
         tp: 2,
         map: FIRST_MAP,
@@ -198,6 +196,22 @@ class Game {
     s.rep = s.rep || 0;
     s.prof = s.prof || {};
     stackPotions(s);
+    // thắt lưng 2 ô cố định: ô 1 máu, ô 2 nội lực, không giới hạn số bình (gom cả bình cũ trên thắt lưng và trong túi)
+    if (!s.belt || s.belt.length !== 2 || s.belt[0]?.kind !== 'hp' || s.belt[1]?.kind !== 'mp') {
+      const cnt = { hp: 0, mp: 0 };
+      for (const b of s.belt || []) if (b && b.n && cnt[b.kind] != null) cnt[b.kind] += b.n;
+      s.belt = [
+        { kind: 'hp', n: cnt.hp },
+        { kind: 'mp', n: cnt.mp },
+      ];
+    }
+    s.inv = s.inv.map((it) => {
+      if (it && (it.potion === 'hp' || it.potion === 'mp')) {
+        s.belt[it.potion === 'hp' ? 0 : 1].n += it.n ?? 1;
+        return null;
+      }
+      return it;
+    });
     // đồ Hoàng kim cũ (chỉ số cố định, yếu hơn đồ Lam ở cấp cao): làm lại theo cấp rơi, giữ cường hóa và khóa
     s.inv = s.inv.map(upgradeUnique);
     s.stash = s.stash.map(upgradeUnique);
@@ -792,7 +806,7 @@ class Game {
     if (!this.player) return;
     if (KEYS.includes(k) && k.length === 1) this.castAtMouse(KEYS.indexOf(k));
     else if (k === 'K') this.ui.toggle('tree', 'R');
-    else if (k >= '1' && k <= '4') this.usePotion(+k - 1);
+    else if (k === '1' || k === '2') this.usePotion(+k - 1);
     else if (k === 'I') this.ui.toggle('inv', 'L');
     else if (k === 'C') this.ui.toggle('char', 'R');
     else if (k === 'Tab') $('automap').hidden = !$('automap').hidden;
@@ -1036,6 +1050,7 @@ class Game {
         return;
       }
       P.inv[i] = it.item;
+      if (this.auto.set.autoEquip !== false) this.equipIfBetter(i);
     }
     this.scene.remove(it.obj);
     this.ui.unlabel('i' + it.uid);
@@ -1084,13 +1099,8 @@ class Game {
   }
   beltAdd(kind) {
     const P = this.player;
-    let s = P.belt.find((b) => b && b.kind === kind && b.n < 6);
-    if (!s) s = P.belt.find((b) => !b || !b.n);
+    const s = P.belt.find((b) => b && b.kind === kind);
     if (!s) return false;
-    if (!s.n) {
-      s.kind = kind;
-      s.n = 0;
-    }
     s.n++;
     return true;
   }
@@ -1111,7 +1121,6 @@ class Game {
       b = P.belt[i];
     if (!b || !b.n || !P.alive) return;
     b.n--;
-    if (!b.n) this.refillBelt();
     if (b.kind === 'hp') {
       const h = Math.round(P.maxLife * POTIONS.hp.heal);
       P.life = Math.min(P.maxLife, P.life + h);
@@ -1257,8 +1266,29 @@ class Game {
     this.ui.render();
     this.save();
   }
+  // tự mặc đồ mạnh hơn: món vừa vào túi ô i, mặc vào nếu lực chiến tăng (đồ cũ về túi)
+  equipIfBetter(i) {
+    const P = this.player,
+      it = P.inv[i];
+    if (!it || it.potion || !it.slot || !canWield(P.cls, it) || BASES[it.base].lvl > P.level + 1)
+      return false;
+    const old = P.equip[it.slot],
+      base = power(P);
+    P.equip[it.slot] = it;
+    P.recalc();
+    const v = power(P);
+    if (old && v <= base * 1.001) {
+      P.equip[it.slot] = old;
+      P.recalc();
+      return false;
+    }
+    P.inv[i] = old || null;
+    this.say(`Đã tự mặc ${it.name}`);
+    this.redress();
+    return true;
+  }
   // mặc đồ tốt nhất trong túi (theo lực chiến)
-  equipBest() {
+  equipBest(quiet = false) {
     const P = this.player;
     let n = 0;
     for (let k = 0; k < 12; k++) {
@@ -1285,8 +1315,8 @@ class Game {
       P.recalc();
       n++;
     }
-    this.say(n ? `Đã thay ${n} món tốt hơn` : 'Đang mặc đồ tốt nhất rồi');
-    this.redress();
+    if (!quiet || n) this.say(n ? `Đã thay ${n} món tốt hơn` : 'Đang mặc đồ tốt nhất rồi');
+    if (n || !quiet) this.redress();
   }
   toggleLock(i) {
     const it = this.player.inv[i];
