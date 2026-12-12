@@ -1088,6 +1088,25 @@ export class UI {
       grid.append(c);
     }
     box.append(grid);
+    // cường hóa tất cả
+    const S = g.auto.set,
+      to = S.forgeTo || 10,
+      all = el('div', 'row2 fall'),
+      dn = el('button', 'tg', '−'),
+      up = el('button', 'tg', '+'),
+      go = el('button', 'tg on', `Cường hóa tất cả lên +${to}`);
+    dn.onclick = () => ((S.forgeTo = Math.max(1, to - 1)), g.save(), this.render());
+    up.onclick = () => ((S.forgeTo = Math.min(MAX_PLUS, to + 1)), g.save(), this.render());
+    go.onclick = () => g.forgeAll(to);
+    all.append(dn, go, up);
+    box.append(all);
+    const af = el(
+      'button',
+      'tg' + (S.autoForge ? ' on' : ''),
+      `Treo máy về thành tự cường hóa tới +${to}: ${S.autoForge ? 'Bật' : 'Tắt'}`,
+    );
+    af.onclick = () => ((S.autoForge = !S.autoForge), g.save(), this.render());
+    box.append(af);
     const s = this.forgeSlot;
     if (!s) {
       box.append(

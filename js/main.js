@@ -16,7 +16,7 @@ import { makeItem, potion, value, rollDrops, upgradeUnique, pieceOf } from './it
 import { Auto } from './auto.js';
 import { Offline } from './offline.js';
 import { Daily, today } from './daily.js';
-import { forge as doForge } from './forge.js';
+import { forge as doForge, forgeAll as doForgeAll } from './forge.js';
 import { doRebirth } from './rebirth.js';
 import { HEROES, REGIONS, heroName, title } from './data/jianghu.js';
 import { store } from './save/index.js';
@@ -1364,6 +1364,23 @@ class Game {
     } finally {
       this.travelling = false;
     }
+  }
+  // cường hóa tất cả 10 ô lên +target (ô thấp nhất trước)
+  forgeAll(target, keep = 0, quiet = false) {
+    const P = this.player,
+      r = doForgeAll(P, target, keep);
+    if (!r.tries) {
+      if (!quiet) this.say('Không cường hóa được: đã đạt mức hoặc thiếu Huyền Thiết / bạc');
+      return r;
+    }
+    this.daily.on('forge', r.tries);
+    this.say(
+      `Cường hóa ${r.tries} lần (${r.ok} thành công, ${r.fail} thất bại): tốn ${r.mat} Huyền Thiết, ${r.gold} lượng`,
+    );
+    this.fx.ring(P.p.x, P.p.z, 2.5, 0xffd060, 0.6);
+    this.redress();
+    this.ui.render();
+    return r;
   }
   forge(slot) {
     const r = doForge(this.player, slot);

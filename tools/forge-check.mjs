@@ -91,6 +91,14 @@ out.reequip = await p.evaluate(() => {
   P.recalc();
   return { plusSlot: P.plus.weapon, wdmgBack: P.wdmg.join('-'), before, ringCritDelta: +(crit10 - P.crit).toFixed(2) };
 });
+// 7) cường hóa tất cả
+out.all = await p.evaluate(() => {
+  const G = window.__game, P = G.player;
+  P.plus = {}; P.mat = 3000; P.gold = 2e6;
+  G.redress = () => P.recalc();
+  const r = G.forgeAll(7);
+  return { r, plus: P.plus, msg: document.getElementById('msg').textContent };
+});
 // 6) Huyền Thiết rơi: đếm trên 2000 quái thường / 200 thủ lĩnh
 out.errs = errs;
 console.log(JSON.stringify(out, null, 1));

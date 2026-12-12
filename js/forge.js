@@ -40,6 +40,26 @@ export const cost = (P, slot) => {
 
 export const canForge = (P, slot) => FORGE_SLOTS.includes(slot) && plusOf(P, slot) < MAX_PLUS;
 
+// cường hóa tất cả: luôn nâng ô thấp nhất trước (đều tay), tới khi mọi ô đạt +target hoặc hết Huyền Thiết / bạc
+// keep: giữ lại ít nhất ngần này bạc (treo máy còn tiền mua thuốc)
+export function forgeAll(P, target, keep = 0, rnd = Math.random) {
+  const r = { tries: 0, ok: 0, fail: 0, mat: 0, gold: 0 };
+  target = Math.min(MAX_PLUS, target);
+  for (let k = 0; k < 3000; k++) {
+    let s = null;
+    for (const x of FORGE_SLOTS)
+      if (plusOf(P, x) < target && (!s || plusOf(P, x) < plusOf(P, s))) s = x;
+    if (!s) break;
+    const c = cost(P, s);
+    if ((P.mat || 0) < c.mat || P.gold - c.gold < keep) break;
+    const o = forge(P, s, rnd);
+    r.tries++;
+    r.mat += c.mat;
+    r.gold += c.gold;
+    o.ok ? r.ok++ : r.fail++;
+  }
+  return r;
+}
 // thử cường hóa một ô; trả về { ok, from, to } hoặc { err }
 export function forge(P, slot, rnd = Math.random) {
   if (!canForge(P, slot)) return { err: 'Ô này đã cường hóa tối đa' };

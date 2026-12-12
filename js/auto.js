@@ -27,6 +27,8 @@ export const AUTO_DEFAULT = {
   stash: true,
   loot: { gold: true, potion: true, r0: true, r1: true, r2: true, r3: true, r4: true },
   sellFull: true,
+  forgeTo: 10, // mục tiêu của nút "Cường hóa tất cả"
+  autoForge: false, // về thành tiếp tế thì tự cường hóa tất cả tới forgeTo (chừa bạc mua thuốc)
   refill: true,
   sell: { r0: true, r1: true, worse: true, worseAll: false, keepSet: true },
   autoStat: false,
@@ -525,6 +527,8 @@ export class Auto {
       }
       while (P.tp < 2 && P.gold >= POTIONS.tp.value) g.buy(potion('tp'), POTIONS.tp.value);
       g.say(`Tự tiếp tế: bán ${sold} món, mua ${bought} bình thuốc`);
+      // tự cường hóa: chừa 2000 lượng + tiền thuốc cho lần sau
+      if (S.autoForge) g.forgeAll(S.forgeTo || 10, 2000 + P.level * 20, true);
       this.state =
         S.stash && P.inv.some((it) => it && !it.potion && it.rarity >= 2) ? 'stash' : 'leave';
       return;
