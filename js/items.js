@@ -13,6 +13,7 @@ import {
   WPN_WORD,
   PROCS,
 } from './data/items.js';
+import { PET_KINDS, PET_TIER, PET_MUL, PET_EXTRA, petRange } from './data/pets.js';
 
 // % cộng thêm ở +n (cường hóa): mỗi cấp +6%, từ +10 thêm +6%/cấp → +15 = +120%
 export const plusBonus = (n) => (n || 0) * 6 + Math.max(0, (n || 0) - 9) * 6;
@@ -28,6 +29,46 @@ export function matDrop({ boss = false, champion = false, chest = 0, level = 1 }
 }
 
 const PROC_SET = new Set(PROCS.map((a) => a.stat));
+
+// ---------------------------------------------------------------- linh thú
+// phẩm: 0 Phàm, 1 Linh, 2 Tiên, 3 Thần (màu như đồ Trắng/Lam/Vàng/Hoàng kim)
+export function makePet(level, { kind = null, tier = null } = {}) {
+  kind = kind || pick(Object.keys(PET_KINDS));
+  if (tier == null) {
+    const r = Math.random() * 100;
+    tier = r < 4 ? 3 : r < 16 ? 2 : r < 46 ? 1 : 0;
+  }
+  const K = PET_KINDS[kind],
+    roll = ([, a, b, g]) =>
+      Math.max(1, Math.round((a + Math.random() * (b - a)) * (1 + level * g))),
+    mods = {};
+  for (const m of K.main) mods[m[0]] = Math.round(roll(m) * PET_MUL[tier]);
+  const ex = [...PET_EXTRA].sort(() => Math.random() - 0.5);
+  for (let i = 0, n = 0; n < tier && i < ex.length; i++) {
+    if (mods[ex[i][0]] != null) continue;
+    mods[ex[i][0]] = roll(ex[i]);
+    n++;
+  }
+  return {
+    id: uid++,
+    base: 'pet',
+    slot: 'pet',
+    pet: kind,
+    rarity: tier,
+    level,
+    mods,
+    icon: 'Thú',
+    name: `${PET_TIER[tier]} · ${K.name}`,
+    sub: `Linh thú ${K.role}`,
+  };
+}
+// linh thú rơi: thủ lĩnh 25%, tinh anh 2%, quái thường 0,15%
+export function petDrop({ boss = false, champion = false, level = 1 }) {
+  const r = Math.random();
+  if (r < (boss ? 0.25 : champion ? 0.02 : 0.0015))
+    return makePet(level, boss && Math.random() < 0.5 ? { tier: Math.random() < 0.3 ? 3 : 2 } : {});
+  return null;
+}
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const DYE_HUES = [0, 0.05, 0.1, 0.14, 0.33, 0.5, 0.6, 0.66, 0.78, 0.9];
@@ -166,7 +207,11 @@ export function makeItem(level, { rarity = null, base = null, find = 0, kind = n
     rarity = 2;
   }
   const keys = Object.keys(BASES).filter(
-    (k) => BASES[k].lvl <= level + 1 && (rarity > 0 || !BASES[k].noplain) && okBase(k),
+    (k) =>
+      BASES[k].slot !== 'pet' &&
+      BASES[k].lvl <= level + 1 &&
+      (rarity > 0 || !BASES[k].noplain) &&
+      okBase(k),
   );
   const bk = base || pick(keys),
     B = BASES[bk],
@@ -244,6 +289,7 @@ export const potion = (kind, n = 1) => ({
 });
 export function value(it) {
   if (it.potion) return POTIONS[it.potion].value * (it.n || 1);
+  if (it.pet) return Math.round((40 + (it.level || 1) * 8) * (1 + it.rarity * 2.5));
   return Math.round(
     (10 + (it.level || 1) * 4) * (1 + it.rarity * 1.5 + Object.keys(it.mods || {}).length * 0.4),
   );
@@ -309,6 +355,19 @@ export function pieceOf(it) {
 export function describe(it, { price = null, compare = null, equip = null, plus = 0 } = {}) {
   if (it.potion)
     return `<div class="nm c0">${it.name}${it.n > 1 ? ' ×' + it.n : ''}</div><div class="ty">${it.potion === 'tp' ? 'Bấm T để dùng: về Long Môn Khách Điếm' : 'Thắt lưng hết bình sẽ tự lấy trong túi ra'}</div>${price != null ? `<div class="cg">${price} lượng</div>` : ''}`;
+  if (it.pet) {
+    const K = PET_KINDS[it.pet];
+    const r = [
+      `<div class="nm c${it.rarity}">${it.name}</div>`,
+      `<div class="ty">Linh thú · ${K.role} · phẩm ${PET_TIER[it.rarity]} · Cấp ${it.level}</div>`,
+    ];
+    for (const [k, v] of Object.entries(it.mods || {}))
+      r.push(`<div class="af">${(STATS[k] || k).replace('{v}', v)}</div>`);
+    r.push(`<div class="cg">Đi theo, tự nhặt bạc và Huyền Thiết trong ${petRange(it)} m</div>`);
+    if (compare) r.push(`<div class="hint">${compare}</div>`);
+    if (price != null) r.push(`<div class="cg">${price} lượng</div>`);
+    return r.join('');
+  }
   const B = BASES[it.base],
     rows = [`<div class="nm c${it.rarity}">${plus ? `+${plus} ` : ''}${it.name}</div>`];
   if (it.sub) rows.push(`<div class="ty">${it.sub}</div>`);
@@ -387,6 +446,8 @@ export function rollDrops(
     });
   const m1 = matDrop({ boss, champion, level });
   if (m1) out.push({ mat: m1 });
+  const pet = petDrop({ boss, champion, level });
+  if (pet) out.push({ item: pet });
   if (Math.random() < (boss ? 1 : 0.14))
     out.push({ item: potion(Math.random() < 0.6 ? 'hp' : 'mp') });
   if (Math.random() < 0.025) out.push({ item: potion('tp') });

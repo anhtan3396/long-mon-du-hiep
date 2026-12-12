@@ -467,7 +467,7 @@ body {
 }
 .equip {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 6px;
   margin-bottom: 10px;
 }
@@ -1274,7 +1274,7 @@ body.touch #tip {
 }
 /* hành trang trên điện thoại: 9 ô trang bị 1 hàng + túi 10 cột → không phải cuộn */
 body.touch .equip {
-  grid-template-columns: repeat(10, 1fr);
+  grid-template-columns: repeat(11, 1fr);
   gap: 3px;
 }
 body.touch .eq {

@@ -12,7 +12,8 @@ import { towerDef, towerLevel, TOWER_MIN } from './data/tower.js';
 import { CLASSES, skillDef, prereq, BAR, KEYS } from './data/classes.js';
 import { AFFIXES } from './data/enemies.js';
 import { POTIONS, BASES } from './data/items.js';
-import { makeItem, potion, value, rollDrops, upgradeUnique, pieceOf } from './items.js';
+import { makeItem, makePet, potion, value, rollDrops, upgradeUnique, pieceOf } from './items.js';
+import { makePetActor } from './pet.js';
 import { Auto } from './auto.js';
 import { Offline } from './offline.js';
 import { Daily, today } from './daily.js';
@@ -97,6 +98,7 @@ class Game {
     this.items = [];
     this.shots = [];
     this.allies = [];
+    this.pet = null; // linh thú đang đi theo
     this.timers = [];
     this.time = 0;
     this.shakeT = 0;
@@ -311,6 +313,7 @@ class Game {
     for (const it of this.items) (this.scene.remove(it.obj), this.lib.release(it.obj));
     for (const s of this.shots) this.scene.remove(s.obj);
     this.clearAllies();
+    this.removePet();
     this.enemies = [];
     this.npcs = [];
     this.items = [];
@@ -369,11 +372,15 @@ class Game {
       this.npcs.push(n);
     }
     this.heroesHere(W, D);
-    this.smithStock = Array.from({ length: 8 }, () =>
+    this.smithStock = Array.from({ length: 7 }, () =>
       makeItem(Math.max(1, this.player.level + 1), {
         rarity: Math.random() < 0.6 ? 1 : 0,
         kind: kindOf(this.player.cls),
       }),
+    );
+    // thợ rèn bán thêm 1 linh thú phẩm Phàm / Linh
+    this.smithStock.push(
+      makePet(Math.max(1, this.player.level), { tier: Math.random() < 0.3 ? 1 : 0 }),
     );
     // where to stand: given, else by the way back to where we came from, else in town, else at the entrance
     const P = this.player;
@@ -405,6 +412,7 @@ class Game {
     setTimeout(() => (this.exitLock = false), 1500);
     this.camT = P.p.clone();
     this.ready = true;
+    this.syncPet();
     this.auto.arrive();
     if (this.lukNote) {
       this.lukNote = false;
@@ -738,6 +746,11 @@ class Game {
             e.ch.update(dt * 2, this.time);
         }
       }
+    }
+    if (this.pet) {
+      this.pet.update(dt);
+      this.pet.root.visible = onScreen(this.pet);
+      if (this.pet.root.visible) this.pet.ch.update(dt, this.time);
     }
     for (const a of [...this.allies]) {
       a.update(dt);
@@ -1274,9 +1287,36 @@ class Game {
     P.equip[s] = null;
     this.redress();
   }
+  // linh thú đi theo: dựng lại khi đổi con khác / tháo ra
+  removePet() {
+    if (!this.pet) return;
+    this.scene.remove(this.pet.root);
+    this.lib.release(this.pet.root);
+    this.scene.remove(this.pet.ring);
+    this.lib.release(this.pet.ring);
+    this.pet = null;
+  }
+  async syncPet() {
+    const it = this.player?.equip.pet || null;
+    if ((this.pet && this.pet.it) === it) return;
+    this.removePet();
+    if (!it || !this.ready) return;
+    const tok = (this.petTok = (this.petTok || 0) + 1),
+      a = await makePetActor(this, it);
+    // (đang dựng thì đổi con / đổi bản đồ: bỏ con cũ)
+    if (tok !== this.petTok || this.player.equip.pet !== it || !this.ready) {
+      this.lib.release(a.root);
+      this.lib.release(a.ring);
+      this.scene.remove(a.ring);
+      return;
+    }
+    this.pet = a;
+    this.scene.add(a.root);
+  }
   async redress() {
     // (after the gear changes; "after" is the timer)
     this.player.recalc();
+    this.syncPet();
     this.ui.render();
     await this.player.dress();
     this.save();
@@ -1437,6 +1477,16 @@ class Game {
       it = P.inv[i];
     if (!it || it.potion || !it.slot || !canWield(P.cls, it) || BASES[it.base].lvl > P.level + 1)
       return false;
+    if (it.pet) {
+      const cur = P.equip.pet;
+      if (cur && (cur.rarity > it.rarity || (cur.rarity === it.rarity && cur.level >= it.level)))
+        return false;
+      P.inv[i] = cur || null;
+      P.equip.pet = it;
+      this.say(`Linh thú mới: ${it.name}`);
+      this.redress();
+      return true;
+    }
     // ưu tiên đồ bộ: nhặt được món bộ thì xét cả cụm
     if (it.set && this.auto.set.preferSet) {
       const before = P.inv.filter(Boolean).length;
@@ -1470,6 +1520,7 @@ class Game {
         bv = base;
       P.inv.forEach((it, i) => {
         if (!it || it.potion || !canWield(P.cls, it) || BASES[it.base].lvl > P.level + 1) return;
+        if (it.pet && P.equip.pet) return; // (linh thú: chỉ tự đeo khi ô trống; đổi con thì người chơi tự chọn)
         for (const s of slotsOf(it)) {
           const old = P.equip[s];
           P.equip[s] = it;

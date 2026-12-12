@@ -65,6 +65,7 @@ const EQ_ORDER = [
   'feet',
   'ring',
   'ring2',
+  'pet',
 ];
 
 // tên người chơi khác hiện trong bảng: không cho chèn HTML

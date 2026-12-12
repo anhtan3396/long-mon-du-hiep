@@ -509,6 +509,7 @@ export class Auto {
         // bán theo độ hiếm đã chọn; thêm: đồ Lam trở xuống mà yếu hơn đồ đang mặc / không mặc được
         // worseAll: bán cả đồ Vàng/Hoàng kim yếu hơn; keepSet: không bao giờ bán đồ bộ (lục)
         if (it.rarity === 4 && S.sell.keepSet !== false) return;
+        if (it.pet) return; // (không bao giờ tự bán linh thú)
         const weak = !canWield(P.cls, it) || compare(P, it, base) === -1,
           bad = weak && ((S.sell.worse && it.rarity <= 1) || S.sell.worseAll);
         if (S.sell['r' + it.rarity] || bad) {

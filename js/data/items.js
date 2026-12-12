@@ -12,6 +12,7 @@ export const SLOTS = {
   amulet: 'Hạng liên',
   ring: 'Giới chỉ',
   ring2: 'Giới chỉ 2', // (ô đeo nhẫn thứ hai; món đồ vẫn là slot ring)
+  pet: 'Linh thú',
 };
 export const BASES = {
   jian1: { name: 'Thiết Kiếm', slot: 'weapon', kind: 'jian', dmg: [3, 7], lvl: 1, icon: 'Kiếm' },
@@ -234,6 +235,8 @@ export const BASES = {
   },
   amulet: { name: 'Ngọc Bội', slot: 'amulet', lvl: 3, icon: 'Ngọc', noplain: true },
   ring: { name: 'Giới Chỉ', slot: 'ring', lvl: 2, icon: 'Giới', noplain: true },
+  // linh thú: không rơi theo đường đồ thường (makeItem bỏ qua slot pet); makePet tạo riêng
+  pet: { name: 'Linh Thú', slot: 'pet', lvl: 0, icon: 'Thú', noplain: true, alt: true },
 };
 // đợt 3: loại đồ cấp cao (cấp 16–42), mỗi bậc mạnh hơn bậc trước ở cùng cấp khoảng 8%
 const MORE = {
