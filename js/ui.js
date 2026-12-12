@@ -35,7 +35,7 @@ import {
 } from './data/jianghu.js';
 import { MAPS } from './data/maps/index.js';
 import { TOWER_MIN, towerLevel } from './data/tower.js';
-import { canWield, sectFor, compare, power, diffText, slotFor } from './gear.js';
+import { canWield, sectFor, compare, power, score, diffText, slotFor } from './gear.js';
 import {
   LOOK_SHAPE,
   LOOK_HAIR,
@@ -268,6 +268,16 @@ export class UI {
           this.render();
         },
       ],
+      [
+        this.g.auto.set.preferSet ? 'Ưu tiên đồ bộ: Bật' : 'Ưu tiên đồ bộ: Tắt',
+        () => {
+          const A = this.g.auto.set;
+          A.preferSet = !A.preferSet;
+          if (A.preferSet) this.g.equipBest(true);
+          this.g.save();
+          this.render();
+        },
+      ],
       ['Xếp túi', () => this.g.sortInv()],
       [
         this.lockMode ? 'Xong khóa' : 'Khóa đồ 🔒',
@@ -280,7 +290,7 @@ export class UI {
     }
     box.append(tools);
     const grid = el('div', 'grid'),
-      base = power(P);
+      base = score(P);
     for (let i = 0; i < P.inv.length; i++) {
       const it = P.inv[i],
         c = this.itemCell(it, base);
@@ -1007,7 +1017,7 @@ export class UI {
       npc.role === 'shop'
         ? ['hp', 'mp', 'tp'].map((k) => ({ it: potion(k), price: POTIONS[k].value }))
         : g.smithStock.map((it) => ({ it, price: value(it) * 3 }));
-    const base = power(P);
+    const base = score(P);
     for (const { it, price } of goods) {
       const c = this.itemCell(it, base);
       c.append(el('span', null, `${price} lượng`));
@@ -1516,7 +1526,7 @@ export class UI {
       P = g.player;
     box.append(el('h3', null, 'Kho'));
     const grid = el('div', 'grid stash'),
-      base = power(P);
+      base = score(P);
     P.stash.forEach((it, j) => {
       const c = this.itemCell(it, base);
       if (it) {

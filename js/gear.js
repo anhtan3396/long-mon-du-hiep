@@ -1,6 +1,7 @@
 // Trang bị theo phái, lực chiến, so sánh đồ (mũi tên ▲▼), tự cộng điểm tiềm năng.
 import { CLASSES } from './data/classes.js';
 import { BASES } from './data/items.js';
+import { setCount } from './items.js';
 
 // mỗi phái chỉ dùng được 1 loại binh khí (Thiên Phật Tự dùng quyền sáo)
 export const SECT_KIND = {
@@ -94,6 +95,15 @@ export function power(P) {
         Math.min(10, t.dodgeMana || 0) * 0.003);
   return Math.round(Math.sqrt(dps * ehp) * 4);
 }
+// điểm để chọn đồ: lực chiến, cộng thêm khi bật "Ưu tiên đồ bộ" (gom càng nhiều món cùng bộ càng được cộng nhiều:
+// 2 món +5%, 4 món +19%, 6 món +43%, 10 món +120%) → tự mặc / mặc đồ tốt nhất / mũi tên ▲▼ nghiêng về đồ bộ
+export function score(P) {
+  const v = power(P);
+  if (!P.g?.auto?.set.preferSet) return v;
+  let b = 0;
+  for (const n of Object.values(setCount(P.equip))) if (n >= 2) b += 0.012 * n * n;
+  return Math.round(v * (1 + b));
+}
 // các ô mặc được món này (nhẫn: 2 ô)
 export const slotsOf = (it) => (it.slot === 'ring' ? ['ring', 'ring2'] : [it.slot]);
 // mặc món này vào ô nào: ô trống trước, không thì ô mặc vào mạnh nhất (nhẫn); đang mặc rồi thì chính ô đó
@@ -117,7 +127,7 @@ function powerAt(P, it, s) {
     mana = P.mana;
   P.equip[s] = it;
   P.recalc();
-  const v = power(P);
+  const v = score(P);
   P.equip[s] = old;
   P.recalc();
   P.life = life;
@@ -134,7 +144,7 @@ export function compare(P, it, base = null) {
   const cur = P.equip[slotFor(P, it)];
   if (!cur) return 1;
   if (cur === it) return null;
-  const now = base ?? power(P),
+  const now = base ?? score(P),
     v = powerWith(P, it);
   return v > now ? 1 : v < now ? -1 : 0;
 }

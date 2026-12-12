@@ -9,7 +9,7 @@ import { potion } from './items.js';
 import { RANGED } from './actors.js';
 import { skillDef } from './data/classes.js';
 const at = (v, lvl) => (Array.isArray(v) ? v[0] + v[1] * (lvl - 1) : v);
-import { compare, power, canWield } from './gear.js';
+import { compare, score, canWield } from './gear.js';
 import { canRebirth } from './rebirth.js';
 
 export const AUTO_DEFAULT = {
@@ -31,6 +31,7 @@ export const AUTO_DEFAULT = {
   sell: { r0: true, r1: true, worse: true, worseAll: false, keepSet: true },
   autoStat: false,
   autoEquip: true, // nhặt được đồ mạnh hơn thì tự mặc
+  preferSet: false, // ưu tiên mặc đồ bộ (gom đủ bộ dù từng món hơi yếu hơn)
   autoRebirth: false, // đủ cấp + đủ bạc thì tự chuyển sinh, rồi về Hoàng Mạc Cổ Đạo cày lại
 };
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -500,7 +501,7 @@ export class Auto {
         return;
       }
       let sold = 0;
-      const base = power(P);
+      const base = score(P);
       P.inv.forEach((it, i) => {
         if (!it || it.potion || it.lock) return;
         // bán theo độ hiếm đã chọn; thêm: đồ Lam trở xuống mà yếu hơn đồ đang mặc / không mặc được

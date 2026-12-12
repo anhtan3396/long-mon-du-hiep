@@ -12,7 +12,7 @@ import { towerDef, towerLevel, TOWER_MIN } from './data/tower.js';
 import { CLASSES, skillDef, prereq, BAR, KEYS } from './data/classes.js';
 import { AFFIXES } from './data/enemies.js';
 import { POTIONS, BASES } from './data/items.js';
-import { makeItem, potion, value, rollDrops, upgradeUnique } from './items.js';
+import { makeItem, potion, value, rollDrops, upgradeUnique, pieceOf } from './items.js';
 import { Auto } from './auto.js';
 import { Offline } from './offline.js';
 import { Daily, today } from './daily.js';
@@ -22,7 +22,7 @@ import { HEROES, REGIONS, heroName, title } from './data/jianghu.js';
 import { store } from './save/index.js';
 import { Cloud } from './save/cloud.js';
 import { Mobile, isTouch } from './mobile.js';
-import { kindOf, canWield, sectFor, autoAlloc, power, slotFor, slotsOf } from './gear.js';
+import { kindOf, canWield, sectFor, autoAlloc, score, slotFor, slotsOf } from './gear.js';
 
 const $ = (id) => document.getElementById(id);
 // gom bình thuốc cùng loại trong túi/kho thành 1 ô (save cũ mỗi bình 1 ô)
@@ -1409,12 +1409,18 @@ class Game {
       it = P.inv[i];
     if (!it || it.potion || !it.slot || !canWield(P.cls, it) || BASES[it.base].lvl > P.level + 1)
       return false;
+    // ưu tiên đồ bộ: nhặt được món bộ thì xét cả cụm
+    if (it.set && this.auto.set.preferSet) {
+      const before = P.inv.filter(Boolean).length;
+      this.equipBest(true);
+      return P.inv.filter(Boolean).length !== before || !P.inv[i];
+    }
     const sl = slotFor(P, it),
       old = P.equip[sl],
-      base = power(P);
+      base = score(P);
     P.equip[sl] = it;
     P.recalc();
-    const v = power(P);
+    const v = score(P);
     if (old && v <= base * 1.001) {
       P.equip[sl] = old;
       P.recalc();
@@ -1428,9 +1434,9 @@ class Game {
   // mặc đồ tốt nhất trong túi (theo lực chiến)
   equipBest(quiet = false) {
     const P = this.player;
-    let n = 0;
+    let n = this.auto.set.preferSet ? this.trySets() : 0;
     for (let k = 0; k < 12; k++) {
-      const base = power(P);
+      const base = score(P);
       let best = -1,
         bs = null,
         bv = base;
@@ -1440,7 +1446,7 @@ class Game {
           const old = P.equip[s];
           P.equip[s] = it;
           P.recalc();
-          const v = power(P) + (old ? 0 : 1e6); // (ô trống: mặc gì cũng hơn)
+          const v = score(P) + (old ? 0 : 1e6); // (ô trống: mặc gì cũng hơn)
           P.equip[s] = old;
           P.recalc();
           if (v > bv) {
@@ -1459,6 +1465,40 @@ class Game {
     }
     if (!quiet || n) this.say(n ? `Đã thay ${n} món tốt hơn` : 'Đang mặc đồ tốt nhất rồi');
     if (n || !quiet) this.redress();
+  }
+  // ưu tiên đồ bộ: thử mặc cả cụm món cùng bộ trong túi một lượt (từng món lẻ chưa đủ 2 món nên không được cộng)
+  trySets() {
+    const P = this.player,
+      ok = (it) =>
+        it && !it.potion && it.set && canWield(P.cls, it) && BASES[it.base].lvl <= P.level + 1;
+    let n = 0;
+    const ids = new Set(P.inv.filter(ok).map((it) => it.set));
+    for (const id of ids) {
+      const base = score(P),
+        moves = [],
+        used = new Set(
+          Object.values(P.equip)
+            .filter((e) => e && e.set === id)
+            .map(pieceOf),
+        );
+      // mỗi món chưa có trong bộ đang mặc: đặt vào ô đang không phải đồ bộ này
+      P.inv.forEach((it, i) => {
+        if (!ok(it) || it.set !== id || used.has(pieceOf(it))) return;
+        const s = slotsOf(it).find((s) => !(P.equip[s] && P.equip[s].set === id));
+        if (!s) return;
+        used.add(pieceOf(it));
+        moves.push([i, s, P.equip[s]]);
+        P.equip[s] = it;
+      });
+      if (!moves.length) continue;
+      P.recalc();
+      if (score(P) > base) {
+        for (const [i, , old] of moves) P.inv[i] = old || null;
+        n += moves.length;
+      } else for (const [, s, old] of moves.reverse()) P.equip[s] = old;
+      P.recalc();
+    }
+    return n;
   }
   toggleLock(i) {
     const it = this.player.inv[i];
