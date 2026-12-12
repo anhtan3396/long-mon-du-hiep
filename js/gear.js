@@ -94,24 +94,44 @@ export function power(P) {
         Math.min(10, t.dodgeMana || 0) * 0.003);
   return Math.round(Math.sqrt(dps * ehp) * 4);
 }
-// lực chiến nếu mặc thêm `it` (thử mặc rồi trả lại như cũ)
-export function powerWith(P, it) {
-  const old = P.equip[it.slot],
+// các ô mặc được món này (nhẫn: 2 ô)
+export const slotsOf = (it) => (it.slot === 'ring' ? ['ring', 'ring2'] : [it.slot]);
+// mặc món này vào ô nào: ô trống trước, không thì ô mặc vào mạnh nhất (nhẫn); đang mặc rồi thì chính ô đó
+export function slotFor(P, it) {
+  const ss = slotsOf(it);
+  const on = ss.find((s) => P.equip[s] === it);
+  if (on) return on;
+  const empty = ss.find((s) => !P.equip[s]);
+  if (empty || ss.length === 1) return empty || ss[0];
+  let best = ss[0],
+    bv = -1;
+  for (const s of ss) {
+    const v = powerAt(P, it, s);
+    if (v > bv) ((bv = v), (best = s));
+  }
+  return best;
+}
+function powerAt(P, it, s) {
+  const old = P.equip[s],
     life = P.life,
     mana = P.mana;
-  P.equip[it.slot] = it;
+  P.equip[s] = it;
   P.recalc();
   const v = power(P);
-  P.equip[it.slot] = old;
+  P.equip[s] = old;
   P.recalc();
   P.life = life;
   P.mana = mana;
   return v;
 }
+// lực chiến nếu mặc thêm `it` (thử mặc rồi trả lại như cũ)
+export function powerWith(P, it) {
+  return powerAt(P, it, slotFor(P, it));
+}
 // so với đồ đang mặc: 1 mạnh hơn, -1 yếu hơn, 0 ngang, null không so được (thuốc, không mặc được)
 export function compare(P, it, base = null) {
   if (!it || it.potion || !canWield(P.cls, it)) return null;
-  const cur = P.equip[it.slot];
+  const cur = P.equip[slotFor(P, it)];
   if (!cur) return 1;
   if (cur === it) return null;
   const now = base ?? power(P),
@@ -120,7 +140,8 @@ export function compare(P, it, base = null) {
 }
 // chi tiết chênh lệch cho tooltip
 export function diffText(P, it) {
-  const old = P.equip[it.slot],
+  const sl = slotFor(P, it),
+    old = P.equip[sl],
     life = P.life,
     mana = P.mana,
     snap = () => {
@@ -133,10 +154,10 @@ export function diffText(P, it) {
       };
     },
     A = snap();
-  P.equip[it.slot] = it;
+  P.equip[sl] = it;
   P.recalc();
   const B = snap();
-  P.equip[it.slot] = old;
+  P.equip[sl] = old;
   P.recalc();
   P.life = life;
   P.mana = mana;

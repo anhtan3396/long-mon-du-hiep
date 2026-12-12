@@ -10,6 +10,7 @@ import {
   POTIONS,
   SLOTS,
   SETS,
+  WPN_WORD,
   PROCS,
 } from './data/items.js';
 
@@ -89,10 +90,15 @@ export function makeUnique(U, level) {
   });
 }
 // một món đồ bộ của phái `cls` theo cấp rơi: loại đồ gốc tốt nhất ở cấp đó, chỉ số lớn theo cấp (70–100% dòng tốt nhất đồ Vàng)
-export function makeSetItem(cls, level, piece = null) {
+export function makeSetItem(cls, level, piece = null, kind = null) {
   const S = SETS[cls];
   if (!S) return null;
-  const P = piece || pick(S.pieces),
+  // binh khí của bộ chung theo loại binh khí người nhặt dùng (không biết loại thì bỏ món binh khí)
+  const ok = S.pieces.filter((p) => !p.wpn || kind),
+    P0 = piece || pick(ok),
+    P = P0.wpn
+      ? { ...P0, base: kind + '1', name: P0.name + ' ' + (WPN_WORD[kind] || 'Binh Khí') }
+      : P0,
     k = 1 + level * 0.08,
     k0 = 1 + BASES[P.base].lvl * 0.08,
     mods = {};
@@ -110,6 +116,7 @@ export function makeSetItem(cls, level, piece = null) {
     rarity: 4,
     name: P.name,
     set: cls,
+    piece: S.pieces.indexOf(P0), // (món thứ mấy trong bộ: 2 món trùng chỉ tính 1)
     mods,
     dye: S.dye,
     level,
@@ -141,14 +148,14 @@ export function makeItem(level, { rarity = null, base = null, find = 0, kind = n
   const okBase = (k) => !kind || BASES[k].slot !== 'weapon' || BASES[k].kind === kind;
   if (rarity == null) {
     const r = (Math.random() * 100) / (1 + find / 100);
-    rarity = r < 2 ? 3 : r < 3.5 && (kind || level >= 10) ? 4 : r < 10 ? 2 : r < 38 ? 1 : 0;
+    rarity = r < 2 ? 3 : r < 4.5 && (kind || level >= 10) ? 4 : r < 10 ? 2 : r < 38 ? 1 : 0;
   }
   if (rarity === 4) {
     // đồ bộ: 45% bộ chung (đủ cấp rơi), còn lại bộ môn phái
     const any = Object.keys(SETS).filter((k) => SETS[k].any && SETS[k].min <= level),
       cls = SECT_OF[kind],
       id = any.length && (!cls || Math.random() < 0.45) ? pick(any) : cls;
-    const it = id && makeSetItem(id, level);
+    const it = id && makeSetItem(id, level, null, kind);
     if (it) return it;
     rarity = 2;
   }
@@ -277,10 +284,22 @@ export function totals(equip) {
 }
 // số món mỗi bộ đang mặc
 export function setCount(equip) {
-  const n = {};
+  const n = {},
+    seen = new Set();
   for (const it of Object.values(equip || {}))
-    if (it && it.set && SETS[it.set]) n[it.set] = (n[it.set] || 0) + 1;
+    if (it && it.set && SETS[it.set]) {
+      const key = it.set + ':' + pieceOf(it);
+      if (seen.has(key)) continue; // (hai món y hệt nhau chỉ tính một)
+      seen.add(key);
+      n[it.set] = (n[it.set] || 0) + 1;
+    }
   return n;
+}
+// món đồ bộ này là món thứ mấy trong bộ (đồ cũ chưa có `piece`: dò theo tên)
+export function pieceOf(it) {
+  if (it.piece != null && it.piece >= 0) return it.piece;
+  const S = SETS[it.set];
+  return S ? S.pieces.findIndex((p) => p.name === it.name || it.name.startsWith(p.name + ' ')) : -1;
 }
 // the tooltip: name in its colour, kind, damage or defence, affixes, value
 export function describe(it, { price = null, compare = null, equip = null } = {}) {
@@ -308,15 +327,23 @@ export function describe(it, { price = null, compare = null, equip = null } = {}
   const S = it.set && SETS[it.set];
   if (S) {
     const worn = equip ? Object.values(equip).filter((e) => e && e.set === it.set) : [],
-      n = worn.length;
+      has = new Set(worn.map(pieceOf)),
+      n = has.size;
     rows.push(`<div class="c4">Bộ ${S.name} (${n}/${S.pieces.length})</div>`);
-    for (const p of S.pieces)
-      rows.push(
-        `<div class="${worn.some((e) => e.name === p.name) ? 'c4' : 'sdim'}">· ${p.name}</div>`,
-      );
+    // tên các món gọn trên 2 dòng
+    rows.push(
+      `<div class="sset">${S.pieces
+        .map(
+          (p, i) =>
+            `<span class="${has.has(i) ? 'c4' : 'sdim'}">${p.wpn ? p.name + ' (binh khí)' : p.name}</span>`,
+        )
+        .join(' · ')}</div>`,
+    );
     for (const [need, mods] of Object.entries(S.bonus))
       rows.push(
-        `<div class="${n >= +need ? 'c4' : 'sdim'}">${need} món: ${Object.entries(mods)
+        `<div class="${n >= +need ? 'c4' : 'sdim'}">${n >= +need ? '✦' : '🔒'} ${need} món: ${Object.entries(
+          mods,
+        )
           .map(([k, v]) => (STATS[k] || k).replace('{v}', v))
           .join(', ')}</div>`,
       );

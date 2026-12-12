@@ -22,7 +22,7 @@ import { HEROES, REGIONS, heroName, title } from './data/jianghu.js';
 import { store } from './save/index.js';
 import { Cloud } from './save/cloud.js';
 import { Mobile, isTouch } from './mobile.js';
-import { kindOf, canWield, sectFor, autoAlloc, power } from './gear.js';
+import { kindOf, canWield, sectFor, autoAlloc, power, slotFor, slotsOf } from './gear.js';
 
 const $ = (id) => document.getElementById(id);
 // gom bình thuốc cùng loại trong túi/kho thành 1 ô (save cũ mỗi bình 1 ô)
@@ -1247,8 +1247,9 @@ class Game {
       this.say(`Cần cấp ${B.lvl}`);
       return;
     }
-    P.inv[i] = P.equip[it.slot] || null;
-    P.equip[it.slot] = it;
+    const sl = slotFor(P, it);
+    P.inv[i] = P.equip[sl] || null;
+    P.equip[sl] = it;
     this.redress();
   }
   unequip(s) {
@@ -1376,13 +1377,14 @@ class Game {
       it = P.inv[i];
     if (!it || it.potion || !it.slot || !canWield(P.cls, it) || BASES[it.base].lvl > P.level + 1)
       return false;
-    const old = P.equip[it.slot],
+    const sl = slotFor(P, it),
+      old = P.equip[sl],
       base = power(P);
-    P.equip[it.slot] = it;
+    P.equip[sl] = it;
     P.recalc();
     const v = power(P);
     if (old && v <= base * 1.001) {
-      P.equip[it.slot] = old;
+      P.equip[sl] = old;
       P.recalc();
       return false;
     }
@@ -1398,24 +1400,28 @@ class Game {
     for (let k = 0; k < 12; k++) {
       const base = power(P);
       let best = -1,
+        bs = null,
         bv = base;
       P.inv.forEach((it, i) => {
         if (!it || it.potion || !canWield(P.cls, it) || BASES[it.base].lvl > P.level + 1) return;
-        const old = P.equip[it.slot];
-        P.equip[it.slot] = it;
-        P.recalc();
-        const v = power(P) + (old ? 0 : 1e6); // (ô trống: mặc gì cũng hơn)
-        P.equip[it.slot] = old;
-        P.recalc();
-        if (v > bv) {
-          bv = v;
-          best = i;
+        for (const s of slotsOf(it)) {
+          const old = P.equip[s];
+          P.equip[s] = it;
+          P.recalc();
+          const v = power(P) + (old ? 0 : 1e6); // (ô trống: mặc gì cũng hơn)
+          P.equip[s] = old;
+          P.recalc();
+          if (v > bv) {
+            bv = v;
+            best = i;
+            bs = s;
+          }
         }
       });
       if (best < 0) break;
       const it = P.inv[best];
-      P.inv[best] = P.equip[it.slot] || null;
-      P.equip[it.slot] = it;
+      P.inv[best] = P.equip[bs] || null;
+      P.equip[bs] = it;
       P.recalc();
       n++;
     }

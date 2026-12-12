@@ -467,7 +467,7 @@ body {
 }
 .equip {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 6px;
   margin-bottom: 10px;
 }
@@ -1274,7 +1274,7 @@ body.touch #tip {
 }
 /* hành trang trên điện thoại: 9 ô trang bị 1 hàng + túi 10 cột → không phải cuộn */
 body.touch .equip {
-  grid-template-columns: repeat(9, 1fr);
+  grid-template-columns: repeat(10, 1fr);
   gap: 3px;
 }
 body.touch .eq {
@@ -1300,7 +1300,7 @@ body.touch .cell {
   font-size: 11px;
 }
 body.touch .equip {
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-columns: repeat(10, minmax(0, 1fr));
 }
 body.touch .eq {
   min-width: 0;
@@ -1510,6 +1510,11 @@ body.touch .cell > span:not(.q) {
 }
 .sdim {
   color: var(--dim);
+}
+.sset {
+  font-size: 11px;
+  line-height: 1.35;
+  margin-bottom: 2px;
 }
 
 .tvars {

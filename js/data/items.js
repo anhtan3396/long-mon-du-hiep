@@ -11,6 +11,7 @@ export const SLOTS = {
   feet: 'Giày',
   amulet: 'Hạng liên',
   ring: 'Giới chỉ',
+  ring2: 'Giới chỉ 2', // (ô đeo nhẫn thứ hai; món đồ vẫn là slot ring)
 };
 export const BASES = {
   jian1: { name: 'Thiết Kiếm', slot: 'weapon', kind: 'jian', dmg: [3, 7], lvl: 1, icon: 'Kiếm' },
@@ -971,7 +972,15 @@ export const SETS = {
       { slot: 'head', base: 'head1', name: 'Hàn Giang Tuyết Lạp', mods: { crit: 4, mana: 12 } },
       { slot: 'ring', base: 'ring', name: 'Hàn Giang Tuyết Giới', mods: { critDmg: 15, dex: 4 } },
     ],
-    bonus: { 2: { crit: 8, critDmg: 20 }, 4: { comboPct: 15, allSkills: 1 } },
+    stem: 'Hàn Giang Tuyết',
+    theme: ['dex', 'crit', 'critDmg'],
+    bonus: {
+      2: { crit: 8, critDmg: 20 },
+      4: { comboPct: 15, allSkills: 1 },
+      6: { dex: 20, aspd: 12 },
+      8: { nextCrit: 15, critDmg: 40 },
+      10: { allSkills: 1, dmgPct: 50, echoPct: 12 },
+    },
   },
   qiang: {
     name: 'Bạo Long Chiến Giáp',
@@ -987,7 +996,15 @@ export const SETS = {
       { slot: 'head', base: 'head1', name: 'Bạo Long Chiến Khôi', mods: { life: 18, str: 4 } },
       { slot: 'ring', base: 'ring', name: 'Bạo Long Hỏa Hoàn', mods: { burnPct: 15, aspd: 8 } },
     ],
-    bonus: { 2: { burnPct: 30, aspd: 10 }, 4: { stackDmg: 2, burnBlast: 40 } },
+    stem: 'Bạo Long',
+    theme: ['str', 'burnPct', 'aspd'],
+    bonus: {
+      2: { burnPct: 30, aspd: 10 },
+      4: { stackDmg: 2, burnBlast: 40 },
+      6: { str: 20, lifePct: 10 },
+      8: { burnPct: 50, chainPct: 10 },
+      10: { allSkills: 1, dmgPct: 50, bossPct: 25 },
+    },
   },
   anqi: {
     name: 'U Minh Ám Y',
@@ -1008,7 +1025,15 @@ export const SETS = {
         mods: { poisonPct: 15, manaRegen: 1 },
       },
     ],
-    bonus: { 2: { poisonPct: 30, crit: 5 }, 4: { poisonSpread: 30, extraProj: 15 } },
+    stem: 'U Minh',
+    theme: ['dex', 'poisonPct', 'crit'],
+    bonus: {
+      2: { poisonPct: 30, crit: 5 },
+      4: { poisonSpread: 30, extraProj: 15 },
+      6: { dex: 20, critDmg: 30 },
+      8: { poisonPct: 50, extraProj: 15 },
+      10: { allSkills: 1, dmgPct: 50, execPct: 25 },
+    },
   },
   dao: {
     name: 'Long Môn Đao Khách',
@@ -1019,7 +1044,15 @@ export const SETS = {
       { slot: 'head', base: 'head1', name: 'Long Môn Khách Lạp', mods: { life: 20, vit: 4 } },
       { slot: 'ring', base: 'ring', name: 'Long Môn Khách Hoàn', mods: { block: 3, str: 4 } },
     ],
-    bonus: { 2: { block: 6, lifePct: 8 }, 4: { blockHeal: 3, lowDr: 20 } },
+    stem: 'Long Môn Khách',
+    theme: ['vit', 'block', 'lifePct'],
+    bonus: {
+      2: { block: 6, lifePct: 8 },
+      4: { blockHeal: 3, lowDr: 20 },
+      6: { vit: 20, block: 6 },
+      8: { leech: 4, thorns: 30 },
+      10: { allSkills: 1, dmgPct: 50, dr: 10 },
+    },
   },
   quan: {
     name: 'Kim Cương Pháp Y',
@@ -1030,7 +1063,15 @@ export const SETS = {
       { slot: 'head', base: 'head1', name: 'Kim Cương Giới Đầu', mods: { life: 18, regen: 1 } },
       { slot: 'ring', base: 'ring', name: 'Kim Cương Phật Châu', mods: { lifePct: 4, str: 4 } },
     ],
-    bonus: { 2: { lifePct: 10, regen: 3 }, 4: { stunDmg: 30, killHeal: 2 } },
+    stem: 'Kim Cương',
+    theme: ['str', 'vit', 'regen'],
+    bonus: {
+      2: { lifePct: 10, regen: 3 },
+      4: { stunDmg: 30, killHeal: 2 },
+      6: { str: 20, vit: 15 },
+      8: { stunDmg: 30, killHeal: 2 },
+      10: { allSkills: 1, dmgPct: 50, guardPct: 25 },
+    },
   },
   yao: {
     name: 'Vạn Yêu Pháp Bào',
@@ -1046,7 +1087,15 @@ export const SETS = {
       { slot: 'head', base: 'head1', name: 'Vạn Yêu Pháp Quan', mods: { mana: 15, summonPct: 10 } },
       { slot: 'ring', base: 'ring', name: 'Vạn Yêu Linh Giới', mods: { manaRegen: 1, dex: 4 } },
     ],
-    bonus: { 2: { summonPct: 30, manaRegen: 2 }, 4: { allyDmg: 3, killRush: 15 } },
+    stem: 'Vạn Yêu',
+    theme: ['ene', 'summonPct', 'manaRegen'],
+    bonus: {
+      2: { summonPct: 30, manaRegen: 2 },
+      4: { allyDmg: 3, killRush: 15 },
+      6: { ene: 20, summonPct: 30 },
+      8: { allyDmg: 2, manaRegen: 4 },
+      10: { allSkills: 1, summonPct: 60, killRush: 20 },
+    },
   },
   // đợt 6 (12/12): bộ chung, phái nào cũng mặc được (không có binh khí), rơi từ cấp `min`
   thiet: {
@@ -1060,7 +1109,15 @@ export const SETS = {
       { slot: 'arms', base: 'arms1', name: 'Thiết Huyết Hộ Uyển', mods: { block: 3, thorns: 4 } },
       { slot: 'feet', base: 'feet1', name: 'Thiết Huyết Chiến Ngoa', mods: { vit: 5, move: 10 } },
     ],
-    bonus: { 2: { lifePct: 10, dr: 5 }, 4: { thorns: 25, lowDr: 15, blockHeal: 2 } },
+    stem: 'Thiết Huyết',
+    theme: ['vit', 'thorns', 'dr'],
+    bonus: {
+      2: { lifePct: 10, dr: 5 },
+      4: { thorns: 25, lowDr: 15, blockHeal: 2 },
+      6: { vit: 25, block: 6 },
+      8: { lifePct: 15, guardPct: 20 },
+      10: { dr: 10, thorns: 60, allSkills: 1 },
+    },
   },
   phong: {
     any: true,
@@ -1073,7 +1130,15 @@ export const SETS = {
       { slot: 'acc', base: 'acc1', name: 'Phong Hành Phi Phong', mods: { dodge: 3, luk: 5 } },
       { slot: 'ring', base: 'ring', name: 'Phong Hành Giới', mods: { aspd: 10, dex: 4 } },
     ],
-    bonus: { 2: { move: 15, dodge: 5 }, 4: { killRush: 20, aspd: 12, dodgeMana: 4 } },
+    stem: 'Phong Hành',
+    theme: ['dex', 'dodge', 'move'],
+    bonus: {
+      2: { move: 15, dodge: 5 },
+      4: { killRush: 20, aspd: 12, dodgeMana: 4 },
+      6: { dex: 25, move: 10 },
+      8: { dodge: 8, echoPct: 10 },
+      10: { aspd: 25, allSkills: 1, dmgPct: 30 },
+    },
   },
   kim: {
     any: true,
@@ -1086,7 +1151,15 @@ export const SETS = {
       { slot: 'head', base: 'head1', name: 'Kim Ngọc Quan', mods: { find: 20, life: 14 } },
       { slot: 'acc', base: 'acc1', name: 'Kim Ngọc Phi Phong', mods: { goldPct: 20, defPct: 30 } },
     ],
-    bonus: { 2: { find: 40, goldPct: 30 }, 4: { xpPct: 10, luk: 20 } },
+    stem: 'Kim Ngọc',
+    theme: ['luk', 'find', 'goldPct'],
+    bonus: {
+      2: { find: 40, goldPct: 30 },
+      4: { xpPct: 10, luk: 20 },
+      6: { find: 60, goldPct: 50 },
+      8: { luk: 30, xpPct: 10 },
+      10: { find: 100, allStat: 10, allSkills: 1 },
+    },
   },
   tinh: {
     any: true,
@@ -1099,7 +1172,15 @@ export const SETS = {
       { slot: 'amulet', base: 'amulet', name: 'Tinh Tú Bội', mods: { manaRegen: 2, ene: 5 } },
       { slot: 'arms', base: 'arms1', name: 'Tinh Tú Thủ Trạc', mods: { cdr: 4, manaLeech: 2 } },
     ],
-    bonus: { 2: { manaRegen: 3, costCut: 8 }, 4: { cdr: 10, freeCast: 10, allSkills: 1 } },
+    stem: 'Tinh Tú',
+    theme: ['ene', 'cdr', 'costCut'],
+    bonus: {
+      2: { manaRegen: 3, costCut: 8 },
+      4: { cdr: 10, freeCast: 10, allSkills: 1 },
+      6: { ene: 25, mana: 60 },
+      8: { manaLeech: 3, cdr: 8 },
+      10: { allSkills: 2, freeCast: 10 },
+    },
   },
   sat: {
     any: true,
@@ -1112,7 +1193,15 @@ export const SETS = {
       { slot: 'amulet', base: 'amulet', name: 'Sát Thần Huyết Bội', mods: { dmgPct: 20, str: 5 } },
       { slot: 'legs', base: 'legs1', name: 'Sát Thần Chiến Khố', mods: { life: 16, crit: 3 } },
     ],
-    bonus: { 2: { crit: 6, critDmg: 25 }, 4: { pierce: 25, execPct: 20, bossPct: 15 } },
+    stem: 'Sát Thần',
+    theme: ['str', 'crit', 'pierce'],
+    bonus: {
+      2: { crit: 6, critDmg: 25 },
+      4: { pierce: 25, execPct: 20, bossPct: 15 },
+      6: { str: 25, critDmg: 30 },
+      8: { chainPct: 12, crit: 6 },
+      10: { dmgPct: 60, allSkills: 1, echoPct: 10 },
+    },
   },
   thien: {
     any: true,
@@ -1126,10 +1215,132 @@ export const SETS = {
       { slot: 'amulet', base: 'amulet', name: 'Thiên Ma Xá Lợi', mods: { dmgPct: 20, lifePct: 5 } },
       { slot: 'ring', base: 'ring', name: 'Thiên Ma Chỉ Hoàn', mods: { leech: 3, crit: 4 } },
     ],
+    stem: 'Thiên Ma',
+    theme: ['allStat', 'lifePct', 'dmgPct'],
     bonus: {
       2: { allStat: 8 },
-      3: { lifePct: 10, dmgPct: 20 },
-      5: { allSkills: 1, leech: 4, dr: 8 },
+      4: { lifePct: 10, dmgPct: 20 },
+      6: { allStat: 15, leech: 3 },
+      8: { dr: 8, crit: 8 },
+      10: { allSkills: 2, dmgPct: 50 },
     },
   },
 };
+
+// 12/12: mỗi bộ đủ 10 món (binh khí, mũ, áo, vai, tay, quần, giày, ngọc bội, 2 nhẫn); cứ 2 món mở 1 thuộc tính ẩn.
+// Món nào chưa khai báo tay thì sinh ra từ `stem` (tên) + `theme` (chỉ số chủ đạo của bộ).
+// Binh khí của bộ chung (any) theo loại binh khí của người nhặt: `wpn: true`, tên ghép theo WPN_WORD.
+export const SET_MAX = 10;
+export const WPN_WORD = {
+  jian: 'Kiếm',
+  dao: 'Đao',
+  qiang: 'Thương',
+  anqi: 'Tiêu',
+  shan: 'Phiến',
+  fist: 'Quyền Sáo',
+};
+const SET_SLOTS = [
+  'weapon',
+  'head',
+  'body',
+  'acc',
+  'arms',
+  'legs',
+  'feet',
+  'amulet',
+  'ring',
+  'ring',
+];
+const SET_WORD = {
+  head: 'Quan',
+  body: 'Y',
+  acc: 'Phi Phong',
+  arms: 'Hộ Uyển',
+  legs: 'Khố',
+  feet: 'Ngoa',
+  amulet: 'Bội',
+  ring: 'Giới',
+};
+const SET_BASE = {
+  head: 'head1',
+  body: 'body1',
+  acc: 'acc1',
+  arms: 'arms1',
+  legs: 'legs1',
+  feet: 'feet1',
+  amulet: 'amulet',
+  ring: 'ring',
+};
+const SLOT_MAIN = {
+  weapon: ['dmgPct', 40],
+  head: ['life', 18],
+  body: ['defPct', 35],
+  acc: ['defPct', 30],
+  arms: ['aspd', 8],
+  legs: ['life', 16],
+  feet: ['move', 12],
+  amulet: ['lifePct', 4],
+};
+const THEME_V = {
+  str: 4,
+  dex: 4,
+  vit: 4,
+  ene: 4,
+  luk: 4,
+  allStat: 2,
+  crit: 3,
+  critDmg: 12,
+  aspd: 8,
+  dodge: 2,
+  block: 2,
+  poisonPct: 10,
+  burnPct: 10,
+  summonPct: 10,
+  manaRegen: 1,
+  regen: 1,
+  lifePct: 3,
+  find: 15,
+  goldPct: 15,
+  dr: 2,
+  pierce: 8,
+  cdr: 3,
+  costCut: 4,
+  leech: 2,
+  thorns: 4,
+  move: 8,
+  dmgPct: 15,
+};
+for (const S of Object.values(SETS)) {
+  const have = S.pieces.map((p) => p.slot),
+    need = [...SET_SLOTS];
+  for (const h of have) need.splice(need.indexOf(h), 1);
+  let j = 0;
+  const used = new Set(S.pieces.map((p) => p.name));
+  for (const slot of need) {
+    const t = S.theme[j++ % S.theme.length],
+      t2 = S.theme[j % S.theme.length],
+      mods = {};
+    if (slot === 'ring') {
+      mods[t] = THEME_V[t] || 4;
+      mods[t2] = (mods[t2] || 0) + (THEME_V[t2] || 4);
+    } else {
+      const [m, v] = SLOT_MAIN[slot];
+      mods[m] = v;
+      mods[t] = (mods[t] || 0) + (THEME_V[t] || 4);
+    }
+    if (slot === 'weapon')
+      S.pieces.push({ slot, wpn: true, name: S.stem, mods }); // (chỉ bộ chung thiếu binh khí)
+    else
+      S.pieces.push({
+        slot,
+        base: SET_BASE[slot],
+        name:
+          S.stem +
+          ' ' +
+          (slot === 'ring'
+            ? ['Giới', 'Chỉ Hoàn', 'Ngọc Hoàn'].find((w) => !used.has(S.stem + ' ' + w))
+            : SET_WORD[slot]),
+        mods,
+      });
+  }
+}

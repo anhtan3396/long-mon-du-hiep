@@ -35,7 +35,7 @@ import {
 } from './data/jianghu.js';
 import { MAPS } from './data/maps/index.js';
 import { TOWER_MIN, towerLevel } from './data/tower.js';
-import { canWield, sectFor, compare, power, diffText } from './gear.js';
+import { canWield, sectFor, compare, power, diffText, slotFor } from './gear.js';
 import {
   LOOK_SHAPE,
   LOOK_HAIR,
@@ -54,7 +54,18 @@ const el = (tag, cls, html) => {
   if (html != null) e.innerHTML = html;
   return e;
 };
-const EQ_ORDER = ['head', 'amulet', 'acc', 'weapon', 'body', 'arms', 'ring', 'legs', 'feet'];
+const EQ_ORDER = [
+  'weapon',
+  'head',
+  'body',
+  'acc',
+  'amulet',
+  'arms',
+  'legs',
+  'feet',
+  'ring',
+  'ring2',
+];
 
 // tên người chơi khác hiện trong bảng: không cho chèn HTML
 const esc = (t) =>
@@ -1697,8 +1708,8 @@ export class UI {
       if (it.lock) cmp = '🔒 Đã khóa, không bị bán · ' + cmp;
       if (compare && !it.potion && !canWield(P.cls, it))
         cmp = `<span class="dn">Chỉ ${sectFor(it)} dùng được</span><br>` + cmp;
-      else if (compare && !it.potion && P.equip[it.slot] && P.equip[it.slot] !== it)
-        cmp += '<br>Đang mặc: ' + P.equip[it.slot].name + '<br>' + diffText(P, it);
+      else if (compare && !it.potion && P.equip[slotFor(P, it)] && P.equip[slotFor(P, it)] !== it)
+        cmp += '<br>Đang mặc: ' + P.equip[slotFor(P, it)].name + '<br>' + diffText(P, it);
       this.tip(describe(it, { compare: cmp, price, equip: P.equip }));
     };
     if (this.g.touch) {
