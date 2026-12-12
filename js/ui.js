@@ -692,19 +692,19 @@ export class UI {
               `<span>Cao thủ hay lui tới</span><span>${hs.map(heroName).join(', ')}</span>`,
             ),
           );
-        const been = P.visited.includes(this.jhSel),
-          can = been && MAPS[this.jhSel].town && g.inTown && this.jhSel !== g.mapId,
+        const M = MAPS[this.jhSel],
+          can = g.canRide(this.jhSel) && this.jhSel !== g.mapId,
           cost = 15 * g.hops(here, this.jhSel);
         const b = el(
           'button',
           'btn',
           can
-            ? `Cưỡi ngựa trạm đến (${cost} lượng)`
-            : !been
-              ? 'Chưa từng đến (đi bộ từ nơi kế bên)'
-              : !g.inTown
-                ? 'Phải ở trạm dịch trong thành mới cưỡi ngựa được'
-                : 'Ngươi đang ở đây',
+            ? `Cưỡi ngựa đến (${cost} lượng)`
+            : this.jhSel === g.mapId
+              ? 'Ngươi đang ở đây'
+              : !M?.town
+                ? 'Không có trạm dịch'
+                : `Cần cấp ${M.level}`,
         );
         b.disabled = !can;
         b.onclick = () => g.ride(this.jhSel);
@@ -714,9 +714,26 @@ export class UI {
           el(
             'p',
             'row2',
-            '<span>Bấm vào một nơi trên bản đồ để xem môn phái và cao thủ ở đó. Thành trấn đã đến có thể cưỡi ngựa từ trạm dịch. Chấm đỏ là chỗ ngươi đang đứng.</span>',
+            '<span>Bấm vào một nơi trên bản đồ để xem môn phái và cao thủ ở đó. Chấm đỏ là chỗ ngươi đang đứng.</span>',
           ),
         );
+      // dịch chuyển nhanh kiểu MU: danh sách mọi thành, đủ cấp (hoặc đã đến) là đi được, đứng đâu cũng đi
+      const fast = el('div', 'fastmap');
+      fast.append(el('div', 'row2', '<span>Dịch chuyển nhanh (đủ cấp là đi được):</span>'));
+      for (const M of Object.values(MAPS)
+        .filter((m) => m.town)
+        .sort((a, b) => a.level - b.level)) {
+        const ok = g.canRide(M.id) && M.id !== g.mapId,
+          bt = el(
+            'button',
+            'tg' + (M.id === g.mapId ? ' on' : ''),
+            `${M.name} · Cấp ${M.level}${ok ? ` · ${15 * g.hops(here, M.id)}💰` : ''}`,
+          );
+        bt.disabled = !ok;
+        bt.onclick = () => g.ride(M.id);
+        fast.append(bt);
+      }
+      box.append(fast);
     } else if (tab === 'world') {
       this.worldRank(box);
     } else if (tab === 'rank') {

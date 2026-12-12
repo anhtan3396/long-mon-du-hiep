@@ -1532,3 +1532,16 @@ body.touch .cell > span:not(.q) {
   color: #f0d8ff;
   border-color: #a070e0;
 }
+/* dịch chuyển nhanh kiểu MU trong Giang Hồ Đồ */
+.fastmap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+.fastmap .row2 {
+  width: 100%;
+}
+.fastmap button:disabled {
+  opacity: 0.4;
+}

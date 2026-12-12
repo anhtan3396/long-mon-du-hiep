@@ -560,19 +560,22 @@ class Game {
     }
     return 9;
   }
+  canRide(id) {
+    const P = this.player;
+    return !!MAPS[id]?.town && (P.visited.includes(id) || P.level >= MAPS[id].level);
+  }
   async ride(id) {
     const P = this.player,
       here = MAPS[this.mapId].region;
-    if (!this.inTown) {
-      this.say('Phải ở trạm dịch trong thành mới cưỡi ngựa được');
-      return;
-    }
-    if (!P.visited.includes(id) || !MAPS[id].town) {
-      this.say('Chưa từng đến nơi đó');
+    // dịch chuyển kiểu MU: đi được mọi thành đã đến, hoặc chưa đến mà đủ cấp; đứng đâu cũng đi được
+    if (!MAPS[id].town) return;
+    if (!this.canRide(id)) {
+      this.say(`Cần cấp ${MAPS[id].level} mới đến được ${MAPS[id].name}`);
       return;
     }
     if (id === this.mapId) return;
     const cost = 15 * this.hops(here, id);
+    if (P.order) P.order = null;
     if (P.gold < cost) {
       this.say(`Không đủ lộ phí (cần ${cost} lượng)`);
       return;
@@ -583,6 +586,7 @@ class Game {
     const T = MAPS[id].town.at;
     await this.loadMap(id, { x: T[0] + 2, z: T[1] + 3 });
     $('loading').hidden = true;
+    if (!P.visited.includes(id)) P.visited.push(id);
     this.say(`Đã cưỡi ngựa đến ${MAPS[id].name} (${cost} lượng)`);
     this.save();
   }
