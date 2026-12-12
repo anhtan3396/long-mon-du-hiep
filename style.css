@@ -1545,3 +1545,24 @@ body.touch .cell > span:not(.q) {
 .fastmap button:disabled {
   opacity: 0.4;
 }
+
+/* bản đồ nhỏ góc trên bên phải */
+#minimap {
+  position: absolute;
+  top: 56px;
+  right: 16px;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  border: 2px solid #8a6a3a;
+  background: rgba(10, 8, 6, 0.55);
+  box-shadow: 0 2px 8px #000a;
+  cursor: pointer;
+  z-index: 2;
+}
+body.touch #minimap {
+  top: 44px;
+  right: calc(8px + env(safe-area-inset-right));
+  width: 104px;
+  height: 104px;
+}

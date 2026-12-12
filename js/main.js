@@ -698,6 +698,7 @@ class Game {
     this.updateLabels();
     this.ui.refresh();
     this.ui.automap();
+    this.ui.minimap();
     if (this.time - (this.lastJh || 0) > 15) {
       this.lastJh = this.time;
       this.jianghuTick();

@@ -1791,6 +1791,78 @@ export class UI {
               : ''
           : '';
   }
+  // bản đồ nhỏ góc trên phải: quanh người chơi bán kính 40 m, phần đã khám phá, quái (đỏ), thủ lĩnh (vàng), cửa ra (xanh)
+  minimap() {
+    const c = $('minimap'),
+      g = this.g,
+      Wd = g.world;
+    c.hidden = !$('automap').hidden || $('hud').hidden;
+    if (c.hidden || (this.mmT = (this.mmT || 0) + 1) % 4) return; // (vẽ mỗi 4 khung hình)
+    if (!c.onclick) c.onclick = () => ($('automap').hidden = false);
+    const x = c.getContext('2d'),
+      N = c.width,
+      R = 40,
+      s = N / (R * 2),
+      P = g.player.p,
+      W = Wd.W,
+      H = Wd.H,
+      sw = Wd.seen,
+      bl = Wd.block,
+      px = Math.floor(P.x),
+      pz = Math.floor(P.z);
+    x.clearRect(0, 0, N, N);
+    x.save();
+    x.beginPath();
+    x.arc(N / 2, N / 2, N / 2, 0, 7);
+    x.clip();
+    for (let dz = -R; dz < R; dz++)
+      for (let dx = -R; dx < R; dx++) {
+        const cx = px + dx,
+          cz = pz + dz;
+        if (cx < 0 || cz < 0 || cx >= W || cz >= H) continue;
+        const i = cz * W + cx;
+        if (!sw[i]) continue;
+        x.fillStyle = bl[i]
+          ? 'rgba(150,120,80,.85)'
+          : Wd.roadD[i] < Wd.def.roadWidth
+            ? 'rgba(210,180,120,.45)'
+            : 'rgba(90,70,45,.45)';
+        x.fillRect((dx + R) * s, (dz + R) * s, s + 0.5, s + 0.5);
+      }
+    const at = (wx, wz) => [(wx - P.x + R) * s, (wz - P.z + R) * s],
+      dot = (wx, wz, col, r) => {
+        const [a, b] = at(wx, wz);
+        if (a < 0 || b < 0 || a > N || b > N) return;
+        x.fillStyle = col;
+        x.beginPath();
+        x.arc(a, b, r, 0, 7);
+        x.fill();
+      };
+    const T = Wd.def.town;
+    if (T) dot(T.at[0], T.at[1], '#e8c870', 4);
+    for (const e of Wd.exits) dot(e.x, e.z, '#6ab0ff', 4);
+    for (const ch of Wd.chests) if (!ch.opened) dot(ch.x, ch.z, '#d0a050', 2.5);
+    for (const e of g.enemies)
+      if (e.alive)
+        dot(e.p.x, e.p.z, e.boss || e.hero != null ? '#ffd040' : '#e04030', e.boss ? 3.5 : 2);
+    for (const a of g.allies || []) if (a.alive) dot(a.p.x, a.p.z, '#60e080', 2);
+    x.restore();
+    // người chơi: mũi tên theo hướng nhìn
+    const ang = g.player.root?.rotation?.y ?? 0;
+    x.save();
+    x.translate(N / 2, N / 2);
+    x.rotate(-ang + Math.PI);
+    x.fillStyle = '#fff';
+    x.strokeStyle = '#000';
+    x.beginPath();
+    x.moveTo(0, -6);
+    x.lineTo(4.5, 5);
+    x.lineTo(-4.5, 5);
+    x.closePath();
+    x.fill();
+    x.stroke();
+    x.restore();
+  }
   // ---------------------------------------------------------------- the automap (Tab)
   automap() {
     const c = $('automap'),
