@@ -24,17 +24,15 @@ try {
   const r = await page.evaluate(async () => {
     const g = window.__game,
       P = g.player;
-    const pet = g.smithStock.find((x) => x.pet);
-    if (!pet) return { err: 'no pet in shop' };
-    P.inv[5] = pet;
-    const auto = g.equipIfBetter(5);
+    P.gold = 99999;
+    const smith = g.npcs.find((n) => n.role === 'smith');
+    g.useNpc(smith);
+    await new Promise((r) => setTimeout(r, 500));
+    const shown = document.body.innerText.includes('Linh thú') ;
+    const n0 = g.petStock.length, pet = g.petStock[0];
+    g.buy(pet, 10, false);
     await new Promise((r) => setTimeout(r, 2500));
-    const has = !!g.pet, g0 = P.gold, t0 = { ...P.t };
-    // rải 5 đống bạc cách 3 m
-    for (let k = 0; k < 5; k++) g.drop({ gold: 10 }, P.p.x + 3, P.p.z + 3);
-    await new Promise((r) => setTimeout(r, 5000));
-    return { name: pet.name, mods: pet.mods, auto, has, picked: P.gold - g0, left: g.items.filter((i) => i.gold).length,
-      goldPct: P.t.goldPct || 0, xp: P.t.xpPct || 0 };
+    return { n0, n1: g.petStock.length, shown, worn: P.equip.pet?.name, has: !!g.pet };
   });
   await page.screenshot({ path: '.shots/pet.png' });
   console.log(JSON.stringify(r));

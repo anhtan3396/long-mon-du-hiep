@@ -1025,6 +1025,21 @@ export class UI {
       list.append(c);
     }
     box.append(list);
+    // linh thú: bán ở cả khách điếm lẫn thợ rèn
+    if ((g.petStock || []).length) {
+      box.append(el('h3', null, 'Linh thú'));
+      const pl = el('div', 'grid shoplist');
+      pl.style.gridTemplateColumns = 'repeat(4, 1fr)';
+      for (const it of g.petStock) {
+        const price = value(it) * 3,
+          c = this.itemCell(it, base);
+        c.append(el('span', null, `${price} lượng`));
+        c.onclick = () => g.buy(it, price, false);
+        this.hoverItem(c, it, () => `Bấm để mua: ${price} lượng`, false, price);
+        pl.append(c);
+      }
+      box.append(pl);
+    }
     if (npc.role === 'shop') {
       const r = el('div', 'toggles');
       for (const k of ['hp', 'mp']) {
@@ -1882,9 +1897,9 @@ export class UI {
         ? e.affixes.map((k) => this.g.AFFIXES[k].name).join('・')
         : e.npc
           ? e.role === 'shop'
-            ? 'Mua bán thuốc và phù'
+            ? 'Thuốc, phù và linh thú'
             : e.role === 'smith'
-              ? 'Binh khí và giáp trụ'
+              ? 'Binh khí, giáp trụ và linh thú'
               : ''
           : '';
   }

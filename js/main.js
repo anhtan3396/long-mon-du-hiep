@@ -372,16 +372,18 @@ class Game {
       this.npcs.push(n);
     }
     this.heroesHere(W, D);
-    this.smithStock = Array.from({ length: 7 }, () =>
+    this.smithStock = Array.from({ length: 8 }, () =>
       makeItem(Math.max(1, this.player.level + 1), {
         rarity: Math.random() < 0.6 ? 1 : 0,
         kind: kindOf(this.player.cls),
       }),
     );
-    // thợ rèn bán thêm 1 linh thú phẩm Phàm / Linh
-    this.smithStock.push(
-      makePet(Math.max(1, this.player.level), { tier: Math.random() < 0.3 ? 1 : 0 }),
+    // linh thú bán ở thành: mỗi loài 1 con (Phàm/Linh), thêm 1 con Tiên giá cao
+    const pl = Math.max(1, this.player.level);
+    this.petStock = ['fox', 'wolf', 'bull', 'shanxiao', 'bat', 'bonelet'].map((kind) =>
+      makePet(pl, { kind, tier: Math.random() < 0.35 ? 1 : 0 }),
     );
+    this.petStock.push(makePet(pl, { tier: 2 }));
     // where to stand: given, else by the way back to where we came from, else in town, else at the entrance
     const P = this.player;
     if (!at) {
@@ -1362,6 +1364,10 @@ class Game {
     P.inv[i] = item;
     P.gold -= price;
     if (unique) this.smithStock = this.smithStock.filter((x) => x !== it);
+    if (it.pet) {
+      this.petStock = (this.petStock || []).filter((x) => x !== it);
+      if (this.auto.set.autoEquip !== false) this.equipIfBetter(i);
+    }
     this.ui.render();
   }
   rebirth() {
