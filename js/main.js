@@ -8,6 +8,7 @@ import { UI } from './ui.js';
 import { Player, makeEnemy, makeNPC, makeAlly } from './actors.js';
 import { Character } from './rig/rig.js';
 import { MAPS, FIRST_MAP } from './data/maps/index.js';
+import { towerDef, towerLevel, TOWER_MIN } from './data/tower.js';
 import { CLASSES, skillDef, prereq, BAR, KEYS } from './data/classes.js';
 import { AFFIXES } from './data/enemies.js';
 import { POTIONS, BASES } from './data/items.js';
@@ -252,6 +253,8 @@ class Game {
             log: [],
           };
     this.auto.load(s.auto);
+    this.towerFloor = s.towerFloor || 1;
+    this.towerHome = s.towerHome || FIRST_MAP;
     this.offline.load(s);
     this.daily.load(s);
     const ch = new Character(this.lib, s.sex);
@@ -260,6 +263,8 @@ class Game {
     this.scene.add(ch.root);
     this.ui.buildSkills();
     $('hud').hidden = false;
+    // đang ở trong tháp lúc lưu: dựng lại đúng tầng đó
+    if (s.map === 'tower') MAPS.tower = towerDef(s.towerFloor || 1, s.towerHome || FIRST_MAP);
     await this.loadMap(s.map && MAPS[s.map] ? s.map : FIRST_MAP);
     $('loading').hidden = true;
     // thưởng vắng mặt: tính từ lần lưu cuối (s.at do store ghi), hiện bảng cho người chơi bấm Nhận
@@ -313,7 +318,7 @@ class Game {
       from = this.mapId;
     this.mapId = id;
     const W = (this.world = new World(this.scene, D).build());
-    const M = this.mapState[id];
+    const M = id === 'tower' ? null : this.mapState[id]; // (mỗi lần vào tháp là tầng mới)
     if (M) {
       for (const k of M.cleared)
         if (W.packs[k] && !W.packs[k].hero)
@@ -379,7 +384,7 @@ class Game {
     P.p.set(at.x, 0, at.z);
     P.order = null;
     P.path = null;
-    if (!P.visited.includes(id)) {
+    if (id !== 'tower' && !P.visited.includes(id)) {
       P.visited.push(id);
       this.say('Nơi mới: ' + D.name);
       if (!D.style) this.renown(5 + D.level, null);
@@ -420,6 +425,7 @@ class Game {
     }
     const alive = this.enemies.reduce((n, e) => n + (e.alive ? 1 : 0), 0);
     if (alive > 30) return; // (đủ đông rồi, chưa hồi sinh thêm)
+    if (this.world.def.tower) return; // (trong tháp quái không hồi sinh)
     for (const pk of this.world.packs) {
       if (!pk.cleared || pk.hero != null) continue;
       if (this.time - (pk.clearedAt ?? -1e9) < (pk.boss ? 300 : 60)) continue;
@@ -1591,6 +1597,7 @@ class Game {
     if (this.exitLock || this.travelling) return;
     this.exitLock = true;
     setTimeout(() => (this.exitLock = false), 2500);
+    if (ex.floor) return this.enterTower(ex.floor);
     if (!MAPS[ex.to]) {
       this.say('Đường phía trước chưa mở (bản đồ tiếp theo)');
       const P = this.player;
@@ -1611,6 +1618,51 @@ class Game {
   bossDown(e) {
     this.say(`${e.name} đã gục ngã!`);
     this.shake(1);
+    const D = this.world.def;
+    if (D.tower && e.pack && e.pack.boss && !this.world.exits.some((x) => x.floor)) {
+      // hạ Thủ Tháp: mở cổng lên tầng trên, thưởng lần đầu vượt tầng
+      const f = D.tower,
+        P = this.player,
+        b = this.world.bossAt,
+        a = Math.random() * 6.28;
+      let x = b.x + Math.cos(a) * 3,
+        z = b.z + Math.sin(a) * 3;
+      if (!this.world.walk(x, z)) ((x = b.x), (z = b.z));
+      this.world.addExit({ at: [x, z], to: 'tower', floor: f + 1, name: `Lên tầng ${f + 1}` });
+      if (f > (P.towerBest || 0)) {
+        P.towerBest = f;
+        const gold = 200 + f * 120;
+        P.gold += gold;
+        this.news(`Vượt tầng ${f} Thông Thiên Tháp lần đầu: thưởng ${gold} lượng`);
+        this.renown(10 + f * 3, null);
+      }
+      this.say(`Cổng lên tầng ${f + 1} đã mở`);
+    }
+    this.save();
+  }
+  // Thông Thiên Tháp: vào tầng f (từ ngoài hoặc từ tầng dưới); ra khỏi tháp về thành đã vào
+  async enterTower(f) {
+    const P = this.player;
+    if (P.level < TOWER_MIN) return this.say(`Cần cấp ${TOWER_MIN} để vào Thông Thiên Tháp`);
+    if (f > (P.towerBest || 0) + 1) return this.say('Chưa vượt tới tầng đó');
+    if (this.travelling) return;
+    if (this.mapId !== 'tower') {
+      const r = MAPS[this.mapId].region;
+      this.towerHome = MAPS[r] && MAPS[r].town ? r : FIRST_MAP;
+    }
+    this.towerFloor = f;
+    MAPS.tower = towerDef(f, this.towerHome || FIRST_MAP);
+    this.ui.close?.();
+    if (P.order) P.order = null;
+    this.travelling = true;
+    $('loading').hidden = false;
+    try {
+      await this.loadMap('tower');
+    } finally {
+      this.travelling = false;
+      $('loading').hidden = true;
+    }
+    this.news(`Vào Thông Thiên Tháp tầng ${f} (quái cấp ${towerLevel(f)})`);
     this.save();
   }
   after(t, fn) {
@@ -1736,6 +1788,9 @@ class Game {
       prof: P.prof,
       jh: this.jh,
       map: this.mapId,
+      towerFloor: this.towerFloor || 1,
+      towerHome: this.towerHome || FIRST_MAP,
+      towerBest: P.towerBest || 0,
       life: P.life,
       mana: P.mana,
       auto: this.auto.set,

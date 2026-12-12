@@ -200,7 +200,7 @@ export class Auto {
     for (const e of g.enemies) {
       if (!e.alive || e.near === false || this.skip.has(e)) continue;
       const d = near(e.p, P.p);
-      if ((e.boss || e.hero != null) && this.set.avoidBoss && e.state !== 'hunt') continue;
+      if ((e.boss || e.hero != null) && this.avoidB && e.state !== 'hunt') continue;
       if (near(e.p, A) > R + 6 && !(e.state === 'hunt' && d < 10)) continue;
       const w = d - (e.state === 'hunt' ? 3 : 0);
       if (w < bd) {
@@ -369,6 +369,8 @@ export class Auto {
       done = (id) => g.mapState[id] && g.mapState[id].done;
     let best = null,
       bs = 1e9;
+    // trong Thông Thiên Tháp: chỉ đi lên tầng (cổng mở sau khi hạ Thủ Tháp), không tự ra khỏi tháp
+    if (g.world.def.tower) return g.world.exits.find((x) => x.floor) || null;
     const inside = !!g.world.def.style; // (from a cave any way out will do: it leads back to more places)
     for (const ex of g.world.exits) {
       if (!inside && (ex.level || 0) > P.level + this.set.gap) continue;
@@ -380,6 +382,10 @@ export class Auto {
       }
     }
     return best;
+  }
+  // né thủ lĩnh (trừ trong Thông Thiên Tháp: phải hạ Thủ Tháp mới lên tầng được)
+  get avoidB() {
+    return this.set.avoidBoss && !this.g.world?.def.tower;
   }
   beltRoom(kind) {
     return this.g.player.belt.some((b) => b && b.kind === kind); // (thắt lưng không giới hạn số bình)
@@ -415,8 +421,7 @@ export class Auto {
     let goal = null,
       bd = 1e9;
     for (const pk of g.world.packs) {
-      if (pk.spawned || ((pk.boss || pk.hero != null) && this.set.avoidBoss) || near(pk, A) > R)
-        continue;
+      if (pk.spawned || ((pk.boss || pk.hero != null) && this.avoidB) || near(pk, A) > R) continue;
       const d = near(pk, P.p);
       if (d < bd) {
         bd = d;
@@ -426,7 +431,7 @@ export class Auto {
     if (!goal && this.set.advance) {
       // all clear here: on to the nearest camp left anywhere on the map
       for (const pk of g.world.packs) {
-        if (pk.spawned || ((pk.boss || pk.hero != null) && this.set.avoidBoss)) continue;
+        if (pk.spawned || ((pk.boss || pk.hero != null) && this.avoidB)) continue;
         const d = near(pk, P.p);
         if (d < bd) {
           bd = d;
@@ -440,14 +445,12 @@ export class Auto {
       if (goal) {
         this.anchor = { x: goal.x, z: goal.z };
         if (!goal.chest) g.say('Chỗ này đã dọn xong, tiến tới chỗ tiếp theo');
-      } else if (
-        !g.enemies.some((e) => e.alive && !((e.boss || e.hero != null) && this.set.avoidBoss))
-      ) {
+      } else if (!g.enemies.some((e) => e.alive && !((e.boss || e.hero != null) && this.avoidB))) {
         (g.mapState[g.mapId] = g.mapState[g.mapId] || {}).done = true;
         const ex = this.set.travel && this.pickExit();
         if (!ex)
           return this.stop(
-            this.set.avoidBoss
+            this.avoidB
               ? 'Đã dọn hết quái thường (chừa thủ lĩnh cho ngươi), quanh đây hết chỗ mới để đi'
               : 'Bản đồ này đã dọn xong, gần đây cũng không còn nơi mới để đi',
           );

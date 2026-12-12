@@ -1019,7 +1019,11 @@ export class World {
   }
   portals() {
     this.exits = [];
-    for (const e of this.def.exits || []) {
+    for (const e of this.def.exits || []) this.addExit(e);
+  }
+  // một cổng ra (cũng dùng để mở cổng lên tầng ở Thông Thiên Tháp sau khi hạ Thủ Tháp)
+  addExit(e) {
+    {
       const g = new THREE.Group();
       g.position.set(e.at[0], 0, e.at[1]);
       let spin = null;
@@ -1105,7 +1109,9 @@ export class World {
         g.add(pl);
       }
       this.group.add(g);
-      this.exits.push({ ...e, obj: g, spin, x: e.at[0], z: e.at[1] });
+      const ex = { ...e, obj: g, spin, x: e.at[0], z: e.at[1] };
+      this.exits.push(ex);
+      return ex;
     }
   }
   // ---------------------------------------------------------------- walking

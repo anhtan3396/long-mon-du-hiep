@@ -34,6 +34,7 @@ import {
   profTier,
 } from './data/jianghu.js';
 import { MAPS } from './data/maps/index.js';
+import { TOWER_MIN, towerLevel } from './data/tower.js';
 import { canWield, sectFor, compare, power, diffText } from './gear.js';
 import {
   LOOK_SHAPE,
@@ -736,6 +737,25 @@ export class UI {
         fast.append(bt);
       }
       box.append(fast);
+      // Thông Thiên Tháp: tháp thử thách không giới hạn tầng (từ cấp TOWER_MIN)
+      const tw = el('div', 'fastmap'),
+        best = P.towerBest || 0;
+      tw.append(
+        el(
+          'div',
+          'row2',
+          `<span>Thông Thiên Tháp (cần cấp ${TOWER_MIN}, mỗi tầng quái +2 cấp):</span><span>Cao nhất: tầng ${best}</span>`,
+        ),
+      );
+      for (const f of [...new Set([1, Math.max(1, best - 4), best, best + 1])].filter(
+        (f) => f >= 1,
+      )) {
+        const bt = el('button', 'tg', `Tầng ${f} · quái cấp ${towerLevel(f)}`);
+        bt.disabled = P.level < TOWER_MIN || f > best + 1;
+        bt.onclick = () => g.enterTower(f);
+        tw.append(bt);
+      }
+      box.append(tw);
     } else if (tab === 'world') {
       this.worldRank(box);
     } else if (tab === 'rank') {
