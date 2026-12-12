@@ -350,18 +350,39 @@ export class Auto {
     for (const it of g.items) {
       if (!it.item || !it.item.pet || this.skip.has(it) || !this.wants(it)) continue;
       const d = near(it, P.p);
+      if (g.pet && d < g.pet.range()) continue; // (linh thú đang đi nhặt rồi)
       if (d < bd) ((bd = d), (best = it));
     }
     return best;
   }
+  // món nhặt được không (theo cài đặt Nhặt những gì + túi/thắt lưng còn chỗ); dùng chung cho người và linh thú
+  canTake(it) {
+    const P = this.g.player,
+      full = P.inv.indexOf(null) < 0;
+    if (!this.wants(it)) return false;
+    if (full && it.item && !it.item.potion && !it.item.pet) return false;
+    if (
+      it.item &&
+      it.item.potion &&
+      it.item.potion !== 'tp' &&
+      !this.beltRoom(it.item.potion) &&
+      !P.inv.some((x) => x && x.potion === it.item.potion) &&
+      full
+    )
+      return false;
+    return true;
+  }
   lootTarget(within = null) {
     const g = this.g,
       P = g.player,
-      full = P.inv.indexOf(null) < 0;
+      full = P.inv.indexOf(null) < 0,
+      // có linh thú: món nằm trong tầm của nó thì để nó nhặt, người cứ đánh tiếp
+      petR = g.pet ? g.pet.range() : 0;
     let best = null,
       bd = within || this.set.range + 12;
     for (const it of g.items) {
       if (!this.wants(it) || this.skip.has(it)) continue;
+      if (petR && near(it, P.p) < petR && !g.pet.skip.has(it)) continue;
       if (full && it.item && !it.item.potion && !it.item.pet) continue;
       if (
         it.item &&

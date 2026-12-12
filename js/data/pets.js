@@ -65,5 +65,5 @@ export const PET_EXTRA = [
   ['find', 4, 8, 0.01],
   ['crit', 1, 3, 0.01],
 ];
-// bán kính tự nhặt (m)
+// bán kính nhặt thay chủ, tính quanh chủ (m)
 export const petRange = (it) => 7 + (it.rarity || 0) * 2;

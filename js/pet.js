@@ -13,6 +13,7 @@ export class Pet extends Actor {
     this.stance = M.stance;
     this.moveClip = M.walk;
     this.anim(this.stance);
+    this.skip = new Map(); // món nhặt không được (túi đầy...): bỏ qua một lúc
     this.ring = g.fx.aura([0xd8d4cc, 0x6c8cff, 0xf0d050, 0xc8963a][it.rarity] || 0xffffff, 0.45);
   }
   update(dt) {
@@ -31,14 +32,16 @@ export class Pet extends Actor {
     this.re = (this.re || 0) - dt;
     if (this.re <= 0) {
       this.re = 0.25;
-      const R = petRange(this.it);
+      const R = this.range();
+      for (const [k, t] of this.skip) if (g.time > t) this.skip.delete(k);
       this.goal = null;
       let bd = 1e9;
-      for (const it of g.items)
-        if (it.gold || it.mat) {
-          const d = Math.hypot(it.x - P.p.x, it.z - P.p.z);
-          if (d < R && d < bd) ((bd = d), (this.goal = it));
-        }
+      // nhặt thay chủ: mọi thứ trong tầm mà cài đặt "Nhặt những gì" cho phép (bạc, thuốc, đồ theo phẩm, linh thú)
+      for (const it of g.items) {
+        if (this.skip.has(it) || !g.auto.canTake(it)) continue;
+        const d = Math.hypot(it.x - P.p.x, it.z - P.p.z);
+        if (d < R && d < bd) ((bd = d), (this.goal = it));
+      }
     }
     const sp = Math.max(6, P.speed * 1.25);
     let moving = false;
@@ -46,9 +49,15 @@ export class Pet extends Actor {
       const it = this.goal;
       if (Math.hypot(it.x - this.p.x, it.z - this.p.z) < 0.7) {
         g.pickUp(it);
+        if (g.items.includes(it)) this.skip.set(it, g.time + 15); // (không nhặt được: thôi một lúc)
         this.goal = null;
       } else {
-        this.stepTo(it.x, it.z, sp, dt);
+        // vướng đá/tường quá 2,5 giây: linh thú "độn thổ" tới thẳng món đó
+        if (this.goalOf !== it) ((this.goalOf = it), (this.goalT = 0));
+        if ((this.goalT += dt) > 2.5) {
+          g.fx.smoke(this.p.x, this.p.z, 0.5);
+          this.p.set(it.x, 0, it.z);
+        } else this.stepTo(it.x, it.z, sp, dt);
         moving = true;
       }
     } else if (dP > 2.6) {
@@ -60,6 +69,9 @@ export class Pet extends Actor {
     }
     this.ch.walking = moving;
     this.anim(moving ? this.moveClip : this.stance);
+  }
+  range() {
+    return petRange(this.it);
   }
 }
 

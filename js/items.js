@@ -364,7 +364,9 @@ export function describe(it, { price = null, compare = null, equip = null, plus 
     ];
     for (const [k, v] of Object.entries(it.mods || {}))
       r.push(`<div class="af">${(STATS[k] || k).replace('{v}', v)}</div>`);
-    r.push(`<div class="cg">Đi theo, tự nhặt bạc và Huyền Thiết trong ${petRange(it)} m</div>`);
+    r.push(
+      `<div class="cg">Đi theo, nhặt thay chủ trong ${petRange(it)} m (theo cài đặt Nhặt những gì)</div>`,
+    );
     if (compare) r.push(`<div class="hint">${compare}</div>`);
     if (price != null) r.push(`<div class="cg">${price} lượng</div>`);
     return r.join('');
