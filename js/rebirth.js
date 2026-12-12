@@ -34,7 +34,7 @@ export function doRebirth(P) {
   P.rebirth = n + 1;
   P.level = 1;
   P.xp = 0;
-  P.alloc = { str: 0, dex: 0, vit: 0, ene: 0 };
+  P.alloc = { str: 0, dex: 0, vit: 0, ene: 0, luk: 0 };
   P.points = pointsAt(1, P.rebirth);
   P.recalc();
   P.life = P.maxLife;

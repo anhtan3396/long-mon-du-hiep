@@ -1687,7 +1687,15 @@ export const CLASSES = {
     ],
   },
 };
-export const STAT = { str: 'Sức mạnh', dex: 'Thân pháp', vit: 'Căn cốt', ene: 'Nội lực' };
+export const STAT = {
+  str: 'Sức mạnh',
+  dex: 'Thân pháp',
+  vit: 'Căn cốt',
+  ene: 'Nội lực',
+  luk: 'May mắn',
+};
+export const STAT_KEYS = ['str', 'dex', 'vit', 'ene', 'luk'];
+export const LUK_BASE = 15; // (May mắn gốc mọi phái: chí mạng ~2%, né ~2%, Tầm Bảo +8%)
 // Đường kinh nghiệm (đợt 1, 12/2026): anh Tân muốn cấp 40 ≈ 30–40 phút treo máy.
 // Quái cho kinh nghiệm ×XP_MUL, bỏ phần nặng thêm sau cấp 10. Mô phỏng ở ~10 quái/phút:
 // cấp 10 ≈ 6 phút, cấp 20 ≈ 15 phút, cấp 30 ≈ 26 phút, cấp 40 ≈ 37 phút, cấp 50 ≈ 48 phút.

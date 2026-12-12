@@ -151,7 +151,7 @@ class Game {
         skin: '#e8bc98',
         level: 1,
         xp: 0,
-        alloc: { str: 0, dex: 0, vit: 0, ene: 0 },
+        alloc: { str: 0, dex: 0, vit: 0, ene: 0, luk: 0 },
         points: 0,
         spoints: 1,
         skills: { [first]: 1 },
@@ -196,6 +196,13 @@ class Game {
     s.rep = s.rep || 0;
     s.prof = s.prof || {};
     stackPotions(s);
+    // thêm nhánh May mắn (chí mạng, né chuyển từ Thân pháp sang): save cũ được tẩy điểm miễn phí 1 lần
+    s.alloc = s.alloc || { str: 0, dex: 0, vit: 0, ene: 0 };
+    if (s.alloc.luk == null) {
+      s.alloc.luk = 0;
+      s.freeRespec = true;
+      this.lukNote = true;
+    }
     // thắt lưng 2 ô cố định: ô 1 máu, ô 2 nội lực, không giới hạn số bình (gom cả bình cũ trên thắt lưng và trong túi)
     if (!s.belt || s.belt.length !== 2 || s.belt[0]?.kind !== 'hp' || s.belt[1]?.kind !== 'mp') {
       const cnt = { hp: 0, mp: 0 };
@@ -380,6 +387,14 @@ class Game {
     this.camT = P.p.clone();
     this.ready = true;
     this.auto.arrive();
+    if (this.lukNote) {
+      this.lukNote = false;
+      this.after(2, () =>
+        this.say(
+          'Có thêm chỉ số May mắn (chí mạng, né, Tầm Bảo): được tẩy điểm miễn phí 1 lần ở bảng Nhân vật',
+        ),
+      );
+    }
   }
   // quái hồi sinh để cày: nhóm đã dọn sau 60 giây (thủ lĩnh bản đồ 5 phút) thì sống lại,
   // chỉ khi người chơi đang ở xa (không thấy quái hiện ra trước mặt); cao thủ giang hồ không hồi sinh
@@ -1293,7 +1308,7 @@ class Game {
     n = Math.min(n, P.points);
     if (n <= 0) return;
     P.points -= n;
-    P.alloc[k] += n;
+    P.alloc[k] = (P.alloc[k] || 0) + n;
     P.recalc();
     this.ui.render();
   }
@@ -1317,7 +1332,7 @@ class Game {
     if (P.gold < c) return this.say(`Cần ${c} lượng để tẩy điểm`);
     P.gold -= c;
     P.freeRespec = false;
-    for (const k of ['str', 'dex', 'vit', 'ene']) {
+    for (const k of Object.keys(P.alloc)) {
       P.points += P.alloc[k];
       P.alloc[k] = 0;
     }

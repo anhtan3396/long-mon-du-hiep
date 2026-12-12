@@ -9,6 +9,7 @@ import { canForge, cost, RATE, MAX_PLUS, DROP_FROM } from './forge.js';
 import {
   CLASSES,
   STAT,
+  STAT_KEYS,
   xpFor,
   skillDef,
   prereq,
@@ -335,11 +336,12 @@ export class UI {
     box.append(el('div', 'row2', `<span>Điểm tiềm năng</span><span class="cg">${P.points}</span>`));
     const HINT = {
       str: '+1,5% sát thương',
-      dex: '+0,6% sát thương, tốc đánh, né, chí mạng',
+      dex: '+0,6% sát thương, tốc đánh, phòng thủ',
       vit: '+4 sinh lực',
       ene: '+3 nội lực, giảm tiêu hao chiêu',
+      luk: 'chí mạng, né tránh, Tầm Bảo',
     };
-    for (const k of ['str', 'dex', 'vit', 'ene']) {
+    for (const k of STAT_KEYS) {
       const r = el(
         'div',
         'stat',

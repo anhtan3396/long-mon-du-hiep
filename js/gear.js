@@ -21,14 +21,14 @@ export const sectFor = (it) => {
   return k ? CLASSES[k].name : '';
 };
 
-// kiểu cộng điểm đề xuất của mỗi phái (tỉ lệ str:dex:vit:ene)
+// kiểu cộng điểm đề xuất của mỗi phái (tỉ lệ str:dex:vit:ene:luk)
 export const BUILD = {
-  jian: { str: 3, dex: 1, vit: 2, ene: 0 },
-  qiang: { str: 3, dex: 0, vit: 2, ene: 0 },
-  dao: { str: 3, dex: 0, vit: 2, ene: 0 },
-  quan: { str: 3, dex: 1, vit: 2, ene: 0 },
-  anqi: { str: 0, dex: 3, vit: 2, ene: 0 },
-  yao: { str: 0, dex: 2, vit: 2, ene: 1 },
+  jian: { str: 3, dex: 1, vit: 2, ene: 0, luk: 1 },
+  qiang: { str: 3, dex: 0, vit: 2, ene: 0, luk: 1 },
+  dao: { str: 3, dex: 0, vit: 2, ene: 0, luk: 1 },
+  quan: { str: 3, dex: 1, vit: 2, ene: 0, luk: 1 },
+  anqi: { str: 0, dex: 2, vit: 2, ene: 0, luk: 2 },
+  yao: { str: 0, dex: 2, vit: 2, ene: 1, luk: 1 },
 };
 // chia `n` điểm theo tỉ lệ, bù cho chỉ số đang thiếu nhất so với tỉ lệ (cộng dồn qua nhiều lần vẫn đúng tỉ lệ)
 export function autoAlloc(P, n) {
@@ -36,17 +36,17 @@ export function autoAlloc(P, n) {
     keys = Object.keys(B).filter((k) => B[k] > 0),
     sum = keys.reduce((s, k) => s + B[k], 0);
   for (let i = 0; i < n; i++) {
-    const tot = keys.reduce((s, k) => s + P.alloc[k], 0) + 1;
+    const tot = keys.reduce((s, k) => s + (P.alloc[k] || 0), 0) + 1;
     let best = keys[0],
       gap = -1e9;
     for (const k of keys) {
-      const g = (tot * B[k]) / sum - P.alloc[k];
+      const g = (tot * B[k]) / sum - (P.alloc[k] || 0);
       if (g > gap) {
         gap = g;
         best = k;
       }
     }
-    P.alloc[best]++;
+    P.alloc[best] = (P.alloc[best] || 0) + 1;
   }
 }
 

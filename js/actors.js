@@ -5,7 +5,17 @@ import { Character } from './rig/rig.js';
 import { weaponDef, glowWeapon, WEAPONS } from './rig/weapons.js';
 import { becomeMonster, MONSTERS } from './rig/monsters.js';
 import { dressAny, applyLook } from './rig/looks.js';
-import { CLASSES, xpFor, skillDef, passiveMods, XP_MUL, withVar, VAR_REQ } from './data/classes.js';
+import {
+  CLASSES,
+  xpFor,
+  skillDef,
+  passiveMods,
+  XP_MUL,
+  withVar,
+  VAR_REQ,
+  STAT_KEYS,
+  LUK_BASE,
+} from './data/classes.js';
 import { ENEMIES, AFFIXES } from './data/enemies.js';
 import { profKind, profBonus } from './data/jianghu.js';
 import { totals, rollDrops, plusMul } from './items.js';
@@ -155,8 +165,10 @@ export class Player extends Actor {
     const w0 = this.equip.weapon;
     t.profPct = profBonus(this.prof[profKind(w0 ? w0.kind : 'none')]);
     t.dmgPct = (t.dmgPct || 0) + t.profPct;
-    for (const k of ['str', 'dex', 'vit', 'ene'])
-      this[k] = C.stats[k] + this.alloc[k] + (items[k] || 0);
+    for (const k of STAT_KEYS)
+      this[k] = (C.stats[k] ?? LUK_BASE) + (this.alloc[k] || 0) + (items[k] || 0);
+    // May mắn: Tầm Bảo +0,5%/điểm (cộng vào dòng Tầm Bảo của đồ)
+    t.find = (t.find || 0) + Math.round(this.luk * 0.5);
     this.maxLife = Math.round(
       (C.life + this.vit * 4 + (this.level - 1) * 4 + (items.life || 0)) *
         (1 + (t.lifePct || 0) / 100),
@@ -169,11 +181,11 @@ export class Player extends Actor {
         (1 + ((pm.defPct || 0) + (bm.defPct || 0)) / 100),
     );
     this.speed = 5.4 * (1 + (t.move || 0) / 100);
-    // Thân pháp: tốc đánh +0,2%/điểm (tối đa 40%), né +0,1%/điểm (tối đa 30%), chí mạng +0,1%/điểm
+    // Thân pháp: tốc đánh +0,2%/điểm (tối đa 40%). May mắn: chí mạng +0,15%/điểm, né +0,12%/điểm (tối đa 30%)
     this.dexAspd = Math.min(40, this.dex * 0.2);
     this.aspd = 1 + ((t.aspd || 0) + this.dexAspd) / 100;
-    this.crit = 5 + this.dex * 0.1 + (t.crit || 0);
-    this.dodge = Math.min(45, Math.min(30, this.dex * 0.1) + (t.dodge || 0));
+    this.crit = 5 + this.luk * 0.15 + (t.crit || 0);
+    this.dodge = Math.min(45, Math.min(30, this.luk * 0.12) + (t.dodge || 0));
     this.block = Math.min(40, t.block || 0);
     this.dr = Math.min(80, t.dr || 0);
     const w = this.equip.weapon;
