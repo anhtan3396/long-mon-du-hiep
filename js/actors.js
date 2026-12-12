@@ -166,7 +166,8 @@ export class Player extends Actor {
     t.profPct = profBonus(this.prof[profKind(w0 ? w0.kind : 'none')]);
     t.dmgPct = (t.dmgPct || 0) + t.profPct;
     for (const k of STAT_KEYS)
-      this[k] = (C.stats[k] ?? LUK_BASE) + (this.alloc[k] || 0) + (items[k] || 0);
+      this[k] =
+        (C.stats[k] ?? LUK_BASE) + (this.alloc[k] || 0) + (items[k] || 0) + (t.allStat || 0); // (+ Toàn Năng)
     // May mắn: Tầm Bảo +0,5%/điểm (cộng vào dòng Tầm Bảo của đồ)
     t.find = (t.find || 0) + Math.round(this.luk * 0.5);
     this.maxLife = Math.round(
@@ -1163,7 +1164,9 @@ export class Enemy extends Actor {
   }
   hurt(n, src, opts = {}) {
     if (!this.alive) return;
-    n = Math.max(1, Math.round(n * (1 - this.armor)));
+    // Phá Giáp: bỏ qua một phần giáp của địch (tối đa 60%)
+    const pierce = src && src.t ? Math.min(60, src.t.pierce || 0) / 100 : 0;
+    n = Math.max(1, Math.round(n * (1 - this.armor * (1 - pierce))));
     this.life -= n;
     this.g.num(
       this.p.x,
@@ -1174,6 +1177,9 @@ export class Enemy extends Actor {
     );
     if (src && src.t && src.t.leech && !opts.dot)
       src.life = Math.min(src.maxLife, src.life + (n * src.t.leech) / 100);
+    // Hấp Tinh: hút nội lực (tối đa 10%)
+    if (src && src.t && src.t.manaLeech && !opts.dot)
+      src.mana = Math.min(src.maxMana, src.mana + (n * Math.min(10, src.t.manaLeech)) / 100);
     if (opts.stun) this.stun = Math.max(this.stun, opts.stun * (this.boss ? 0.3 : 1));
     if (opts.slow) this.slowT = Math.max(this.slowT, opts.slow);
     if (opts.knock && !this.boss && opts.from) {

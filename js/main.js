@@ -1130,11 +1130,12 @@ class Game {
     this.scene.add(obj);
     this.items.push({ ...d, x, z, obj, uid: Math.random().toString(36).slice(2), t: this.time });
     if (d.item && d.item.rarity === 3) this.say('Bảo vật truyền thuyết: ' + d.item.name);
-    else if (d.item && d.item.rarity === 4) this.say('Đồ bộ môn phái: ' + d.item.name);
+    else if (d.item && d.item.rarity === 4) this.say('Đồ bộ: ' + d.item.name);
   }
   pickUp(it) {
     const P = this.player;
     if (it.gold) {
+      it.gold = Math.round(it.gold * (1 + Math.min(200, P.t.goldPct || 0) / 100)); // (Chiêu Tài)
       P.gold += it.gold;
       this.offline.earn('gold', it.gold);
       this.daily.on('gold', it.gold);

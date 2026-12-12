@@ -394,7 +394,10 @@ export class UI {
       ['Giảm tiêu hao chiêu', `${Math.round(P.costCut)}%`],
       ['Tốc độ chạy', `+${P.t.move}%`],
       ['Hút máu', `${P.t.leech}%`],
+      ...(P.t.manaLeech ? [['Hút nội lực', `${P.t.manaLeech}%`]] : []),
+      ...(P.t.pierce ? [['Phá giáp', `${Math.min(60, P.t.pierce)}%`]] : []),
       ['Tầm Bảo', `+${P.t.find}%`],
+      ...(P.t.goldPct ? [['Lượng bạc nhặt', `+${P.t.goldPct}%`]] : []),
     ])
       box.append(el('div', 'row2', `<span>${k}</span><span>${v}</span>`));
     for (const [k, v] of [

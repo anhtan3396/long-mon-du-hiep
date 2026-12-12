@@ -69,6 +69,7 @@ export function power(P) {
   if (BURN.has(P.cls)) dps *= 1 + (t.burnPct || 0) / 300;
   if (SUMMON.has(P.cls)) dps *= 1 + (t.summonPct || 0) / 150;
   dps *= 1 + Math.min(4, t.manaRegen || 0) * 0.02;
+  dps *= 1 + Math.min(60, t.pierce || 0) * 0.002 + Math.min(10, t.manaLeech || 0) * 0.01;
   // đặc hiệu (ước lượng theo xác suất kích hoạt)
   dps *=
     1 +

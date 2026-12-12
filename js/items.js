@@ -141,10 +141,14 @@ export function makeItem(level, { rarity = null, base = null, find = 0, kind = n
   const okBase = (k) => !kind || BASES[k].slot !== 'weapon' || BASES[k].kind === kind;
   if (rarity == null) {
     const r = (Math.random() * 100) / (1 + find / 100);
-    rarity = r < 2 ? 3 : r < 3.5 && kind ? 4 : r < 10 ? 2 : r < 38 ? 1 : 0;
+    rarity = r < 2 ? 3 : r < 3.5 && (kind || level >= 10) ? 4 : r < 10 ? 2 : r < 38 ? 1 : 0;
   }
   if (rarity === 4) {
-    const it = SECT_OF[kind] && makeSetItem(SECT_OF[kind], level);
+    // đồ bộ: 45% bộ chung (đủ cấp rơi), còn lại bộ môn phái
+    const any = Object.keys(SETS).filter((k) => SETS[k].any && SETS[k].min <= level),
+      cls = SECT_OF[kind],
+      id = any.length && (!cls || Math.random() < 0.45) ? pick(any) : cls;
+    const it = id && makeSetItem(id, level);
     if (it) return it;
     rarity = 2;
   }
