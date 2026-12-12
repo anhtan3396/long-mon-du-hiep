@@ -1153,6 +1153,7 @@ export class Enemy extends Actor {
     this.ch.walking = false;
     if (this.aura) {
       this.g.scene.remove(this.aura);
+      this.g.lib.release(this.aura);
       this.aura = null;
     }
     const P = this.g.player;

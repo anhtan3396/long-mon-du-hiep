@@ -17,6 +17,7 @@ const M = {
   white: toon(0xf2ece0),
   green: toon(0x3a6a3a),
 };
+for (const m of Object.values(M)) m.userData.keep = true; // (dùng chung, Library.release không dispose)
 const mesh = (g, m, x = 0, y = 0, z = 0) => {
   const o = new THREE.Mesh(g, m);
   o.position.set(x, y, z);

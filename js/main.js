@@ -278,10 +278,11 @@ class Game {
     this.ready = false;
     for (const e of this.enemies) {
       this.scene.remove(e.root);
-      if (e.aura) this.scene.remove(e.aura);
+      this.lib.release(e.root);
+      if (e.aura) (this.scene.remove(e.aura), this.lib.release(e.aura));
     }
-    for (const n of this.npcs) this.scene.remove(n.root);
-    for (const it of this.items) this.scene.remove(it.obj);
+    for (const n of this.npcs) (this.scene.remove(n.root), this.lib.release(n.root));
+    for (const it of this.items) (this.scene.remove(it.obj), this.lib.release(it.obj));
     for (const s of this.shots) this.scene.remove(s.obj);
     this.clearAllies();
     this.enemies = [];
@@ -386,6 +387,21 @@ class Game {
     const P = this.player;
     if ((this.respawnT = (this.respawnT || 0) - 1) > 0) return;
     this.respawnT = 30; // (kiểm tra mỗi ~30 khung hình)
+    // nhóm quái đã thức mà chưa bị đụng tới, người chơi đã đi xa: cho ngủ lại (gỡ khỏi cảnh), lúc quay lại sẽ hiện lại.
+    // Trước đây quái đã thức ở mãi, đi một vòng bản đồ là vài chục con cùng tồn tại → lag dần.
+    const byPack = new Map();
+    for (const e of this.enemies)
+      if (e.pack) (byPack.get(e.pack) || byPack.set(e.pack, []).get(e.pack)).push(e);
+    for (const [pk, es] of byPack) {
+      if (pk.boss || pk.rboss || pk.hero != null || pk.left !== pk.members.length) continue;
+      if (es.length !== pk.members.length) continue; // (còn con đang tải dở)
+      if (Math.hypot(pk.x - P.p.x, pk.z - P.p.z) < 70) continue;
+      if (!es.every((e) => e.alive && e.state !== 'hunt' && e.life >= e.maxLife)) continue;
+      for (const e of es) this.removeEnemy(e);
+      pk.spawned = false;
+    }
+    const alive = this.enemies.reduce((n, e) => n + (e.alive ? 1 : 0), 0);
+    if (alive > 30) return; // (đủ đông rồi, chưa hồi sinh thêm)
     for (const pk of this.world.packs) {
       if (!pk.cleared || pk.hero != null) continue;
       if (this.time - (pk.clearedAt ?? -1e9) < (pk.boss ? 300 : 60)) continue;
@@ -394,6 +410,22 @@ class Game {
       pk.spawned = false;
       pk.clearedAt = null;
     }
+  }
+  // đồ rơi bỏ lại lâu thì biến mất (bạc, đồ Trắng/Lam sau 2 phút; đồ quý sau 10 phút) để khỏi chất đống gây lag
+  expireItems() {
+    if ((this.expT = (this.expT || 0) - 1) > 0) return;
+    this.expT = 60;
+    const keep = [];
+    for (const it of this.items) {
+      const life = it.item && it.item.rarity >= 2 ? 600 : 120;
+      if (this.time - (it.t ?? this.time) < life) keep.push(it);
+      else {
+        this.scene.remove(it.obj);
+        this.lib.release(it.obj);
+        this.ui.unlabel('i' + it.uid);
+      }
+    }
+    this.items = keep;
   }
   // packs come to life as the hero nears them (and stay)
   wakePacks() {
@@ -643,6 +675,7 @@ class Game {
     P.update(dt);
     P.ch.update(dt, this.time);
     this.respawnPacks();
+    this.expireItems();
     this.wakePacks();
     for (const e of this.enemies) {
       const d = Math.hypot(e.p.x - P.p.x, e.p.z - P.p.z),
@@ -775,6 +808,7 @@ class Game {
     this.shots = this.shots.filter((s) => {
       if (s.left > 0) return true;
       this.scene.remove(s.obj);
+      this.lib.release(s.obj);
       return false;
     });
   }
@@ -1051,7 +1085,7 @@ class Game {
       obj.position.set(x, 0, z);
     }
     this.scene.add(obj);
-    this.items.push({ ...d, x, z, obj, uid: Math.random().toString(36).slice(2) });
+    this.items.push({ ...d, x, z, obj, uid: Math.random().toString(36).slice(2), t: this.time });
     if (d.item && d.item.rarity === 3) this.say('Bảo vật truyền thuyết: ' + d.item.name);
     else if (d.item && d.item.rarity === 4) this.say('Đồ bộ môn phái: ' + d.item.name);
   }
@@ -1078,6 +1112,7 @@ class Game {
       if (this.auto.set.autoEquip !== false) this.equipIfBetter(i);
     }
     this.scene.remove(it.obj);
+    this.lib.release(it.obj);
     this.ui.unlabel('i' + it.uid);
     this.items = this.items.filter((x) => x !== it);
     this.ui.render();
@@ -1570,18 +1605,23 @@ class Game {
   }
   removeAlly(a) {
     this.scene.remove(a.root);
-    if (a.ring) this.scene.remove(a.ring);
+    this.lib.release(a.root);
+    if (a.ring) (this.scene.remove(a.ring), this.lib.release(a.ring));
     this.allies = this.allies.filter((x) => x !== a);
   }
   clearAllies() {
     for (const a of this.allies) {
       this.scene.remove(a.root);
-      if (a.ring) this.scene.remove(a.ring);
+      this.lib.release(a.root);
+      if (a.ring) (this.scene.remove(a.ring), this.lib.release(a.ring));
     }
     this.allies = [];
   }
+  // gỡ quái khỏi cảnh và giải phóng bộ nhớ GPU (trước đây không giải phóng: quái hồi sinh liên tục làm game lag dần)
   removeEnemy(e) {
     this.scene.remove(e.root);
+    this.lib.release(e.root);
+    if (e.aura) (this.scene.remove(e.aura), this.lib.release(e.aura), (e.aura = null));
     this.enemies = this.enemies.filter((x) => x !== e);
   }
   died() {

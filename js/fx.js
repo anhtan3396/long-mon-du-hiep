@@ -28,6 +28,7 @@ export class FX {
       this.scene.remove(f.o);
       f.o.traverse?.((c) => {
         if (c.geometry) c.geometry.dispose();
+        if (c.material && !c.material.userData?.keep && !c.material.map) c.material.dispose?.();
       });
       return false;
     });

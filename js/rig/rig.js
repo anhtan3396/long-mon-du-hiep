@@ -86,14 +86,45 @@ export class Library {
     this.base = base;
     this.loader = new GLTFLoader();
     this.cache = {};
+    this.shared = new Set(); // geometry/texture của model gốc: dùng chung giữa các nhân vật, không được dispose
   }
   gltf(path) {
     return (this.cache[path] =
       this.cache[path] ||
       this.loader.loadAsync(this.base + path).then((g) => {
         g.scene.updateMatrixWorld(true);
+        g.scene.traverse((o) => {
+          if (o.geometry) this.shared.add(o.geometry);
+          for (const m of [o.material].flat())
+            if (m) for (const v of Object.values(m)) if (v && v.isTexture) this.shared.add(v);
+        });
         return g;
       }));
+  }
+  // giải phóng GPU cho một nhân vật đã gỡ khỏi cảnh (quái chết, thú gọi hết hạn): geometry, material và
+  // texture riêng của nó; đồ dùng chung từ model gốc (this.shared) và GRAD thì giữ lại
+  release(root) {
+    const seen = new Set();
+    root.traverse((o) => {
+      if (o.skeleton && !seen.has(o.skeleton)) {
+        seen.add(o.skeleton);
+        o.skeleton.dispose(); // (bone texture riêng của mỗi bộ xương)
+      }
+      if (o.geometry && !this.shared.has(o.geometry) && !seen.has(o.geometry)) {
+        seen.add(o.geometry);
+        o.geometry.dispose();
+      }
+      for (const m of [o.material].flat()) {
+        if (!m || seen.has(m) || m.userData?.keep) continue;
+        seen.add(m);
+        for (const v of Object.values(m))
+          if (v && v.isTexture && v !== GRAD && !this.shared.has(v) && !seen.has(v)) {
+            seen.add(v);
+            v.dispose();
+          }
+        m.dispose();
+      }
+    });
   }
   async load(onStep) {
     const [m, f, a1, a2] = await Promise.all(
