@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { OFFLINE, fmt, fmtDur } from './offline.js';
 import { today } from './daily.js';
 import { REBIRTH, reqLevel, reqGold, canRebirth } from './rebirth.js';
-import { canForge, cost, RATE, MAX_PLUS, DROP_FROM } from './forge.js';
+import { canForge, cost, RATE, MAX_PLUS, DROP_FROM, FORGE_SLOTS, plusOf } from './forge.js';
 import {
   CLASSES,
   STAT,
@@ -20,7 +20,7 @@ import {
   VAR_REQ,
 } from './data/classes.js';
 import { SLOTS, POTIONS } from './data/items.js';
-import { describe, value, makeItem, potion, plusName, plusMul, plusBonus } from './items.js';
+import { describe, value, makeItem, potion, plusBonus } from './items.js';
 import {
   SECTS,
   REGIONS,
@@ -209,13 +209,7 @@ export class UI {
   // 1 ô đồ: biểu tượng, +cường hóa, số lượng thuốc, mũi tên so với đồ đang mặc, khóa
   itemCell(it, base) {
     const P = this.g.player,
-      c = el(
-        'div',
-        'cell',
-        it
-          ? `<span class="c${it.rarity}">${it.icon}</span>${it.plus ? `<i class="plus">+${it.plus}</i>` : ''}`
-          : '',
-      );
+      c = el('div', 'cell', it ? `<span class="c${it.rarity}">${it.icon}</span>` : '');
     if (!it) return c;
     c.prepend(el('div', 'q', ''));
     c.firstChild.style.background =
@@ -240,17 +234,22 @@ export class UI {
           'div',
           'eq' + (it ? '' : ' empty'),
           it
-            ? `<b class="c${it.rarity}">${it.icon}</b>${it.plus ? `<i class="plus">+${it.plus}</i>` : ''}<span class="n">${plusName(it)}</span>`
-            : `<span class="n">${SLOTS[s]}</span>`,
+            ? `<b class="c${it.rarity}">${it.icon}</b>${plusOf(P, s) ? `<i class="plus">+${plusOf(P, s)}</i>` : ''}<span class="n">${it.name}</span>`
+            : `<span class="n">${SLOTS[s]}${plusOf(P, s) ? ' +' + plusOf(P, s) : ''}</span>`,
         );
-      if (this.forgeSel && this.forgeSel.eq === s) c.classList.add('fsel');
+      if (this.open.R === 'forgePane' && this.forgeSlot === s) c.classList.add('fsel');
       c.onclick = () => {
+        if (this.open.R === 'forgePane') return this.pickForge(s);
         if (!it) return;
-        if (this.open.R === 'forgePane') return this.pickForge({ eq: s });
         this.g.unequip(s);
       };
-      this.hoverItem(c, it, () =>
-        this.open.R === 'forgePane' ? 'Bấm để chọn cường hóa' : 'Bấm để tháo ra',
+      this.hoverItem(
+        c,
+        it,
+        () => (this.open.R === 'forgePane' ? 'Bấm để chọn ô cường hóa' : 'Bấm để tháo ra'),
+        false,
+        null,
+        s,
       );
       eq.append(c);
     }
@@ -294,7 +293,6 @@ export class UI {
     for (let i = 0; i < P.inv.length; i++) {
       const it = P.inv[i],
         c = this.itemCell(it, base);
-      if (this.forgeSel && this.forgeSel.inv === i) c.classList.add('fsel');
       if (this.lockMode) {
         c.onclick = () => it && this.g.toggleLock(i);
         grid.append(c);
@@ -302,7 +300,7 @@ export class UI {
       }
       c.onclick = (e) => {
         if (!it) return;
-        if (this.open.R === 'forgePane') this.pickForge({ inv: i });
+        if (this.open.R === 'forgePane') this.pickForge(slotFor(P, it));
         else if (this.open.R === 'shopPane') this.g.sell(i);
         else if (this.open.R === 'stashPane') this.g.toStash(i);
         else if (e.shiftKey) this.g.dropFromInv(i);
@@ -1066,47 +1064,60 @@ export class UI {
     }
     return tabs;
   }
-  forgeItem() {
-    const P = this.g.player,
-      s = this.forgeSel;
-    if (!s) return null;
-    return s.eq ? P.equip[s.eq] : P.inv[s.inv];
-  }
-  pickForge(sel) {
-    this.forgeSel = sel;
+  pickForge(slot) {
+    this.forgeSlot = slot;
     this.untip();
     this.render();
   }
+  // lò rèn: cường hóa theo ô trang bị (thay đồ mới vẫn giữ cấp +)
   forgePane(box) {
     const g = this.g,
       P = g.player;
     box.append(el('h3', null, this.shopNpc ? this.shopNpc.name : 'Thợ rèn'));
     box.append(this.smithTabs('forgePane'));
-    const it = this.forgeItem();
-    if (!it || !canForge(it)) {
+    // 10 ô, bấm để chọn
+    const grid = el('div', 'fslots');
+    for (const s of FORGE_SLOTS) {
+      const n = plusOf(P, s),
+        c = el(
+          'button',
+          'fslot' + (this.forgeSlot === s ? ' on' : ''),
+          `<span>${SLOTS[s]}</span><b class="${n >= 10 ? 'c3' : n >= 7 ? 'c2' : n ? 'cg' : 'dim'}">+${n}</b>`,
+        );
+      c.onclick = () => this.pickForge(s);
+      grid.append(c);
+    }
+    box.append(grid);
+    const s = this.forgeSlot;
+    if (!s) {
       box.append(
         el(
           'p',
           'offl',
-          it
-            ? `${plusName(it)} đã đạt +${MAX_PLUS}, không thể cường hóa thêm.`
-            : 'Chọn một món binh khí hoặc giáp trong hành trang (hoặc đang mặc) để cường hóa.',
+          'Chọn một ô để cường hóa (hoặc bấm vào ô trang bị bên trái). Cấp cường hóa thuộc về ô, thay đồ mới vẫn giữ nguyên.',
         ),
       );
+    } else if (!canForge(P, s)) {
+      box.append(el('p', 'offl', `Ô ${SLOTS[s]} đã đạt +${MAX_PLUS}, không thể cường hóa thêm.`));
     } else {
-      const n = it.plus || 0,
-        c = cost(it),
-        m0 = plusMul(n),
-        m1 = plusMul(n + 1),
-        stat = it.dmg
-          ? (m) => `Sát thương ${Math.round(it.dmg[0] * m)}–${Math.round(it.dmg[1] * m)}`
-          : (m) => `Phòng thủ ${Math.round(it.def * m)}`;
-      box.append(el('div', 'fname c' + it.rarity, plusName(it)));
+      const n = plusOf(P, s),
+        c = cost(P, s),
+        it = P.equip[s],
+        jew = s === 'amulet' || s === 'ring' || s === 'ring2',
+        what = s === 'weapon' ? 'Sát thương binh khí' : jew ? 'Các dòng chỉ số' : 'Phòng thủ';
+      box.append(
+        el(
+          'div',
+          'fname',
+          `Ô ${SLOTS[s]} +${n}${it ? ` · <span class="c${it.rarity}">${it.name}</span>` : ' · (đang trống)'}`,
+        ),
+      );
+      const pct = (k) => (jew ? plusBonus(k) / 2 : plusBonus(k));
       box.append(
         el(
           'div',
           'row2',
-          `<span>${stat(m0)}${n ? ` <i class="dim">(+${plusBonus(n)}%)</i>` : ''}</span><span class="cg">→ ${stat(m1)} (+${plusBonus(n + 1)}%)</span>`,
+          `<span>${what} +${pct(n)}%</span><span class="cg">→ +${pct(n + 1)}%</span>`,
         ),
       );
       box.append(
@@ -1131,20 +1142,20 @@ export class UI {
           'div',
           'hint',
           n >= DROP_FROM
-            ? `Thất bại sẽ tụt xuống +${n - 1}. Đồ không bao giờ bị vỡ.`
+            ? `Thất bại sẽ tụt xuống +${n - 1}.`
             : `Dưới +${DROP_FROM}: thất bại chỉ mất nguyên liệu, không tụt cấp.`,
         ),
       );
       const b = el('button', 'bigbtn', `Cường hóa lên +${n + 1}`);
       b.disabled = (P.mat || 0) < c.mat || P.gold < c.gold;
-      b.onclick = () => g.forge(it);
+      b.onclick = () => g.forge(s);
       box.append(b);
     }
     box.append(
       el(
         'div',
         'hint',
-        'Huyền Thiết rơi từ quái (tinh anh, thủ lĩnh rơi nhiều hơn) và rương báu, tự nhặt như bạc.',
+        'Huyền Thiết rơi từ quái (tinh anh, thủ lĩnh rơi nhiều hơn), tự nhặt như bạc. Cường hóa theo ô: thay món mới vào ô vẫn giữ nguyên cấp +.',
       ),
     );
   }
@@ -1726,7 +1737,7 @@ export class UI {
     if (this.open.R === 'autoPane') this.render();
   }
   // ---------------------------------------------------------------- tooltips
-  hoverItem(elem, it, hint, compare = false, price = null) {
+  hoverItem(elem, it, hint, compare = false, price = null, slot = null) {
     if (!it) return;
     const show = () => {
       let cmp = hint();
@@ -1738,7 +1749,9 @@ export class UI {
         cmp = `<span class="dn">Chỉ ${sectFor(it)} dùng được</span><br>` + cmp;
       else if (compare && !it.potion && P.equip[slotFor(P, it)] && P.equip[slotFor(P, it)] !== it)
         cmp += '<br>Đang mặc: ' + P.equip[slotFor(P, it)].name + '<br>' + diffText(P, it);
-      this.tip(describe(it, { compare: cmp, price, equip: P.equip }));
+      this.tip(
+        describe(it, { compare: cmp, price, equip: P.equip, plus: slot ? plusOf(P, slot) : 0 }),
+      );
     };
     if (this.g.touch) {
       // điện thoại không có rê chuột: chạm lần 1 hiện thông tin, chạm lần 2 (cùng ô) mới mặc/bán/cất

@@ -150,7 +150,7 @@ export class Player extends Actor {
   // everything added up: the school's stats and points, the items, the passive skills, the buffs running
   recalc() {
     const C = this.C,
-      items = totals(this.equip),
+      items = totals(this.equip, this.plus || {}),
       all = Math.floor(items.allSkills || 0),
       eff = {};
     for (const [k, v] of Object.entries(this.skills || {})) if (v) eff[k] = v + all;
@@ -192,7 +192,10 @@ export class Player extends Actor {
     const w = this.equip.weapon;
     this.kind = w ? w.kind : 'none';
     this.wdmg = w
-      ? [Math.round(w.dmg[0] * plusMul(w.plus)), Math.round(w.dmg[1] * plusMul(w.plus))]
+      ? [
+          Math.round(w.dmg[0] * plusMul(this.plus?.weapon)),
+          Math.round(w.dmg[1] * plusMul(this.plus?.weapon)),
+        ]
       : C.fists
         ? [Math.round(2 + this.level * 0.8), Math.round(5 + this.level * 1.4)]
         : [1, 3];
@@ -247,7 +250,7 @@ export class Player extends Actor {
     await applyLook(ch, this.look, { hooded: !!(this.equip.head || L.head) }); // (the 紙娃娃: build, face, beard, things worn)
     ch.setWeapon(weaponDef(this.kind === 'none' ? 'none' : this.kind));
     const w = this.equip.weapon;
-    if (w) glowWeapon(ch.weaponObjs, w.rarity, w.plus);
+    if (w) glowWeapon(ch.weaponObjs, w.rarity, this.plus?.weapon || 0);
     this.stance = (WEAPONS[this.kind] || WEAPONS.none).stance;
     this.animName = null;
   }

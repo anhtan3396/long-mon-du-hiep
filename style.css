@@ -1571,3 +1571,29 @@ body.touch #minimap {
   width: 104px;
   height: 104px;
 }
+
+/* lò rèn: 10 ô cường hóa */
+.fslots {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  margin: 6px 0 8px;
+}
+.fslot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 2px;
+  background: #0c0806;
+  border: 1px solid #4a3a28;
+  color: var(--dim);
+  font-size: 11px;
+  cursor: pointer;
+}
+.fslot b {
+  font-size: 14px;
+}
+.fslot.on {
+  border-color: #ffd060;
+  background: #2a1e10;
+}

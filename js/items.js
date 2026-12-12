@@ -250,7 +250,8 @@ export function value(it) {
 }
 
 // everything worn added up: stats, damage, defence, and the rest
-export function totals(equip) {
+// plus: cấp cường hóa từng ô ({ weapon: 5, ring2: 3, … })
+export function totals(equip, plus = {}) {
   const t = {
     str: 0,
     dex: 0,
@@ -268,12 +269,15 @@ export function totals(equip) {
     find: 0,
     def: 0,
   };
-  for (const it of Object.values(equip))
+  for (const [slot, it] of Object.entries(equip))
     if (it) {
-      for (const [k, v] of Object.entries(it.mods || {})) t[k] = (t[k] || 0) + v;
+      const p = plus[slot] || 0,
+        // nhẫn / ngọc bội (không có sát thương, phòng thủ): cường hóa tăng các dòng chỉ số, một nửa mức
+        jm = !it.def && !it.dmg && p ? 1 + plusBonus(p) / 200 : 1;
+      for (const [k, v] of Object.entries(it.mods || {})) t[k] = (t[k] || 0) + v * jm;
       // dòng gốc của loại đồ (dòng đồ thứ hai, nhẫn/ngọc bội)
-      for (const [k, v] of Object.entries(BASES[it.base]?.imp || {})) t[k] = (t[k] || 0) + v;
-      if (it.def) t.def += it.def * plusMul(it.plus) * (1 + (it.mods.defPct || 0) / 100);
+      for (const [k, v] of Object.entries(BASES[it.base]?.imp || {})) t[k] = (t[k] || 0) + v * jm;
+      if (it.def) t.def += it.def * plusMul(p) * (1 + (it.mods.defPct || 0) / 100);
     }
   t.def = Math.round(t.def);
   // hiệu ứng bộ: mặc đủ 2 / 4 món cùng bộ
@@ -302,17 +306,19 @@ export function pieceOf(it) {
   return S ? S.pieces.findIndex((p) => p.name === it.name || it.name.startsWith(p.name + ' ')) : -1;
 }
 // the tooltip: name in its colour, kind, damage or defence, affixes, value
-export function describe(it, { price = null, compare = null, equip = null } = {}) {
+export function describe(it, { price = null, compare = null, equip = null, plus = 0 } = {}) {
   if (it.potion)
     return `<div class="nm c0">${it.name}${it.n > 1 ? ' ×' + it.n : ''}</div><div class="ty">${it.potion === 'tp' ? 'Bấm T để dùng: về Long Môn Khách Điếm' : 'Thắt lưng hết bình sẽ tự lấy trong túi ra'}</div>${price != null ? `<div class="cg">${price} lượng</div>` : ''}`;
   const B = BASES[it.base],
-    rows = [`<div class="nm c${it.rarity}">${plusName(it)}</div>`];
+    rows = [`<div class="nm c${it.rarity}">${plus ? `+${plus} ` : ''}${it.name}</div>`];
   if (it.sub) rows.push(`<div class="ty">${it.sub}</div>`);
   rows.push(
     `<div class="ty">${SLOTS[it.slot]}${it.kind ? ' · ' + B.name : ''} · Cần cấp ${Math.max(1, B.lvl)}${it.level ? ' · Cấp đồ ' + it.level : ''}</div>`,
   );
-  const m = plusMul(it.plus),
-    up = it.plus ? ` <span class="cg">(+${plusBonus(it.plus)}%)</span>` : '';
+  const m = plusMul(plus),
+    up = plus ? ` <span class="cg">(ô +${plus}: +${plusBonus(plus)}%)</span>` : '';
+  if (plus && !it.dmg && !it.def)
+    rows.push(`<div class="cg">Ô +${plus}: các dòng chỉ số +${plusBonus(plus) / 2}%</div>`);
   if (it.dmg)
     rows.push(
       `<div>Sát thương ${Math.round(it.dmg[0] * m)}–${Math.round(it.dmg[1] * m)}${up}</div>`,

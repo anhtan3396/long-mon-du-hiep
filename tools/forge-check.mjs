@@ -37,41 +37,41 @@ await p.evaluate(() => {
 await p.locator('#panelR .toggles .tg', { hasText: 'Cường hóa' }).tap();
 await p.waitForTimeout(150);
 out.paneBefore = await p.evaluate(() => document.getElementById('panelR').innerText.replace(/\s+/g, ' ').slice(0, 200));
-await p.locator('#panelL .eq').filter({ hasText: 'Kiếm' }).first().tap();
+await p.locator('#panelR .fslot').first().tap();
 await p.waitForTimeout(150);
-out.paneSel = await p.evaluate(() => ({ txt: document.getElementById('panelR').innerText.replace(/\s+/g, ' ').slice(0, 300), sel: window.__game.ui.forgeSel, R: window.__game.ui.open.R, eqs: [...document.querySelectorAll('#panelL .eq')].map(e => e.innerText).join('|') }));
+out.paneSel = await p.evaluate(() => ({ txt: document.getElementById('panelR').innerText.replace(/\s+/g, ' ').slice(0, 300), sel: window.__game.ui.forgeSlot, R: window.__game.ui.open.R, eqs: [...document.querySelectorAll('#panelL .eq')].map(e => e.innerText).join('|') }));
 for (let i = 0; i < 3; i++) {
   await p.locator('#panelR .bigbtn').tap();
   await p.waitForTimeout(120);
 }
 out.after3 = await p.evaluate(() => {
   const P = window.__game.player;
-  return { plus: P.equip.weapon.plus, wdmg: P.wdmg.join('-'), mat: P.mat, gold: P.gold, msg: document.getElementById('msg').textContent };
+  return { plus: P.plus.weapon, wdmg: P.wdmg.join('-'), mat: P.mat, gold: P.gold, msg: document.getElementById('msg').textContent };
 });
 await p.screenshot({ path: '.shots/ui/forge.png' });
 // 3) nâng tới +15 bằng vòng lặp, đếm số lần + chi phí
 out.to15 = await p.evaluate(() => {
   const G = window.__game,
     P = G.player,
-    w = P.equip.weapon;
+    w = 'weapon';
   P.mat = 1e6;
   P.gold = 1e9;
   const m0 = P.mat, g0 = P.gold;
   const rd = G.redress;
   G.redress = () => P.recalc(); // bỏ tải lại mô hình cho nhanh
   let tries = 0;
-  while ((w.plus || 0) < 15 && tries < 5000) {
+  while ((P.plus.weapon || 0) < 15 && tries < 5000) {
     G.forge(w);
     tries++;
   }
   G.redress = rd;
-  return { plus: w.plus, tries, mat: m0 - P.mat, gold: g0 - P.gold, wdmg: P.wdmg.join('-') };
+  return { plus: P.plus.weapon, tries, mat: m0 - P.mat, gold: g0 - P.gold, wdmg: P.wdmg.join('-') };
 });
 // 4) save/load giữ +plus và Huyền Thiết
 out.saved = await p.evaluate(() => {
   window.__game.save();
   const s = JSON.parse(localStorage.getItem('lmdh_save'));
-  return { plus: s.equip.weapon.plus, mat: s.mat };
+  return { plus: s.plus.weapon, mat: s.mat };
 });
 // 5) tháo ra, mặc lại vẫn giữ +
 out.reequip = await p.evaluate(() => {
@@ -79,9 +79,17 @@ out.reequip = await p.evaluate(() => {
   G.ui.close();
   G.unequip('weapon');
   const i = P.inv.findIndex((x) => x && x.slot === 'weapon');
-  const plusInInv = P.inv[i].plus;
+  const before = P.wdmg.join('-');
+  // mặc binh khí khác vào ô: cấp + của ô vẫn giữ
   G.equip(i);
-  return { plusInInv, plusBack: P.equip.weapon.plus };
+  const ring = { id: 777, slot: 'ring', base: 'ring', icon: 'G', rarity: 2, level: 30, name: 'Nhẫn thử', mods: { crit: 10 } };
+  P.equip.ring = ring;
+  P.plus.ring = 10;
+  P.recalc();
+  const crit10 = P.crit;
+  P.plus.ring = 0;
+  P.recalc();
+  return { plusSlot: P.plus.weapon, wdmgBack: P.wdmg.join('-'), before, ringCritDelta: +(crit10 - P.crit).toFixed(2) };
 });
 // 6) Huyền Thiết rơi: đếm trên 2000 quái thường / 200 thủ lĩnh
 out.errs = errs;

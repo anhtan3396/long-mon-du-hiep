@@ -1,10 +1,11 @@
 // Cường hóa trang bị +1..+15 (giai đoạn 3, kiểu MU).
+// 12/12: cấp + thuộc về Ô TRANG BỊ (P.plus[slot]), không thuộc món đồ → thay đồ mới vẫn giữ nguyên cấp cường hóa.
+// Cả 10 ô đều cường hóa được: binh khí (sát thương), giáp (phòng thủ), nhẫn/ngọc bội (các dòng chỉ số, một nửa mức).
 //
 // - Nguyên liệu: Huyền Thiết (P.mat, một con số, không chiếm ô túi) + bạc. Quái rơi Huyền Thiết, nhặt như bạc.
 // - Mỗi cấp + tăng sát thương (binh khí) / phòng thủ (giáp) của món đồ theo bonus(plus).
 // - Tỉ lệ thành công giảm dần. Thất bại: dưới +10 chỉ mất nguyên liệu; từ +10 trở lên tụt 1 cấp. Không bao giờ vỡ đồ.
 // - Khi lên mạng (giai đoạn 4): việc tung xúc xắc phải chuyển lên server.
-import { value } from './items.js';
 
 export const MAX_PLUS = 15;
 // tỉ lệ thành công (%) khi nâng từ +n lên +(n+1), chỉ số = n
@@ -15,28 +16,41 @@ export const DROP_FROM = 10;
 
 export { plusBonus as bonus, plusMul } from './items.js';
 
-// chi phí để nâng món đồ đang ở +n
-export const cost = (it) => {
-  const n = it.plus || 0;
+export const FORGE_SLOTS = [
+  'weapon',
+  'head',
+  'body',
+  'acc',
+  'arms',
+  'legs',
+  'feet',
+  'amulet',
+  'ring',
+  'ring2',
+];
+export const plusOf = (P, slot) => (P.plus && P.plus[slot]) || 0;
+// chi phí để nâng ô đang ở +n
+export const cost = (P, slot) => {
+  const n = plusOf(P, slot);
   return {
     mat: Math.ceil(Math.pow(n + 1, 1.6)),
-    gold: Math.round(value({ ...it, plus: 0 }) * (1 + n) * 0.8),
+    gold: Math.round(300 * Math.pow(n + 1, 1.5)),
   };
 };
 
-export const canForge = (it) => it && !it.potion && (it.dmg || it.def) && (it.plus || 0) < MAX_PLUS;
+export const canForge = (P, slot) => FORGE_SLOTS.includes(slot) && plusOf(P, slot) < MAX_PLUS;
 
-// thử cường hóa một món; trả về { ok, from, to } hoặc { err }
-export function forge(P, it, rnd = Math.random) {
-  if (!canForge(it)) return { err: 'Món này không cường hóa được' };
-  const c = cost(it);
+// thử cường hóa một ô; trả về { ok, from, to } hoặc { err }
+export function forge(P, slot, rnd = Math.random) {
+  if (!canForge(P, slot)) return { err: 'Ô này đã cường hóa tối đa' };
+  const c = cost(P, slot);
   if ((P.mat || 0) < c.mat) return { err: `Thiếu Huyền Thiết (cần ${c.mat})` };
   if (P.gold < c.gold) return { err: `Thiếu bạc (cần ${c.gold} lượng)` };
   P.mat -= c.mat;
   P.gold -= c.gold;
-  const from = it.plus || 0,
+  const from = plusOf(P, slot),
     ok = rnd() * 100 < RATE[from];
-  it.plus = ok ? from + 1 : from >= DROP_FROM ? from - 1 : from;
-  if (!it.plus) delete it.plus;
-  return { ok, from, to: it.plus || 0 };
+  P.plus = P.plus || {};
+  P.plus[slot] = ok ? from + 1 : from >= DROP_FROM ? from - 1 : from;
+  return { ok, from, to: P.plus[slot] };
 }

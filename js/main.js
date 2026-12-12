@@ -199,6 +199,17 @@ class Game {
     s.visited = s.visited || [s.map || FIRST_MAP];
     s.rep = s.rep || 0;
     s.prof = s.prof || {};
+    // cường hóa theo ô (12/12): bản cũ cấp + nằm trên từng món → lấy cấp cao nhất mỗi ô (đang mặc, trong túi, trong kho)
+    if (!s.plus) {
+      s.plus = {};
+      const up = (slot, it) => {
+        if (it && it.plus) s.plus[slot] = Math.max(s.plus[slot] || 0, it.plus);
+      };
+      for (const [k, it] of Object.entries(s.equip || {})) up(k, it);
+      for (const it of [...s.inv, ...s.stash]) if (it && it.slot) up(it.slot, it);
+    }
+    for (const it of [...s.inv, ...s.stash, ...Object.values(s.equip || {})])
+      if (it && it.plus) delete it.plus;
     stackPotions(s);
     // thêm nhánh May mắn (chí mạng, né chuyển từ Thân pháp sang): save cũ được tẩy điểm miễn phí 1 lần
     s.alloc = s.alloc || { str: 0, dex: 0, vit: 0, ene: 0 };
@@ -1354,8 +1365,8 @@ class Game {
       this.travelling = false;
     }
   }
-  forge(it) {
-    const r = doForge(this.player, it);
+  forge(slot) {
+    const r = doForge(this.player, slot);
     if (r.err) return this.say(r.err);
     this.daily.on('forge');
     if (r.ok) {
@@ -1856,6 +1867,7 @@ class Game {
       belt: P.belt,
       tp: P.tp,
       mat: P.mat || 0,
+      plus: P.plus || {},
       rebirth: P.rebirth || 0,
       peak: P.peak || 0,
       stash: P.stash,
