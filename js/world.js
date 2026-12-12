@@ -861,6 +861,9 @@ export class World {
   }
   // a treasure chest (tier 2: a boss's), blocking its cell; opened by main
   chest(x, z, tier, level) {
+    // anh Tân 12/12: bỏ hết rương báu. Vẫn rút R() như cũ để phần sinh bản đồ phía sau (vị trí, nhóm quái) không đổi
+    this.R();
+    if (!this.withChests) return;
     const g = new THREE.Group(),
       wood = toon(tier === 2 ? 0x7a2a1a : 0x6a4424),
       trim = toon(tier === 2 ? 0xe8c040 : 0xa08850);

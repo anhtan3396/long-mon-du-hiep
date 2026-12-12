@@ -7,7 +7,6 @@ const KINDS = [
   { id: 'kill', name: (n) => `Hạ ${n} kẻ địch`, goal: (l) => 60 + l * 4, ev: 'kill' },
   { id: 'elite', name: (n) => `Hạ ${n} tinh anh`, goal: (l) => 4 + Math.floor(l / 6), ev: 'elite' },
   { id: 'boss', name: () => 'Hạ 1 thủ lĩnh', goal: () => 1, ev: 'boss' },
-  { id: 'chest', name: (n) => `Mở ${n} rương báu`, goal: () => 5, ev: 'chest' },
   { id: 'gold', name: (n) => `Nhặt ${n} lượng bạc`, goal: (l) => 300 + l * 60, ev: 'gold' },
   { id: 'forge', name: (n) => `Cường hóa ${n} lần`, goal: () => 3, ev: 'forge' },
 ];
@@ -52,6 +51,13 @@ export class Daily {
       this.day = d.day;
       this.list = d.list;
       this.bonus = !!d.bonus;
+      // bản lưu cũ có việc "Mở rương báu" (đã bỏ rương): đổi sang một việc khác chưa có trong ngày
+      const lvl = this.g.player?.level || s.level || 1;
+      this.list = this.list.map((q) => {
+        if (this.kind(q)) return q;
+        const k = KINDS.find((k) => !this.list.some((x) => x.id === k.id));
+        return { id: k.id, n: 0, goal: k.goal(lvl), done: false };
+      });
     } else this.reset();
   }
   toSave() {
