@@ -188,8 +188,9 @@ export function upgradeUnique(it) {
 export function makeItem(level, { rarity = null, base = null, find = 0, kind = null } = {}) {
   const okBase = (k) => !kind || BASES[k].slot !== 'weapon' || BASES[k].kind === kind;
   if (rarity == null) {
+    // (12/12: giảm tỉ lệ gốc để Tầm Bảo đáng giá: Hoàng kim 2→1%, Bộ 2,5→1,5%, Vàng 5,5→4%, Lam 28→22%)
     const r = (Math.random() * 100) / (1 + find / 100);
-    rarity = r < 2 ? 3 : r < 4.5 && (kind || level >= 10) ? 4 : r < 10 ? 2 : r < 38 ? 1 : 0;
+    rarity = r < 1 ? 3 : r < 2.5 && (kind || level >= 10) ? 4 : r < 6.5 ? 2 : r < 28.5 ? 1 : 0;
   }
   if (rarity === 4) {
     // đồ bộ: 45% bộ chung (đủ cấp rơi), còn lại bộ môn phái
@@ -451,7 +452,15 @@ export function rollDrops(
   if (Math.random() < (boss ? 1 : 0.14))
     out.push({ item: potion(Math.random() < 0.6 ? 'hp' : 'mp') });
   if (Math.random() < 0.025) out.push({ item: potion('tp') });
-  const n = boss ? 4 : champion ? (Math.random() < 0.7 ? 2 : 1) : Math.random() < 0.16 ? 1 : 0;
+  // số món rơi (12/12 giảm): quái thường 16%→8%, tinh anh 1–2→1 (+35% thêm 1), thủ lĩnh 4→3.
+  // Tầm Bảo vừa tăng phẩm vừa tăng số món: mỗi 100% Tầm Bảo thêm 50% số món (tối đa ×2,5)
+  const more = Math.min(2.5, 1 + find / 200),
+    extra = (p) => (Math.random() < p ? 1 : 0);
+  const n = boss
+    ? 3 + extra((more - 1) * 0.8)
+    : champion
+      ? 1 + extra(0.35 * more)
+      : extra(Math.min(0.3, 0.08 * more));
   for (let i = 0; i < n; i++)
     out.push({
       item: makeItem(level, {
