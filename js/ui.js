@@ -1735,7 +1735,16 @@ export class UI {
         ['r2', 'Vàng'],
         ['r3', 'Hoàng kim'],
         ['r4', 'Đồ bộ'],
-      ].map(([k, t]) => [() => S.loot[k], (v) => (S.loot[k] = v), t]),
+      ]
+        .map(([k, t]) => [() => S.loot[k], (v) => (S.loot[k] = v), t])
+        .concat([
+          [() => S.loot.pet !== false, (v) => (S.loot.pet = v), 'Linh thú'],
+          [
+            () => S.petFirst !== false,
+            (v) => (S.petFirst = v),
+            'Ưu tiên nhặt linh thú trước (bỏ đánh)',
+          ],
+        ]),
     );
     flags('Về thành tiếp tế', [
       [() => S.stash, (v) => (S.stash = v), 'Cất đồ Vàng/Hoàng kim/Bộ vào kho'],

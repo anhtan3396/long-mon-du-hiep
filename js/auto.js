@@ -25,7 +25,8 @@ export const AUTO_DEFAULT = {
   avoidBoss: true,
   advance: true,
   stash: true,
-  loot: { gold: true, potion: true, r0: true, r1: true, r2: true, r3: true, r4: true },
+  loot: { gold: true, potion: true, r0: true, r1: true, r2: true, r3: true, r4: true, pet: true },
+  petFirst: true, // thấy linh thú rơi thì bỏ đánh, chạy nhặt trước
   sellFull: true,
   forgeTo: 10, // mục tiêu của nút "Cường hóa tất cả"
   autoForge: false, // về thành tiếp tế thì tự cường hóa tất cả tới forgeTo (chừa bạc mua thuốc)
@@ -162,6 +163,15 @@ export class Auto {
       }
       return false;
     };
+    // ưu tiên nhặt linh thú: thấy rơi là chạy tới nhặt ngay, kể cả đang đánh
+    const pt = S.petFirst !== false && this.petTarget();
+    if (pt && !giveUp(pt, 0, 10)) {
+      if (!(P.order && P.order.loot === pt)) {
+        g.walkUse(pt, () => g.pickUp(pt), 1.2);
+        P.order.loot = pt;
+      }
+      return;
+    }
     // loot lying right here first, even in a fight (a step or two)
     const close = this.lootTarget(4);
     if (close && !giveUp(close, 0, 4)) {
@@ -328,7 +338,21 @@ export class Auto {
     const L = this.set.loot;
     if (it.gold || it.mat) return L.gold;
     if (it.item.potion) return L.potion;
+    if (it.item.pet) return L.pet !== false;
     return L['r' + it.item.rarity];
+  }
+  // linh thú nằm dưới đất gần nhất (trong vùng treo máy)
+  petTarget() {
+    const g = this.g,
+      P = g.player;
+    let best = null,
+      bd = this.set.range + 20;
+    for (const it of g.items) {
+      if (!it.item || !it.item.pet || this.skip.has(it) || !this.wants(it)) continue;
+      const d = near(it, P.p);
+      if (d < bd) ((bd = d), (best = it));
+    }
+    return best;
   }
   lootTarget(within = null) {
     const g = this.g,
@@ -338,7 +362,7 @@ export class Auto {
       bd = within || this.set.range + 12;
     for (const it of g.items) {
       if (!this.wants(it) || this.skip.has(it)) continue;
-      if (full && it.item && !it.item.potion) continue;
+      if (full && it.item && !it.item.potion && !it.item.pet) continue;
       if (
         it.item &&
         it.item.potion &&

@@ -462,7 +462,7 @@ class Game {
     this.expT = 60;
     const keep = [];
     for (const it of this.items) {
-      const life = it.item && it.item.rarity >= 2 ? 600 : 120;
+      const life = it.item && it.item.pet ? 1800 : it.item && it.item.rarity >= 2 ? 600 : 120;
       if (this.time - (it.t ?? this.time) < life) keep.push(it);
       else {
         this.scene.remove(it.obj);
@@ -1131,7 +1131,9 @@ class Game {
           : d.item.potion === 'mp'
             ? 0x2040d0
             : 0xe8d090
-        : [0xd8d4cc, 0x6c8cff, 0xf0d050, 0xc8963a, 0x40d070][d.item.rarity];
+        : d.item.pet
+          ? 0xff70d0 // linh thú: cột sáng hồng, cao
+          : [0xd8d4cc, 0x6c8cff, 0xf0d050, 0xc8963a, 0x40d070][d.item.rarity];
       obj = new THREE.Group();
       const b = new THREE.Mesh(
         new THREE.BoxGeometry(0.35, 0.12, 0.25),
@@ -1140,7 +1142,14 @@ class Game {
       b.position.y = 0.06;
       obj.add(b);
       const beam = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.05, 0.12, d.item.rarity >= 2 ? 3 : 1.2, 8, 1, true),
+        new THREE.CylinderGeometry(
+          0.05,
+          0.12,
+          d.item.rarity >= 2 || d.item.pet ? 3 : 1.2,
+          8,
+          1,
+          true,
+        ),
         new THREE.MeshBasicMaterial({
           color: c,
           transparent: true,
@@ -1149,7 +1158,7 @@ class Game {
           blending: THREE.AdditiveBlending,
         }),
       );
-      beam.position.y = d.item.rarity >= 2 ? 1.5 : 0.6;
+      beam.position.y = d.item.rarity >= 2 || d.item.pet ? 1.5 : 0.6;
       obj.add(beam);
       obj.position.set(x, 0, z);
     }
@@ -1173,7 +1182,27 @@ class Game {
     else if (it.item.potion) {
       if (!this.addPotion(it.item.potion, it.item.n ?? 1)) return;
     } else {
-      const i = P.inv.indexOf(null);
+      let i = P.inv.indexOf(null);
+      // túi đầy mà nhặt linh thú: chỗ trống lấy từ món Trắng/Lam rẻ nhất (không khóa) bỏ xuống đất
+      if (i < 0 && it.item.pet) {
+        let j = -1;
+        P.inv.forEach((x, k) => {
+          if (
+            x &&
+            !x.potion &&
+            !x.pet &&
+            !x.lock &&
+            x.rarity <= 1 &&
+            (j < 0 || value(x) < value(P.inv[j]))
+          )
+            j = k;
+        });
+        if (j >= 0) {
+          this.drop({ item: P.inv[j] }, P.p.x, P.p.z);
+          P.inv[j] = null;
+          i = j;
+        }
+      }
       if (i < 0) {
         this.say('Hành trang đã đầy');
         return;
