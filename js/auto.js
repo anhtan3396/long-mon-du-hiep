@@ -27,7 +27,7 @@ export const AUTO_DEFAULT = {
   loot: { gold: true, potion: true, r0: true, r1: true, r2: true, r3: true, r4: true },
   sellFull: true,
   refill: true,
-  sell: { r0: true, r1: true, worse: true },
+  sell: { r0: true, r1: true, worse: true, worseAll: false, keepSet: true },
   autoStat: false,
   autoEquip: true, // nhặt được đồ mạnh hơn thì tự mặc
 };
@@ -494,8 +494,10 @@ export class Auto {
       P.inv.forEach((it, i) => {
         if (!it || it.potion || it.lock) return;
         // bán theo độ hiếm đã chọn; thêm: đồ Lam trở xuống mà yếu hơn đồ đang mặc / không mặc được
-        const bad =
-          S.sell.worse && it.rarity <= 1 && (!canWield(P.cls, it) || compare(P, it, base) === -1);
+        // worseAll: bán cả đồ Vàng/Hoàng kim yếu hơn; keepSet: không bao giờ bán đồ bộ (lục)
+        if (it.rarity === 4 && S.sell.keepSet !== false) return;
+        const weak = !canWield(P.cls, it) || compare(P, it, base) === -1,
+          bad = weak && ((S.sell.worse && it.rarity <= 1) || S.sell.worseAll);
         if (S.sell['r' + it.rarity] || bad) {
           g.sell(i);
           sold++;

@@ -1622,6 +1622,12 @@ export class UI {
       [() => S.sell.r0, (v) => (S.sell.r0 = v), 'Bán đồ Trắng'],
       [() => S.sell.r1, (v) => (S.sell.r1 = v), 'Bán đồ Lam'],
       [() => S.sell.worse, (v) => (S.sell.worse = v), 'Bán đồ ▼ yếu hơn (Trắng/Lam)'],
+      [
+        () => S.sell.worseAll,
+        (v) => (S.sell.worseAll = v),
+        'Bán mọi đồ ▼ yếu hơn (cả Vàng/Hoàng kim)',
+      ],
+      [() => S.sell.keepSet !== false, (v) => (S.sell.keepSet = v), 'Giữ lại đồ bộ (xanh lục)'],
       [() => S.avoidBoss, (v) => (S.avoidBoss = v), 'Né thủ lĩnh và cao thủ'],
       [() => S.advance, (v) => (S.advance = v), 'Dọn xong thì tiến tới'],
     ]);
@@ -1629,7 +1635,7 @@ export class UI {
       el(
         'p',
         'row2',
-        '<span>Về thành sẽ tốn 1 Hồi Thành Phù. Khi tiếp tế sẽ tự bán đồ, cất trang bị Vàng và Hoàng kim vào kho, mua thêm thuốc và phù, rồi đi cổng dịch chuyển về chỗ cũ tiếp tục. Trang bị Vàng, Hoàng kim và đồ đã khóa 🔒 không bị bán. Bấm đất để tự di chuyển là sẽ tắt treo máy.</span>',
+        '<span>Về thành sẽ tốn 1 Hồi Thành Phù. Khi tiếp tế sẽ tự bán đồ, cất trang bị Vàng và Hoàng kim vào kho, mua thêm thuốc và phù, rồi đi cổng dịch chuyển về chỗ cũ tiếp tục. Đồ đã khóa 🔒 không bao giờ bị bán; Vàng/Hoàng kim chỉ bị bán khi bật "Bán mọi đồ yếu hơn"; đồ bộ được giữ khi bật "Giữ lại đồ bộ". Bấm đất để tự di chuyển là sẽ tắt treo máy.</span>',
       ),
     );
   }
