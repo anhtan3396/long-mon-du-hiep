@@ -5,6 +5,7 @@
 // map is cleared, on to the next place - caves and maps not yet been to first, none too far above its level. A click on
 // the ground takes the hero back by hand.
 import { POTIONS } from './data/items.js';
+import { MAPS } from './data/maps/index.js';
 import { potion } from './items.js';
 import { RANGED } from './actors.js';
 import { skillDef } from './data/classes.js';
@@ -48,6 +49,7 @@ export const AUTO_DEFAULT = {
   autoEquip: true, // nhặt được đồ mạnh hơn thì tự mặc
   preferSet: false, // ưu tiên mặc đồ bộ (gom đủ bộ dù từng món hơi yếu hơn)
   autoRebirth: false, // đủ cấp + đủ bạc thì tự chuyển sinh, rồi về Hoàng Mạc Cổ Đạo cày lại
+  climb: -1, // (13/12) tự cưỡi ngựa lên thành cấp cao hơn: -1 tắt; 0 đủ cấp là đi; n: hơn cấp thành n cấp mới đi
 };
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -143,6 +145,15 @@ export class Auto {
       return;
     }
     if (this.state !== 'field') return this.townTrip();
+    // tự lên bản đồ cao hơn khi đủ cấp (cưỡi ngựa tới thành), kiểm tra mỗi ~3 giây
+    if (S.climb >= 0 && !g.travelling && (this.climbT = (this.climbT || 0) - 1) <= 0) {
+      this.climbT = 15;
+      const to = this.climbTarget();
+      if (to && !this.fighting(10)) {
+        g.autoClimb(to);
+        return;
+      }
+    }
     // home to sell and restock?
     const full = P.inv.indexOf(null) < 0,
       noRed = g.potionCount('hp') === 0;
@@ -462,6 +473,28 @@ export class Auto {
       }
     }
     return best;
+  }
+  // thành nên lên tiếp: cấp cao nhất mà nhân vật đã đủ (cộng thêm biên climb), cao hơn bản đồ đang đứng;
+  // cùng cấp thì chọn thành gần nhất (ít trạm). Không tính khi đang trong Thông Thiên Tháp.
+  climbTarget() {
+    const g = this.g,
+      P = g.player,
+      cur = MAPS[g.mapId];
+    if (!cur || g.world.def.tower || g.mapId === 'tower') return null;
+    const lim = P.level - Math.max(0, this.set.climb || 0);
+    let best = null;
+    for (const M of Object.values(MAPS)) {
+      if (!M.town || M.level > lim || M.level <= (cur.level || 1) || !g.canRide(M.id)) continue;
+      if (
+        !best ||
+        M.level > best.level ||
+        (M.level === best.level && g.hops(cur.region, M.region) < g.hops(cur.region, best.region))
+      )
+        best = M;
+    }
+    if (!best) return null;
+    if (P.gold < 15 * g.hops(cur.region, best.region)) return null; // (thiếu lộ phí: thôi)
+    return best.id;
   }
   // né thủ lĩnh (trừ trong Thông Thiên Tháp: phải hạ Thủ Tháp mới lên tầng được)
   get avoidB() {

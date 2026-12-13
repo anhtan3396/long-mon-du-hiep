@@ -2022,6 +2022,17 @@ export class UI {
       },
     );
     row(
+      'Đủ cấp thì tự lên bản đồ cao hơn (cưỡi ngựa tới thành mới)',
+      [
+        [-1, 'Tắt'],
+        [0, 'Đủ cấp là đi'],
+        [3, 'Hơn 3 cấp mới đi'],
+        [5, 'Hơn 5 cấp mới đi'],
+      ],
+      S.climb ?? -1,
+      (v) => (S.climb = v),
+    );
+    row(
       'Sinh lực dưới mức này thì uống Kim Sang Dược',
       [
         [30, '30%'],

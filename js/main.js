@@ -1556,6 +1556,18 @@ class Game {
       this.travelling = false;
     }
   }
+  // treo máy tự lên bản đồ cao hơn: cưỡi ngựa tới thành `id` rồi treo máy tiếp từ đó
+  async autoClimb(id) {
+    const P = this.player;
+    if (this.travelling || !this.canRide(id)) return;
+    const from = MAPS[this.mapId].name;
+    this.auto.state = 'field';
+    await this.ride(id); // (loadMap gọi auto.arrive(): đặt lại điểm neo ở chỗ mới)
+    if (this.mapId !== id) return;
+    this.returnPortal = null; // (cổng về chỗ cũ dẫn xuống bản đồ thấp: bỏ)
+    P.order = null;
+    this.say(`Treo máy: đủ cấp, rời ${from} lên ${MAPS[id].name} (cấp ${MAPS[id].level})`);
+  }
   // cường hóa tất cả 10 ô lên +target (ô thấp nhất trước)
   forgeAll(target, keep = 0, quiet = false) {
     const P = this.player,

@@ -23,31 +23,27 @@ try {
   await page.waitForTimeout(3000);
   // ra ngoài thành, bật treo máy, rơi 1 linh thú cách 10 m
   const r = await page.evaluate(async () => {
-    const g = window.__game, P = g.player, D = window.__dev, W = (ms) => new Promise((r) => setTimeout(r, ms));
-    g.auto.stop?.(); if (g.pet) g.pet.range = () => 0;
-    const it = D.makeItem(10); it.rarity = 3;
-    g.drop({ item: it }, P.p.x + 40, P.p.z + 40);
-    g.drop({ gold: 50 }, P.p.x + 42, P.p.z + 40);
-    const n0 = g.items.length;
-    const t0 = g.time;
-    // tua thời gian: chỉnh t của đồ
-    for (const x of g.items) x.t = g.time - 25;
-    g.expT = 0; g.expireItems();
-    const n25 = g.items.length;
-    for (const x of g.items) x.t = g.time - 31;
-    g.expT = 0; g.expireItems();
-    const n31 = g.items.length;
-    // quái hồi sinh
-    const pk = g.world.packs.find((p) => !p.boss && p.hero == null);
-    let rs = null;
-    if (pk) {
-      pk.cleared = true; pk.spawned = false; pk.clearedAt = g.time - 25;
-      P.p.x = pk.x + 200; P.p.z = pk.z + 200;
-      g.respawnT = 0; g.respawnPacks(); const a = pk.cleared;
-      pk.clearedAt = g.time - 31; g.respawnT = 0; g.respawnPacks();
-      rs = { at25: a, at31: pk.cleared };
-    }
-    return { n0, n25, n31, rs };
+    const g = window.__game, P = g.player, A = g.auto, W = (ms) => new Promise((r) => setTimeout(r, ms));
+    const out = { map0: g.mapId };
+    P.gold = 1e5;
+    A.set.climb = -1; P.level = 30;
+    out.offTarget = A.climbTarget(); // vẫn tính được nhưng không đi
+    A.set.climb = 0;
+    out.t0 = A.climbTarget();
+    A.set.climb = 3;
+    out.t3 = A.climbTarget(); // cấp 30 - 3 = 27 → thành 26
+    A.set.climb = 0; P.level = 30;
+    A.toggle(true);
+    for (let i = 0; i < 40 && g.mapId === out.map0; i++) await W(250);
+    await W(1500);
+    out.map1 = g.mapId; out.lv1 = window.__game.mapId && g.world.def.level;
+    out.on = A.on; out.state = A.state; out.anchor = !!A.anchor;
+    await W(4000);
+    out.stillOn = A.on; out.map2 = g.mapId;
+    out.msg = document.getElementById('msg').textContent;
+    A.toggle(false);
+    g.ui.open = { L: 'inv', R: 'autoPane' }; g.ui.render();
+    return out;
   });
   await page.screenshot({ path: '.shots/gem.png' });
   console.log(JSON.stringify(r));
