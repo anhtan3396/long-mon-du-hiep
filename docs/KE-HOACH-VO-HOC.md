@@ -149,6 +149,21 @@ Cần chốt:
 2. Có làm Tẩy luyện / Nâng cấp cấp đồ / Bảo hiểm thủ lĩnh không?
 3. Có thêm phân giải đồ ra nguyên liệu không?
 
+## 4d. Tự khoá đồ quan trọng (ý anh Tân 18:44, 13/12)
+Lý do: đồ khan hiếm và dùng qua nhiều kiếp, nên không được để treo máy bán/vứt/phân giải nhầm.
+
+1. **Chuyển sinh / chuyển kiếp**: toàn bộ đồ đang mặc lúc bấm chuyển sinh được tự gắn 🔒 (`it.lock = true`).
+   - Cần thêm: nếu sau chuyển sinh có cởi ra (ví dụ treo máy tự mặc đồ cấp thấp hơn vì đồ cũ đang bị áp chế) thì món đó vẫn giữ 🔒 trong hành trang.
+2. **Bộ đồ đã lưu** (3 bộ trong `P.outfits`, lưu theo `id` món): món nào nằm trong bất kỳ bộ đã lưu nào thì khi cởi ra (tay, nút "Mặc bộ", treo máy đổi đồ) tự gắn 🔒.
+   - Lưu bộ mới: món đang mặc trong bộ đó cũng được đánh dấu để khi cởi ra thì khoá.
+   - Xoá/ghi đè bộ: KHÔNG tự mở khoá (an toàn hơn), người chơi tự mở bằng tay.
+3. Đồ 🔒 thì: treo máy không bán, không vứt khi đầy túi, không phân giải, không đem khảm/tẩy luyện tự động; bán tay phải xác nhận (đã có `force` ở main.js ~1449).
+4. Thông báo nhỏ: "Đã khoá n món đang mặc" khi chuyển sinh; tooltip ghi "🔒 Tự khoá: trang bị trước chuyển sinh" hoặc "🔒 Tự khoá: thuộc bộ đồ 1".
+5. Áp dụng ngay cho save cũ: lần đầu vào bản mới, khoá đồ đang mặc + đồ trong các bộ đã lưu.
+
+Chỗ sửa dự kiến: rebirth.js (doRebirth/doKiep), main.js (unequip / mặc bộ ~1867–1875, sell/drop ~1275, 1449), auto.js (~622 bán đồ), ui.js tooltip ~2143.
+Phần này độc lập, làm được ngay cả trước đợt 1.
+
 ## 5. Treo máy
 - Luôn đánh bằng chiêu chủ lực. Cứ mỗi nhịp đánh thì xét chiêu kích hoạt theo thứ tự: cứu mạng → buff sắp hết → khống chế khi quái đông hoặc gặp thủ lĩnh → bùng nổ diện rộng.
 - Tùy chọn nội lực (Hết sức / Cân bằng / Tiết kiệm) chỉ áp cho chiêu kích hoạt, chiêu chủ lực luôn được giữ đủ nội lực.
