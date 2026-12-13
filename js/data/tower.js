@@ -1,4 +1,4 @@
-// Thông Thiên Tháp: tháp thử thách không giới hạn tầng cho người chơi cấp cao (bản đồ thường chỉ tới cấp ~46).
+// Thông Thiên Tháp: tháp thử thách không giới hạn tầng cho người chơi cấp cao (bản đồ thường tới cấp ~93 từ 13/12).
 // Mỗi tầng là một hầm (động hoặc mộ) sinh theo số tầng: quái mạnh dần, cuối tầng có Thủ Tháp (boss) và rương thủ lĩnh.
 // Hạ Thủ Tháp thì mở cổng lên tầng tiếp theo (main.bossDown). Tầng 1 quái cấp 30, mỗi tầng +2 cấp.
 import { rng, hash } from './jianghu.js';

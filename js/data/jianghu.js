@@ -412,8 +412,81 @@ export const REGIONS = {
     lon: 126.5,
     lat: 32.5,
     biome: 'mountain',
-    links: ['penglai'],
+    links: ['penglai', 'luucau'],
     place: 'Vô Nhai',
+  },
+  // ---- Thiên Ngoại (13/12): 8 vùng cho người chơi cấp cao / đã chuyển sinh, cấp 51 → 86 (cấp đặt tay qua `lvl`)
+  luucau: {
+    name: 'Lưu Cầu Quần Đảo',
+    lon: 128.5,
+    lat: 26.5,
+    biome: 'water',
+    links: ['yingzhou', 'phutang'],
+    place: 'Thủ Lý',
+    lvl: 51,
+  },
+  phutang: {
+    name: 'Phù Tang',
+    lon: 132.5,
+    lat: 35,
+    biome: 'mountain',
+    links: ['luucau', 'beihai'],
+    place: 'Phú Sĩ',
+    lvl: 56,
+  },
+  beihai: {
+    name: 'Bắc Hải Băng Nguyên',
+    lon: 131,
+    lat: 45.5,
+    biome: 'snow',
+    links: ['phutang', 'heishui'],
+    place: 'Băng Nguyên',
+    lvl: 61,
+  },
+  heishui: {
+    name: 'Hắc Thủy Lâm Hải',
+    lon: 124,
+    lat: 49,
+    biome: 'forest',
+    links: ['beihai', 'mobei'],
+    place: 'Hắc Long Giang',
+    lvl: 66,
+  },
+  mobei: {
+    name: 'Mạc Bắc',
+    lon: 108,
+    lat: 47,
+    biome: 'desert',
+    links: ['heishui', 'huoyan'],
+    place: 'Hãn Hải',
+    lvl: 71,
+  },
+  huoyan: {
+    name: 'Hỏa Diệm Sơn',
+    lon: 95,
+    lat: 45.5,
+    biome: 'desert',
+    links: ['mobei', 'congling'],
+    place: 'Cao Xương',
+    lvl: 76,
+  },
+  congling: {
+    name: 'Thông Lĩnh',
+    lon: 76.5,
+    lat: 39,
+    biome: 'snow',
+    links: ['huoyan', 'leiyin'],
+    place: 'Băng Phong',
+    lvl: 81,
+  },
+  leiyin: {
+    name: 'Tuyết Vực Lôi Âm',
+    lon: 86,
+    lat: 30.5,
+    biome: 'snow',
+    links: ['congling'],
+    place: 'Lôi Âm Tự',
+    lvl: 86,
   },
   nanhai: {
     name: 'Nam Hải',
@@ -452,7 +525,7 @@ export const REGIONS = {
         q.push(n);
       }
   }
-  for (const R of Object.values(REGIONS)) R.level = R.dist === 0 ? 1 : 1 + R.dist * 5;
+  for (const R of Object.values(REGIONS)) R.level = R.lvl ?? (R.dist === 0 ? 1 : 1 + R.dist * 5);
 }
 for (const [id, S] of Object.entries(SECTS)) {
   S.id = id;

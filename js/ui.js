@@ -684,7 +684,7 @@ export class UI {
       c.height = H;
       c.style.width = '100%';
       box.append(c);
-      const X = (lon) => ((lon - 73) / 61) * W,
+      const X = (lon) => ((lon - 68) / 69) * W, // (13/12: rộng thêm cho Phù Tang / Thông Lĩnh)
         Y = (lat) => ((54.5 - lat) / 36) * H,
         x = c.getContext('2d');
       x.fillStyle = '#1c140c';

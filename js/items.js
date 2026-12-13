@@ -137,7 +137,17 @@ export function makeUnique(U, level) {
   });
 }
 // một món đồ bộ của phái `cls` theo cấp rơi: loại đồ gốc tốt nhất ở cấp đó, chỉ số lớn theo cấp (70–100% dòng tốt nhất đồ Vàng)
-export function makeSetItem(cls, level, piece = null, kind = null) {
+// nguồn rơi (13/12): thủ lĩnh / rương thủ lĩnh ×1,15, tinh anh ×1,07 lên mọi dòng ngẫu nhiên, và dễ ra nhiều dòng hơn
+export const SRC_Q = { boss: 1.15, champion: 1.07 };
+// số dòng ngẫu nhiên: từ `min`, mỗi lần tung trúng thì thêm 1 dòng, tối đa 6. Map càng cao, thủ lĩnh càng dễ ra nhiều dòng
+export const MAX_LINES = 6;
+export function lineCount(min, level, q = 1, max = MAX_LINES) {
+  const p = Math.min(0.62, 0.12 + level / 220 + (q >= SRC_Q.boss ? 0.25 : q > 1 ? 0.12 : 0));
+  let n = min;
+  while (n < max && Math.random() < p) n++;
+  return n;
+}
+export function makeSetItem(cls, level, piece = null, kind = null, q = 1) {
   const S = SETS[cls];
   if (!S) return null;
   // binh khí của bộ chung theo loại binh khí người nhặt dùng (không biết loại thì bỏ món binh khí)
@@ -159,7 +169,13 @@ export function makeSetItem(cls, level, piece = null, kind = null) {
     mods[stat] = Math.round(Math.min(top, Math.max(top * 0.7, grown)));
   }
   const base = bestBase(P.base, level);
-  addRandomLines(mods, BASES[base], level, SET_EXTRA);
+  addRandomLines(
+    mods,
+    BASES[base],
+    level,
+    lineCount(SET_EXTRA, level, q, MAX_LINES - Object.keys(mods).length),
+    q,
+  ); // (cả món tối đa 6 dòng)
   return finish({
     base,
     rarity: 4,
@@ -170,12 +186,13 @@ export function makeSetItem(cls, level, piece = null, kind = null) {
     dye: S.dye,
     level,
     sv: SET_V,
+    q: q > 1 ? q : undefined,
   });
 }
 // đồ bộ (13/12): ngoài 2 dòng cố định của món, thêm 2 dòng ngẫu nhiên như đồ Vàng
 export const SET_V = 2;
 const SET_EXTRA = 2;
-function addRandomLines(mods, B, level, n) {
+function addRandomLines(mods, B, level, n, q = 1) {
   const pool = AFFIX.filter(
     (a) =>
       a.slots.includes(B.slot) &&
@@ -186,7 +203,7 @@ function addRandomLines(mods, B, level, n) {
   for (let i = 0; i < n && pool.length; i++) {
     const a = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
     mods[a.stat] = Math.round(
-      (a.r[0] + Math.random() * (a.r[1] - a.r[0])) * (a.flat ? 1 : 1 + level * 0.08) * 1.1,
+      (a.r[0] + Math.random() * (a.r[1] - a.r[0])) * (a.flat ? 1 : (1 + level * 0.08) * q) * 1.1,
     );
   }
 }
@@ -220,7 +237,7 @@ export function upgradeUnique(it) {
 }
 // a new item of a level: rarity 0 plain, 1 magic, 2 rare, 3 unique; base picked from those of that level or below
 // kind: nếu là binh khí thì chỉ lấy loại binh khí này (binh khí rơi đúng phái người chơi)
-export function makeItem(level, { rarity = null, base = null, find = 0, kind = null } = {}) {
+export function makeItem(level, { rarity = null, base = null, find = 0, kind = null, q = 1 } = {}) {
   const okBase = (k) => !kind || BASES[k].slot !== 'weapon' || BASES[k].kind === kind;
   if (rarity == null) {
     // (12/12: giảm tỉ lệ gốc để Tầm Bảo đáng giá: Hoàng kim 2→1%, Bộ 2,5→1,5%, Vàng 5,5→4%, Lam 28→22%)
@@ -232,7 +249,7 @@ export function makeItem(level, { rarity = null, base = null, find = 0, kind = n
     const any = Object.keys(SETS).filter((k) => SETS[k].any && SETS[k].min <= level),
       cls = SECT_OF[kind],
       id = any.length && (!cls || Math.random() < 0.45) ? pick(any) : cls;
-    const it = id && makeSetItem(id, level, null, kind);
+    const it = id && makeSetItem(id, level, null, kind, q);
     if (it) return it;
     rarity = 2;
   }
@@ -252,7 +269,9 @@ export function makeItem(level, { rarity = null, base = null, find = 0, kind = n
   const bk = base || pick(keys),
     B = BASES[bk],
     it = { base: bk, rarity, mods: {}, level };
-  const n = rarity === 1 ? ri(1, 2) : rarity === 2 ? ri(3, 4) : 0,
+  if (q > 1 && rarity > 0) it.q = q;
+  // số dòng: Lam 1–2, Vàng 3–6 (map cao / tinh anh / thủ lĩnh dễ ra nhiều dòng hơn)
+  const n = rarity === 1 ? ri(1, 2) : rarity === 2 ? lineCount(3, level, q) : 0,
     pool = AFFIX.filter(
       (a) => a.slots.includes(B.slot) && (!a.kinds || !B.kind || a.kinds.includes(B.kind)),
     ),
@@ -272,7 +291,7 @@ export function makeItem(level, { rarity = null, base = null, find = 0, kind = n
     } // (some affixes seldom roll)
     const v = Math.round(
       (a.r[0] + Math.random() * (a.r[1] - a.r[0])) *
-        (a.flat ? 1 : 1 + level * 0.08) *
+        (a.flat ? 1 : (1 + level * 0.08) * q) *
         (rarity === 2 ? 1.1 : 1),
     );
     it.mods[a.stat] = (it.mods[a.stat] || 0) + v;
@@ -281,7 +300,11 @@ export function makeItem(level, { rarity = null, base = null, find = 0, kind = n
   }
   // đặc hiệu: đồ Vàng 35%, Lam 8% có thêm 1 dòng kích hoạt (không lớn theo cấp)
   const pp = PROCS.filter((a) => a.slots.includes(B.slot));
-  if (pp.length && Math.random() < (rarity === 2 ? 0.35 : rarity === 1 ? 0.08 : 0)) {
+  if (
+    pp.length &&
+    Object.keys(it.mods).length < MAX_LINES &&
+    Math.random() < (rarity === 2 ? 0.35 : rarity === 1 ? 0.08 : 0)
+  ) {
     const a = pick(pp);
     it.mods[a.stat] = ri(a.r[0], a.r[1]);
     if (!suf) suf = a.name;
@@ -411,6 +434,10 @@ export function describe(it, { price = null, compare = null, equip = null, plus 
   const B = BASES[it.base],
     rows = [`<div class="nm c${it.rarity}">${plus ? `+${plus} ` : ''}${it.name}</div>`];
   if (it.sub) rows.push(`<div class="ty">${it.sub}</div>`);
+  if (it.q > 1)
+    rows.push(
+      `<div class="cg">${it.q >= SRC_Q.boss ? 'Đồ thủ lĩnh' : 'Đồ tinh anh'}: dòng chỉ số +${Math.round((it.q - 1) * 100)}%</div>`,
+    );
   rows.push(
     `<div class="ty">${SLOTS[it.slot]}${it.kind ? ' · ' + B.name : ''} · Cần cấp ${Math.max(1, B.lvl)}${it.level ? ' · Cấp đồ ' + it.level : ''}</div>`,
   );
@@ -478,6 +505,7 @@ export function rollDrops(
     for (let i = 0; i < n; i++)
       out.push({
         item: makeItem(level + (chest === 2 ? 1 : 0), {
+          q: chest === 2 ? SRC_Q.boss : 1,
           rarity: chest === 2 && i === 0 ? (Math.random() < 0.4 ? 3 : 2) : null,
           find: find + (chest === 2 ? 60 : 20),
           kind,
@@ -508,6 +536,7 @@ export function rollDrops(
   for (let i = 0; i < n; i++)
     out.push({
       item: makeItem(level, {
+        q: boss ? SRC_Q.boss : champion ? SRC_Q.champion : 1,
         rarity:
           boss && i === 0
             ? 3
