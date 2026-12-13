@@ -10,7 +10,7 @@ import { RANGED } from './actors.js';
 import { skillDef } from './data/classes.js';
 const at = (v, lvl) => (Array.isArray(v) ? v[0] + v[1] * (lvl - 1) : v);
 import { compare, score, canWield } from './gear.js';
-import { canRebirth } from './rebirth.js';
+import { canRebirth, canKiep } from './rebirth.js';
 
 export const AUTO_DEFAULT = {
   ver: 2,
@@ -133,7 +133,12 @@ export class Auto {
     if (this.think > 0) return;
     this.think = 0.2;
     // tự chuyển sinh: chỉ khi không đang bị đánh, và không đang đi dở cổng/dịch chuyển
-    if (S.autoRebirth && !g.travelling && !this.fighting(12) && canRebirth(P).ok) {
+    if (
+      S.autoRebirth &&
+      !g.travelling &&
+      !this.fighting(12) &&
+      (canRebirth(P).ok || canKiep(P).ok)
+    ) {
       g.autoRebirth();
       return;
     }
@@ -448,6 +453,7 @@ export class Auto {
     const inside = !!g.world.def.style; // (from a cave any way out will do: it leads back to more places)
     for (const ex of g.world.exits) {
       if (!inside && (ex.level || 0) > P.level + this.set.gap) continue;
+      if (!g.canEnter(ex.to)) continue; // (13/12: không vào bản đồ cấp cao hơn mình)
       const sc = !P.visited.includes(ex.to) ? 0 : !done(ex.to) ? 1000 : inside ? 1e5 : -1;
       if (sc < 0) continue;
       if (sc + near(ex, P.p) < bs) {

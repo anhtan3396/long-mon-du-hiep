@@ -41,7 +41,7 @@ import {
   gemName,
   parseGem,
 } from './gems.js';
-import { doRebirth } from './rebirth.js';
+import { doRebirth, doKiep, canKiep } from './rebirth.js';
 import { HEROES, REGIONS, heroName, title } from './data/jianghu.js';
 import { store } from './save/index.js';
 import { Cloud } from './save/cloud.js';
@@ -672,8 +672,12 @@ class Game {
     return 9;
   }
   canRide(id) {
-    const P = this.player;
-    return !!MAPS[id]?.town && (P.visited.includes(id) || P.level >= MAPS[id].level);
+    return !!MAPS[id]?.town && this.canEnter(id);
+  }
+  // (13/12) không vào bản đồ có cấp cao hơn cấp nhân vật (kể cả nơi đã từng đến, vd. sau chuyển sinh)
+  canEnter(id) {
+    const M = MAPS[id];
+    return !M || id === 'tower' || this.player.level >= (M.level || 1);
   }
   async ride(id) {
     const P = this.player,
@@ -1483,8 +1487,36 @@ class Game {
     if (r.err) return this.say(r.err);
     this.say(`Chuyển sinh lần ${r.n}! Trở về cấp 1, công lực tăng thêm`);
     this.fx.ring(this.player.p.x, this.player.p.z, 5, 0xffe080, 1);
+    this.afterReset();
+  }
+  kiep() {
+    const r = doKiep(this.player);
+    if (r.err) return this.say(r.err);
+    this.say(`Chuyển kiếp lần ${r.k}! Số lần chuyển sinh về 0, công lực tăng mạnh`);
+    this.fx.ring(this.player.p.x, this.player.p.z, 6, 0xff80ff, 1.2);
+    this.afterReset();
+  }
+  // sau chuyển sinh / chuyển kiếp (về cấp 1): đang ở bản đồ cấp cao thì đưa về thành đầu
+  async afterReset() {
+    const P = this.player;
+    this.ui.buildSkills();
     this.ui.render();
     this.ui.refresh();
+    if (!this.canEnter(this.mapId) && !this.travelling) {
+      this.travelling = true;
+      try {
+        P.order = null;
+        this.returnPortal = null;
+        this.ui.close();
+        $('loading').hidden = false;
+        const T = MAPS[FIRST_MAP].town.at;
+        await this.loadMap(FIRST_MAP, { x: T[0] + 2, z: T[1] + 3 });
+        this.say(`Về ${MAPS[FIRST_MAP].name} để luyện lại từ cấp 1`);
+      } finally {
+        $('loading').hidden = true;
+        this.travelling = false;
+      }
+    }
     this.save();
   }
   // treo máy tự chuyển sinh: chuyển xong tự cộng điểm, về thành đầu (Hoàng Mạc Cổ Đạo) rồi treo tiếp từ đó
@@ -1493,7 +1525,8 @@ class Game {
     if (this.travelling) return;
     this.travelling = true;
     try {
-      const r = doRebirth(P);
+      const kp = canKiep(P).ok,
+        r = kp ? doKiep(P) : doRebirth(P);
       if (r.err) return;
       autoAlloc(P, P.points);
       P.points = 0;
@@ -1507,7 +1540,10 @@ class Game {
       const T = MAPS[FIRST_MAP].town.at;
       await this.loadMap(FIRST_MAP, { x: T[0] + 2, z: T[1] + 3 });
       $('loading').hidden = true;
-      this.say(`Tự chuyển sinh lần ${r.n}! Về cấp 1 ở ${MAPS[FIRST_MAP].name}, treo máy tiếp`);
+      this.say(
+        `${kp ? `Tự chuyển kiếp lần ${r.k}` : `Tự chuyển sinh lần ${r.n}`}! Về cấp 1 ở ${MAPS[FIRST_MAP].name}, treo máy tiếp`,
+      );
+      this.ui.buildSkills();
       this.fx.ring(P.p.x, P.p.z, 5, 0xffe080, 1);
       this.auto.state = 'field';
       this.auto.anchor = null;
@@ -2041,6 +2077,15 @@ class Game {
     this.exitLock = true;
     setTimeout(() => (this.exitLock = false), 2500);
     if (ex.floor) return this.enterTower(ex.floor);
+    if (MAPS[ex.to] && !this.canEnter(ex.to)) {
+      this.say(`Cần cấp ${MAPS[ex.to].level} mới vào được ${MAPS[ex.to].name}`);
+      const P = this.player;
+      P.order = null;
+      P.path = null;
+      P.p.x += Math.sign(P.p.x - ex.x || 1) * 2.5;
+      P.p.z += Math.sign(P.p.z - ex.z || 1) * 2.5;
+      return;
+    }
     if (!MAPS[ex.to]) {
       this.say('Đường phía trước chưa mở (bản đồ tiếp theo)');
       const P = this.player;
@@ -2223,6 +2268,7 @@ class Game {
       plus: P.plus || {},
       gems: P.gems || {},
       rebirth: P.rebirth || 0,
+      kiep: P.kiep || 0,
       peak: P.peak || 0,
       stash: P.stash,
       outfits: P.outfits || [null, null, null],

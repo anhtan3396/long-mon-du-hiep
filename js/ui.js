@@ -4,7 +4,17 @@
 import * as THREE from 'three';
 import { OFFLINE, fmt, fmtDur } from './offline.js';
 import { today } from './daily.js';
-import { REBIRTH, reqLevel, reqGold, canRebirth } from './rebirth.js';
+import {
+  REBIRTH,
+  KIEP,
+  reqLevel,
+  reqGold,
+  kiepGold,
+  canRebirth,
+  canKiep,
+  rbPower,
+  rbText,
+} from './rebirth.js';
 import { canForge, cost, RATE, MAX_PLUS, DROP_FROM, FORGE_SLOTS, plusOf } from './forge.js';
 import {
   GEM_SLOTS,
@@ -130,7 +140,7 @@ export class UI {
       const S = id && P.skill(id),
         s = el(
           'div',
-          'slot skill' + (S ? '' : ' empty'),
+          'slot skill' + (S ? '' : ' empty') + (S && P.locked(id) ? ' locked' : ''),
           `<span class="k">${KEYS[i]}</span>${S ? S.icon : ''}<div class="cd"></div>`,
         );
       s.onclick = () => {
@@ -148,7 +158,9 @@ export class UI {
             ? this.skillTip(
                 S,
                 P.lvl(S.id),
-                `Nhấn ${KEYS[i]} để thi triển, hoặc chọn rồi bấm chuột phải`,
+                P.locked(S.id)
+                  ? `<span class="bad">Tạm khóa: cần cấp ${S.req} (sau chuyển sinh)</span>`
+                  : `Nhấn ${KEYS[i]} để thi triển, hoặc chọn rồi bấm chuột phải`,
               )
             : `<div class="hint">Ô trống: nhấn K mở Cây võ học để gắn võ học vào</div>`,
         );
@@ -438,7 +450,7 @@ export class UI {
       el(
         'div',
         'row2',
-        `<span>${P.C.name}</span><span>${P.rebirth ? `<b class="cg">${P.rebirth} chuyển</b> · ` : ''}Cấp ${P.level}</span>`,
+        `<span>${P.C.name}</span><span>${rbText(P) ? `<b class="cg">${rbText(P)}</b> · ` : ''}Cấp ${P.level}</span>`,
       ),
     );
     box.append(
@@ -1023,13 +1035,16 @@ export class UI {
     for (const br of C.tree) {
       const col = el('div', 'branch', `<div class="bname">${br.name}</div>`);
       for (const S of br.skills) {
-        const lv = P.lvl(S.id),
+        const lv = P.skills[S.id] ? P.lvl(S.id) || P.skills[S.id] : 0,
+          lk = P.locked(S.id) && !!P.skills[S.id],
           pre = prereq(P.cls, S.id),
           open = P.level >= S.req && (!pre || P.lvl(pre) > 0),
           can = open && P.spoints > 0 && lv < MAX_SKILL;
         const t = el(
           'div',
-          'tnode' + (lv ? ' got' : open ? '' : ' locked') + (S.type === 'passive' ? ' pass' : ''),
+          'tnode' +
+            (lk ? ' locked' : lv ? ' got' : open ? '' : ' locked') +
+            (S.type === 'passive' ? ' pass' : ''),
           `<div class="ti">${S.icon}</div><div class="tn">${S.name}</div><div class="tl">${lv}/${MAX_SKILL}</div>`,
         );
         if (!open) t.append(el('div', 'treq', `Cấp ${S.req}`));
@@ -1496,28 +1511,43 @@ export class UI {
   // chuyển sinh: dòng điều kiện + nút (bấm 2 lần mới thực hiện)
   rebirthBox(box) {
     const P = this.g.player,
-      n = P.rebirth || 0;
-    if (n >= REBIRTH.MAX) {
-      box.append(el('div', 'hint', `Đã chuyển sinh tối đa ${REBIRTH.MAX} lần.`));
+      n = P.rebirth || 0,
+      k = P.kiep || 0,
+      pw = rbPower(P);
+    const wrap = el('div', 'rb');
+    const kiepNow = n >= REBIRTH.MAX;
+    if (kiepNow && k >= KIEP.MAX) {
+      wrap.append(
+        el(
+          'div',
+          'hint',
+          `Đã chuyển kiếp tối đa ${KIEP.MAX} lần và chuyển sinh ${REBIRTH.MAX} lần.`,
+        ),
+      );
+      box.append(wrap);
       return;
     }
-    const lv = reqLevel(n),
-      gold = reqGold(n),
-      c = canRebirth(P);
-    const wrap = el('div', 'rb');
+    const lv = kiepNow ? KIEP.LEVEL : reqLevel(n),
+      gold = kiepNow ? kiepGold(k) : reqGold(n),
+      c = kiepNow ? canKiep(P) : canRebirth(P);
     wrap.append(
       el(
         'div',
         'row2',
-        `<span>Chuyển sinh lần ${n + 1}</span><span><span class="${P.level >= lv ? 'cg' : 'bad'}">Cấp ${lv}</span> · <span class="${P.gold >= gold ? 'cg' : 'bad'}">${fmt(gold)} lượng</span></span>`,
+        `<span>${kiepNow ? `<b class="c4">Chuyển kiếp lần ${k + 1}</b>` : `Chuyển sinh lần ${n + 1}/${REBIRTH.MAX}`}</span><span><span class="${P.level >= lv ? 'cg' : 'bad'}">Cấp ${lv}</span> · <span class="${P.gold >= gold ? 'cg' : 'bad'}">${fmt(gold)} lượng</span></span>`,
       ),
     );
     wrap.append(
       el(
         'div',
         'hint',
-        `Về cấp 1, trả lại điểm tiềm năng để cộng lại. Giữ đồ, bạc, võ học. Mỗi lần: +${REBIRTH.BONUS_POINTS} điểm tiềm năng, +${REBIRTH.DMG}% sát thương, +${REBIRTH.LIFE}% sinh lực.` +
-          (n ? ` Hiện có: +${n * REBIRTH.DMG}% sát thương, +${n * REBIRTH.LIFE}% sinh lực.` : ''),
+        (kiepNow
+          ? `Đã đủ ${REBIRTH.MAX} lần chuyển sinh. Chuyển kiếp: số lần chuyển sinh về 0 để chuyển sinh lại từ đầu, về cấp 1; mỗi kiếp tính bằng ${KIEP.POWER} lần chuyển sinh (+${KIEP.POWER * REBIRTH.BONUS_POINTS} điểm tiềm năng, +${KIEP.POWER * REBIRTH.DMG}% sát thương, +${KIEP.POWER * REBIRTH.LIFE}% sinh lực).`
+          : `Về cấp 1, trả lại điểm tiềm năng để cộng lại. Giữ đồ, bạc, võ học. Mỗi lần: +${REBIRTH.BONUS_POINTS} điểm tiềm năng, +${REBIRTH.DMG}% sát thương, +${REBIRTH.LIFE}% sinh lực.`) +
+          ' Sau khi về cấp 1: võ học tạm khóa tới khi đủ cấp yêu cầu, không vào được bản đồ cấp cao hơn mình.' +
+          (pw
+            ? ` Hiện có: +${pw * REBIRTH.DMG}% sát thương, +${pw * REBIRTH.LIFE}% sinh lực.`
+            : ''),
       ),
     );
     // tự chuyển sinh khi treo máy (cùng cài đặt với bảng Treo máy)
@@ -1525,7 +1555,7 @@ export class UI {
       tb = el(
         'button',
         'tg' + (A.autoRebirth ? ' on' : ''),
-        'Tự chuyển sinh khi treo máy: ' + (A.autoRebirth ? 'Bật' : 'Tắt'),
+        'Tự chuyển sinh / chuyển kiếp khi treo máy: ' + (A.autoRebirth ? 'Bật' : 'Tắt'),
       );
     tb.onclick = () => {
       A.autoRebirth = !A.autoRebirth;
@@ -1534,10 +1564,11 @@ export class UI {
     };
     wrap.append(tb);
     if (c.ok) {
+      const name = kiepNow ? 'Chuyển kiếp' : 'Chuyển sinh';
       const b = el(
         'button',
         'bigbtn',
-        this.rbArm ? 'Bấm lần nữa để xác nhận chuyển sinh' : 'Chuyển sinh',
+        this.rbArm ? `Bấm lần nữa để xác nhận ${name.toLowerCase()}` : name,
       );
       b.onclick = () => {
         if (!this.rbArm) {
@@ -1546,7 +1577,7 @@ export class UI {
           return;
         }
         this.rbArm = false;
-        this.g.rebirth();
+        kiepNow ? this.g.kiep() : this.g.rebirth();
       };
       wrap.append(b);
     }
@@ -1558,7 +1589,7 @@ export class UI {
     const R = remote.data,
       ago = (t) => (t ? fmtDur(Math.max(1, (Date.now() - t) / 60000)) + ' trước' : '?'),
       line = (s) =>
-        `${s.name} · ${CLASSES[s.cls]?.name || ''} · ${s.rebirth ? s.rebirth + ' chuyển · ' : ''}Cấp ${s.level} · ${fmt(s.gold || 0)} lượng`;
+        `${s.name} · ${CLASSES[s.cls]?.name || ''} · ${rbText(s) ? rbText(s) + ' · ' : ''}Cấp ${s.level} · ${fmt(s.gold || 0)} lượng`;
     box.append(el('p', 'sync-q', 'Có 2 bản lưu khác nhau. Ngươi muốn chơi tiếp bản nào?'));
     const a = el('button', 'sync-opt', `<b>Bản trên mạng</b> (lưu ${ago(R.at)})<br>${line(R)}`);
     a.onclick = () => this.g.useRemote(R, remote.rev);
@@ -1626,7 +1657,7 @@ export class UI {
         el(
           'p',
           'offl',
-          `Trên mạng có bản từ máy khác: <b>${R.name}</b> · ${R.rebirth ? R.rebirth + ' chuyển · ' : ''}Cấp ${R.level}. Chọn một bản, bản kia sẽ bị thay thế.`,
+          `Trên mạng có bản từ máy khác: <b>${R.name}</b> · ${rbText(R) ? rbText(R) + ' · ' : ''}Cấp ${R.level}. Chọn một bản, bản kia sẽ bị thay thế.`,
         ),
       );
       const a = el('button', 'bigbtn', 'Dùng bản trên mạng');
@@ -1734,7 +1765,7 @@ export class UI {
           el(
             'div',
             'rk' + (x.me ? ' me' : ''),
-            `<span>${x.rank}</span><span>${esc(x.name)}</span><span>${CLASSES[x.cls]?.name || ''}</span><span>${x.rebirth ? x.rebirth + ' chuyển · ' : ''}Cấp ${x.level}</span><span>${x.rep}</span>`,
+            `<span>${x.rank}</span><span>${esc(x.name)}</span><span>${CLASSES[x.cls]?.name || ''}</span><span>${rbText(x) ? rbText(x) + ' · ' : ''}Cấp ${x.level}</span><span>${x.rep}</span>`,
           ),
         );
       if (r.me && !r.top.some((x) => x.me))
@@ -1971,11 +2002,9 @@ export class UI {
       'Dọn xong bản đồ thì',
       [
         [0, 'Dừng lại'],
-        [1, 'Đi vùng kế (tối đa hơn ta 1 cấp)'],
-        [2, 'Đi nơi kế (chênh trong 2 cấp)'],
-        [4, 'Đi nơi kế (chênh trong 4 cấp)'],
+        [1, 'Đi nơi kế (không cao hơn cấp ta)'],
       ],
-      S.travel ? S.gap : 0,
+      S.travel ? 1 : 0,
       (v) => {
         S.travel = v > 0;
         if (v) S.gap = v;

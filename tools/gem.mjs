@@ -24,15 +24,17 @@ try {
   // ra ngoài thành, bật treo máy, rơi 1 linh thú cách 10 m
   const r = await page.evaluate(async () => {
     const g = window.__game, P = g.player, W = (ms) => new Promise((r) => setTimeout(r, ms));
-    P.gems = { huyet1: 5, huyet2: 2, kim3: 1, tu1: 4, lam5: 1, bach2: 3 };
-    g.ui.bagTab = 'gem';
-    g.ui.open = { L: 'inv', R: null };
-    g.ui.render();
+    P.level = 60; P.gold = 1e6;
+    const all = P.C.tree.flatMap((b) => b.skills);
+    for (const S of all) P.skills[S.id] = Math.max(P.skills[S.id] || 0, 3);
+    P.bar = all.filter((S) => S.type !== 'passive').slice(-6).map((S) => S.id);
+    P.recalc(); g.ui.buildSkills();
+    g.rebirth(); await W(2500);
+    P.gainXp(3000); // lên vài cấp
+    const r = { lv: P.level, locked: document.querySelectorAll('#skills .slot.locked').length, pick: g.auto.pickExit()?.to };
+    g.ui.open = { L: 'char', R: 'tree' }; g.ui.render();
     await W(300);
-    const c = [...document.querySelectorAll('.gemgrid .gc:not(.empty)')];
-    c[0].dispatchEvent(new MouseEvent('mouseenter'));
-    await W(200);
-    return { cells: c.length, tabs: [...document.querySelectorAll('.bagtabs .tg')].map((x) => x.textContent) };
+    return r;
   });
   await page.screenshot({ path: '.shots/gem.png' });
   console.log(JSON.stringify(r));

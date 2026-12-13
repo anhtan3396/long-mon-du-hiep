@@ -20,7 +20,7 @@ import { ENEMIES, AFFIXES } from './data/enemies.js';
 import { profKind, profBonus } from './data/jianghu.js';
 import { totals, rollDrops, plusMul } from './items.js';
 import { gemMods, gemDrop } from './gems.js';
-import { rebirthMods } from './rebirth.js';
+import { rebirthMods, rbPower } from './rebirth.js';
 import { autoAlloc, kindOf } from './gear.js';
 
 export const RANGED = new Set(['anqi', 'shan']);
@@ -154,14 +154,15 @@ export class Player extends Actor {
       items = totals(this.equip, this.plus || {}),
       all = Math.floor(items.allSkills || 0),
       eff = {};
-    for (const [k, v] of Object.entries(this.skills || {})) if (v) eff[k] = v + all;
+    for (const [k, v] of Object.entries(this.skills || {}))
+      if (v && !this.locked(k)) eff[k] = v + all;
     const pm = passiveMods(this.cls, eff),
       bm = {};
     for (const b of Object.values(this.buffs || {}))
       for (const [k, v] of Object.entries(b.mods)) bm[k] = (bm[k] || 0) + v;
     const t = (this.t = {});
     const gm = gemMods(this.equip); // (ngọc khảm trên đồ đang mặc)
-    for (const src of [items, pm, bm, rebirthMods(this.rebirth || 0), gm])
+    for (const src of [items, pm, bm, rebirthMods(rbPower(this)), gm])
       for (const [k, v] of Object.entries(src)) t[k] = (t[k] || 0) + v;
     this.prof = this.prof || {};
     const w0 = this.equip.weapon;
@@ -264,8 +265,13 @@ export class Player extends Actor {
   }
   lvl(id) {
     const b = (this.skills && this.skills[id]) || 0;
-    return b ? b + Math.floor((this.t && this.t.allSkills) || 0) : 0;
+    return b && !this.locked(id) ? b + Math.floor((this.t && this.t.allSkills) || 0) : 0;
   } // (items can add to every learned skill)
+  // võ học đã học nhưng tạm khóa: cấp nhân vật (sau chuyển sinh) chưa tới cấp yêu cầu của chiêu
+  locked(id) {
+    const S = id && skillDef(this.cls, id);
+    return !!(S && this.level < (S.req || 1));
+  }
   // chiêu đã áp kiểu biến (từ tầng VAR_REQ, xem classes.js withVar)
   skill(id) {
     const S = id && skillDef(this.cls, id);
@@ -582,6 +588,15 @@ export class Player extends Actor {
       this.life = this.maxLife;
       this.mana = this.maxMana;
       this.g.say(`Lên cấp! Cấp ${this.level}`);
+      // võ học tạm khóa (sau chuyển sinh) vừa mở lại
+      const open = Object.keys(this.skills || {}).filter((id) => {
+        const S = skillDef(this.cls, id);
+        return S && S.req > this.level - 1 && S.req <= this.level;
+      });
+      if (open.length) {
+        this.g.say(`Mở lại võ học: ${open.map((id) => skillDef(this.cls, id).name).join(', ')}`);
+        this.g.ui.buildSkills?.();
+      }
       if (this.g.auto?.set.autoEquip !== false) this.g.equipBest?.(true); // (đồ trong túi vừa đủ cấp mặc)
       this.g.fx.ring(this.p.x, this.p.z, 4, 0xffe080, 0.9);
       this.g.ui.refresh();
