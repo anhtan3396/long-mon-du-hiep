@@ -10,9 +10,7 @@ import {
   GEM_SLOTS,
   GEM_KINDS,
   GEM_MAX,
-  HOLE_PLUS,
   holesOf,
-  holeOpen,
   gemId,
   gemName,
   gemText,
@@ -255,7 +253,7 @@ export class UI {
         );
       if ((this.open.R === 'forgePane' || this.open.R === 'gemPane') && this.forgeSlot === s)
         c.classList.add('fsel');
-      const gs = (P.sock?.[s] || []).filter(Boolean);
+      const gs = (it?.holes || []).filter(Boolean);
       if (gs.length)
         c.append(
           el(
@@ -1264,7 +1262,7 @@ export class UI {
       ),
     );
   }
-  // khảm ngọc: 10 ô × 4 lỗ (mở ở +0/+4/+8/+12), túi ngọc, ghép 3 → 1
+  // khảm ngọc: lỗ trên món đồ đang mặc (1–4 lỗ), túi ngọc, ghép 3 → 1
   gemPane(box) {
     const g = this.g,
       P = g.player,
@@ -1275,18 +1273,14 @@ export class UI {
     for (const s of GEM_SLOTS) {
       const h = holesOf(P, s),
         dots = h
-          .map((id, i) =>
-            !holeOpen(plusOf(P, s), i)
-              ? '<i class="gh lock">·</i>'
-              : id
-                ? `<i class="gh" style="background:${gemCss(id)}"></i>`
-                : '<i class="gh"></i>',
+          .map((id) =>
+            id ? `<i class="gh" style="background:${gemCss(id)}"></i>` : '<i class="gh"></i>',
           )
           .join(''),
         c = el(
           'button',
           'fslot' + (this.forgeSlot === s ? ' on' : ''),
-          `<span>${SLOTS[s]}</span><b class="gholes">${dots}</b>`,
+          `<span>${SLOTS[s]}</span><b class="gholes">${P.equip[s] ? dots || '<small class="dim">0 lỗ</small>' : '<small class="dim">trống</small>'}</b>`,
         );
       c.onclick = () => this.pickForge(s);
       grid.append(c);
@@ -1326,36 +1320,36 @@ export class UI {
         el(
           'p',
           'offl',
-          'Chọn một ô (hoặc bấm vào ô trang bị bên trái) để khảm ngọc. Ngọc thuộc về ô, thay đồ mới vẫn giữ nguyên.',
+          'Chọn một ô (hoặc bấm vào ô trang bị bên trái) để khảm ngọc vào món đồ đang mặc ở ô đó.',
         ),
       );
     } else {
-      const n = plusOf(P, s),
-        h = holesOf(P, s),
+      const h = holesOf(P, s),
         it = P.equip[s];
       box.append(
         el(
           'div',
           'fname',
-          `Ô ${SLOTS[s]} +${n}${it ? ` · <span class="c${it.rarity}">${it.name}</span>` : ' · (đang trống)'}`,
+          it
+            ? `<span class="c${it.rarity}">${it.name}</span> · ${h.length} lỗ ngọc`
+            : `Ô ${SLOTS[s]} đang trống`,
         ),
       );
-      if (this.gemHole == null || !holeOpen(n, this.gemHole))
-        this.gemHole = h.findIndex((x, i) => !x && holeOpen(n, i));
-      if (this.gemHole < 0) this.gemHole = 0;
+      if (this.gemHole == null || this.gemHole >= h.length)
+        this.gemHole = Math.max(
+          0,
+          h.findIndex((x) => !x),
+        );
       h.forEach((id, i) => {
-        const open = holeOpen(n, i),
-          row = el(
-            'div',
-            'row2 ghole' + (this.gemHole === i && open ? ' on' : '') + (open ? '' : ' dim'),
-            !open
-              ? `<span>Lỗ ${i + 1}: 🔒 cần ô +${HOLE_PLUS[i]}</span>`
-              : id
-                ? `<span>Lỗ ${i + 1}: <b style="color:${gemCss(id)}">${gemName(id)}</b></span><span class="cg">${gemText(id)}</span>`
-                : `<span>Lỗ ${i + 1}: trống</span><span class="dim">chọn ngọc bên dưới</span>`,
-          );
-        if (open) row.onclick = () => ((this.gemHole = i), this.render());
-        if (open && id) {
+        const row = el(
+          'div',
+          'row2 ghole' + (this.gemHole === i ? ' on' : ''),
+          id
+            ? `<span>Lỗ ${i + 1}: <b style="color:${gemCss(id)}">${gemName(id)}</b></span><span class="cg">${gemText(id)}</span>`
+            : `<span>Lỗ ${i + 1}: trống</span><span class="dim">chọn ngọc bên dưới</span>`,
+        );
+        row.onclick = () => ((this.gemHole = i), this.render());
+        if (id) {
           const x = el('button', 'tg', 'Tháo');
           x.onclick = (e) => (e.stopPropagation(), g.unsocketGem(s, i));
           row.append(x);
@@ -1378,7 +1372,7 @@ export class UI {
           'row2 gitem',
           `<span><b style="color:${gemCss(id)}">◆ ${gemName(id)}</b> ×${c}<br><small class="cg">${gemText(id)}</small></span>`,
         );
-        const canPut = s && GEM_SLOTS.includes(s) && holeOpen(plusOf(P, s), this.gemHole ?? 0);
+        const canPut = s && GEM_SLOTS.includes(s) && (this.gemHole ?? 0) < holesOf(P, s).length;
         const put = el('button', 'tg on', 'Khảm');
         put.disabled = !canPut;
         put.onclick = () => g.socketGem(s, this.gemHole ?? 0, id);
@@ -1400,7 +1394,7 @@ export class UI {
       el(
         'div',
         'hint',
-        'Mỗi ô tối đa 4 lỗ: lỗ 1 mở sẵn, lỗ 2/3/4 mở ở ô +4/+8/+12. Tháo ngọc miễn phí. Cường hóa tụt dưới mốc thì ngọc ở lỗ đó tạm mất tác dụng (không mất ngọc). Tự ghép chừa lại bạc mua thuốc; tự khảm chạy lại mỗi khi nhặt ngọc, thay đồ hay cường hóa.',
+        'Đồ rơi ra có 1–4 lỗ ngọc rỗng (thủ lĩnh, tinh anh dễ ra nhiều lỗ). Ngọc khảm vào món đồ; tháo miễn phí; bán hay vứt đồ thì ngọc tự về túi ngọc. Tự ghép chừa lại bạc mua thuốc; tự khảm chạy lại mỗi khi nhặt ngọc hay thay đồ, và chuyển ngọc từ đồ cũ sang đồ mới.',
       ),
     );
   }

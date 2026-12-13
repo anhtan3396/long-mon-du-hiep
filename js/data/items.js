@@ -431,7 +431,8 @@ export const AFFIX = [
   {
     id: 'mana',
     name: 'Nội Khí',
-    slots: ['head', 'amulet', 'ring', 'weapon'],
+    // (13/12: Nội lực là dòng ngẫu nhiên, mọi ô trang bị đều ra được)
+    slots: ['head', 'amulet', 'ring', 'weapon', 'body', 'acc', 'arms', 'legs', 'feet'],
     stat: 'mana',
     r: [6, 18],
   },

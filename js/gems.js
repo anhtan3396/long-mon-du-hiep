@@ -1,17 +1,14 @@
-// Khảm ngọc (13/12). Giống cường hóa: ngọc thuộc về Ô TRANG BỊ (P.sock[slot] = [id|null ×4]),
-// không thuộc món đồ → thay đồ mới vẫn giữ ngọc đã khảm.
+// Khảm ngọc (13/12, sửa lần 2): ngọc khảm vào LỖ TRÊN MÓN ĐỒ (it.holes = [id|null], 1–4 lỗ tung khi rơi).
+// Đồ rơi ra chỉ có lỗ rỗng. Bán / vứt đồ thì ngọc trên đó tự về túi ngọc.
 //
 // - 6 loại ngọc × 5 cấp. id = loại + cấp, vd 'huyet3'. Ngọc nằm trong túi ngọc riêng (P.gems = { id: số viên }),
 //   không chiếm ô hành trang (như Huyền Thiết).
-// - Mỗi ô có tối đa 4 lỗ: lỗ 1 mở sẵn, lỗ 2/3/4 mở khi ô đạt +4/+8/+12. Cường hóa thất bại tụt dưới mốc
-//   thì viên ngọc ở lỗ đó tạm không có tác dụng (không mất), cường hóa lại là có.
 // - Ghép: 3 viên cùng loại cùng cấp + bạc → 1 viên cấp trên, chắc chắn thành công.
 // - Tháo ngọc: miễn phí, ngọc về túi ngọc.
 // - Rơi từ quái (thường hiếm, tinh anh khá, thủ lĩnh chắc chắn) và rương. Nhặt như bạc (linh thú hút được).
 
 export const GEM_MAX = 5;
-export const HOLE_PLUS = [0, 4, 8, 12]; // cấp cường hóa cần để mở lỗ 1/2/3/4
-export const HOLES = HOLE_PLUS.length;
+export const HOLES = 4; // tối đa 4 lỗ mỗi món
 export const GEM_SLOTS = [
   'weapon',
   'head',
@@ -76,24 +73,34 @@ export const gemText = (id) => {
 };
 export const gemCss = (id) => parseGem(id)?.G.css || '#fff';
 
-// ---------------------------------------------------------------- lỗ khảm
-export const holeOpen = (plus, i) => (plus || 0) >= HOLE_PLUS[i];
-export const holesOf = (P, slot) => {
-  P.sock = P.sock || {};
-  const h = P.sock[slot] || (P.sock[slot] = Array(HOLES).fill(null));
-  while (h.length < HOLES) h.push(null);
-  return h;
-};
-// cộng chỉ số của mọi viên ngọc đang có tác dụng (lỗ đã mở)
-export function gemMods(sock = {}, plus = {}) {
+// ---------------------------------------------------------------- lỗ khảm (trên món đồ)
+// it.holes = [id|null, ...] dài 1–4, tung khi đồ rơi ra. Mọi lỗ đều mở sẵn.
+export const holeOpen = () => true;
+// số lỗ: 1–4 ngẫu nhiên (1: 40%, 2: 30%, 3: 20%, 4: 10%); thủ lĩnh / tinh anh dễ ra nhiều lỗ hơn
+export function rollHoles(q = 1) {
+  const r = Math.random() / (q >= 1.15 ? 1.6 : q > 1 ? 1.25 : 1);
+  const n = r < 0.1 ? 4 : r < 0.3 ? 3 : r < 0.6 ? 2 : 1;
+  return Array(n).fill(null);
+}
+export const canHole = (it) => !!it && !!it.slot && it.slot !== 'pet' && !it.potion;
+export const holesOf = (P, slot) => P.equip?.[slot]?.holes || [];
+// cộng chỉ số của mọi viên ngọc trên đồ đang mặc
+export function gemMods(equip = {}) {
   const t = {};
-  for (const s of GEM_SLOTS)
-    (sock[s] || []).forEach((id, i) => {
-      if (!id || !holeOpen(plus[s], i)) return;
-      const g = parseGem(id);
+  for (const it of Object.values(equip))
+    for (const id of it?.holes || []) {
+      const g = id && parseGem(id);
       if (g) t[g.G.stat] = (t[g.G.stat] || 0) + g.G.v[g.lv - 1];
-    });
+    }
   return t;
+}
+// tháo hết ngọc trên một món về túi (trước khi bán / vứt)
+export function stripGems(P, it) {
+  let n = 0;
+  (it?.holes || []).forEach((id, i) => {
+    if (id) (give(P, id), (it.holes[i] = null), n++);
+  });
+  return n;
 }
 export const gemCount = (P) => Object.values(P.gems || {}).reduce((s, n) => s + n, 0);
 const take = (P, id) => {
@@ -108,11 +115,12 @@ const give = (P, id, n = 1) => {
 
 // khảm viên `id` (lấy từ túi ngọc) vào lỗ `i` của ô; lỗ đang có ngọc thì viên cũ về túi
 export function socket(P, slot, i, id) {
-  if (!GEM_SLOTS.includes(slot)) return { err: 'Ô này không khảm ngọc được' };
-  if (!holeOpen(P.plus?.[slot], i)) return { err: `Lỗ ${i + 1} cần ô cường hóa +${HOLE_PLUS[i]}` };
+  const it = P.equip?.[slot];
+  if (!it) return { err: 'Ô này chưa mặc đồ' };
+  const h = it.holes || [];
+  if (i >= h.length) return { err: `${it.name} chỉ có ${h.length} lỗ ngọc` };
   if (!parseGem(id) || !take(P, id)) return { err: 'Không còn viên ngọc này' };
-  const h = holesOf(P, slot),
-    old = h[i];
+  const old = h[i];
   if (old) give(P, old);
   h[i] = id;
   return { ok: true, old };
@@ -158,33 +166,29 @@ export function mergeAll(P, keep = 0) {
 }
 
 // ---------------------------------------------------------------- khảm tốt nhất
-// gom hết ngọc (túi + đang khảm), rồi lần lượt đặt viên làm lực chiến tăng nhiều nhất vào từng lỗ đang mở.
-// evalFn(): điểm lực chiến hiện tại (gọi sau khi đổi P.sock; nó tự recalc)
+// gom hết ngọc (túi + trên đồ đang mặc + đồ trong hành trang), rồi lần lượt đặt viên làm lực chiến tăng nhiều
+// nhất vào từng lỗ của đồ đang mặc. evalFn(): điểm lực chiến hiện tại (gọi sau khi đổi ngọc; nó tự recalc)
 export function bestFit(P, evalFn) {
-  const before = JSON.stringify(P.sock || {});
-  for (const s of GEM_SLOTS) {
-    const h = holesOf(P, s);
-    for (let i = 0; i < HOLES; i++) if (h[i]) (give(P, h[i]), (h[i] = null));
-  }
-  const open = [];
-  for (const s of GEM_SLOTS)
-    for (let i = 0; i < HOLES; i++) if (holeOpen(P.plus?.[s], i)) open.push([s, i]);
-  for (const [s, i] of open) {
-    const ids = Object.keys(P.gems || {}).filter((id) => P.gems[id] > 0);
-    if (!ids.length) break;
-    let best = null,
-      bv = -Infinity;
-    for (const id of ids) {
-      holesOf(P, s)[i] = id;
-      const v = evalFn() + gemValue(id) * 1e-6; // (ngang nhau: lấy viên chỉ số lớn hơn)
-      if (v > bv) ((bv = v), (best = id));
+  const eq = GEM_SLOTS.map((s) => P.equip[s]).filter((it) => it && it.holes),
+    before = JSON.stringify(eq.map((it) => it.holes));
+  for (const it of [...eq, ...(P.inv || [])]) if (it && it.holes) stripGems(P, it);
+  for (const it of eq)
+    for (let i = 0; i < it.holes.length; i++) {
+      const ids = Object.keys(P.gems || {}).filter((id) => P.gems[id] > 0);
+      if (!ids.length) break;
+      let best = null,
+        bv = -Infinity;
+      for (const id of ids) {
+        it.holes[i] = id;
+        const v = evalFn() + gemValue(id) * 1e-6; // (ngang nhau: lấy viên chỉ số lớn hơn)
+        if (v > bv) ((bv = v), (best = id));
+      }
+      it.holes[i] = null;
+      take(P, best);
+      it.holes[i] = best;
     }
-    holesOf(P, s)[i] = null;
-    take(P, best);
-    holesOf(P, s)[i] = best;
-  }
   evalFn();
-  return { changed: JSON.stringify(P.sock) !== before };
+  return { changed: JSON.stringify(eq.map((it) => it.holes)) !== before };
 }
 
 // ---------------------------------------------------------------- rơi ngọc

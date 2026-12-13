@@ -20,6 +20,7 @@ import {
   rollDrops,
   upgradeUnique,
   upgradeSet,
+  upgradeHoles,
   pieceOf,
   makeSetItem,
   setCount,
@@ -34,6 +35,7 @@ import {
   unsocket as doUnsocket,
   merge as doMerge,
   mergeAll as doMergeAll,
+  stripGems,
   bestFit,
   gemDrop,
   gemName,
@@ -262,10 +264,15 @@ class Game {
       return it;
     });
     // đồ Hoàng kim cũ (chỉ số cố định, yếu hơn đồ Lam ở cấp cao): làm lại theo cấp rơi, giữ cường hóa và khóa
-    s.inv = s.inv.map(upgradeUnique).map(upgradeSet);
-    s.stash = s.stash.map(upgradeUnique).map(upgradeSet);
+    s.inv = s.inv.map(upgradeUnique).map(upgradeSet).map(upgradeHoles);
+    s.stash = s.stash.map(upgradeUnique).map(upgradeSet).map(upgradeHoles);
     if (s.equip)
-      for (const k of Object.keys(s.equip)) s.equip[k] = upgradeSet(upgradeUnique(s.equip[k]));
+      for (const k of Object.keys(s.equip))
+        s.equip[k] = upgradeHoles(upgradeSet(upgradeUnique(s.equip[k])));
+    // ngọc theo ô (bản trước, 13/12) → trả hết về túi ngọc; tự khảm sẽ khảm lại vào lỗ trên đồ
+    for (const h of Object.values(s.sock || {}))
+      for (const id of h || []) if (id) s.gems[id] = (s.gems[id] || 0) + 1;
+    s.sock = {};
     // bản cũ: binh khí sai phái đang cầm thì cất vào túi (hoặc kho)
     if (s.equip && s.equip.weapon && !canWield(s.cls, s.equip.weapon)) {
       const w = s.equip.weapon,
@@ -1267,6 +1274,7 @@ class Game {
             j = k;
         });
         if (j >= 0) {
+          stripGems(P, P.inv[j]);
           this.drop({ item: P.inv[j] }, P.p.x, P.p.z);
           P.inv[j] = null;
           i = j;
@@ -1425,6 +1433,7 @@ class Game {
     const P = this.player;
     const it = P.inv[i];
     P.inv[i] = null;
+    stripGems(P, it);
     this.drop({ item: it }, P.p.x, P.p.z);
     this.ui.render();
   }
@@ -1437,6 +1446,7 @@ class Game {
       return;
     }
     P.gold += value(it);
+    if (stripGems(P, it)) this.say('Ngọc trên món đồ đã về túi ngọc');
     P.inv[i] = null;
     this.ui.render();
   }
@@ -1587,11 +1597,9 @@ class Game {
     }
     if (
       S.autoGem !== false &&
-      (Object.keys(P.gems || {}).length || Object.keys(P.sock || {}).length)
+      (Object.keys(P.gems || {}).length || P.inv.some((x) => x && x.holes?.some(Boolean)))
     ) {
-      const before = JSON.stringify(P.sock);
-      this.gemBest(true);
-      if (JSON.stringify(P.sock) !== before) msg.push('tự khảm lại ngọc');
+      if (this.gemBest(true).changed) msg.push('tự khảm lại ngọc');
     }
     if (msg.length) {
       this.say('Ngọc: ' + msg.join(', '));
@@ -1602,7 +1610,12 @@ class Game {
   }
   gemSigOf() {
     const P = this.player;
-    return JSON.stringify([P.gems, P.plus, Object.values(P.equip).map((x) => x && x.id), P.level]);
+    return JSON.stringify([
+      P.gems,
+      Object.values(P.equip).map((x) => x && [x.id, x.holes]),
+      P.inv.map((x) => x && x.holes && x.holes.some(Boolean)),
+      P.level,
+    ]);
   }
   gemBest(quiet = false) {
     const P = this.player,
@@ -1754,7 +1767,7 @@ class Game {
       let i = P.inv.indexOf(null);
       if (i >= 0) P.inv[i] = it;
       else if ((i = P.stash.indexOf(null)) >= 0 && this.inTown) P.stash[i] = it;
-      else this.drop({ item: it }, P.p.x, P.p.z);
+      else (stripGems(P, it), this.drop({ item: it }, P.p.x, P.p.z));
     }
     return n;
   }
@@ -2182,7 +2195,6 @@ class Game {
       tp: P.tp,
       mat: P.mat || 0,
       plus: P.plus || {},
-      sock: P.sock || {},
       gems: P.gems || {},
       rebirth: P.rebirth || 0,
       peak: P.peak || 0,

@@ -160,7 +160,7 @@ export class Player extends Actor {
     for (const b of Object.values(this.buffs || {}))
       for (const [k, v] of Object.entries(b.mods)) bm[k] = (bm[k] || 0) + v;
     const t = (this.t = {});
-    const gm = gemMods(this.sock || {}, this.plus || {}); // (ngọc đã khảm)
+    const gm = gemMods(this.equip); // (ngọc khảm trên đồ đang mặc)
     for (const src of [items, pm, bm, rebirthMods(this.rebirth || 0), gm])
       for (const [k, v] of Object.entries(src)) t[k] = (t[k] || 0) + v;
     this.prof = this.prof || {};

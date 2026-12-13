@@ -23,22 +23,27 @@ try {
   await page.waitForTimeout(3000);
   // ra ngoài thành, bật treo máy, rơi 1 linh thú cách 10 m
   const r = await page.evaluate(async () => {
-    const g = window.__game, P = g.player, W = (ms) => new Promise((r) => setTimeout(r, ms));
-    const out = { maps: [] };
-    P.level = 90; P.recalc(); P.life = P.maxLife;
-    for (const id of ['luucau', 'phutang', 'beihai', 'heishui', 'huoyan', 'congling', 'luucau_cave']) {
-      await g.loadMap(id);
-      await W(2500);
-      out.packs = (out.packs || []).concat([g.packs?.length]);
-      out.maps.push([id, g.world?.def?.name || g.mapId, g.enemies?.length, (g.enemies || []).reduce((m, e) => Math.max(m, e.level), 0)]);
-    }
-    // giết thủ lĩnh để xem đồ rơi
-    const b = g.enemies.find((e) => e.boss);
-    out.boss = b && [b.name, b.level];
-    if (b) { b.hurt ? b.hurt(1e9, P) : (b.life = 0); await W(800); }
-    out.drops = g.items.filter((i) => i.item).map((i) => [i.item.name, i.item.rarity, Object.keys(i.item.mods || {}).length, i.item.q || 1]);
-    g.ui.open = { L: null, R: 'jianghu' }; g.ui.render();
-    return out;
+    const g = window.__game, W = (ms) => new Promise((r) => setTimeout(r, ms));
+    // dựng save kiểu cũ: ngọc theo ô (sock), đồ không có lỗ
+    let snap;
+    const orig = g.cloud.queue.bind(g.cloud);
+    g.cloud.queue = (o) => ((snap = o), orig(o));
+    g.save();
+    g.cloud.queue = orig;
+    const s = JSON.parse(JSON.stringify(snap.data || snap));
+    for (const it of [...Object.values(s.equip), ...s.inv]) if (it) delete it.holes;
+    s.sock = { weapon: ['kim3', 'huyet2', null, null], head: ['tu1', null, null, null] };
+    s.gems = { bach1: 2 };
+    g.noSave = false;
+    await g.start(s);
+    await W(3500);
+    const P = g.player;
+    return {
+      keys: Object.keys(snap).slice(0, 5),
+      holes: Object.fromEntries(Object.entries(P.equip).filter(([, x]) => x).map(([k, x]) => [k, x.holes])),
+      bag: P.gems,
+      sock: P.sock,
+    };
   });
   await page.screenshot({ path: '.shots/gem.png' });
   console.log(JSON.stringify(r));
