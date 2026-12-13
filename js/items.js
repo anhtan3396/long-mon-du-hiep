@@ -158,8 +158,10 @@ export function makeSetItem(cls, level, piece = null, kind = null) {
       top = affixMax(stat, level) || grown;
     mods[stat] = Math.round(Math.min(top, Math.max(top * 0.7, grown)));
   }
+  const base = bestBase(P.base, level);
+  addRandomLines(mods, BASES[base], level, SET_EXTRA);
   return finish({
-    base: bestBase(P.base, level),
+    base,
     rarity: 4,
     name: P.name,
     set: cls,
@@ -167,7 +169,34 @@ export function makeSetItem(cls, level, piece = null, kind = null) {
     mods,
     dye: S.dye,
     level,
+    sv: SET_V,
   });
+}
+// đồ bộ (13/12): ngoài 2 dòng cố định của món, thêm 2 dòng ngẫu nhiên như đồ Vàng
+export const SET_V = 2;
+const SET_EXTRA = 2;
+function addRandomLines(mods, B, level, n) {
+  const pool = AFFIX.filter(
+    (a) =>
+      a.slots.includes(B.slot) &&
+      (!a.kinds || !B.kind || a.kinds.includes(B.kind)) &&
+      !(a.stat in mods) &&
+      (!a.rare || Math.random() < a.rare),
+  );
+  for (let i = 0; i < n && pool.length; i++) {
+    const a = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+    mods[a.stat] = Math.round(
+      (a.r[0] + Math.random() * (a.r[1] - a.r[0])) * (a.flat ? 1 : 1 + level * 0.08) * 1.1,
+    );
+  }
+}
+// đồ bộ trong save cũ (chỉ 2 dòng): thêm 2 dòng ngẫu nhiên, giữ nguyên mọi thứ khác
+export function upgradeSet(it) {
+  if (!it || it.rarity !== 4 || !it.set || (it.sv || 1) >= SET_V || !BASES[it.base]) return it;
+  it.mods = { ...(it.mods || {}) };
+  addRandomLines(it.mods, BASES[it.base], it.level || BASES[it.base].lvl, SET_EXTRA);
+  it.sv = SET_V;
+  return it;
 }
 // phái dùng loại binh khí này
 const SECT_OF = {

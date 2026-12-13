@@ -19,6 +19,7 @@ import {
   value,
   rollDrops,
   upgradeUnique,
+  upgradeSet,
   pieceOf,
   makeSetItem,
   setCount,
@@ -261,9 +262,10 @@ class Game {
       return it;
     });
     // đồ Hoàng kim cũ (chỉ số cố định, yếu hơn đồ Lam ở cấp cao): làm lại theo cấp rơi, giữ cường hóa và khóa
-    s.inv = s.inv.map(upgradeUnique);
-    s.stash = s.stash.map(upgradeUnique);
-    if (s.equip) for (const k of Object.keys(s.equip)) s.equip[k] = upgradeUnique(s.equip[k]);
+    s.inv = s.inv.map(upgradeUnique).map(upgradeSet);
+    s.stash = s.stash.map(upgradeUnique).map(upgradeSet);
+    if (s.equip)
+      for (const k of Object.keys(s.equip)) s.equip[k] = upgradeSet(upgradeUnique(s.equip[k]));
     // bản cũ: binh khí sai phái đang cầm thì cất vào túi (hoặc kho)
     if (s.equip && s.equip.weapon && !canWield(s.cls, s.equip.weapon)) {
       const w = s.equip.weapon,
