@@ -26,23 +26,26 @@ try {
     const g = window.__game, P = g.player, A = g.auto, W = (ms) => new Promise((r) => setTimeout(r, ms));
     const out = { map0: g.mapId };
     P.gold = 1e5;
-    A.set.climb = -1; P.level = 30;
-    out.offTarget = A.climbTarget(); // vẫn tính được nhưng không đi
-    A.set.climb = 0;
-    out.t0 = A.climbTarget();
-    A.set.climb = 3;
-    out.t3 = A.climbTarget(); // cấp 30 - 3 = 27 → thành 26
     A.set.climb = 0; P.level = 30;
+    out.t0 = A.climbTarget();
+    A.set.climb = 3; out.t3 = A.climbTarget();
+    A.set.climb = 0;
+    const steps = [];
+    const heal = setInterval(() => { P.life = P.maxLife; P.mana = P.maxMana; }, 100);
     A.toggle(true);
     for (let i = 0; i < 40 && g.mapId === out.map0; i++) await W(250);
-    await W(1500);
-    out.map1 = g.mapId; out.lv1 = window.__game.mapId && g.world.def.level;
-    out.on = A.on; out.state = A.state; out.anchor = !!A.anchor;
-    await W(4000);
-    out.stillOn = A.on; out.map2 = g.mapId;
+    await W(2500);
+    steps.push([g.mapId, g.world.def.level, A.on, A.state]);
+    // lên cấp 50 → đi tiếp
+    P.level = 50;
+    const m1 = g.mapId;
+    for (let i = 0; i < 100 && g.mapId === m1; i++) await W(250);
+    await W(2500);
+    steps.push([g.mapId, g.world.def.level, A.on, A.state]);
+    out.steps = steps; out.dbg = { t: A.climbTarget(), f: A.fighting(10), ct: A.climbT, tr: g.travelling, st: A.state, ord: P.order && P.order.type };
     out.msg = document.getElementById('msg').textContent;
-    A.toggle(false);
-    g.ui.open = { L: 'inv', R: 'autoPane' }; g.ui.render();
+    out.gold = P.gold;
+    A.toggle(false); clearInterval(heal);
     return out;
   });
   await page.screenshot({ path: '.shots/gem.png' });

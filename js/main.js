@@ -1556,17 +1556,32 @@ class Game {
       this.travelling = false;
     }
   }
-  // treo máy tự lên bản đồ cao hơn: cưỡi ngựa tới thành `id` rồi treo máy tiếp từ đó
+  // treo máy tự lên bản đồ cao hơn: dịch chuyển thẳng tới bản đồ `id` (thành hay hầm đều được,
+  // không chạy bộ qua cổng), trả lộ phí như cưỡi ngựa, rồi treo máy tiếp ngay tại đó
   async autoClimb(id) {
-    const P = this.player;
-    if (this.travelling || !this.canRide(id)) return;
-    const from = MAPS[this.mapId].name;
-    this.auto.state = 'field';
-    await this.ride(id); // (loadMap gọi auto.arrive(): đặt lại điểm neo ở chỗ mới)
-    if (this.mapId !== id) return;
-    this.returnPortal = null; // (cổng về chỗ cũ dẫn xuống bản đồ thấp: bỏ)
-    P.order = null;
-    this.say(`Treo máy: đủ cấp, rời ${from} lên ${MAPS[id].name} (cấp ${MAPS[id].level})`);
+    const P = this.player,
+      M = MAPS[id];
+    if (this.travelling || !M || !this.canEnter(id) || id === this.mapId) return;
+    const from = MAPS[this.mapId].name,
+      cost = 15 * this.hops(MAPS[this.mapId].region, M.region);
+    if (P.gold < cost) return;
+    this.travelling = true;
+    try {
+      P.gold -= cost;
+      P.order = null;
+      this.auto.state = 'field';
+      this.ui.close();
+      $('loading').hidden = false;
+      // thành: đứng cạnh trạm; hầm/mộ: ở cửa vào (loadMap tự chọn)
+      await this.loadMap(id, M.town ? { x: M.town.at[0] + 2, z: M.town.at[1] + 3 } : null);
+    } finally {
+      $('loading').hidden = true;
+      this.travelling = false;
+    }
+    this.say(
+      `Treo máy: đủ cấp, dịch chuyển từ ${from} tới ${M.name} (cấp ${M.level}, ${cost} lượng)`,
+    );
+    this.save();
   }
   // cường hóa tất cả 10 ô lên +target (ô thấp nhất trước)
   forgeAll(target, keep = 0, quiet = false) {

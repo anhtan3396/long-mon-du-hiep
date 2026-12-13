@@ -149,7 +149,11 @@ export class Auto {
     if (S.climb >= 0 && !g.travelling && (this.climbT = (this.climbT || 0) - 1) <= 0) {
       this.climbT = 15;
       const to = this.climbTarget();
-      if (to && !this.fighting(10)) {
+      // chờ lúc hết đánh nhau mới đi; hầm đông quái đánh liên tục thì chờ tối đa 15 giây rồi đi luôn
+      if (!to) this.climbWait = null;
+      else if (this.climbWait == null) this.climbWait = g.time;
+      if (to && (!this.fighting(10) || g.time - this.climbWait > 15)) {
+        this.climbWait = null;
         g.autoClimb(to);
         return;
       }
@@ -474,8 +478,8 @@ export class Auto {
     }
     return best;
   }
-  // thành nên lên tiếp: cấp cao nhất mà nhân vật đã đủ (cộng thêm biên climb), cao hơn bản đồ đang đứng;
-  // cùng cấp thì chọn thành gần nhất (ít trạm). Không tính khi đang trong Thông Thiên Tháp.
+  // bản đồ nên lên tiếp (mọi bản đồ luyện công: thành và hầm/mộ, không tính tháp): cấp cao nhất mà
+  // nhân vật đã đủ (trừ biên climb), cao hơn bản đồ đang đứng; cùng cấp thì chọn nơi gần nhất (ít trạm).
   climbTarget() {
     const g = this.g,
       P = g.player,
@@ -484,7 +488,8 @@ export class Auto {
     const lim = P.level - Math.max(0, this.set.climb || 0);
     let best = null;
     for (const M of Object.values(MAPS)) {
-      if (!M.town || M.level > lim || M.level <= (cur.level || 1) || !g.canRide(M.id)) continue;
+      if (M.id === 'tower' || M.tower || M.level > lim || M.level <= (cur.level || 1)) continue;
+      if (!g.canEnter(M.id) || !M.region) continue;
       if (
         !best ||
         M.level > best.level ||

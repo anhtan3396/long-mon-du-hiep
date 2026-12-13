@@ -2022,7 +2022,7 @@ export class UI {
       },
     );
     row(
-      'Đủ cấp thì tự lên bản đồ cao hơn (cưỡi ngựa tới thành mới)',
+      'Đủ cấp thì tự dịch chuyển tới bản đồ cao hơn (thành hoặc hầm)',
       [
         [-1, 'Tắt'],
         [0, 'Đủ cấp là đi'],
