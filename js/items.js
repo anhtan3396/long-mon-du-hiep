@@ -18,6 +18,12 @@ import { PET_KINDS, PET_TIER, PET_MUL, PET_EXTRA, petRange } from './data/pets.j
 // % cộng thêm ở +n (cường hóa): mỗi cấp +6%, từ +10 thêm +6%/cấp → +15 = +120%
 export const plusBonus = (n) => (n || 0) * 6 + Math.max(0, (n || 0) - 9) * 6;
 export const plusMul = (n) => 1 + plusBonus(n) / 100;
+// dòng Nội lực gốc (13/12): mọi trang bị đều có, lớn theo cấp đồ và phẩm; cường hóa ô tăng thêm một nửa mức
+const MP_RARITY = [1, 1.2, 1.45, 1.75, 1.6];
+export const baseMana = (it) =>
+  !it || it.pet || it.potion || !it.slot
+    ? 0
+    : Math.round((3 + (it.level || BASES[it.base]?.lvl || 1) * 0.4) * MP_RARITY[it.rarity || 0]);
 export const plusName = (it) => (it.plus ? `+${it.plus} ` : '') + it.name;
 // Huyền Thiết (nguyên liệu cường hóa) rơi từ quái/rương
 export function matDrop({ boss = false, champion = false, chest = 0, level = 1 }) {
@@ -325,6 +331,8 @@ export function totals(equip, plus = {}) {
       // dòng gốc của loại đồ (dòng đồ thứ hai, nhẫn/ngọc bội)
       for (const [k, v] of Object.entries(BASES[it.base]?.imp || {})) t[k] = (t[k] || 0) + v * jm;
       if (it.def) t.def += it.def * plusMul(p) * (1 + (it.mods.defPct || 0) / 100);
+      const bm = baseMana(it);
+      if (bm) t.mana = (t.mana || 0) + Math.round(bm * (1 + plusBonus(p) / 200));
     }
   t.def = Math.round(t.def);
   // hiệu ứng bộ: mặc đủ 2 / 4 món cùng bộ
@@ -386,6 +394,11 @@ export function describe(it, { price = null, compare = null, equip = null, plus 
       `<div>Sát thương ${Math.round(it.dmg[0] * m)}–${Math.round(it.dmg[1] * m)}${up}</div>`,
     );
   if (it.def) rows.push(`<div>Phòng thủ ${Math.round(it.def * m)}${up}</div>`);
+  const bm = baseMana(it);
+  if (bm)
+    rows.push(
+      `<div class="cmp">Nội lực +${Math.round(bm * (1 + plusBonus(plus) / 200))}${plus ? ` <span class="cg">(ô +${plus}: +${plusBonus(plus) / 2}%)</span>` : ''}</div>`,
+    );
   for (const [k, v] of Object.entries(B.imp || {}))
     rows.push(`<div class="imp">${(STATS[k] || k).replace('{v}', v)}</div>`);
   for (const [k, v] of Object.entries(it.mods || {}))

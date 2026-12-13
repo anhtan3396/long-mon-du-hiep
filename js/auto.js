@@ -40,7 +40,8 @@ export const AUTO_DEFAULT = {
   sellFull: true,
   forgeTo: 10, // mục tiêu của nút "Cường hóa tất cả"
   autoForge: false, // về thành tiếp tế thì tự cường hóa tất cả tới forgeTo (chừa bạc mua thuốc)
-  autoGem: true, // về thành tiếp tế thì tự ghép ngọc (3 → 1) và khảm lại ngọc tốt nhất
+  autoMergeGem: true, // đủ 3 viên cùng loại cùng cấp thì tự ghép (chừa bạc mua thuốc)
+  autoGem: true, // tự khảm + phân phối ngọc vào các ô trang bị cho lực chiến cao nhất
   refill: true,
   sell: { r0: true, r1: true, worse: true, worseAll: false, keepSet: true },
   autoStat: false,
@@ -593,10 +594,6 @@ export class Auto {
       g.say(`Tự tiếp tế: bán ${sold} món, mua ${bought} bình thuốc`);
       // tự cường hóa: chừa 2000 lượng + tiền thuốc cho lần sau
       if (S.autoForge) g.forgeAll(S.forgeTo || 10, 2000 + P.level * 20, true);
-      if (S.autoGem !== false && Object.keys(P.gems || {}).length) {
-        g.mergeAllGems(2000 + P.level * 20, true);
-        g.gemBest(true);
-      }
       this.state =
         S.stash && P.inv.some((it) => it && !it.potion && it.rarity >= 2) ? 'stash' : 'leave';
       return;

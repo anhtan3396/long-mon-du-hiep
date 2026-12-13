@@ -736,6 +736,7 @@ class Game {
     P.ch.update(dt, this.time);
     this.respawnPacks();
     this.expireItems();
+    this.autoGems();
     this.wakePacks();
     // chỉ vẽ và tính dáng nhân vật đang nằm trong khung hình (thịt da có xương không tự cắt theo camera được);
     // quái ngoài khung hình hoặc xa >22m thì chỉ cập nhật dáng mỗi 2 khung hình
@@ -1526,6 +1527,7 @@ class Game {
   socketGem(slot, i, id) {
     const r = doSocket(this.player, slot, i, id);
     if (r.err) return this.say(r.err);
+    this.gemSig = this.gemSigOf(); // (khảm tay: tự khảm để yên tới lần nhặt ngọc / thay đồ sau)
     this.say(`Đã khảm ${gemName(id)}` + (r.old ? ` (tháo ${gemName(r.old)} về túi)` : ''));
     this.fx.ring(this.player.p.x, this.player.p.z, 2, parseGem(id).G.color, 0.5);
     this.redress();
@@ -1533,6 +1535,7 @@ class Game {
   unsocketGem(slot, i) {
     const r = doUnsocket(this.player, slot, i);
     if (r.err) return this.say(r.err);
+    this.gemSig = this.gemSigOf(); // (khảm tay: tự khảm để yên tới lần nhặt ngọc / thay đồ sau)
     this.say(`Đã tháo ${gemName(r.id)} về túi ngọc`);
     this.redress();
   }
@@ -1553,6 +1556,39 @@ class Game {
     this.ui.render();
     this.save();
     return r;
+  }
+  // tự ghép / tự khảm ngọc (theo cài đặt): mỗi 2 giây xem túi ngọc, đồ đang mặc, cấp cường hóa có đổi không
+  autoGems() {
+    if ((this.gemT = (this.gemT || 0) - 1) > 0) return;
+    this.gemT = 120;
+    const P = this.player,
+      S = this.auto.set;
+    if (!P || this.travelling || (S.autoMergeGem === false && S.autoGem === false)) return;
+    const sig = this.gemSigOf();
+    if (sig === this.gemSig) return;
+    let msg = [];
+    if (S.autoMergeGem !== false) {
+      const r = doMergeAll(P, 2000 + P.level * 20);
+      if (r.n) msg.push(`tự ghép ${r.n} lần (−${r.gold} lượng)`);
+    }
+    if (
+      S.autoGem !== false &&
+      (Object.keys(P.gems || {}).length || Object.keys(P.sock || {}).length)
+    ) {
+      const before = JSON.stringify(P.sock);
+      this.gemBest(true);
+      if (JSON.stringify(P.sock) !== before) msg.push('tự khảm lại ngọc');
+    }
+    if (msg.length) {
+      this.say('Ngọc: ' + msg.join(', '));
+      this.ui.render();
+      this.save();
+    }
+    this.gemSig = this.gemSigOf();
+  }
+  gemSigOf() {
+    const P = this.player;
+    return JSON.stringify([P.gems, P.plus, Object.values(P.equip).map((x) => x && x.id), P.level]);
   }
   gemBest(quiet = false) {
     const P = this.player,

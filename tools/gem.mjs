@@ -27,50 +27,36 @@ try {
       P = g.player,
       W = (ms) => new Promise((r) => setTimeout(r, ms));
     const out = {};
-    // 1) rơi ngọc dưới chân, đi qua là nhặt
-    g.drop({ gem: 'kim1' }, P.p.x, P.p.z);
-    await W(400);
-    out.picked = P.gems.kim1 === 1;
-    // 2) khảm vào binh khí lỗ 1 → sát thương tăng
-    const m0 = P.dmgMul(), pw0 = g.ui && (await import('/js/gear.js').catch(() => null));
-    g.socketGem('weapon', 0, 'kim1');
-    out.dmgUp = +(P.dmgMul() - m0).toFixed(3);
-    out.bagAfter = P.gems.kim1 || 0;
-    // 3) lỗ 2 khóa khi ô +0
-    P.gems.huyet1 = 3;
-    g.socketGem('weapon', 1, 'huyet1');
-    out.hole2Locked = !P.sock.weapon[1];
-    // 4) ghép 3 huyet1 -> huyet2
-    P.gold = 100000;
-    g.mergeGem('huyet1');
-    out.merged = P.gems.huyet2 === 1 && !P.gems.huyet1;
-    // 5) +5 mở lỗ 2; khảm tốt nhất đặt huyet2 vào
+    out.mana0 = P.maxMana;
+    out.wTip = document.createElement('div');
+    out.weaponMana = P.equip.weapon && (await import('/js/items.js').catch(() => null)) ? 1 : 0;
+    // tự ghép + tự khảm: thả 9 Kim Ngọc cấp 1 + 1 Huyết, cho ô binh khí +10, ô thân +5
+    P.gold = 50000;
+    P.plus.weapon = 10;
     P.plus.body = 5;
-    const life0 = P.maxLife;
-    g.gemBest(true);
-    await W(300);
-    out.sock = JSON.stringify(P.sock);
-    out.lifeUp = P.maxLife - life0;
-    // 6) tháo
-    g.unsocketGem('weapon', 0);
-    out.unsock = P.gems.kim1 === 1 && !P.sock.weapon[0];
-    // 7) lưu + đọc lại
-    g.socketGem('weapon', 0, 'kim1');
-    g.save();
-    const sv = JSON.stringify(localStorage).includes('kim1');
-    out.saved = sv;
-    // 8) mở thẻ khảm ngọc
+    P.gems = { kim1: 9, huyet1: 1 };
+    g.gemSig = null; g.gemT = 0;
+    await W(2600);
+    out.gems = JSON.stringify(P.gems);
+    out.sock = JSON.stringify(Object.fromEntries(Object.entries(P.sock).filter(([, h]) => h.some(Boolean))));
+    out.gold = P.gold;
+    // tắt cả 2: nhặt thêm thì không tự làm
+    g.auto.set.autoMergeGem = false; g.auto.set.autoGem = false;
+    P.gems.lam1 = 3; g.gemSig = null; g.gemT = 0;
+    await W(2600);
+    out.offKept = P.gems.lam1 === 3;
+    out.mana1 = P.maxMana;
     g.ui.shopNpc = g.npcs.find((n) => n.role === 'smith');
     g.ui.open = { L: 'inv', R: 'gemPane' };
-    P.plus.weapon = 10;
-    P.gems = { kim2: 1, huyet1: 4, tu3: 1, lam1: 2, bach4: 1 };
-    P.sock.weapon = ['kim3', 'tu2', null];
-    g.redress();
-    await W(500);
     g.ui.forgeSlot = 'weapon';
     g.ui.render();
     await W(300);
-    out.pane = document.querySelector('#panelR')?.innerText.slice(0, 300);
+    // hover vào ô binh khí để xem dòng Nội lực
+    const eq = document.querySelector('.equip .eq');
+    eq.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+    eq.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    await W(300);
+    out.tip = document.querySelector('#tip')?.innerText;
     return out;
   });
   await page.screenshot({ path: '.shots/gem.png' });

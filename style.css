@@ -1672,3 +1672,6 @@ body.touch #minimap {
   height: 5px;
   transform: rotate(45deg);
 }
+.cmp {
+  color: #7fb0ff;
+}

@@ -1260,13 +1260,26 @@ export class UI {
     mall.onclick = () => g.mergeAllGems();
     tools.append(best, mall);
     box.append(tools);
-    const ag = el(
-      'button',
-      'tg' + (S.autoGem !== false ? ' on' : ''),
-      `Treo máy về thành tự ghép + khảm ngọc: ${S.autoGem !== false ? 'Bật' : 'Tắt'}`,
-    );
-    ag.onclick = () => ((S.autoGem = S.autoGem === false), g.save(), this.render());
-    box.append(ag);
+    const autos = el('div', 'row2 fall');
+    for (const [k, t] of [
+      ['autoMergeGem', 'Tự ghép ngọc'],
+      ['autoGem', 'Tự khảm + phân phối ngọc'],
+    ]) {
+      const b = el(
+        'button',
+        'tg' + (S[k] !== false ? ' on' : ''),
+        `${t}: ${S[k] !== false ? 'Bật' : 'Tắt'}`,
+      );
+      b.onclick = () => {
+        S[k] = S[k] === false;
+        g.gemSig = null; // (bật lên thì làm ngay)
+        g.gemT = 0;
+        g.save();
+        this.render();
+      };
+      autos.append(b);
+    }
+    box.append(autos);
     // ô đang chọn: 3 lỗ
     const s = this.forgeSlot;
     if (!s || !GEM_SLOTS.includes(s)) {
@@ -1348,7 +1361,7 @@ export class UI {
       el(
         'div',
         'hint',
-        'Mỗi ô 3 lỗ: lỗ 1 mở sẵn, lỗ 2 mở ở +5, lỗ 3 mở ở +10. Tháo ngọc miễn phí. Cường hóa tụt dưới mốc thì ngọc ở lỗ đó tạm mất tác dụng (không mất ngọc).',
+        'Mỗi ô 3 lỗ: lỗ 1 mở sẵn, lỗ 2 mở ở +5, lỗ 3 mở ở +10. Tháo ngọc miễn phí. Cường hóa tụt dưới mốc thì ngọc ở lỗ đó tạm mất tác dụng (không mất ngọc). Tự ghép chừa lại bạc mua thuốc; tự khảm chạy lại mỗi khi nhặt ngọc, thay đồ hay cường hóa.',
       ),
     );
   }
