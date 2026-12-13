@@ -776,9 +776,10 @@ class Game {
     }
     this.updateShots(dt);
     this.fx.update(dt);
-    // gold underfoot is picked up by walking over it
-    for (const it of [...this.items])
-      if ((it.gold || it.mat) && Math.hypot(it.x - P.p.x, it.z - P.p.z) < 1.1) this.pickUp(it);
+    // gold underfoot is picked up by walking over it (có linh thú thì để linh thú nhặt)
+    if (!this.pet)
+      for (const it of [...this.items])
+        if ((it.gold || it.mat) && Math.hypot(it.x - P.p.x, it.z - P.p.z) < 1.1) this.pickUp(it);
     for (const ex of W.exits) {
       if (ex.spin) ex.spin.rotation.z += dt;
       if (
@@ -1048,7 +1049,11 @@ class Game {
         'i' + it.uid,
         it.gold ? `${it.gold} lượng` : it.mat ? `Huyền Thiết ×${it.mat}` : it.item.name,
         it.gold ? 'cg' : it.mat ? 'cmat' : 'c' + it.item.rarity,
-        () => this.walkUse(it, () => this.pickUp(it), 1.2),
+        // có linh thú và món đó hợp cài đặt: người chỉ đi lại gần, linh thú hút về; không thì tự nhặt như cũ
+        () =>
+          this.pet && this.auto.canTake(it)
+            ? this.walkUse(it, () => {}, Math.max(2, this.pet.range() - 2))
+            : this.walkUse(it, () => this.pickUp(it), 1.2),
       );
       const near = Math.hypot(it.x - P.p.x, it.z - P.p.z) < 22;
       d.hidden = !near;

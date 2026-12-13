@@ -1,4 +1,5 @@
-// Linh thú đi theo (12/12): mô hình quái thu nhỏ, không đánh, không bị đánh. Chạy tới bạc / Huyền Thiết trong tầm rồi nhặt.
+// Linh thú đi theo (12/12): mô hình quái thu nhỏ, không đánh, không bị đánh. Hút từ xa mọi món trong tầm (13/12).
+import * as THREE from 'three';
 import { Character } from './rig/rig.js';
 import { becomeMonster, MONSTERS } from './rig/monsters.js';
 import { weaponDef } from './rig/weapons.js';
@@ -28,39 +29,24 @@ export class Pet extends Actor {
       this.goal = null;
       return;
     }
-    // món cần nhặt gần chủ nhất trong tầm
+    // nhặt từ xa (13/12): linh thú không chạy tới món đồ. Món nào trong tầm (tính quanh chủ) thì bay về phía linh thú rồi vào túi.
+    for (const [k, t] of this.skip) if (g.time > t) this.skip.delete(k);
     this.re = (this.re || 0) - dt;
     if (this.re <= 0) {
-      this.re = 0.25;
+      this.re = 0.12; // mỗi nhịp hút 1 món, gần chủ trước
       const R = this.range();
-      for (const [k, t] of this.skip) if (g.time > t) this.skip.delete(k);
-      this.goal = null;
-      let bd = 1e9;
-      // nhặt thay chủ: mọi thứ trong tầm mà cài đặt "Nhặt những gì" cho phép (bạc, thuốc, đồ theo phẩm, linh thú)
+      let best = null,
+        bd = R;
       for (const it of g.items) {
-        if (this.skip.has(it) || !g.auto.canTake(it)) continue;
+        if ((it.pull && g.time - it.pull < 1) || this.skip.has(it) || !g.auto.canTake(it)) continue;
         const d = Math.hypot(it.x - P.p.x, it.z - P.p.z);
-        if (d < R && d < bd) ((bd = d), (this.goal = it));
+        if (d < bd) ((bd = d), (best = it));
       }
+      if (best) this.pullIn(best);
     }
     const sp = Math.max(6, P.speed * 1.25);
     let moving = false;
-    if (this.goal && g.items.includes(this.goal)) {
-      const it = this.goal;
-      if (Math.hypot(it.x - this.p.x, it.z - this.p.z) < 0.7) {
-        g.pickUp(it);
-        if (g.items.includes(it)) this.skip.set(it, g.time + 15); // (không nhặt được: thôi một lúc)
-        this.goal = null;
-      } else {
-        // vướng đá/tường quá 2,5 giây: linh thú "độn thổ" tới thẳng món đó
-        if (this.goalOf !== it) ((this.goalOf = it), (this.goalT = 0));
-        if ((this.goalT += dt) > 2.5) {
-          g.fx.smoke(this.p.x, this.p.z, 0.5);
-          this.p.set(it.x, 0, it.z);
-        } else this.stepTo(it.x, it.z, sp, dt);
-        moving = true;
-      }
-    } else if (dP > 2.6) {
+    if (dP > 2.6) {
       // theo sau lưng chủ
       const tx = P.p.x - Math.sin(P.face) * 1.6,
         tz = P.p.z - Math.cos(P.face) * 1.6;
@@ -69,6 +55,36 @@ export class Pet extends Actor {
     }
     this.ch.walking = moving;
     this.anim(moving ? this.moveClip : this.stance);
+  }
+  // món đồ bay vòng cung về linh thú (~0,3 giây) rồi mới vào túi; nhặt không được thì rơi lại chỗ cũ
+  pullIn(it) {
+    const g = this.g,
+      o = it.obj,
+      from = o.position.clone(),
+      pet = this;
+    it.pull = g.time;
+    g.fx.list.push({
+      o: new THREE.Object3D(),
+      life: 0.3,
+      t: 0,
+      step: (_, k) => {
+        if (!g.items.includes(it) || !it.pull) return;
+        k = Math.min(1, k);
+        o.position.set(
+          from.x + (pet.p.x - from.x) * k,
+          from.y + Math.sin(k * Math.PI) * 1.2,
+          from.z + (pet.p.z - from.z) * k,
+        );
+        if (k >= 0.97) {
+          it.pull = 0;
+          g.pickUp(it);
+          if (g.items.includes(it)) {
+            o.position.copy(from);
+            this.skip.set(it, g.time + 15);
+          }
+        }
+      },
+    });
   }
   range() {
     return petRange(this.it);

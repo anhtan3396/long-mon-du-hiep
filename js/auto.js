@@ -167,7 +167,7 @@ export class Auto {
     const pt = S.petFirst !== false && this.petTarget();
     if (pt && !giveUp(pt, 0, 10)) {
       if (!(P.order && P.order.loot === pt)) {
-        g.walkUse(pt, () => g.pickUp(pt), 1.2);
+        this.goLoot(pt);
         P.order.loot = pt;
       }
       return;
@@ -176,7 +176,7 @@ export class Auto {
     const close = this.lootTarget(4);
     if (close && !giveUp(close, 0, 4)) {
       if (!(P.order && P.order.loot === close)) {
-        g.walkUse(close, () => g.pickUp(close), 1.2);
+        this.goLoot(close);
         P.order.loot = close;
       }
       return;
@@ -197,7 +197,7 @@ export class Auto {
     const it = this.lootTarget();
     if (it && !giveUp(it, 0, 6)) {
       if (!(P.order && P.order.loot === it)) {
-        g.walkUse(it, () => g.pickUp(it), 1.2);
+        this.goLoot(it);
         P.order.loot = it;
       }
       return;
@@ -334,6 +334,12 @@ export class Auto {
     }
     return false;
   }
+  // đi nhặt: không có linh thú thì tự nhặt; có linh thú thì chỉ đi lại gần cho món lọt vào tầm, linh thú hút về
+  goLoot(it) {
+    const g = this.g;
+    if (g.pet && this.canTake(it)) g.walkUse(it, () => {}, Math.max(2, g.pet.range() - 2));
+    else g.walkUse(it, () => g.pickUp(it), 1.2);
+  }
   wants(it) {
     const L = this.set.loot;
     if (it.gold || it.mat) return L.gold;
@@ -350,7 +356,7 @@ export class Auto {
     for (const it of g.items) {
       if (!it.item || !it.item.pet || this.skip.has(it) || !this.wants(it)) continue;
       const d = near(it, P.p);
-      if (g.pet && d < g.pet.range()) continue; // (linh thú đang đi nhặt rồi)
+      if (g.pet && d < g.pet.range() - 1) continue; // (đã trong tầm linh thú, nó tự hút)
       if (d < bd) ((bd = d), (best = it));
     }
     return best;
@@ -382,7 +388,7 @@ export class Auto {
       bd = within || this.set.range + 12;
     for (const it of g.items) {
       if (!this.wants(it) || this.skip.has(it)) continue;
-      if (petR && near(it, P.p) < petR && !g.pet.skip.has(it)) continue;
+      if (petR && near(it, P.p) < petR - 1) continue; // (trong tầm linh thú: nó hút, người không nhặt)
       if (full && it.item && !it.item.potion && !it.item.pet) continue;
       if (
         it.item &&

@@ -47,7 +47,9 @@ const stat = () =>
         level: P.level,
         xp: P.xp,
         gold: P.gold,
-        inv: P.inv?.length ?? 0,
+        inv: P.inv?.filter(Boolean).length ?? 0,
+        pet: !!window.__game.pet,
+        ground: window.__game.items.length,
         map: window.__game.mapId,
       }
     );
@@ -95,6 +97,15 @@ try {
     return null;
   });
   console.log('  ra ngoài thành:', JSON.stringify(moved));
+  if (process.env.SMOKE_PET) {
+    // SMOKE_PET=1: đeo 1 linh thú trước khi treo máy (kiểm tra linh thú hút đồ thay người)
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.player.equip.pet = g.petStock[0];
+      g.redress();
+    });
+    await page.waitForTimeout(2500);
+  }
   await page.waitForTimeout(500);
   await page.evaluate(() => window.__game.auto.on || window.__game.auto.toggle());
   console.log('  auto.on =', await page.evaluate(() => window.__game.auto.on));
