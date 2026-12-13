@@ -102,6 +102,21 @@ Quy tắc học chiêu:
 
 Đường kinh nghiệm: giữ như hiện tại tới cấp 90. Từ 90 đến 120 kinh nghiệm cần ×1,5, để chuyển sinh (ở cấp 90) vẫn là đích chính.
 
+## 4b. Trang bị yếu đi theo cấp nhân vật (ý anh Tân 18:39, 13/12)
+Ý tưởng: trang bị cấp cao khi mặc bởi nhân vật cấp thấp (ví dụ sau chuyển sinh về cấp 1) chỉ phát huy một phần sức mạnh.
+
+- Công thức đề xuất: `hệ số = min(1, cấp nhân vật ÷ cấp món đồ)`, `chỉ số thật = chỉ số gốc × hệ số`.
+  - Ví dụ của anh: đồ cấp 100 có +50% tốc đánh, nhân vật cấp 1 → 50 × 1/100 = **+0,5%**. Lên cấp 50 → +25%, cấp ≥100 → đủ +50%.
+- Không còn chặn "chưa đủ cấp thì không mặc được": mặc được mọi món, chỉ yếu đi. Sau chuyển sinh không phải cởi đồ.
+- Tooltip hiện 2 số: `Tốc đánh +0,5% (gốc +50%, 1%)`. Món đang bị giảm hiện viền mờ hoặc nhãn "Áp chế 1%".
+- Điểm cần chốt:
+  1. Áp cho cả chỉ số gốc (sát thương vũ khí, phòng thủ) hay chỉ các dòng thuộc tính?
+  2. Ngọc khảm và hiệu ứng đồ bộ có bị giảm theo không? (em đề xuất: có, tính theo cấp món chứa ngọc)
+  3. Có cho sàn tối thiểu không (ví dụ không dưới 10%), để mới chuyển sinh không quá yếu? Ví dụ của anh (0,5%) nghĩa là không có sàn.
+  4. Phần cường hóa (+1..+n) có bị giảm không?
+- Không áp dụng cho: thưởng chuyển sinh / chuyển kiếp (sức mạnh vĩnh viễn) và chỉ số tiềm năng.
+- Ảnh hưởng: tính trong `recalc()` (actors.js) khi cộng mods của trang bị; outfit.js khi chọn bộ phải dùng chỉ số đã giảm; treo máy tự mặc đồ cũng vậy.
+
 ## 5. Treo máy
 - Luôn đánh bằng chiêu chủ lực. Cứ mỗi nhịp đánh thì xét chiêu kích hoạt theo thứ tự: cứu mạng → buff sắp hết → khống chế khi quái đông hoặc gặp thủ lĩnh → bùng nổ diện rộng.
 - Tùy chọn nội lực (Hết sức / Cân bằng / Tiết kiệm) chỉ áp cho chiêu kích hoạt, chiêu chủ lực luôn được giữ đủ nội lực.
@@ -125,4 +140,5 @@ Quy tắc học chiêu:
 2. Cấp tối đa 120 có được không? Chuyển sinh cố định ở cấp 90 có được không?
 3. Chuyển kiếp có cho đổi phái không?
 4. Có giữ "ký ức tiền kiếp" (1 nội công của lộ cũ) không?
+6. Trang bị giảm theo cấp: chốt 4 điểm ở mục 4b.
 5. Làm đợt 1 trước để anh chơi thử cảm giác đánh, hay làm liền cả 3 đợt?
