@@ -43,7 +43,7 @@ export const AUTO_DEFAULT = {
   autoMergeGem: true, // đủ 3 viên cùng loại cùng cấp thì tự ghép (chừa bạc mua thuốc)
   autoGem: true, // tự khảm + phân phối ngọc vào các ô trang bị cho lực chiến cao nhất
   refill: true,
-  sell: { r0: true, r1: true, worse: true, worseAll: false, keepSet: true },
+  sell: { r0: true, r1: true, worse: true, worseAll: false, keepSet: true, pet: false },
   autoStat: false,
   autoEquip: true, // nhặt được đồ mạnh hơn thì tự mặc
   preferSet: false, // ưu tiên mặc đồ bộ (gom đủ bộ dù từng món hơi yếu hơn)
@@ -585,7 +585,11 @@ export class Auto {
         // bán theo độ hiếm đã chọn; thêm: đồ Lam trở xuống mà yếu hơn đồ đang mặc / không mặc được
         // worseAll: bán cả đồ Vàng/Hoàng kim yếu hơn; keepSet: không bao giờ bán đồ bộ (lục)
         if (it.rarity === 4 && S.sell.keepSet !== false) return;
-        if (it.pet) return; // (không bao giờ tự bán linh thú)
+        if (it.pet) {
+          // linh thú: chỉ bán khi bật "Bán linh thú trong hành trang" (con đang mang theo không nằm trong túi)
+          if (S.sell.pet) (g.sell(i), sold++);
+          return;
+        }
         const weak = !canWield(P.cls, it) || compare(P, it, base) === -1,
           bad = weak && ((S.sell.worse && it.rarity <= 1) || S.sell.worseAll);
         if (S.sell['r' + it.rarity] || bad) {

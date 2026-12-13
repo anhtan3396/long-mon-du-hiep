@@ -48,6 +48,9 @@ import { Cloud } from './save/cloud.js';
 import { Mobile, isTouch } from './mobile.js';
 import { kindOf, canWield, sectFor, autoAlloc, score, slotFor, slotsOf, power } from './gear.js';
 import { bestOutfit, OUTFIT_SLOTS } from './outfit.js';
+// (13/12) quái thường hồi sinh sau 30 giây; đồ rơi trên đất tồn tại 30 giây
+const RESPAWN_S = 30,
+  ITEM_LIFE = 30;
 
 const $ = (id) => document.getElementById(id);
 // gom bình thuốc cùng loại trong túi/kho thành 1 ô (save cũ mỗi bình 1 ô)
@@ -458,7 +461,7 @@ class Game {
       );
     }
   }
-  // quái hồi sinh để cày: nhóm đã dọn sau 60 giây (thủ lĩnh bản đồ 5 phút) thì sống lại,
+  // quái hồi sinh để cày: nhóm đã dọn sau RESPAWN_S giây (thủ lĩnh bản đồ 5 phút) thì sống lại,
   // chỉ khi người chơi đang ở xa (không thấy quái hiện ra trước mặt); cao thủ giang hồ không hồi sinh
   respawnPacks() {
     const P = this.player;
@@ -482,22 +485,20 @@ class Game {
     if (this.world.def.tower) return; // (trong tháp quái không hồi sinh)
     for (const pk of this.world.packs) {
       if (!pk.cleared || pk.hero != null) continue;
-      if (this.time - (pk.clearedAt ?? -1e9) < (pk.boss ? 300 : 60)) continue;
+      if (this.time - (pk.clearedAt ?? -1e9) < (pk.boss ? 300 : RESPAWN_S)) continue;
       if (Math.hypot(pk.x - P.p.x, pk.z - P.p.z) < 46) continue;
       pk.cleared = false;
       pk.spawned = false;
       pk.clearedAt = null;
     }
   }
-  // đồ rơi bỏ lại lâu thì biến mất (bạc, đồ Trắng/Lam sau 2 phút; đồ quý sau 10 phút) để khỏi chất đống gây lag
+  // đồ rơi bỏ lại quá ITEM_LIFE giây thì biến mất (mọi loại: bạc, đồ, ngọc, linh thú) để khỏi chất đống gây lag
   expireItems() {
     if ((this.expT = (this.expT || 0) - 1) > 0) return;
     this.expT = 60;
     const keep = [];
     for (const it of this.items) {
-      const life =
-        it.item && it.item.pet ? 1800 : it.gem || (it.item && it.item.rarity >= 2) ? 600 : 120;
-      if (this.time - (it.t ?? this.time) < life) keep.push(it);
+      if (this.time - (it.t ?? this.time) < ITEM_LIFE) keep.push(it);
       else {
         this.scene.remove(it.obj);
         this.lib.release(it.obj);
@@ -1984,7 +1985,39 @@ class Game {
     this.ui.render();
     return true;
   }
-  fromStash(j) {
+  // lấy hết đồ trong kho ra hành trang (tới khi đầy); trả số món đã lấy
+  takeAllStash() {
+    const P = this.player;
+    let n = 0;
+    for (let j = 0; j < P.stash.length; j++) {
+      const it = P.stash[j];
+      if (!it) continue;
+      if (!it.potion && P.inv.indexOf(null) < 0) break;
+      const before = P.stash[j];
+      this.fromStash(j, true);
+      if (P.stash[j] !== before) n++;
+    }
+    this.ui.render();
+    if (n) this.say(`Lấy ra ${n} món`);
+    if (P.stash.some(Boolean) && P.inv.indexOf(null) < 0) this.say('Hành trang đã đầy');
+    return n;
+  }
+  // bán mọi linh thú trong hành trang (trừ món khóa 🔒); trả {n, gold}
+  sellPets() {
+    const P = this.player,
+      g0 = P.gold;
+    let n = 0;
+    P.inv.forEach((it, i) => {
+      if (it && it.pet && !it.lock) {
+        this.sell(i);
+        n++;
+      }
+    });
+    if (n) this.say(`Đã bán ${n} linh thú, được ${P.gold - g0} lượng`);
+    else this.say('Không có linh thú nào để bán (món khóa 🔒 được giữ lại)');
+    return { n, gold: P.gold - g0 };
+  }
+  fromStash(j, quiet = false) {
     const P = this.player,
       it = P.stash[j];
     if (it && it.potion) {
@@ -2000,12 +2033,12 @@ class Game {
     }
     const i = P.inv.indexOf(null);
     if (i < 0) {
-      this.say('Hành trang đã đầy');
+      if (!quiet) this.say('Hành trang đã đầy');
       return;
     }
     P.inv[i] = P.stash[j];
     P.stash[j] = null;
-    this.ui.render();
+    if (!quiet) this.ui.render();
   }
   stashRare() {
     const P = this.player;
@@ -2305,7 +2338,7 @@ class Game {
 
 const game = new Game();
 window.__game = game;
-window.__dev = { makeItem, makeSetItem, setCount, SETS, power }; // (cho tools/*.mjs thử)
+window.__dev = { makeItem, makeSetItem, makePet, setCount, SETS, power }; // (cho tools/*.mjs thử)
 // ẩn tab / tắt app trên điện thoại: lưu ngay, đẩy lên mạng ngay
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'hidden' || !game.player) return;

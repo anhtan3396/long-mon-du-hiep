@@ -1146,6 +1146,13 @@ export class UI {
       }
       box.append(pl);
     }
+    // bán hết linh thú đang nằm trong hành trang (con đang mang theo không tính, món khóa 🔒 giữ lại)
+    const np = P.inv.filter((x) => x && x.pet && !x.lock).length;
+    if (np) {
+      const sp = el('button', 'btn', `Bán hết linh thú trong hành trang (${np})`);
+      sp.onclick = () => g.sellPets();
+      box.append(sp);
+    }
     if (npc.role === 'shop') {
       const r = el('div', 'toggles');
       for (const k of ['hp', 'mp']) {
@@ -1918,6 +1925,10 @@ export class UI {
       g.say(`Cất vào ${n} món`);
     };
     box.append(b);
+    const bt = el('button', 'btn', 'Lấy hết đồ trong kho ra hành trang');
+    bt.disabled = !P.stash.some(Boolean);
+    bt.onclick = () => g.takeAllStash();
+    box.append(bt);
     box.append(
       el(
         'div',
@@ -2088,6 +2099,7 @@ export class UI {
         'Bán mọi đồ ▼ yếu hơn (cả Vàng/Hoàng kim)',
       ],
       [() => S.sell.keepSet !== false, (v) => (S.sell.keepSet = v), 'Giữ lại đồ bộ (xanh lục)'],
+      [() => S.sell.pet, (v) => (S.sell.pet = v), 'Bán linh thú trong hành trang'],
       [() => S.avoidBoss, (v) => (S.avoidBoss = v), 'Né thủ lĩnh và cao thủ'],
       [
         () => S.autoRebirth,
