@@ -23,40 +23,23 @@ try {
   await page.waitForTimeout(3000);
   // ra ngoài thành, bật treo máy, rơi 1 linh thú cách 10 m
   const r = await page.evaluate(async () => {
-    const g = window.__game,
-      P = g.player,
-      W = (ms) => new Promise((r) => setTimeout(r, ms));
+    const g = window.__game, P = g.player, W = (ms) => new Promise((r) => setTimeout(r, ms));
     const out = {};
-    out.mana0 = P.maxMana;
-    out.wTip = document.createElement('div');
-    out.weaponMana = P.equip.weapon && (await import('/js/items.js').catch(() => null)) ? 1 : 0;
-    // tự ghép + tự khảm: thả 9 Kim Ngọc cấp 1 + 1 Huyết, cho ô binh khí +10, ô thân +5
-    P.gold = 50000;
-    P.plus.weapon = 10;
-    P.plus.body = 5;
-    P.gems = { kim1: 9, huyet1: 1 };
+    P.sock = { weapon: ['kim1', null, null] }; // save cũ 3 lỗ
+    P.gold = 1e6;
+    P.gems = { kim3: 4, huyet3: 2 };
+    P.plus.weapon = 12; P.plus.head = 8;
     g.gemSig = null; g.gemT = 0;
     await W(2600);
-    out.gems = JSON.stringify(P.gems);
     out.sock = JSON.stringify(Object.fromEntries(Object.entries(P.sock).filter(([, h]) => h.some(Boolean))));
-    out.gold = P.gold;
-    // tắt cả 2: nhặt thêm thì không tự làm
-    g.auto.set.autoMergeGem = false; g.auto.set.autoGem = false;
-    P.gems.lam1 = 3; g.gemSig = null; g.gemT = 0;
+    out.bag = JSON.stringify(P.gems);
+    P.plus.weapon = 11; g.gemSig = null; g.gemT = 0;
     await W(2600);
-    out.offKept = P.gems.lam1 === 3;
-    out.mana1 = P.maxMana;
+    out.after11 = JSON.stringify(P.sock.weapon);
+    P.plus.weapon = 12; g.gemSig = null; g.gemT = 0; await W(2600);
     g.ui.shopNpc = g.npcs.find((n) => n.role === 'smith');
-    g.ui.open = { L: 'inv', R: 'gemPane' };
-    g.ui.forgeSlot = 'weapon';
-    g.ui.render();
+    g.ui.open = { L: 'inv', R: 'gemPane' }; g.ui.forgeSlot = 'weapon'; g.ui.render();
     await W(300);
-    // hover vào ô binh khí để xem dòng Nội lực
-    const eq = document.querySelector('.equip .eq');
-    eq.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
-    eq.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-    await W(300);
-    out.tip = document.querySelector('#tip')?.innerText;
     return out;
   });
   await page.screenshot({ path: '.shots/gem.png' });

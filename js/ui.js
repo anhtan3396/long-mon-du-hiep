@@ -1225,7 +1225,7 @@ export class UI {
       ),
     );
   }
-  // khảm ngọc: 10 ô × 3 lỗ (lỗ 2 mở ở +5, lỗ 3 mở ở +10), túi ngọc, ghép 3 → 1
+  // khảm ngọc: 10 ô × 4 lỗ (mở ở +0/+4/+8/+12), túi ngọc, ghép 3 → 1
   gemPane(box) {
     const g = this.g,
       P = g.player,
@@ -1280,7 +1280,7 @@ export class UI {
       autos.append(b);
     }
     box.append(autos);
-    // ô đang chọn: 3 lỗ
+    // ô đang chọn: 4 lỗ
     const s = this.forgeSlot;
     if (!s || !GEM_SLOTS.includes(s)) {
       box.append(
@@ -1361,7 +1361,7 @@ export class UI {
       el(
         'div',
         'hint',
-        'Mỗi ô 3 lỗ: lỗ 1 mở sẵn, lỗ 2 mở ở +5, lỗ 3 mở ở +10. Tháo ngọc miễn phí. Cường hóa tụt dưới mốc thì ngọc ở lỗ đó tạm mất tác dụng (không mất ngọc). Tự ghép chừa lại bạc mua thuốc; tự khảm chạy lại mỗi khi nhặt ngọc, thay đồ hay cường hóa.',
+        'Mỗi ô tối đa 4 lỗ: lỗ 1 mở sẵn, lỗ 2/3/4 mở ở ô +4/+8/+12. Tháo ngọc miễn phí. Cường hóa tụt dưới mốc thì ngọc ở lỗ đó tạm mất tác dụng (không mất ngọc). Tự ghép chừa lại bạc mua thuốc; tự khảm chạy lại mỗi khi nhặt ngọc, thay đồ hay cường hóa.',
       ),
     );
   }

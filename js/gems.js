@@ -1,16 +1,17 @@
-// Khảm ngọc (13/12). Giống cường hóa: ngọc thuộc về Ô TRANG BỊ (P.sock[slot] = [id|null, id|null, id|null]),
+// Khảm ngọc (13/12). Giống cường hóa: ngọc thuộc về Ô TRANG BỊ (P.sock[slot] = [id|null ×4]),
 // không thuộc món đồ → thay đồ mới vẫn giữ ngọc đã khảm.
 //
 // - 6 loại ngọc × 5 cấp. id = loại + cấp, vd 'huyet3'. Ngọc nằm trong túi ngọc riêng (P.gems = { id: số viên }),
 //   không chiếm ô hành trang (như Huyền Thiết).
-// - Mỗi ô có 3 lỗ: lỗ 1 mở sẵn, lỗ 2 mở khi ô đạt +5, lỗ 3 mở khi ô đạt +10. Cường hóa thất bại tụt dưới mốc
+// - Mỗi ô có tối đa 4 lỗ: lỗ 1 mở sẵn, lỗ 2/3/4 mở khi ô đạt +4/+8/+12. Cường hóa thất bại tụt dưới mốc
 //   thì viên ngọc ở lỗ đó tạm không có tác dụng (không mất), cường hóa lại là có.
 // - Ghép: 3 viên cùng loại cùng cấp + bạc → 1 viên cấp trên, chắc chắn thành công.
 // - Tháo ngọc: miễn phí, ngọc về túi ngọc.
 // - Rơi từ quái (thường hiếm, tinh anh khá, thủ lĩnh chắc chắn) và rương. Nhặt như bạc (linh thú hút được).
 
 export const GEM_MAX = 5;
-export const HOLE_PLUS = [0, 5, 10]; // cấp cường hóa cần để mở lỗ 1/2/3
+export const HOLE_PLUS = [0, 4, 8, 12]; // cấp cường hóa cần để mở lỗ 1/2/3/4
+export const HOLES = HOLE_PLUS.length;
 export const GEM_SLOTS = [
   'weapon',
   'head',
@@ -79,8 +80,8 @@ export const gemCss = (id) => parseGem(id)?.G.css || '#fff';
 export const holeOpen = (plus, i) => (plus || 0) >= HOLE_PLUS[i];
 export const holesOf = (P, slot) => {
   P.sock = P.sock || {};
-  const h = P.sock[slot] || (P.sock[slot] = [null, null, null]);
-  while (h.length < 3) h.push(null);
+  const h = P.sock[slot] || (P.sock[slot] = Array(HOLES).fill(null));
+  while (h.length < HOLES) h.push(null);
   return h;
 };
 // cộng chỉ số của mọi viên ngọc đang có tác dụng (lỗ đã mở)
@@ -163,11 +164,11 @@ export function bestFit(P, evalFn) {
   const before = JSON.stringify(P.sock || {});
   for (const s of GEM_SLOTS) {
     const h = holesOf(P, s);
-    for (let i = 0; i < 3; i++) if (h[i]) (give(P, h[i]), (h[i] = null));
+    for (let i = 0; i < HOLES; i++) if (h[i]) (give(P, h[i]), (h[i] = null));
   }
   const open = [];
   for (const s of GEM_SLOTS)
-    for (let i = 0; i < 3; i++) if (holeOpen(P.plus?.[s], i)) open.push([s, i]);
+    for (let i = 0; i < HOLES; i++) if (holeOpen(P.plus?.[s], i)) open.push([s, i]);
   for (const [s, i] of open) {
     const ids = Object.keys(P.gems || {}).filter((id) => P.gems[id] > 0);
     if (!ids.length) break;
