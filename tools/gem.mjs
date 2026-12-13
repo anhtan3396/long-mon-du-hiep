@@ -23,29 +23,47 @@ try {
   await page.waitForTimeout(3000);
   // ra ngoài thành, bật treo máy, rơi 1 linh thú cách 10 m
   const r = await page.evaluate(async () => {
-    const g = window.__game, P = g.player, A = g.auto, W = (ms) => new Promise((r) => setTimeout(r, ms));
-    const out = { map0: g.mapId };
-    P.gold = 1e5;
-    A.set.climb = 0; P.level = 30;
-    out.t0 = A.climbTarget();
-    A.set.climb = 3; out.t3 = A.climbTarget();
-    A.set.climb = 0;
-    const steps = [];
-    const heal = setInterval(() => { P.life = P.maxLife; P.mana = P.maxMana; }, 100);
-    A.toggle(true);
-    for (let i = 0; i < 40 && g.mapId === out.map0; i++) await W(250);
-    await W(2500);
-    steps.push([g.mapId, g.world.def.level, A.on, A.state]);
-    // lên cấp 50 → đi tiếp
-    P.level = 50;
-    const m1 = g.mapId;
-    for (let i = 0; i < 100 && g.mapId === m1; i++) await W(250);
-    await W(2500);
-    steps.push([g.mapId, g.world.def.level, A.on, A.state]);
-    out.steps = steps; out.dbg = { t: A.climbTarget(), f: A.fighting(10), ct: A.climbT, tr: g.travelling, st: A.state, ord: P.order && P.order.type };
-    out.msg = document.getElementById('msg').textContent;
-    out.gold = P.gold;
-    A.toggle(false); clearInterval(heal);
+    const g = window.__game, P = g.player, D = window.__dev, out = {};
+    // 1. lưu bộ 1 → món trong bộ bị khoá; cởi món khác ngoài bộ thì không khoá
+    P.inv.fill(null);
+    const extra = D.makeItem(5, { rarity: 1 });
+    P.inv[0] = extra;
+    g.saveOutfit(0);
+    const worn = Object.values(P.equip).filter(Boolean);
+    out.worn = worn.length;
+    out.lockedAfterSave = worn.filter((x) => x.lock).length;
+    // mở khoá tay 1 món rồi cởi ra → tự khoá lại vì thuộc bộ
+    const s0 = Object.keys(P.equip).find((k) => P.equip[k]);
+    const it0 = P.equip[s0];
+    it0.lock = false; delete it0.lockWhy;
+    g.unequip(s0);
+    out.unequipLock = it0.lock + ' ' + it0.lockWhy;
+    // món ngoài bộ: mặc vào rồi cởi ra → không khoá
+    const fresh = D.makeItem(1, { rarity: 0 });
+    P.inv[5] = fresh;
+    const sl = Object.keys(P.equip).find((k) => !P.equip[k]) ;
+    g.equip(5);
+    const fs = Object.keys(P.equip).find((k) => P.equip[k] === fresh);
+    if (fs) g.unequip(fs);
+    out.freshLock = !!fresh.lock;
+    // 2. chuyển sinh: khoá đồ đang mặc
+    g.loadOutfit(0);
+    for (const k of Object.keys(P.equip)) if (P.equip[k]) { P.equip[k].lock = false; delete P.equip[k].lockWhy; }
+    P.level = 60; P.gold = 1e7; P.rebirth = 0;
+    g.rebirth();
+    const w2 = Object.values(P.equip).filter(Boolean);
+    out.rebirthLocked = w2.filter((x) => x.lock).length + '/' + w2.length + ' ' + (w2[0] && w2[0].lockWhy);
+    out.level = P.level;
+    // 3. treo máy bán: đồ khoá không bị bán
+    const k1 = w2[0]; const s1 = Object.keys(P.equip).find((k) => P.equip[k] === k1);
+    g.unequip(s1);
+    const idx = P.inv.indexOf(k1);
+    g.sell(idx);
+    out.stillHave = P.inv.includes(k1);
+    // 4. save/load giữ lockWhy
+    g.save();
+    const sv = JSON.parse(JSON.stringify(P.inv.filter(Boolean)));
+    out.saveWhy = sv.filter((x) => x.lockWhy).length;
     return out;
   });
   await page.screenshot({ path: '.shots/gem.png' });

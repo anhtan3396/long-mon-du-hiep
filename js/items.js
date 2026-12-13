@@ -234,6 +234,7 @@ export function upgradeUnique(it) {
   n.id = it.id;
   if (it.plus) n.plus = it.plus;
   if (it.lock) n.lock = it.lock;
+  if (it.lockWhy) n.lockWhy = it.lockWhy;
   return n;
 }
 // a new item of a level: rarity 0 plain, 1 magic, 2 rare, 3 unique; base picked from those of that level or below

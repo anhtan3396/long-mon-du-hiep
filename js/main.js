@@ -41,7 +41,7 @@ import {
   gemName,
   parseGem,
 } from './gems.js';
-import { doRebirth, doKiep, canKiep } from './rebirth.js';
+import { doRebirth, doKiep, canKiep, canRebirth } from './rebirth.js';
 import { HEROES, REGIONS, heroName, title } from './data/jianghu.js';
 import { store } from './save/index.js';
 import { Cloud } from './save/cloud.js';
@@ -308,6 +308,8 @@ class Game {
     this.daily.load(s);
     const ch = new Character(this.lib, s.sex);
     this.player = new Player(this, ch, s);
+    // save cũ (13/12): khoá sẵn các món thuộc bộ đồ đã lưu
+    if (!s.lockV) this.lockOutfits();
     await this.player.dress();
     this.scene.add(ch.root);
     this.ui.buildSkills();
@@ -1385,7 +1387,7 @@ class Game {
       return;
     }
     const sl = slotFor(P, it);
-    P.inv[i] = P.equip[sl] || null;
+    P.inv[i] = this.markOff(P.equip[sl]) || null;
     P.equip[sl] = it;
     this.redress();
   }
@@ -1396,7 +1398,7 @@ class Game {
       this.say('Hành trang đã đầy');
       return;
     }
-    P.inv[i] = P.equip[s];
+    P.inv[i] = this.markOff(P.equip[s]);
     P.equip[s] = null;
     this.redress();
   }
@@ -1483,17 +1485,57 @@ class Game {
     }
     this.ui.render();
   }
+  // 13/12: đồ đang mặc lúc chuyển sinh / kiếp tự khoá, để treo máy không bán nhầm khi cởi ra
+  lockWorn(why) {
+    let n = 0;
+    for (const it of Object.values(this.player.equip))
+      if (it && !it.potion && !it.lock) ((it.lock = true), (it.lockWhy = why), n++);
+    return n;
+  }
+  // id món → số bộ đồ đã lưu chứa nó
+  outfitIds() {
+    const ids = new Map();
+    (this.player.outfits || []).forEach((o, k) => {
+      if (o) for (const v of Object.values(o)) if (v != null && !ids.has(v)) ids.set(v, k);
+    });
+    return ids;
+  }
+  // món vừa cởi ra: thuộc bộ đã lưu thì khoá
+  markOff(it, ids = this.outfitIds()) {
+    if (it && !it.potion && !it.lock && ids.has(it.id)) {
+      it.lock = true;
+      it.lockWhy = `Thuộc bộ đồ ${ids.get(it.id) + 1}`;
+    }
+    return it;
+  }
+  // món thuộc một bộ đồ đã lưu: khoá luôn (khoá chỉ có tác dụng khi món nằm trong túi/kho)
+  lockOutfits() {
+    const P = this.player,
+      ids = this.outfitIds();
+    let n = 0;
+    for (const it of [...Object.values(P.equip), ...P.inv, ...P.stash])
+      if (it && !it.lock && this.markOff(it, ids).lock) n++;
+    return n;
+  }
   rebirth() {
+    const lk = this.lockWorn('Trang bị trước chuyển sinh');
     const r = doRebirth(this.player);
     if (r.err) return this.say(r.err);
-    this.say(`Chuyển sinh lần ${r.n}! Trở về cấp 1, công lực tăng thêm`);
+    this.say(
+      `Chuyển sinh lần ${r.n}! Trở về cấp 1, công lực tăng thêm` +
+        (lk ? ` · đã khoá ${lk} món đang mặc` : ''),
+    );
     this.fx.ring(this.player.p.x, this.player.p.z, 5, 0xffe080, 1);
     this.afterReset();
   }
   kiep() {
+    const lk = this.lockWorn('Trang bị trước chuyển kiếp');
     const r = doKiep(this.player);
     if (r.err) return this.say(r.err);
-    this.say(`Chuyển kiếp lần ${r.k}! Số lần chuyển sinh về 0, công lực tăng mạnh`);
+    this.say(
+      `Chuyển kiếp lần ${r.k}! Số lần chuyển sinh về 0, công lực tăng mạnh` +
+        (lk ? ` · đã khoá ${lk} món đang mặc` : ''),
+    );
     this.fx.ring(this.player.p.x, this.player.p.z, 6, 0xff80ff, 1.2);
     this.afterReset();
   }
@@ -1526,8 +1568,10 @@ class Game {
     if (this.travelling) return;
     this.travelling = true;
     try {
-      const kp = canKiep(P).ok,
-        r = kp ? doKiep(P) : doRebirth(P);
+      const kp = canKiep(P).ok;
+      if (!(kp ? canKiep(P) : canRebirth(P)).ok) return;
+      this.lockWorn(kp ? 'Trang bị trước chuyển kiếp' : 'Trang bị trước chuyển sinh');
+      const r = kp ? doKiep(P) : doRebirth(P);
       if (r.err) return;
       autoAlloc(P, P.points);
       P.points = 0;
@@ -1789,7 +1833,7 @@ class Game {
       P.recalc();
       return false;
     }
-    P.inv[i] = old || null;
+    P.inv[i] = this.markOff(old) || null;
     this.say(`Đã tự mặc ${it.name}`);
     this.redress();
     return true;
@@ -1852,12 +1896,26 @@ class Game {
       P.equip[s] = nw;
       n++;
     }
-    // đồ cởi ra
+    // đồ cởi ra (món thuộc bộ đã lưu thì tự khoá)
+    const ids = this.outfitIds();
     for (const it of off) {
+      this.markOff(it, ids);
       let i = P.inv.indexOf(null);
       if (i >= 0) P.inv[i] = it;
       else if ((i = P.stash.indexOf(null)) >= 0 && this.inTown) P.stash[i] = it;
-      else (stripGems(P, it), this.drop({ item: it }, P.p.x, P.p.z));
+      else {
+        // hết chỗ: vứt món rẻ nhất không khoá trong túi để nhường chỗ; không có thì mới rơi xuống đất
+        let j = -1;
+        P.inv.forEach((x, k) => {
+          if (x && !x.potion && !x.lock && !x.pet && (j < 0 || value(x) < value(P.inv[j]))) j = k;
+        });
+        const out = it.lock && j >= 0 ? P.inv[j] : it;
+        if (out !== it) P.inv[j] = it;
+        stripGems(P, out);
+        this.drop({ item: out }, P.p.x, P.p.z);
+        if (it.lock && out === it)
+          this.say(`Hành trang đầy, ${it.name} rơi xuống đất, nhặt lại nhé`);
+      }
     }
     return n;
   }
@@ -1866,7 +1924,8 @@ class Game {
     const P = this.player;
     P.outfits = P.outfits || [null, null, null];
     P.outfits[k] = Object.fromEntries(OUTFIT_SLOTS.map((s) => [s, P.equip[s]?.id ?? null]));
-    this.say(`Đã lưu bộ đồ ${k + 1}`);
+    const lk = this.lockOutfits();
+    this.say(`Đã lưu bộ đồ ${k + 1}` + (lk ? ` · khoá ${lk} món trong bộ` : ''));
     this.ui.render();
     this.save();
   }
@@ -1921,7 +1980,7 @@ class Game {
       if (!moves.length) continue;
       P.recalc();
       if (score(P) > base) {
-        for (const [i, , old] of moves) P.inv[i] = old || null;
+        for (const [i, , old] of moves) P.inv[i] = this.markOff(old) || null;
         n += moves.length;
       } else for (const [, s, old] of moves.reverse()) P.equip[s] = old;
       P.recalc();
@@ -1932,6 +1991,7 @@ class Game {
     const it = this.player.inv[i];
     if (!it || it.potion) return;
     it.lock = !it.lock;
+    delete it.lockWhy;
     this.ui.render();
   }
   // xếp túi: thuốc trước, rồi binh khí → giáp…, độ hiếm cao trước
@@ -2332,6 +2392,7 @@ class Game {
       peak: P.peak || 0,
       stash: P.stash,
       outfits: P.outfits || [null, null, null],
+      lockV: 1,
       statV: 2,
       freeRespec: !!P.freeRespec,
       look: P.look,

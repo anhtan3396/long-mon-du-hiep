@@ -2140,7 +2140,8 @@ export class UI {
       if (this.g.touch)
         cmp = cmp.replace(' · Shift+bấm để vứt bỏ', '').replace(/^Bấm để/, 'Chạm lần nữa để');
       const P = this.g.player;
-      if (it.lock) cmp = '🔒 Đã khóa, không bị bán · ' + cmp;
+      if (it.lock)
+        cmp = `🔒 Đã khóa${it.lockWhy ? ' (' + it.lockWhy + ')' : ''}, không bị bán · ` + cmp;
       if (compare && !it.potion && !canWield(P.cls, it))
         cmp = `<span class="dn">Chỉ ${sectFor(it)} dùng được</span><br>` + cmp;
       else if (compare && !it.potion && P.equip[slotFor(P, it)] && P.equip[slotFor(P, it)] !== it)
