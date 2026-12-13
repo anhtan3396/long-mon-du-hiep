@@ -117,6 +117,38 @@ Quy tắc học chiêu:
 - Không áp dụng cho: thưởng chuyển sinh / chuyển kiếp (sức mạnh vĩnh viễn) và chỉ số tiềm năng.
 - Ảnh hưởng: tính trong `recalc()` (actors.js) khi cộng mods của trang bị; outfit.js khi chọn bộ phải dùng chỉ số đã giảm; treo máy tự mặc đồ cũng vậy.
 
+## 4c. Trang bị khan hiếm (ý anh Tân 18:42, 13/12)
+Lý do: đồ cấp cao không còn bị cấm mặc mà chỉ bị áp chế theo cấp, nên một món tốt dùng được qua nhiều lần chuyển sinh. Nếu đồ rơi nhiều, chuyển sinh mất ý nghĩa → phải giảm rơi đồ để mỗi món có giá trị.
+
+Tỉ lệ hiện tại (items.js `lootTable`/`makeItem`, treo máy ~10 quái/phút ≈ 600 quái/giờ):
+- Quái thường 8% ra đồ (tối đa 30% với Tầm Bảo) → ~48 món/giờ. Tinh anh 1–2 món, thủ lĩnh 3–4 món (chắc chắn 1 Hoàng kim + 1 Vàng).
+- Phẩm: Trắng 71,5% · Lam 22% · Vàng 4% · Bộ 1,5% · Hoàng kim 1% → ~2 Vàng, ~0,7 đồ Bộ, ~0,5 Hoàng kim mỗi giờ (chưa tính thủ lĩnh).
+
+Đề xuất mới (con số để chỉnh khi cân bằng):
+| | Hiện tại | Đề xuất |
+|---|---|---|
+| Quái thường ra đồ | 8% (trần 30%) | **1,5%** (trần 4%) |
+| Tinh anh | 1 món + 35% thêm 1 | **30%** ra 1 món |
+| Thủ lĩnh | 3–4 món, chắc chắn Hoàng kim | **1–2 món**, 25% Hoàng kim, 10% đồ Bộ |
+| Rương thủ lĩnh | 3–5 món | 1–2 món |
+| Phẩm Trắng/Lam/Vàng/Bộ/HK | 71,5 / 22 / 4 / 1,5 / 1 | 75 / 20 / 4 / 0,7 / 0,3 |
+| Tầm Bảo | tăng phẩm + số món (×2,5) | chỉ tăng phẩm, số món tối đa ×1,5 |
+
+Kết quả ước tính: ~10 món/giờ, ~0,5 Vàng/giờ, đồ Bộ/Hoàng kim chủ yếu từ thủ lĩnh (vài giờ/món).
+
+Bù lại để người chơi vẫn có đường tiến:
+- Bạc, nguyên liệu, ngọc, linh thú **giữ nguyên hoặc tăng** → sức mạnh chuyển sang cường hóa, khảm ngọc, tẩy luyện.
+- **Tẩy luyện** ở Thợ rèn (mới): tốn nguyên liệu + bạc, đổi ngẫu nhiên 1 dòng → đồ tốt dùng lâu dài.
+- **Nâng cấp món đồ** (mới, tùy chọn): tốn nguyên liệu để nâng cấp món đồ +5 cấp (tối đa bằng cấp map cao nhất), để đồ cũ theo kịp áp chế.
+- **Bảo hiểm thủ lĩnh**: mỗi 10 lần hạ thủ lĩnh không ra Hoàng kim thì lần sau chắc chắn ra.
+- Đồ rơi giữ lâu hơn (đồ Vàng trở lên 90s thay vì 30s) vì giờ hiếm.
+- Bán đồ được nhiều bạc hơn / phân giải đồ ra nguyên liệu.
+
+Cần chốt:
+1. Mức khan hiếm: ~10 món/giờ treo máy có ổn không (hay còn ít hơn)?
+2. Có làm Tẩy luyện / Nâng cấp cấp đồ / Bảo hiểm thủ lĩnh không?
+3. Có thêm phân giải đồ ra nguyên liệu không?
+
 ## 5. Treo máy
 - Luôn đánh bằng chiêu chủ lực. Cứ mỗi nhịp đánh thì xét chiêu kích hoạt theo thứ tự: cứu mạng → buff sắp hết → khống chế khi quái đông hoặc gặp thủ lĩnh → bùng nổ diện rộng.
 - Tùy chọn nội lực (Hết sức / Cân bằng / Tiết kiệm) chỉ áp cho chiêu kích hoạt, chiêu chủ lực luôn được giữ đủ nội lực.
@@ -141,4 +173,5 @@ Quy tắc học chiêu:
 3. Chuyển kiếp có cho đổi phái không?
 4. Có giữ "ký ức tiền kiếp" (1 nội công của lộ cũ) không?
 6. Trang bị giảm theo cấp: chốt 4 điểm ở mục 4b.
+7. Trang bị khan hiếm: chốt 3 điểm ở mục 4c.
 5. Làm đợt 1 trước để anh chơi thử cảm giác đánh, hay làm liền cả 3 đợt?
