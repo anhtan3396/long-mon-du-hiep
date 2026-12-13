@@ -1269,6 +1269,14 @@ export class UI {
       S = g.auto.set;
     box.append(el('h3', null, this.shopNpc ? this.shopNpc.name : 'Thợ rèn'));
     box.append(this.smithTabs('gemPane'));
+    if (!g.atSmith())
+      box.append(
+        el(
+          'p',
+          'offl',
+          '⚠ Đang ở xa Thợ rèn: chỉ xem được, muốn khảm / ghép ngọc hãy đến Thợ rèn.',
+        ),
+      );
     const grid = el('div', 'fslots');
     for (const s of GEM_SLOTS) {
       const h = holesOf(P, s),
@@ -1394,7 +1402,7 @@ export class UI {
       el(
         'div',
         'hint',
-        'Đồ rơi ra có 1–4 lỗ ngọc rỗng (thủ lĩnh, tinh anh dễ ra nhiều lỗ). Ngọc khảm vào món đồ; tháo miễn phí; bán hay vứt đồ thì ngọc tự về túi ngọc. Tự ghép chừa lại bạc mua thuốc; tự khảm chạy lại mỗi khi nhặt ngọc hay thay đồ, và chuyển ngọc từ đồ cũ sang đồ mới.',
+        'Chỉ khảm, tháo và ghép ngọc được ở Thợ rèn. Đồ rơi ra có 1–4 lỗ ngọc rỗng (thủ lĩnh, tinh anh dễ ra nhiều lỗ). Bán hay vứt đồ thì ngọc trên đó tự về túi ngọc. Tự ghép chừa lại bạc mua thuốc; tự khảm chuyển ngọc từ đồ cũ sang đồ mới. Treo máy về thành tiếp tế sẽ tự ghé Thợ rèn nếu có ngọc cần ghép / khảm.',
       ),
     );
   }

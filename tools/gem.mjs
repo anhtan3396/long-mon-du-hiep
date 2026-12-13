@@ -23,27 +23,25 @@ try {
   await page.waitForTimeout(3000);
   // ra ngoài thành, bật treo máy, rơi 1 linh thú cách 10 m
   const r = await page.evaluate(async () => {
-    const g = window.__game, W = (ms) => new Promise((r) => setTimeout(r, ms));
-    // dựng save kiểu cũ: ngọc theo ô (sock), đồ không có lỗ
-    let snap;
-    const orig = g.cloud.queue.bind(g.cloud);
-    g.cloud.queue = (o) => ((snap = o), orig(o));
-    g.save();
-    g.cloud.queue = orig;
-    const s = JSON.parse(JSON.stringify(snap.data || snap));
-    for (const it of [...Object.values(s.equip), ...s.inv]) if (it) delete it.holes;
-    s.sock = { weapon: ['kim3', 'huyet2', null, null], head: ['tu1', null, null, null] };
-    s.gems = { bach1: 2 };
-    g.noSave = false;
-    await g.start(s);
-    await W(3500);
-    const P = g.player;
-    return {
-      keys: Object.keys(snap).slice(0, 5),
-      holes: Object.fromEntries(Object.entries(P.equip).filter(([, x]) => x).map(([k, x]) => [k, x.holes])),
-      bag: P.gems,
-      sock: P.sock,
-    };
+    const g = window.__game, P = g.player, D = window.__dev, W = (ms) => new Promise((r) => setTimeout(r, ms));
+    const C = (x) => JSON.parse(JSON.stringify(x ?? null));
+    const A = g.auto, sm = g.npcs.find((n) => n.role === 'smith');
+    const w = D.makeItem(P.level + 1, { rarity: 2, base: P.equip.weapon.base });
+    w.holes = [null, null];
+    P.equip.weapon = w; P.recalc();
+    P.gems = { kim1: 4 };
+    P.gold = 9000;
+    const log = [];
+    A.state = 'shop';
+    A.on = true;
+    const t0 = Date.now();
+    while (Date.now() - t0 < 40000) {
+      await W(500);
+      if (log[log.length - 1] !== A.state) log.push(A.state);
+      if (A.state === 'leave' || A.state === 'stash') break;
+    }
+    A.on = false;
+    return { states: log, holes: C(w.holes), bag: C(P.gems), dSmith: Math.hypot(sm.p.x - P.p.x, sm.p.z - P.p.z).toFixed(1) };
   });
   await page.screenshot({ path: '.shots/gem.png' });
   console.log(JSON.stringify(r));

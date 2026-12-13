@@ -551,7 +551,13 @@ export class Auto {
       P.path = null;
     }
   }
-  // the trip home: to the shopkeeper, sell, restock, back through the portal
+  afterShop() {
+    const P = this.g.player;
+    return this.set.stash && P.inv.some((it) => it && !it.potion && it.rarity >= 2)
+      ? 'stash'
+      : 'leave';
+  }
+  // the trip home: to the shopkeeper, sell, restock, (the smith for gems), back through the portal
   townTrip() {
     const g = this.g,
       P = g.player,
@@ -594,8 +600,24 @@ export class Auto {
       g.say(`Tự tiếp tế: bán ${sold} món, mua ${bought} bình thuốc`);
       // tự cường hóa: chừa 2000 lượng + tiền thuốc cho lần sau
       if (S.autoForge) g.forgeAll(S.forgeTo || 10, 2000 + P.level * 20, true);
-      this.state =
-        S.stash && P.inv.some((it) => it && !it.potion && it.rarity >= 2) ? 'stash' : 'leave';
+      this.state = g.gemWork() ? 'smith' : this.afterShop();
+      return;
+    }
+    // ghé Thợ rèn: tự ghép / tự khảm ngọc chỉ làm được ở đây
+    if (this.state === 'smith') {
+      const sm = g.npcs.find((n) => n.role === 'smith');
+      if (!sm) {
+        this.state = this.afterShop();
+        return;
+      }
+      if (near(sm.p, P.p) > 2.6) {
+        if (!(P.order && P.order.type === 'use')) g.walkUse(sm.p, () => {}, 2.2);
+        return;
+      }
+      g.gemSig = null;
+      g.gemT = 0;
+      g.autoGems();
+      this.state = this.afterShop();
       return;
     }
     if (this.state === 'stash') {

@@ -1548,7 +1548,19 @@ class Game {
     this.redress();
   }
   // ---------------------------------------------------------------- khảm ngọc
+  // khảm / tháo / ghép ngọc chỉ làm được khi đứng cạnh Thợ rèn (cả bằng tay lẫn tự động)
+  atSmith() {
+    const P = this.player,
+      sm = this.npcs.find((n) => n.role === 'smith');
+    return !!(P && sm && Math.hypot(sm.p.x - P.p.x, sm.p.z - P.p.z) < 5);
+  }
+  needSmith() {
+    if (this.atSmith()) return false;
+    this.say('Chỉ khảm và ghép ngọc được ở Thợ rèn');
+    return true;
+  }
   socketGem(slot, i, id) {
+    if (this.needSmith()) return;
     const r = doSocket(this.player, slot, i, id);
     if (r.err) return this.say(r.err);
     this.gemSig = this.gemSigOf(); // (khảm tay: tự khảm để yên tới lần nhặt ngọc / thay đồ sau)
@@ -1557,6 +1569,7 @@ class Game {
     this.redress();
   }
   unsocketGem(slot, i) {
+    if (this.needSmith()) return;
     const r = doUnsocket(this.player, slot, i);
     if (r.err) return this.say(r.err);
     this.gemSig = this.gemSigOf(); // (khảm tay: tự khảm để yên tới lần nhặt ngọc / thay đồ sau)
@@ -1564,6 +1577,7 @@ class Game {
     this.redress();
   }
   mergeGem(id) {
+    if (this.needSmith()) return;
     const r = doMerge(this.player, id);
     if (r.err) return this.say(r.err);
     this.say(`Ghép thành ${gemName(r.to)} (−${r.gold} lượng)`);
@@ -1572,6 +1586,7 @@ class Game {
     this.save();
   }
   mergeAllGems(keep = 0, quiet = false) {
+    if (this.needSmith()) return { n: 0, gold: 0 };
     const r = doMergeAll(this.player, keep);
     if (!quiet || r.n)
       this.say(
@@ -1581,13 +1596,14 @@ class Game {
     this.save();
     return r;
   }
-  // tự ghép / tự khảm ngọc (theo cài đặt): mỗi 2 giây xem túi ngọc, đồ đang mặc, cấp cường hóa có đổi không
+  // tự ghép / tự khảm ngọc (theo cài đặt): khi đứng ở Thợ rèn, mỗi 2 giây xem túi ngọc / đồ đang mặc có đổi không
   autoGems() {
     if ((this.gemT = (this.gemT || 0) - 1) > 0) return;
     this.gemT = 120;
     const P = this.player,
       S = this.auto.set;
     if (!P || this.travelling || (S.autoMergeGem === false && S.autoGem === false)) return;
+    if (!this.atSmith()) return; // (tự ghép / tự khảm chỉ chạy khi đứng ở Thợ rèn)
     const sig = this.gemSigOf();
     if (sig === this.gemSig) return;
     let msg = [];
@@ -1606,7 +1622,16 @@ class Game {
       this.ui.render();
       this.save();
     }
-    this.gemSig = this.gemSigOf();
+    this.gemSig = this.gemSigDone = this.gemSigOf();
+  }
+  // có việc ngọc cần làm ở Thợ rèn không (túi có ngọc / đủ 3 viên để ghép), theo cài đặt tự ghép / tự khảm
+  gemWork() {
+    const P = this.player,
+      S = this.auto.set;
+    if (this.gemSigOf() === this.gemSigDone) return false;
+    const has = Object.values(P.gems || {}).some((n) => n > 0),
+      merge = Object.values(P.gems || {}).some((n) => n >= 3);
+    return (S.autoGem !== false && has) || (S.autoMergeGem !== false && merge);
   }
   gemSigOf() {
     const P = this.player;
@@ -1618,6 +1643,7 @@ class Game {
     ]);
   }
   gemBest(quiet = false) {
+    if (!this.atSmith()) return quiet ? { changed: false } : (this.needSmith(), { changed: false });
     const P = this.player,
       life = P.life,
       mana = P.mana,
