@@ -50,6 +50,7 @@ import {
 import { MAPS } from './data/maps/index.js';
 import { TOWER_MIN, towerLevel } from './data/tower.js';
 import { canWield, sectFor, compare, power, score, diffText, slotFor } from './gear.js';
+import { setsOwned } from './outfit.js';
 import {
   LOOK_SHAPE,
   LOOK_HAIR,
@@ -298,7 +299,7 @@ export class UI {
         },
       ],
       [
-        this.g.auto.set.preferSet ? 'Ưu tiên đồ bộ: Bật' : 'Ưu tiên đồ bộ: Tắt',
+        this.g.auto.set.preferSet ? 'Ưu tiên gom bộ: Bật' : 'Ưu tiên gom bộ: Tắt',
         () => {
           const A = this.g.auto.set;
           A.preferSet = !A.preferSet;
@@ -318,6 +319,44 @@ export class UI {
       tools.append(b);
     }
     box.append(tools);
+    // phối đồ: mặc nguyên bộ 1 lần bấm + 3 bộ đồ lưu sẵn (bấm số để mặc, giữ nút Lưu rồi bấm số để lưu)
+    const pool = [...Object.values(P.equip), ...P.inv, ...(this.g.inTown ? P.stash : [])].filter(
+        Boolean,
+      ),
+      sets = setsOwned(P, pool).filter((x) => x.have >= 2);
+    if (sets.length) {
+      const row = el('div', 'invtools');
+      row.append(el('span', 'dim', 'Mặc bộ:'));
+      for (const x of sets.slice(0, 4)) {
+        const b = el('button', 'tg c4', `${x.name} ${x.have}/${x.total}`);
+        b.title = 'Mặc hết các món của bộ này, ô còn lại chọn đồ mạnh nhất';
+        b.onclick = () => this.g.equipBest(false, x.id);
+        row.append(b);
+      }
+      box.append(row);
+    }
+    const orow = el('div', 'invtools');
+    orow.append(el('span', 'dim', this.saveMode ? 'Chọn ô để lưu:' : 'Bộ đồ lưu:'));
+    for (let k = 0; k < 3; k++) {
+      const has = !!P.outfits?.[k],
+        b = el('button', 'tg' + (has ? ' on' : ''), `${k + 1}`);
+      b.title = has ? 'Bấm để mặc bộ đồ đã lưu' : 'Chưa lưu';
+      b.onclick = () => {
+        if (this.saveMode) {
+          this.saveMode = false;
+          this.g.saveOutfit(k);
+        } else this.g.loadOutfit(k);
+      };
+      orow.append(b);
+    }
+    const sv = el(
+      'button',
+      'tg' + (this.saveMode ? ' on' : ''),
+      this.saveMode ? 'Hủy' : 'Lưu đồ đang mặc',
+    );
+    sv.onclick = () => ((this.saveMode = !this.saveMode), this.render());
+    orow.append(sv);
+    box.append(orow);
     const grid = el('div', 'grid'),
       base = score(P);
     for (let i = 0; i < P.inv.length; i++) {

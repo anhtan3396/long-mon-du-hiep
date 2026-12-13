@@ -11,8 +11,18 @@ import { MAPS, FIRST_MAP } from './data/maps/index.js';
 import { towerDef, towerLevel, TOWER_MIN } from './data/tower.js';
 import { CLASSES, skillDef, prereq, BAR, KEYS } from './data/classes.js';
 import { AFFIXES } from './data/enemies.js';
-import { POTIONS, BASES } from './data/items.js';
-import { makeItem, makePet, potion, value, rollDrops, upgradeUnique, pieceOf } from './items.js';
+import { POTIONS, BASES, SETS } from './data/items.js';
+import {
+  makeItem,
+  makePet,
+  potion,
+  value,
+  rollDrops,
+  upgradeUnique,
+  pieceOf,
+  makeSetItem,
+  setCount,
+} from './items.js';
 import { makePetActor } from './pet.js';
 import { Auto } from './auto.js';
 import { Offline } from './offline.js';
@@ -33,7 +43,8 @@ import { HEROES, REGIONS, heroName, title } from './data/jianghu.js';
 import { store } from './save/index.js';
 import { Cloud } from './save/cloud.js';
 import { Mobile, isTouch } from './mobile.js';
-import { kindOf, canWield, sectFor, autoAlloc, score, slotFor, slotsOf } from './gear.js';
+import { kindOf, canWield, sectFor, autoAlloc, score, slotFor, slotsOf, power } from './gear.js';
+import { bestOutfit, OUTFIT_SLOTS } from './outfit.js';
 
 const $ = (id) => document.getElementById(id);
 // gom bình thuốc cùng loại trong túi/kho thành 1 ô (save cũ mỗi bình 1 ô)
@@ -207,6 +218,7 @@ class Game {
     s.inv = s.inv || [];
     while (s.inv.length < INV) s.inv.push(null);
     s.stash = s.stash || [];
+    s.outfits = s.outfits || [null, null, null]; // 3 bộ đồ đã lưu (13/12)
     while (s.stash.length < STASH) s.stash.push(null);
     s.visited = s.visited || [s.map || FIRST_MAP];
     s.rep = s.rep || 0;
@@ -1677,42 +1689,106 @@ class Game {
     this.redress();
     return true;
   }
-  // mặc đồ tốt nhất trong túi (theo lực chiến)
-  equipBest(quiet = false) {
-    const P = this.player;
-    let n = this.auto.set.preferSet ? this.trySets() : 0;
-    for (let k = 0; k < 12; k++) {
-      const base = score(P);
-      let best = -1,
-        bs = null,
-        bv = base;
-      P.inv.forEach((it, i) => {
-        if (!it || it.potion || !canWield(P.cls, it) || BASES[it.base].lvl > P.level + 1) return;
-        if (it.pet && P.equip.pet) return; // (linh thú: chỉ tự đeo khi ô trống; đổi con thì người chơi tự chọn)
-        for (const s of slotsOf(it)) {
-          const old = P.equip[s];
-          P.equip[s] = it;
-          P.recalc();
-          const v = score(P) + (old ? 0 : 1e6); // (ô trống: mặc gì cũng hơn)
-          P.equip[s] = old;
-          P.recalc();
-          if (v > bv) {
-            bv = v;
-            best = i;
-            bs = s;
-          }
-        }
-      });
-      if (best < 0) break;
-      const it = P.inv[best];
-      P.inv[best] = P.equip[bs] || null;
-      P.equip[bs] = it;
-      P.recalc();
+  // mặc đồ tốt nhất (13/12: phối cả bộ một lần, tính hiệu ứng bộ, không lựa từng món nữa)
+  // ở trong thành thì lấy cả đồ trong kho
+  equipBest(quiet = false, force = null) {
+    const P = this.player,
+      useStash = this.inTown,
+      pool = [
+        ...OUTFIT_SLOTS.map((s) => P.equip[s]),
+        ...P.inv,
+        ...(useStash ? P.stash : []),
+      ].filter(Boolean),
+      before = score(P);
+    let n = 0;
+    // linh thú: ô trống thì đeo con tốt nhất trong túi
+    if (!P.equip.pet) {
+      const pi = P.inv.findIndex((it) => it && it.pet);
+      if (pi >= 0) ((P.equip.pet = P.inv[pi]), (P.inv[pi] = null), n++);
+    }
+    const r = bestOutfit(P, pool, score, force);
+    n += this.wearOutfit(r.eq);
+    P.recalc();
+    const after = score(P);
+    if (!quiet || n) {
+      const sets = Object.entries(r.sets || {})
+        .filter(([, c]) => c >= 2)
+        .map(([id, c]) => `${SETS[id].name} ${c} món`)
+        .join(', ');
+      this.say(
+        n
+          ? `Đã thay ${n} món: lực chiến ${before} → ${after}${sets ? ' · bộ: ' + sets : ''}`
+          : 'Đang mặc đồ tốt nhất rồi',
+      );
+    }
+    if (n || !quiet) this.redress();
+    return n;
+  }
+  // mặc theo map ô → món; món lấy từ hành trang / kho, đồ cởi ra vào hành trang (đầy thì cất kho nếu ở thành)
+  wearOutfit(eq) {
+    const P = this.player,
+      want = new Set(Object.values(eq).filter(Boolean));
+    let n = 0;
+    const off = [];
+    for (const s of OUTFIT_SLOTS) {
+      const cur = P.equip[s] || null,
+        nw = eq[s] || null;
+      if (cur === nw) continue;
+      if (cur && !want.has(cur)) off.push(cur);
+      P.equip[s] = null;
+    }
+    // lấy món mới ra khỏi túi/kho
+    for (const s of OUTFIT_SLOTS) {
+      const nw = eq[s];
+      if (!nw || P.equip[s] === nw) continue;
+      let i = P.inv.indexOf(nw);
+      if (i >= 0) P.inv[i] = null;
+      else if ((i = P.stash.indexOf(nw)) >= 0) P.stash[i] = null;
+      P.equip[s] = nw;
       n++;
     }
-    if (!quiet || n) this.say(n ? `Đã thay ${n} món tốt hơn` : 'Đang mặc đồ tốt nhất rồi');
-    if (n || !quiet) this.redress();
+    // đồ cởi ra
+    for (const it of off) {
+      let i = P.inv.indexOf(null);
+      if (i >= 0) P.inv[i] = it;
+      else if ((i = P.stash.indexOf(null)) >= 0 && this.inTown) P.stash[i] = it;
+      else this.drop({ item: it }, P.p.x, P.p.z);
+    }
+    return n;
   }
+  // 3 bộ đồ lưu sẵn: nhớ id món của từng ô
+  saveOutfit(k) {
+    const P = this.player;
+    P.outfits = P.outfits || [null, null, null];
+    P.outfits[k] = Object.fromEntries(OUTFIT_SLOTS.map((s) => [s, P.equip[s]?.id ?? null]));
+    this.say(`Đã lưu bộ đồ ${k + 1}`);
+    this.ui.render();
+    this.save();
+  }
+  loadOutfit(k) {
+    const P = this.player,
+      o = P.outfits?.[k];
+    if (!o) return this.say('Chưa lưu bộ này');
+    const all = [...OUTFIT_SLOTS.map((s) => P.equip[s]), ...P.inv, ...P.stash].filter(Boolean),
+      eq = {};
+    let miss = 0;
+    for (const s of OUTFIT_SLOTS) {
+      if (o[s] == null) continue;
+      const it = all.find((x) => x.id === o[s]);
+      if (it) eq[s] = it;
+      else ((eq[s] = P.equip[s] || null), miss++);
+    }
+    // món nằm trong kho mà đang ở ngoài thành: không lấy được
+    for (const s of OUTFIT_SLOTS)
+      if (eq[s] && P.stash.includes(eq[s]) && !this.inTown) ((eq[s] = P.equip[s] || null), miss++);
+    const n = this.wearOutfit(eq);
+    this.say(
+      `Đã mặc bộ đồ ${k + 1} (${n} món)` +
+        (miss ? ` · thiếu ${miss} món (đã bán hoặc đang trong kho)` : ''),
+    );
+    this.redress();
+  }
+
   // ưu tiên đồ bộ: thử mặc cả cụm món cùng bộ trong túi một lượt (từng món lẻ chưa đủ 2 món nên không được cộng)
   trySets() {
     const P = this.player,
@@ -2109,6 +2185,7 @@ class Game {
       rebirth: P.rebirth || 0,
       peak: P.peak || 0,
       stash: P.stash,
+      outfits: P.outfits || [null, null, null],
       statV: 2,
       freeRespec: !!P.freeRespec,
       look: P.look,
@@ -2142,6 +2219,7 @@ class Game {
 
 const game = new Game();
 window.__game = game;
+window.__dev = { makeItem, makeSetItem, setCount, SETS, power }; // (cho tools/*.mjs thử)
 // ẩn tab / tắt app trên điện thoại: lưu ngay, đẩy lên mạng ngay
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'hidden' || !game.player) return;
