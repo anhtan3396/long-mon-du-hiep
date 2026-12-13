@@ -18,6 +18,16 @@ import { Auto } from './auto.js';
 import { Offline } from './offline.js';
 import { Daily, today } from './daily.js';
 import { forge as doForge, forgeAll as doForgeAll } from './forge.js';
+import {
+  socket as doSocket,
+  unsocket as doUnsocket,
+  merge as doMerge,
+  mergeAll as doMergeAll,
+  bestFit,
+  gemDrop,
+  gemName,
+  parseGem,
+} from './gems.js';
 import { doRebirth } from './rebirth.js';
 import { HEROES, REGIONS, heroName, title } from './data/jianghu.js';
 import { store } from './save/index.js';
@@ -201,6 +211,8 @@ class Game {
     s.visited = s.visited || [s.map || FIRST_MAP];
     s.rep = s.rep || 0;
     s.prof = s.prof || {};
+    s.sock = s.sock || {}; // ngọc đã khảm theo ô (13/12)
+    s.gems = s.gems || {}; // túi ngọc: { id: số viên }
     // cường hóa theo ô (12/12): bản cũ cấp + nằm trên từng món → lấy cấp cao nhất mỗi ô (đang mặc, trong túi, trong kho)
     if (!s.plus) {
       s.plus = {};
@@ -462,7 +474,8 @@ class Game {
     this.expT = 60;
     const keep = [];
     for (const it of this.items) {
-      const life = it.item && it.item.pet ? 1800 : it.item && it.item.rarity >= 2 ? 600 : 120;
+      const life =
+        it.item && it.item.pet ? 1800 : it.gem || (it.item && it.item.rarity >= 2) ? 600 : 120;
       if (this.time - (it.t ?? this.time) < life) keep.push(it);
       else {
         this.scene.remove(it.obj);
@@ -685,6 +698,8 @@ class Game {
     c.lid.rotation.x = -1.9;
     this.ui.unlabel('c' + c.x + c.z);
     if (quiet) return;
+    const gd = gemDrop({ chest: c.tier, level: c.level });
+    if (gd) this.drop({ gem: gd }, c.x, c.z);
     for (const d of rollDrops(c.level, {
       chest: c.tier,
       find: this.player.t.find || 0,
@@ -779,7 +794,8 @@ class Game {
     // gold underfoot is picked up by walking over it (có linh thú thì để linh thú nhặt)
     if (!this.pet)
       for (const it of [...this.items])
-        if ((it.gold || it.mat) && Math.hypot(it.x - P.p.x, it.z - P.p.z) < 1.1) this.pickUp(it);
+        if ((it.gold || it.mat || it.gem) && Math.hypot(it.x - P.p.x, it.z - P.p.z) < 1.1)
+          this.pickUp(it);
     for (const ex of W.exits) {
       if (ex.spin) ex.spin.rotation.z += dt;
       if (
@@ -1047,8 +1063,14 @@ class Game {
     for (const it of this.items) {
       const d = this.ui.label(
         'i' + it.uid,
-        it.gold ? `${it.gold} lượng` : it.mat ? `Huyền Thiết ×${it.mat}` : it.item.name,
-        it.gold ? 'cg' : it.mat ? 'cmat' : 'c' + it.item.rarity,
+        it.gold
+          ? `${it.gold} lượng`
+          : it.mat
+            ? `Huyền Thiết ×${it.mat}`
+            : it.gem
+              ? gemName(it.gem)
+              : it.item.name,
+        it.gold ? 'cg' : it.mat ? 'cmat' : it.gem ? 'cgem' : 'c' + it.item.rarity,
         // có linh thú và món đó hợp cài đặt: người chỉ đi lại gần, linh thú hút về; không thì tự nhặt như cũ
         () =>
           this.pet && this.auto.canTake(it)
@@ -1122,6 +1144,29 @@ class Game {
         new THREE.MeshToonMaterial({ color: 0xe8c040 }),
       );
       obj.position.set(x, 0.05, z);
+    } else if (d.gem) {
+      // ngọc: viên tám mặt màu theo loại, có cột sáng thấp
+      const gc = parseGem(d.gem)?.G.color ?? 0xffffff;
+      obj = new THREE.Group();
+      const gm = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.14),
+        new THREE.MeshToonMaterial({ color: gc, emissive: gc, emissiveIntensity: 0.4 }),
+      );
+      gm.position.y = 0.18;
+      obj.add(gm);
+      const gb = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.04, 0.1, 1.6, 8, 1, true),
+        new THREE.MeshBasicMaterial({
+          color: gc,
+          transparent: true,
+          opacity: 0.4,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        }),
+      );
+      gb.position.y = 0.8;
+      obj.add(gb);
+      obj.position.set(x, 0, z);
     } else if (d.mat) {
       // Huyền Thiết: thỏi sắt xanh đen
       obj = new THREE.Mesh(
@@ -1183,6 +1228,10 @@ class Game {
     } else if (it.mat) {
       P.mat = (P.mat || 0) + it.mat;
       this.num(it.x, 1, it.z, `+${it.mat} Huyền Thiết`, 'gold');
+    } else if (it.gem) {
+      P.gems = P.gems || {};
+      P.gems[it.gem] = (P.gems[it.gem] || 0) + 1;
+      this.num(it.x, 1, it.z, `+ ${gemName(it.gem)}`, 'gold');
     } else if (it.item.potion === 'tp') P.tp += it.item.n ?? 1;
     else if (it.item.potion) {
       if (!this.addPotion(it.item.potion, it.item.n ?? 1)) return;
@@ -1472,6 +1521,49 @@ class Game {
     } else
       this.say(r.to < r.from ? `Thất bại… tụt xuống +${r.to}` : `Thất bại… vẫn giữ +${r.from}`);
     this.redress();
+  }
+  // ---------------------------------------------------------------- khảm ngọc
+  socketGem(slot, i, id) {
+    const r = doSocket(this.player, slot, i, id);
+    if (r.err) return this.say(r.err);
+    this.say(`Đã khảm ${gemName(id)}` + (r.old ? ` (tháo ${gemName(r.old)} về túi)` : ''));
+    this.fx.ring(this.player.p.x, this.player.p.z, 2, parseGem(id).G.color, 0.5);
+    this.redress();
+  }
+  unsocketGem(slot, i) {
+    const r = doUnsocket(this.player, slot, i);
+    if (r.err) return this.say(r.err);
+    this.say(`Đã tháo ${gemName(r.id)} về túi ngọc`);
+    this.redress();
+  }
+  mergeGem(id) {
+    const r = doMerge(this.player, id);
+    if (r.err) return this.say(r.err);
+    this.say(`Ghép thành ${gemName(r.to)} (−${r.gold} lượng)`);
+    this.fx.ring(this.player.p.x, this.player.p.z, 2, parseGem(r.to).G.color, 0.6);
+    this.ui.render();
+    this.save();
+  }
+  mergeAllGems(keep = 0, quiet = false) {
+    const r = doMergeAll(this.player, keep);
+    if (!quiet || r.n)
+      this.say(
+        r.n ? `Ghép ${r.n} lần, tốn ${r.gold} lượng` : 'Không có ngọc nào đủ 3 viên để ghép',
+      );
+    this.ui.render();
+    this.save();
+    return r;
+  }
+  gemBest(quiet = false) {
+    const P = this.player,
+      life = P.life,
+      mana = P.mana,
+      r = bestFit(P, () => (P.recalc(), score(P)));
+    P.life = Math.min(life, P.maxLife);
+    P.mana = Math.min(mana, P.maxMana);
+    if (!quiet) this.say(r.changed ? 'Đã khảm lại ngọc tốt nhất' : 'Ngọc đang khảm đã tốt nhất');
+    this.redress();
+    return r;
   }
   addStat(k, n = 1) {
     const P = this.player;
@@ -1976,6 +2068,8 @@ class Game {
       tp: P.tp,
       mat: P.mat || 0,
       plus: P.plus || {},
+      sock: P.sock || {},
+      gems: P.gems || {},
       rebirth: P.rebirth || 0,
       peak: P.peak || 0,
       stash: P.stash,

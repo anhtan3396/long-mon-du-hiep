@@ -1604,3 +1604,71 @@ body.touch #minimap {
 .fall .tg.on {
   flex: 1;
 }
+
+/* khảm ngọc (13/12) */
+.label.cgem {
+  color: #e9b5ff;
+}
+.gholes {
+  display: flex;
+  gap: 3px;
+  margin-top: 2px;
+}
+.gh {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border: 1px solid #8a7a60;
+  transform: rotate(45deg);
+  font-style: normal;
+  font-size: 8px;
+  line-height: 7px;
+  text-align: center;
+}
+.gh.lock {
+  border-color: #3a3024;
+  color: #5a4a38;
+}
+.ghole {
+  cursor: pointer;
+  padding: 3px 4px;
+  border: 1px solid transparent;
+  align-items: center;
+}
+.ghole.on {
+  border-color: #ffd060;
+  background: #2a1e10;
+}
+.ghole.dim {
+  opacity: 0.55;
+  cursor: default;
+}
+.gitem {
+  align-items: center;
+  gap: 4px;
+  padding: 3px 0;
+  border-bottom: 1px solid #2a2018;
+}
+.gitem span {
+  flex: 1;
+}
+.gitem .tg {
+  padding: 2px 6px;
+  font-size: 11px;
+}
+.gbag {
+  max-height: 220px;
+  overflow-y: auto;
+}
+.eq .gdots {
+  position: absolute;
+  left: 2px;
+  bottom: 2px;
+  display: flex;
+  gap: 2px;
+}
+.eq .gdots span {
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+}

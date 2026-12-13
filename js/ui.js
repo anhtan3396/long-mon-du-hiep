@@ -7,6 +7,20 @@ import { today } from './daily.js';
 import { REBIRTH, reqLevel, reqGold, canRebirth } from './rebirth.js';
 import { canForge, cost, RATE, MAX_PLUS, DROP_FROM, FORGE_SLOTS, plusOf } from './forge.js';
 import {
+  GEM_SLOTS,
+  GEM_KINDS,
+  GEM_MAX,
+  HOLE_PLUS,
+  holesOf,
+  holeOpen,
+  gemId,
+  gemName,
+  gemText,
+  gemCss,
+  gemCount,
+  mergeCost,
+} from './gems.js';
+import {
   CLASSES,
   STAT,
   STAT_KEYS,
@@ -238,16 +252,31 @@ export class UI {
             ? `<b class="c${it.rarity}">${it.icon}</b>${plusOf(P, s) ? `<i class="plus">+${plusOf(P, s)}</i>` : ''}<span class="n">${it.name}</span>`
             : `<span class="n">${SLOTS[s]}${plusOf(P, s) ? ' +' + plusOf(P, s) : ''}</span>`,
         );
-      if (this.open.R === 'forgePane' && this.forgeSlot === s) c.classList.add('fsel');
+      if ((this.open.R === 'forgePane' || this.open.R === 'gemPane') && this.forgeSlot === s)
+        c.classList.add('fsel');
+      const gs = (P.sock?.[s] || []).filter(Boolean);
+      if (gs.length)
+        c.append(
+          el(
+            'i',
+            'gdots',
+            gs.map((id) => `<span style="background:${gemCss(id)}"></span>`).join(''),
+          ),
+        );
       c.onclick = () => {
-        if (this.open.R === 'forgePane') return this.pickForge(s);
+        if (this.open.R === 'forgePane' || this.open.R === 'gemPane') return this.pickForge(s);
         if (!it) return;
         this.g.unequip(s);
       };
       this.hoverItem(
         c,
         it,
-        () => (this.open.R === 'forgePane' ? 'Bấm để chọn ô cường hóa' : 'Bấm để tháo ra'),
+        () =>
+          this.open.R === 'forgePane'
+            ? 'Bấm để chọn ô cường hóa'
+            : this.open.R === 'gemPane'
+              ? 'Bấm để chọn ô khảm ngọc'
+              : 'Bấm để tháo ra',
         false,
         null,
         s,
@@ -301,7 +330,8 @@ export class UI {
       }
       c.onclick = (e) => {
         if (!it) return;
-        if (this.open.R === 'forgePane') this.pickForge(slotFor(P, it));
+        if (this.open.R === 'forgePane' || this.open.R === 'gemPane')
+          this.pickForge(slotFor(P, it));
         else if (this.open.R === 'shopPane') this.g.sell(i);
         else if (this.open.R === 'stashPane') this.g.toStash(i);
         else if (e.shiftKey) this.g.dropFromInv(i);
@@ -316,8 +346,8 @@ export class UI {
         c,
         it,
         () =>
-          this.open.R === 'forgePane'
-            ? 'Bấm để chọn cường hóa'
+          this.open.R === 'forgePane' || this.open.R === 'gemPane'
+            ? 'Bấm để chọn ô này'
             : this.open.R === 'shopPane'
               ? `Bấm để bán: ${value(it)} lượng`
               : this.open.R === 'stashPane'
@@ -1068,6 +1098,7 @@ export class UI {
     for (const [k, t] of [
       ['shopPane', 'Mua đồ'],
       ['forgePane', 'Cường hóa'],
+      ['gemPane', 'Khảm ngọc'],
     ]) {
       const b = el('button', 'tg' + (k === cur ? ' on' : ''), t);
       b.onclick = () => {
@@ -1191,6 +1222,133 @@ export class UI {
         'div',
         'hint',
         'Huyền Thiết rơi từ quái (tinh anh, thủ lĩnh rơi nhiều hơn), tự nhặt như bạc. Cường hóa theo ô: thay món mới vào ô vẫn giữ nguyên cấp +.',
+      ),
+    );
+  }
+  // khảm ngọc: 10 ô × 3 lỗ (lỗ 2 mở ở +5, lỗ 3 mở ở +10), túi ngọc, ghép 3 → 1
+  gemPane(box) {
+    const g = this.g,
+      P = g.player,
+      S = g.auto.set;
+    box.append(el('h3', null, this.shopNpc ? this.shopNpc.name : 'Thợ rèn'));
+    box.append(this.smithTabs('gemPane'));
+    const grid = el('div', 'fslots');
+    for (const s of GEM_SLOTS) {
+      const h = holesOf(P, s),
+        dots = h
+          .map((id, i) =>
+            !holeOpen(plusOf(P, s), i)
+              ? '<i class="gh lock">·</i>'
+              : id
+                ? `<i class="gh" style="background:${gemCss(id)}"></i>`
+                : '<i class="gh"></i>',
+          )
+          .join(''),
+        c = el(
+          'button',
+          'fslot' + (this.forgeSlot === s ? ' on' : ''),
+          `<span>${SLOTS[s]}</span><b class="gholes">${dots}</b>`,
+        );
+      c.onclick = () => this.pickForge(s);
+      grid.append(c);
+    }
+    box.append(grid);
+    const tools = el('div', 'row2 fall'),
+      best = el('button', 'tg on', 'Khảm tốt nhất'),
+      mall = el('button', 'tg', 'Ghép tất cả');
+    best.onclick = () => g.gemBest();
+    mall.onclick = () => g.mergeAllGems();
+    tools.append(best, mall);
+    box.append(tools);
+    const ag = el(
+      'button',
+      'tg' + (S.autoGem !== false ? ' on' : ''),
+      `Treo máy về thành tự ghép + khảm ngọc: ${S.autoGem !== false ? 'Bật' : 'Tắt'}`,
+    );
+    ag.onclick = () => ((S.autoGem = S.autoGem === false), g.save(), this.render());
+    box.append(ag);
+    // ô đang chọn: 3 lỗ
+    const s = this.forgeSlot;
+    if (!s || !GEM_SLOTS.includes(s)) {
+      box.append(
+        el(
+          'p',
+          'offl',
+          'Chọn một ô (hoặc bấm vào ô trang bị bên trái) để khảm ngọc. Ngọc thuộc về ô, thay đồ mới vẫn giữ nguyên.',
+        ),
+      );
+    } else {
+      const n = plusOf(P, s),
+        h = holesOf(P, s),
+        it = P.equip[s];
+      box.append(
+        el(
+          'div',
+          'fname',
+          `Ô ${SLOTS[s]} +${n}${it ? ` · <span class="c${it.rarity}">${it.name}</span>` : ' · (đang trống)'}`,
+        ),
+      );
+      if (this.gemHole == null || !holeOpen(n, this.gemHole))
+        this.gemHole = h.findIndex((x, i) => !x && holeOpen(n, i));
+      if (this.gemHole < 0) this.gemHole = 0;
+      h.forEach((id, i) => {
+        const open = holeOpen(n, i),
+          row = el(
+            'div',
+            'row2 ghole' + (this.gemHole === i && open ? ' on' : '') + (open ? '' : ' dim'),
+            !open
+              ? `<span>Lỗ ${i + 1}: 🔒 cần ô +${HOLE_PLUS[i]}</span>`
+              : id
+                ? `<span>Lỗ ${i + 1}: <b style="color:${gemCss(id)}">${gemName(id)}</b></span><span class="cg">${gemText(id)}</span>`
+                : `<span>Lỗ ${i + 1}: trống</span><span class="dim">chọn ngọc bên dưới</span>`,
+          );
+        if (open) row.onclick = () => ((this.gemHole = i), this.render());
+        if (open && id) {
+          const x = el('button', 'tg', 'Tháo');
+          x.onclick = (e) => (e.stopPropagation(), g.unsocketGem(s, i));
+          row.append(x);
+        }
+        box.append(row);
+      });
+    }
+    // túi ngọc
+    box.append(el('div', 'fname', `Túi ngọc (${gemCount(P)} viên)`));
+    const bag = el('div', 'gbag');
+    let any = false;
+    for (const k of GEM_KINDS)
+      for (let lv = GEM_MAX; lv >= 1; lv--) {
+        const id = gemId(k, lv),
+          c = P.gems?.[id] || 0;
+        if (!c) continue;
+        any = true;
+        const row = el(
+          'div',
+          'row2 gitem',
+          `<span><b style="color:${gemCss(id)}">◆ ${gemName(id)}</b> ×${c}<br><small class="cg">${gemText(id)}</small></span>`,
+        );
+        const canPut = s && GEM_SLOTS.includes(s) && holeOpen(plusOf(P, s), this.gemHole ?? 0);
+        const put = el('button', 'tg on', 'Khảm');
+        put.disabled = !canPut;
+        put.onclick = () => g.socketGem(s, this.gemHole ?? 0, id);
+        row.append(put);
+        if (lv < GEM_MAX) {
+          const m = el('button', 'tg', `Ghép 3→1 (${mergeCost(lv)} lượng)`);
+          m.disabled = c < 3 || P.gold < mergeCost(lv);
+          m.onclick = () => g.mergeGem(id);
+          row.append(m);
+        }
+        bag.append(row);
+      }
+    if (!any)
+      bag.append(
+        el('p', 'offl', 'Chưa có ngọc. Ngọc rơi từ quái (tinh anh, thủ lĩnh, rương dễ ra hơn).'),
+      );
+    box.append(bag);
+    box.append(
+      el(
+        'div',
+        'hint',
+        'Mỗi ô 3 lỗ: lỗ 1 mở sẵn, lỗ 2 mở ở +5, lỗ 3 mở ở +10. Tháo ngọc miễn phí. Cường hóa tụt dưới mốc thì ngọc ở lỗ đó tạm mất tác dụng (không mất ngọc).',
       ),
     );
   }
@@ -1739,6 +1897,7 @@ export class UI {
         .map(([k, t]) => [() => S.loot[k], (v) => (S.loot[k] = v), t])
         .concat([
           [() => S.loot.pet !== false, (v) => (S.loot.pet = v), 'Linh thú'],
+          [() => S.loot.gem !== false, (v) => (S.loot.gem = v), 'Ngọc'],
           [
             () => S.petFirst !== false,
             (v) => (S.petFirst = v),
@@ -1802,7 +1961,7 @@ export class UI {
       const act = elem.onclick;
       elem.onclick = (e) => {
         // đang ở thẻ Cường hóa: chọn đồ không mất gì → 1 chạm là chọn (bảng bên phải đã hiện chỉ số)
-        if (this.open.R === 'forgePane') return act?.call(elem, e);
+        if (this.open.R === 'forgePane' || this.open.R === 'gemPane') return act?.call(elem, e);
         if (this.armed === elem) {
           this.armed = null;
           this.untip();

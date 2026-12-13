@@ -19,6 +19,7 @@ import {
 import { ENEMIES, AFFIXES } from './data/enemies.js';
 import { profKind, profBonus } from './data/jianghu.js';
 import { totals, rollDrops, plusMul } from './items.js';
+import { gemMods, gemDrop } from './gems.js';
 import { rebirthMods } from './rebirth.js';
 import { autoAlloc, kindOf } from './gear.js';
 
@@ -159,7 +160,8 @@ export class Player extends Actor {
     for (const b of Object.values(this.buffs || {}))
       for (const [k, v] of Object.entries(b.mods)) bm[k] = (bm[k] || 0) + v;
     const t = (this.t = {});
-    for (const src of [items, pm, bm, rebirthMods(this.rebirth || 0)])
+    const gm = gemMods(this.sock || {}, this.plus || {}); // (ngọc đã khảm)
+    for (const src of [items, pm, bm, rebirthMods(this.rebirth || 0), gm])
       for (const [k, v] of Object.entries(src)) t[k] = (t[k] || 0) + v;
     this.prof = this.prof || {};
     const w0 = this.equip.weapon;
@@ -179,7 +181,7 @@ export class Player extends Actor {
     this.costCut = Math.min(40, Math.min(25, this.ene * 0.15) + (t.costCut || 0)); // (+ đồ Tĩnh Tâm)
     this.def = Math.round(
       (items.def + Math.floor(this.dex / 4) + (pm.def || 0) + (bm.def || 0)) *
-        (1 + ((pm.defPct || 0) + (bm.defPct || 0)) / 100),
+        (1 + ((pm.defPct || 0) + (bm.defPct || 0) + (gm.gDefPct || 0)) / 100),
     );
     this.speed = 5.4 * (1 + (t.move || 0) / 100);
     // Thân pháp: tốc đánh +0,2%/điểm (tối đa 40%). May mắn: chí mạng +0,15%/điểm, né +0,12%/điểm (tối đa 30%)
@@ -1221,6 +1223,8 @@ export class Enemy extends Actor {
           (1 + (P.t.xpPct || 0) / 100),
       ),
     );
+    const gd = gemDrop({ boss: this.boss, champion: this.champion, level: this.level });
+    if (gd) this.g.drop({ gem: gd }, this.p.x, this.p.z);
     for (const dr of rollDrops(this.level, {
       boss: this.boss,
       champion: this.champion,
