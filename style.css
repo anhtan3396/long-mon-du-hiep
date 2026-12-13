@@ -1680,3 +1680,26 @@ body.touch #minimap {
   border-top: 1px dashed rgba(200, 170, 110, 0.3);
   padding-top: 3px;
 }
+.bagtabs {
+  margin: 4px 0;
+}
+.gemgrid {
+  display: grid;
+  grid-template-columns: 7.5em repeat(5, 1fr);
+  gap: 3px;
+  align-items: center;
+}
+.gemgrid .gh0 {
+  text-align: center;
+  font-size: 11px;
+  opacity: 0.7;
+}
+.gemgrid .gk {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.gemgrid .gc.empty {
+  opacity: 0.35;
+  cursor: default;
+}

@@ -8,6 +8,7 @@ import { REBIRTH, reqLevel, reqGold, canRebirth } from './rebirth.js';
 import { canForge, cost, RATE, MAX_PLUS, DROP_FROM, FORGE_SLOTS, plusOf } from './forge.js';
 import {
   GEM_SLOTS,
+  GEMS,
   GEM_KINDS,
   GEM_MAX,
   holesOf,
@@ -355,8 +356,31 @@ export class UI {
     sv.onclick = () => ((this.saveMode = !this.saveMode), this.render());
     orow.append(sv);
     box.append(orow);
-    const grid = el('div', 'grid'),
-      base = score(P);
+    // hai túi: Trang bị (ô đồ) và Túi ngọc (ngọc các cấp, chỉ xem — khảm / ghép ở Thợ rèn)
+    const nGem = gemCount(P),
+      tabs = el('div', 'toggles bagtabs');
+    for (const [k, t] of [
+      ['item', `Túi đồ ${P.inv.filter(Boolean).length}/${P.inv.length}`],
+      ['gem', `Túi ngọc ${nGem}`],
+    ]) {
+      const b = el('button', 'tg' + ((this.bagTab || 'item') === k ? ' on' : ''), t);
+      b.onclick = () => ((this.bagTab = k), this.untip(), this.render());
+      tabs.append(b);
+    }
+    box.append(tabs);
+    const base = score(P);
+    if (this.bagTab === 'gem') {
+      box.append(this.gemBag(P));
+      box.append(
+        el(
+          'div',
+          'gold',
+          `Lực chiến <b class="cg">${base}</b> · Ngọc ${nGem} viên · Bạc ${P.gold}`,
+        ),
+      );
+      return;
+    }
+    const grid = el('div', 'grid');
     for (let i = 0; i < P.inv.length; i++) {
       const it = P.inv[i],
         c = this.itemCell(it, base);
@@ -1405,6 +1429,69 @@ export class UI {
         'Chỉ khảm, tháo và ghép ngọc được ở Thợ rèn. Đồ rơi ra có 1–4 lỗ ngọc rỗng (thủ lĩnh, tinh anh dễ ra nhiều lỗ). Bán hay vứt đồ thì ngọc trên đó tự về túi ngọc. Tự ghép chừa lại bạc mua thuốc; tự khảm chuyển ngọc từ đồ cũ sang đồ mới. Treo máy về thành tiếp tế sẽ tự ghé Thợ rèn nếu có ngọc cần ghép / khảm.',
       ),
     );
+  }
+  // túi ngọc trong Hành trang: lưới theo loại (hàng) × cấp (cột), rê chuột xem chỉ số; bấm → mở Khảm ngọc nếu ở Thợ rèn
+  gemBag(P) {
+    const g = this.g,
+      wrap = el('div', 'gemgrid');
+    wrap.append(el('div', 'gh0', ''));
+    for (let lv = 1; lv <= GEM_MAX; lv++) wrap.append(el('div', 'gh0', `Cấp ${lv}`));
+    for (const k of GEM_KINDS) {
+      wrap.append(el('div', 'gk', `<b style="color:${gemCss(gemId(k, 1))}">◆</b> ${GEMS[k].name}`));
+      for (let lv = 1; lv <= GEM_MAX; lv++) {
+        const id = gemId(k, lv),
+          n = P.gems?.[id] || 0,
+          c = el(
+            'div',
+            'cell gc' + (n ? '' : ' empty'),
+            n ? `<b style="color:${gemCss(id)}">◆</b><i class="cnt">×${n}</i>` : '',
+          );
+        if (n) {
+          const show = () =>
+            this.tip(
+              `<div class="tn" style="color:${gemCss(id)}">${gemName(id)}</div><div class="af">${gemText(id)}</div><div>Đang có ${n} viên</div>` +
+                (lv < GEM_MAX
+                  ? `<div class="hint">Ghép 3 → 1 cấp ${lv + 1}: ${mergeCost(lv)} lượng</div>`
+                  : '') +
+                `<div class="hint">${g.atSmith() ? 'Bấm để mở Khảm ngọc' : 'Khảm / ghép ở Thợ rèn'}</div>`,
+            );
+          c.onmouseenter = show;
+          c.onmouseleave = () => this.untip();
+          c.onclick = () => {
+            if (g.touch && this.armed !== c) return ((this.armed = c), show());
+            this.armed = null;
+            if (g.atSmith()) {
+              this.open.R = 'gemPane';
+              this.untip();
+              this.render();
+            } else show();
+          };
+        }
+        wrap.append(c);
+      }
+    }
+    // ngọc đang khảm trên đồ mặc (đếm theo loại)
+    const on = {};
+    for (const it of Object.values(P.equip))
+      for (const id of it?.holes || []) if (id) on[id] = (on[id] || 0) + 1;
+    const ks = Object.keys(on);
+    const foot = el(
+      'div',
+      'hint',
+      (ks.length
+        ? 'Đang khảm trên người: ' +
+          ks
+            .map((id) => `<b style="color:${gemCss(id)}">${gemName(id)}</b> ×${on[id]}`)
+            .join(', ') +
+          '<br>'
+        : '') +
+        (gemCount(P)
+          ? 'Khảm và ghép ngọc ở Thợ rèn (thẻ Khảm ngọc).'
+          : 'Chưa có ngọc. Ngọc rơi từ quái (tinh anh, thủ lĩnh, rương dễ ra hơn).'),
+    );
+    const box = el('div');
+    box.append(wrap, foot);
+    return box;
   }
   // chuyển sinh: dòng điều kiện + nút (bấm 2 lần mới thực hiện)
   rebirthBox(box) {
