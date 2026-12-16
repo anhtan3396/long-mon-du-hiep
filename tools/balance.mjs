@@ -239,6 +239,8 @@ async function one(cls) {
     autoCasts: window.__game.auto.casts || 0,
     stuck: window.__game.player.stuckN || 0,
     lvlEnd: window.__game.player.level,
+    main: window.__game.player.mainSkill()?.id,
+    mainHits: window.__game.player.mainHits || 0,
   }));
   // tính theo thời gian trong game (máy chậm thì game chạy chậm; đồng hồ thật làm số sai)
   const min = Math.max(1, m.gsec) / 60;
@@ -265,6 +267,8 @@ async function one(cls) {
     by: m.by,
     killMin: +(m.kills / min).toFixed(1),
     deaths: m.deaths,
+    main: m.main,
+    mainHits: m.mainHits,
     castPct: Math.round((100 * m.casts) / Math.max(1, m.casts + m.basics)),
     stuck: m.stuck,
     lvlUp: m.lvlEnd - LVL,

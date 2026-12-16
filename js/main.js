@@ -2037,6 +2037,16 @@ class Game {
     this.ui.render();
     this.save();
   }
+  // chọn chiêu chủ lực (tự đánh lặp lại thay đòn tay)
+  setMain(id) {
+    const P = this.player;
+    P.main = P.main === id ? null : id;
+    const S = P.mainSkill();
+    this.say(S ? `Chiêu chủ lực: ${S.name}` : 'Chưa có chiêu chủ lực');
+    this.ui.buildSkills();
+    this.ui.render();
+    this.save();
+  }
   bindSkill(i, id) {
     const P = this.player,
       j = P.bar.indexOf(id);
@@ -2377,6 +2387,7 @@ class Game {
       spoints: P.spoints,
       skills: P.skills,
       vars: P.vars || {},
+      main: P.main || null,
       bar: P.bar,
       tree: 2,
       gold: P.gold,

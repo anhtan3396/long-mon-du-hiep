@@ -343,6 +343,23 @@ body {
   color: #f0e0c0;
   text-shadow: 0 0 4px #000;
 }
+.slot.skill.main {
+  border-color: #ffb040;
+  box-shadow: inset 0 0 8px rgba(255, 170, 60, 0.7);
+}
+.slot.skill.main::after {
+  content: '⚔';
+  position: absolute;
+  left: 2px;
+  bottom: 0;
+  font-size: 10px;
+  color: #ffc060;
+}
+.tbtns button.mainb.on {
+  background: #8a4a10;
+  color: #fff0c0;
+  border-color: #ffb040;
+}
 .slot.nomana {
   filter: grayscale(0.8) brightness(0.6);
 }

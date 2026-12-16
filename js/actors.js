@@ -15,6 +15,11 @@ import {
   VAR_REQ,
   STAT_KEYS,
   LUK_BASE,
+  isMain,
+  BAT,
+  swingMul,
+  castTime,
+  ASPD_MAX,
 } from './data/classes.js';
 import { ENEMIES, AFFIXES } from './data/enemies.js';
 import { profKind, profBonus } from './data/jianghu.js';
@@ -187,7 +192,7 @@ export class Player extends Actor {
     this.speed = 5.4 * (1 + (t.move || 0) / 100);
     // Thân pháp: tốc đánh +0,2%/điểm (tối đa 40%). May mắn: chí mạng +0,15%/điểm, né +0,12%/điểm (tối đa 30%)
     this.dexAspd = Math.min(40, this.dex * 0.2);
-    this.aspd = 1 + ((t.aspd || 0) + this.dexAspd) / 100;
+    this.aspd = Math.min(ASPD_MAX, 1 + ((t.aspd || 0) + this.dexAspd) / 100);
     this.crit = 5 + this.luk * 0.15 + (t.crit || 0);
     this.dodge = Math.min(45, Math.min(30, this.luk * 0.12) + (t.dodge || 0));
     this.block = Math.min(40, t.block || 0);
@@ -322,13 +327,14 @@ export class Player extends Actor {
           this.order = null;
         } else {
           const d = dist(this, e) - e.radius,
-            r = this.basicRange();
+            M = this.mainSkill(),
+            r = M && this.mana >= this.mainCost(M) ? this.mainRange(M) : this.basicRange();
           if (d <= r && (!this.ranged || this.g.world.clear(this.p.x, this.p.z, e.p.x, e.p.z))) {
             this.lookAt(e.p.x, e.p.z);
             this.path = null;
             // treo máy: còn chiêu dùng được thì dùng chiêu thay cho đòn tay
             const A = this.g.auto;
-            if (!(A && A.on && A.tryCast(e))) this.basic(e);
+            if (!(A && A.on && A.tryCast(e))) this.swing(e);
             if (o.once) this.order = null;
           } else {
             o.re = (o.re || 0) - dt;
@@ -364,6 +370,75 @@ export class Player extends Actor {
     const k = profKind(this.kind);
     this.prof[k] = (this.prof[k] || 0) + n;
     if (this.prof[k] % 20 < n) this.recalc();
+  }
+  // ---- chiêu chủ lực (đợt 1 làm lại võ học): 1 chiêu tự đánh lặp lại thay đòn tay, nhịp theo binh khí ÷ tốc đánh
+  mainSkill() {
+    const ok = (id) => {
+      const S = id && this.skill(id);
+      return S && isMain(S) && this.lvl(id) ? S : null;
+    };
+    let S = ok(this.main);
+    if (S) return S;
+    // chưa chọn (hoặc chiêu đã chọn bị khoá): lấy chiêu chủ lực mạnh nhất đã học
+    let bv = 0;
+    for (const id of Object.keys(this.skills || {})) {
+      const T = ok(id);
+      if (!T) continue;
+      const v = T.dmg[0] + T.dmg[1] * (this.lvl(id) - 1);
+      if (v > bv) ((bv = v), (S = T));
+    }
+    return S || null;
+  }
+  // hồi chiêu thật của chiêu kích hoạt. Chiêu loại chủ lực nhưng không được chọn làm chủ lực thì hồi lâu hơn
+  // (tối thiểu 2,5s), để không spam được như trước
+  cdOf(S) {
+    const base = isMain(S) ? Math.max(2.5, S.cd * 2) : S.cd;
+    return base * (1 - Math.min(40, this.t.cdr || 0) / 100);
+  }
+  // nội lực mỗi đòn chủ lực: 1–4
+  mainCost(S) {
+    return Math.max(1, Math.min(4, Math.round(this.manaCost(S) * 0.4)));
+  }
+  mainRange(S) {
+    return S.type === 'proj'
+      ? Math.min(12, (S.range || 10) * 0.85)
+      : S.type === 'line'
+        ? S.length * 0.9
+        : Math.max(1.9, (S.radius || 2) * 0.8);
+  }
+  // nhịp một đòn chủ lực (giây)
+  swingTime(S) {
+    return ((BAT[this.kind] || BAT.none) * swingMul(S)) / this.aspd;
+  }
+  // đánh một đòn: chiêu chủ lực nếu có và đủ nội lực, không thì đòn tay
+  swing(e) {
+    const S = this.mainSkill();
+    if (S && this.mana >= this.mainCost(S) && this.mainStrike(S, e.p.x, e.p.z)) return;
+    this.basic(e);
+  }
+  mainStrike(S, tx, tz) {
+    if (!this.alive || this.busy > 0.05 || this.stun > 0) return false;
+    const cost = this.mainCost(S);
+    if (this.mana < cost) return false;
+    if (!(this.t.freeCast && Math.random() * 100 < this.t.freeCast)) this.mana -= cost;
+    const lvl = this.lvl(S.id),
+      T = this.swingTime(S);
+    this.lookAt(tx, tz);
+    this.path = null;
+    // hoạt ảnh: clip dài (Heavy_Combo 4,3s, Regular_C 2s) đổi sang đòn ngắn của binh khí, co cho vừa nhịp
+    const W = WEAPONS[this.kind] || WEAPONS.none,
+      long = dur(this.g, S.clip) > 1.1,
+      clip = long ? W.attacks[this.combo++ % W.attacks.length] : S.clip,
+      sp = Math.max(0.8, Math.min(4, dur(this.g, clip) / T));
+    this.anim(clip, { once: true, speed: sp });
+    this.busy = T;
+    let mult = S.dmg[0] + S.dmg[1] * (lvl - 1);
+    if (this.t.nextCrit && Math.random() * 100 < this.t.nextCrit) this.sureCrit = true;
+    // đòn trúng ở 35% nhịp (castSkill: trễ = d × 0,38)
+    castSkill(this.g, this, S, mult, lvl, tx, tz, (T * 0.35) / 0.38);
+    this.practise();
+    this.mainHits = (this.mainHits || 0) + 1;
+    return true;
   }
   basic(e) {
     this.practise();
@@ -457,6 +532,15 @@ export class Player extends Actor {
       lvl = id ? this.lvl(id) : 0;
     if (!S || !lvl || S.type === 'passive' || !this.alive || this.busy > 0.05 || this.stun > 0)
       return false;
+    const M = this.mainSkill();
+    if (M && M.id === S.id) {
+      if (this.mainStrike(S, tx, tz)) {
+        this.order = null;
+        return true;
+      }
+      this.g.say('Không đủ nội lực');
+      return false;
+    }
     if ((this.cds[S.id] || 0) > 0) return false;
     const cost = this.manaCost(S);
     if (this.mana < cost) {
@@ -465,9 +549,8 @@ export class Player extends Actor {
     }
     // Vô Tướng: có lúc dùng chiêu không tốn nội lực
     if (!(this.t.freeCast && Math.random() * 100 < this.t.freeCast)) this.mana -= cost;
-    this.cds[S.id] =
-      (S.cd / (S.type === 'buff' || S.type === 'summon' ? 1 : this.aspd)) *
-      (1 - Math.min(40, this.t.cdr || 0) / 100); // (giảm hồi chiêu từ đồ, tối đa 40%)
+    // chiêu kích hoạt: hồi chiêu cố định, tốc đánh không chia; chỉ giảm bằng "giảm hồi chiêu" (tối đa 40%)
+    this.cds[S.id] = this.cdOf(S);
     this.order = null;
     this.path = null;
     this.lookAt(tx, tz);
@@ -481,16 +564,14 @@ export class Player extends Actor {
     }
     if (mult) this.lastCast = { id: S.id, at: now };
     if (mult && this.t.nextCrit && Math.random() * 100 < this.t.nextCrit) this.sureCrit = true;
-    const d = this.act(
-      S.clip,
-      this.aspd * 1.2,
-      ['dash', 'blink'].includes(S.type)
-        ? 0.3
-        : ['buff', 'heal', 'summon'].includes(S.type)
-          ? 0.5
-          : 0.7,
-    );
-    castSkill(this.g, this, S, mult, lvl, tx, tz, d);
+    // tung chiêu nhanh 0,12–0,3s rồi làm việc khác ngay; hoạt ảnh tự bị ngắt khi nhân vật chạy/đánh tiếp
+    const ct = castTime(S);
+    this.anim(S.clip, {
+      once: true,
+      speed: Math.max(1.2, Math.min(4, (dur(this.g, S.clip) * 0.38) / Math.max(0.2, ct))),
+    });
+    this.busy = ct;
+    castSkill(this.g, this, S, mult, lvl, tx, tz, ct / 0.4);
     if (S.dmg && S.dmg[0]) this.practise(2);
     return true;
   }

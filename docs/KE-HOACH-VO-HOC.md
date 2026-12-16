@@ -1,6 +1,6 @@
 # Kế hoạch làm lại hệ thống võ học (bản nháp, 13/12/2026)
 
-Trạng thái: CHỜ ANH TÂN DUYỆT. Chưa sửa code.
+Trạng thái (16/12): 4d xong (a1da3e1). Đợt 1 bộ máy chiêu chủ lực XONG — xem mục 9. Đợt 2–3 chờ anh Tân chốt các câu ở mục 8.
 
 ## 1. Vấn đề hiện tại (đã đo trong game)
 - Chiêu bị khoá theo độ dài hoạt ảnh: Sword_Heavy_Combo dài 4,33s, nhân vật đứng chờ khoảng 2,5s mỗi lần ra chiêu, trong khi hồi chiêu chỉ 0,7–2s.
@@ -190,3 +190,16 @@ Phần này độc lập, làm được ngay cả trước đợt 1.
 6. Trang bị giảm theo cấp: chốt 4 điểm ở mục 4b.
 7. Trang bị khan hiếm: chốt 3 điểm ở mục 4c.
 5. Làm đợt 1 trước để anh chơi thử cảm giác đánh, hay làm liền cả 3 đợt?
+
+
+## 9. Đợt 1 đã làm (16/12)
+- `classes.js`: `isMain(S)` = chiêu sát thương proj/line/cone/aoe, hồi chiêu gốc ≤ 2,2s. `BAT` nhịp binh khí (ám khí 0,55 · quyền 0,5 · kiếm 0,6 · quạt 0,65 · đao 0,72 · thương 0,78s), `swingMul` chiêu nặng chậm hơn, `castTime` 0,12–0,3s, tốc đánh tối đa ×3.
+- `actors.js`:
+  - `P.main` (lưu trong save) = chiêu chủ lực; chưa chọn thì tự lấy chiêu chủ lực mạnh nhất đã học.
+  - Tấn công (chuột trái / treo máy) → `swing()`: đánh chiêu chủ lực theo nhịp `BAT × swingMul ÷ tốc đánh`, 1–4 nội lực/đòn, hết nội lực thì đánh tay. Clip dài (>1,1s) thay bằng đòn ngắn của binh khí, co cho vừa nhịp; đòn trúng ở 35% nhịp.
+  - Chiêu kích hoạt: hồi chiêu cố định (tốc đánh không chia), chỉ giảm bằng `cdr` (≤40%), tung 0,12–0,3s rồi làm việc khác.
+  - Chiêu loại chủ lực mà không được chọn: hồi chiêu ×2 (tối thiểu 2,5s) → không spam như cũ.
+- `auto.js`: treo máy không xét chiêu chủ lực (Player tự đánh), chỉ chọn chiêu kích hoạt.
+- `ui.js`: nút ⚔ trong cây võ học chọn chủ lực, ô chủ lực trên thanh có viền cam + ⚔, tooltip hiện nhịp/đòn và nội lực/đòn.
+- Đo lv20 đồ trắng (quái/phút, trước → sau): Kiếm 53→76, Thương 48→88, Ám khí 31→20~38 (dao động), Đao 29→71, Quyền 56→57~63, Quạt 48→47~56. 0 lỗi JS, smoke pass.
+- Còn lệch: Thương/Đao/Kiếm giờ mạnh hơn hẳn U Minh/Ngự Yêu → cân lại ở đợt 2 khi chia lộ tuyến.

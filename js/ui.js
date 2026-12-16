@@ -37,6 +37,9 @@ import {
   skillDef,
   prereq,
   MAX_SKILL,
+  isMain,
+  BAT,
+  swingMul,
   BAR,
   KEYS,
   varsOf,
@@ -140,7 +143,10 @@ export class UI {
       const S = id && P.skill(id),
         s = el(
           'div',
-          'slot skill' + (S ? '' : ' empty') + (S && P.locked(id) ? ' locked' : ''),
+          'slot skill' +
+            (S ? '' : ' empty') +
+            (S && P.locked(id) ? ' locked' : '') +
+            (S && P.mainSkill()?.id === S.id ? ' main' : ''),
           `<span class="k">${KEYS[i]}</span>${S ? S.icon : ''}<div class="cd"></div>`,
         );
       s.onclick = () => {
@@ -160,7 +166,9 @@ export class UI {
                 P.lvl(S.id),
                 P.locked(S.id)
                   ? `<span class="bad">Tạm khóa: cần cấp ${S.req} (sau chuyển sinh)</span>`
-                  : `Nhấn ${KEYS[i]} để thi triển, hoặc chọn rồi bấm chuột phải`,
+                  : P.mainSkill()?.id === S.id
+                    ? `⚔ Chiêu chủ lực: tự đánh lặp lại thay đòn tay khi tấn công. Nhấn ${KEYS[i]} để đánh 1 đòn`
+                    : `Nhấn ${KEYS[i]} để thi triển, hoặc chọn rồi bấm chuột phải`,
               )
             : `<div class="hint">Ô trống: nhấn K mở Cây võ học để gắn võ học vào</div>`,
         );
@@ -191,13 +199,7 @@ export class UI {
       s.classList.toggle('sel', i === this.selSkill);
       if (!S) return;
       s.classList.toggle('nomana', P.mana < P.manaCost(S));
-      s.querySelector('.cd').style.height =
-        100 *
-          Math.max(
-            0,
-            (P.cds[S.id] || 0) / (S.cd / (S.type === 'buff' || S.type === 'summon' ? 1 : P.aspd)),
-          ) +
-        '%';
+      s.querySelector('.cd').style.height = 100 * Math.max(0, (P.cds[S.id] || 0) / P.cdOf(S)) + '%';
     });
   }
   area(name, sub) {
@@ -989,8 +991,20 @@ export class UI {
           )
           .join(', ')}</div>`,
       );
-    else {
-      rows.push(`<div>Nội lực ${Math.round(S.mana)} · Hồi chiêu ${+S.cd.toFixed(1)} giây</div>`);
+    else if (isMain(S)) {
+      const P = this.g.player,
+        T = ((BAT[P.kind] || BAT.none) * swingMul(S)) / P.aspd;
+      rows.push(
+        `<div class="af">⚔ Chiêu chủ lực: tự đánh lặp lại thay đòn tay · nhịp ${T.toFixed(2)} giây/đòn (theo binh khí và tốc đánh) · ${P.mainCost(S)} nội lực/đòn</div>`,
+      );
+      if (S.dmg && S.dmg[0])
+        rows.push(
+          `<div>Uy lực ${Math.round((S.dmg[0] + S.dmg[1] * (n - 1)) * 100)}% (mỗi tầng +${Math.round(S.dmg[1] * 100)}%)</div>`,
+        );
+    } else {
+      rows.push(
+        `<div>Nội lực ${Math.round(S.mana)} · Hồi chiêu ${+S.cd.toFixed(1)} giây (cố định, giảm bằng "giảm hồi chiêu")</div>`,
+      );
       if (S.dmg && S.dmg[0])
         rows.push(
           `<div>Uy lực ${Math.round((S.dmg[0] + S.dmg[1] * (n - 1)) * 100)}% (mỗi tầng +${Math.round(S.dmg[1] * 100)}%)</div>`,
@@ -1055,9 +1069,11 @@ export class UI {
               lv,
               can
                 ? 'Bấm + để học thêm 1 tầng'
-                : lv && S.type !== 'passive'
-                  ? 'Bấm Q W E R để gắn lên thanh kỹ năng'
-                  : '',
+                : lv && isMain(S)
+                  ? 'Bấm ⚔ để chọn làm chiêu chủ lực, Q W E R để gắn lên thanh kỹ năng'
+                  : lv && S.type !== 'passive'
+                    ? 'Bấm Q W E R để gắn lên thanh kỹ năng'
+                    : '',
             ),
           );
         t.onmouseleave = () => this.untip();
@@ -1087,6 +1103,16 @@ export class UI {
           });
           t.append(vb);
         }
+        if (lv && isMain(S) && !lk) {
+          const on = P.mainSkill()?.id === S.id,
+            b = el('button', 'mainb' + (on ? ' on' : ''), '⚔');
+          b.title = on ? 'Đang là chiêu chủ lực' : 'Chọn làm chiêu chủ lực';
+          b.onclick = (e) => {
+            e.stopPropagation();
+            g.setMain(S.id);
+          };
+          btns.append(b);
+        }
         if (lv && S.type !== 'passive')
           for (let i = 0; i < BAR; i++) {
             const b = el('button', 'key' + (P.bar[i] === S.id ? ' on' : ''), KEYS[i]);
@@ -1106,7 +1132,7 @@ export class UI {
       el(
         'p',
         'row2',
-        `<span>Mỗi lần lên cấp được 1 điểm võ học (mỗi 5 cấp được 2 điểm). Võ học đã học thì bấm Q W E R D F để gắn lên thanh kỹ năng (6 ô); treo máy tự dùng cả võ học chưa gắn; võ học bị động học xong là có hiệu lực mãi. Chiêu chủ động lên tầng ${VAR_REQ} thì chọn được 1 trong 2 kiểu biến chiêu, đổi lúc nào cũng được.</span>`,
+        `<span>Mỗi lần lên cấp được 1 điểm võ học (mỗi 5 cấp được 2 điểm). Võ học đã học thì bấm Q W E R D F để gắn lên thanh kỹ năng (6 ô); treo máy tự dùng cả võ học chưa gắn; võ học bị động học xong là có hiệu lực mãi. Chiêu chủ động lên tầng ${VAR_REQ} thì chọn được 1 trong 2 kiểu biến chiêu, đổi lúc nào cũng được.<br>⚔ Chiêu chủ lực: mỗi lúc 1 chiêu, nhân vật tự đánh lặp lại thay đòn tay, nhanh hay chậm theo binh khí và tốc đánh. Các chiêu khác hồi chiêu cố định, tốc đánh không ảnh hưởng.</span>`,
       ),
     );
   }

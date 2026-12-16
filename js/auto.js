@@ -309,7 +309,9 @@ export class Auto {
         big = e.boss || e.champion;
       let best = null,
         bestV = 0;
+      const M = P.mainSkill();
       for (const S of this.usable()) {
+        if (M && S.id === M.id) continue; // (chiêu chủ lực: Player tự đánh lặp lại, không xét ở đây)
         if ((P.cds[S.id] || 0) > 0) continue;
         const cost = P.manaCost(S),
           rescue = S.type === 'heal' || S.type === 'blink';

@@ -1703,6 +1703,36 @@ export const XP_CURVE = 0;
 export const XP_MUL = 5.5;
 export const xpFor = (lvl) =>
   Math.round(80 * Math.pow(lvl, 1.6) * (1 + Math.max(0, lvl - 10) * XP_CURVE));
+// ---------------------------------------------------------------- chiêu chủ lực (13/12, đợt 1 làm lại võ học)
+// Chiêu gây sát thương dạng phóng / đâm / quạt / vòng, hồi chiêu ngắn: là "chiêu chủ lực" — mỗi lúc chỉ 1 chiêu,
+// tự đánh lặp lại thay đòn tay, nhịp theo binh khí và TỐC ĐÁNH. Các chiêu khác là chiêu kích hoạt (hồi chiêu cố định).
+export const MAIN_TYPES = ['proj', 'line', 'cone', 'aoe'];
+export const MAIN_CD = 2.2;
+export const isMain = (S) =>
+  !!(S && S.dmg && S.dmg[0] && MAIN_TYPES.includes(S.type) && (S.cd || 0) <= MAIN_CD);
+// nhịp gốc mỗi đòn (giây) theo binh khí, trước tốc đánh
+export const BAT = {
+  anqi: 0.55,
+  fist: 0.5,
+  none: 0.5,
+  jian: 0.6,
+  shan: 0.65,
+  dao: 0.72,
+  qiang: 0.78,
+};
+// chiêu nặng hơn (hồi chiêu gốc dài hơn) đánh chậm hơn một chút
+export const swingMul = (S) => 0.8 + 0.25 * Math.min(MAIN_CD, S.cd || 0);
+// chiêu kích hoạt: thời gian tung (đứng yên) — hết là làm việc khác được ngay, hoạt ảnh tự ngắt
+export const castTime = (S) =>
+  S.type === 'blink'
+    ? 0.12
+    : S.type === 'dash'
+      ? 0.18
+      : ['buff', 'heal', 'summon'].includes(S.type)
+        ? 0.25
+        : 0.3;
+// tốc đánh tối đa ×3 (+200%)
+export const ASPD_MAX = 3;
 export const MAX_SKILL = 10;
 // thanh võ học: 6 ô, phím Q W E R D F
 export const BAR = 6;
