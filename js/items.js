@@ -244,7 +244,8 @@ export function makeItem(level, { rarity = null, base = null, find = 0, kind = n
   if (rarity == null) {
     // (12/12: giảm tỉ lệ gốc để Tầm Bảo đáng giá: Hoàng kim 2→1%, Bộ 2,5→1,5%, Vàng 5,5→4%, Lam 28→22%)
     const r = (Math.random() * 100) / (1 + find / 100);
-    rarity = r < 1 ? 3 : r < 2.5 && (kind || level >= 10) ? 4 : r < 6.5 ? 2 : r < 28.5 ? 1 : 0;
+    // (16/12, 4c đồ khan hiếm: Hoàng kim 0,3% · Bộ 0,7% · Vàng 4% · Lam 20% · Trắng 75%)
+    rarity = r < 0.3 ? 3 : r < 1 && (kind || level >= 10) ? 4 : r < 5 ? 2 : r < 25 ? 1 : 0;
   }
   if (rarity === 4) {
     // đồ bộ: 45% bộ chung (đủ cấp rơi), còn lại bộ môn phái
@@ -359,7 +360,13 @@ export function value(it) {
 
 // everything worn added up: stats, damage, defence, and the rest
 // plus: cấp cường hóa từng ô ({ weapon: 5, ring2: 3, … })
-export function totals(equip, plus = {}) {
+// ---- 4b (16/12): đồ yếu đi theo cấp nhân vật. Hệ số = min(1, cấp nhân vật ÷ cấp món đồ), không sàn.
+// Áp cho mọi thứ của món: sát thương, phòng thủ, dòng chỉ số, dòng gốc, ngọc khảm, cường hóa, hiệu ứng bộ.
+// Linh thú không bị áp.
+export const itemLevel = (it) => Math.max(1, it.level || BASES[it.base]?.lvl || 1);
+export const scaleOf = (it, plvl) =>
+  !it || it.pet || plvl == null ? 1 : Math.min(1, Math.max(1, plvl) / itemLevel(it));
+export function totals(equip, plus = {}, plvl = null) {
   const t = {
     str: 0,
     dex: 0,
@@ -380,18 +387,23 @@ export function totals(equip, plus = {}) {
   for (const [slot, it] of Object.entries(equip))
     if (it) {
       const p = plus[slot] || 0,
+        f = scaleOf(it, plvl),
         // nhẫn / ngọc bội (không có sát thương, phòng thủ): cường hóa tăng các dòng chỉ số, một nửa mức
-        jm = !it.def && !it.dmg && p ? 1 + plusBonus(p) / 200 : 1;
+        jm = (!it.def && !it.dmg && p ? 1 + plusBonus(p) / 200 : 1) * f;
       for (const [k, v] of Object.entries(it.mods || {})) t[k] = (t[k] || 0) + v * jm;
       // dòng gốc của loại đồ (dòng đồ thứ hai, nhẫn/ngọc bội)
       for (const [k, v] of Object.entries(BASES[it.base]?.imp || {})) t[k] = (t[k] || 0) + v * jm;
-      if (it.def) t.def += it.def * plusMul(p) * (1 + (it.mods.defPct || 0) / 100);
+      if (it.def) t.def += it.def * plusMul(p) * f * (1 + ((it.mods.defPct || 0) * f) / 100);
     }
   t.def = Math.round(t.def);
   // hiệu ứng bộ: mặc đủ 2 / 4 món cùng bộ
-  for (const [cls, n] of Object.entries(setCount(equip)))
+  // (hiệu ứng bộ bị áp theo hệ số trung bình các món cùng bộ đang mặc)
+  for (const [cls, n] of Object.entries(setCount(equip))) {
+    const ws = Object.values(equip).filter((e) => e && e.set === cls),
+      f = ws.reduce((s, e) => s + scaleOf(e, plvl), 0) / Math.max(1, ws.length);
     for (const [need, mods] of Object.entries(SETS[cls].bonus))
-      if (n >= +need) for (const [k, v] of Object.entries(mods)) t[k] = (t[k] || 0) + v;
+      if (n >= +need) for (const [k, v] of Object.entries(mods)) t[k] = (t[k] || 0) + v * f;
+  }
   return t;
 }
 // số món mỗi bộ đang mặc
@@ -414,7 +426,10 @@ export function pieceOf(it) {
   return S ? S.pieces.findIndex((p) => p.name === it.name || it.name.startsWith(p.name + ' ')) : -1;
 }
 // the tooltip: name in its colour, kind, damage or defence, affixes, value
-export function describe(it, { price = null, compare = null, equip = null, plus = 0 } = {}) {
+export function describe(
+  it,
+  { price = null, compare = null, equip = null, plus = 0, plvl = null } = {},
+) {
   if (it.potion)
     return `<div class="nm c0">${it.name}${it.n > 1 ? ' ×' + it.n : ''}</div><div class="ty">${it.potion === 'tp' ? 'Bấm T để dùng: về Long Môn Khách Điếm' : 'Thắt lưng hết bình sẽ tự lấy trong túi ra'}</div>${price != null ? `<div class="cg">${price} lượng</div>` : ''}`;
   if (it.pet) {
@@ -439,10 +454,16 @@ export function describe(it, { price = null, compare = null, equip = null, plus 
     rows.push(
       `<div class="cg">${it.q >= SRC_Q.boss ? 'Đồ thủ lĩnh' : 'Đồ tinh anh'}: dòng chỉ số +${Math.round((it.q - 1) * 100)}%</div>`,
     );
+  const f = scaleOf(it, plvl),
+    sv = (v) => (f < 1 && typeof v === 'number' ? +(v * f).toFixed(v * f < 10 ? 1 : 0) : v);
   rows.push(
-    `<div class="ty">${SLOTS[it.slot]}${it.kind ? ' · ' + B.name : ''} · Cần cấp ${Math.max(1, B.lvl)}${it.level ? ' · Cấp đồ ' + it.level : ''}</div>`,
+    `<div class="ty">${SLOTS[it.slot]}${it.kind ? ' · ' + B.name : ''} · Cấp đồ ${itemLevel(it)}</div>`,
   );
-  const m = plusMul(plus),
+  if (f < 1)
+    rows.push(
+      `<div class="dn">Áp chế ${Math.round(f * 100)}%: nhân vật cấp ${plvl} chỉ phát huy ${Math.round(f * 100)}% món cấp ${itemLevel(it)} (cả ngọc, cường hóa, đồ bộ)</div>`,
+    );
+  const m = plusMul(plus) * f,
     up = plus ? ` <span class="cg">(ô +${plus}: +${plusBonus(plus)}%)</span>` : '';
   if (plus && !it.dmg && !it.def)
     rows.push(`<div class="cg">Ô +${plus}: các dòng chỉ số +${plusBonus(plus) / 2}%</div>`);
@@ -452,10 +473,12 @@ export function describe(it, { price = null, compare = null, equip = null, plus 
     );
   if (it.def) rows.push(`<div>Phòng thủ ${Math.round(it.def * m)}${up}</div>`);
   for (const [k, v] of Object.entries(B.imp || {}))
-    rows.push(`<div class="imp">${(STATS[k] || k).replace('{v}', v)}</div>`);
+    rows.push(
+      `<div class="imp">${(STATS[k] || k).replace('{v}', sv(v))}${f < 1 ? ` <span class="sdim">(gốc ${v})</span>` : ''}</div>`,
+    );
   for (const [k, v] of Object.entries(it.mods || {}))
     rows.push(
-      `<div class="${PROC_SET.has(k) ? 'pr' : 'af'}">${(STATS[k] || k).replace('{v}', v)}</div>`,
+      `<div class="${PROC_SET.has(k) ? 'pr' : 'af'}">${(STATS[k] || k).replace('{v}', sv(v))}${f < 1 ? ` <span class="sdim">(gốc ${v})</span>` : ''}</div>`,
     );
   // lỗ ngọc trên món đồ
   if (it.holes && it.holes.length)
@@ -508,12 +531,13 @@ export function rollDrops(
     const m0 = matDrop({ chest, level });
     if (m0) out.push({ mat: m0 });
     if (Math.random() < 0.6) out.push({ item: potion(Math.random() < 0.6 ? 'hp' : 'mp') });
-    const n = chest === 2 ? 3 + Math.floor(Math.random() * 3) : 1 + Math.floor(Math.random() * 2);
+    // (4c: rương thủ lĩnh 1–2 món, rương thường 0–1 món)
+    const n = chest === 2 ? 1 + Math.floor(Math.random() * 2) : Math.random() < 0.6 ? 1 : 0;
     for (let i = 0; i < n; i++)
       out.push({
         item: makeItem(level + (chest === 2 ? 1 : 0), {
           q: chest === 2 ? SRC_Q.boss : 1,
-          rarity: chest === 2 && i === 0 ? (Math.random() < 0.4 ? 3 : 2) : null,
+          rarity: chest === 2 && i === 0 ? (Math.random() < 0.2 ? 3 : 2) : null,
           find: find + (chest === 2 ? 60 : 20),
           kind,
         }),
@@ -531,27 +555,30 @@ export function rollDrops(
   if (Math.random() < (boss ? 1 : 0.14))
     out.push({ item: potion(Math.random() < 0.6 ? 'hp' : 'mp') });
   if (Math.random() < 0.025) out.push({ item: potion('tp') });
-  // số món rơi (12/12 giảm): quái thường 16%→8%, tinh anh 1–2→1 (+35% thêm 1), thủ lĩnh 4→3.
-  // Tầm Bảo vừa tăng phẩm vừa tăng số món: mỗi 100% Tầm Bảo thêm 50% số món (tối đa ×2,5)
-  const more = Math.min(2.5, 1 + find / 200),
+  // số món rơi (16/12, 4c đồ khan hiếm, ~10 món/giờ treo máy): quái thường 1,1% (trần 3%),
+  // tinh anh 6% ra 1 món, thủ lĩnh 1–2 món (25% Hoàng kim, 10% đồ Bộ). Tầm Bảo chủ yếu tăng phẩm,
+  // số món tối đa ×1,5
+  const more = Math.min(1.5, 1 + find / 400),
     extra = (p) => (Math.random() < p ? 1 : 0);
   const n = boss
-    ? 3 + extra((more - 1) * 0.8)
+    ? 1 + extra(0.25 * more)
     : champion
-      ? 1 + extra(0.35 * more)
-      : extra(Math.min(0.3, 0.08 * more));
+      ? extra(0.06 * more)
+      : extra(Math.min(0.03, 0.011 * more));
+  const bossR = () => {
+    const r = Math.random();
+    return r < 0.25 ? 3 : r < 0.35 ? 4 : 2;
+  };
   for (let i = 0; i < n; i++)
     out.push({
       item: makeItem(level, {
         q: boss ? SRC_Q.boss : champion ? SRC_Q.champion : 1,
         rarity:
           boss && i === 0
-            ? 3
-            : boss && i === 1
-              ? 2
-              : champion && i === 0
-                ? Math.max(1, Math.random() < 0.3 ? 2 : 1)
-                : null,
+            ? bossR()
+            : champion && i === 0
+              ? Math.max(1, Math.random() < 0.3 ? 2 : 1)
+              : null,
         find,
         kind,
       }),

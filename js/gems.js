@@ -7,6 +7,13 @@
 // - Tháo ngọc: miễn phí, ngọc về túi ngọc.
 // - Rơi từ quái (thường hiếm, tinh anh khá, thủ lĩnh chắc chắn) và rương. Nhặt như bạc (linh thú hút được).
 
+import { BASES } from './data/items.js';
+// (bản sao của items.js scaleOf, tránh import vòng items ↔ gems)
+const scaleOf = (it, plvl) =>
+  !it || it.pet || plvl == null
+    ? 1
+    : Math.min(1, Math.max(1, plvl) / Math.max(1, it.level || BASES[it.base]?.lvl || 1));
+
 export const GEM_MAX = 5;
 export const HOLES = 4; // tối đa 4 lỗ mỗi món
 export const GEM_SLOTS = [
@@ -85,13 +92,16 @@ export function rollHoles(q = 1) {
 export const canHole = (it) => !!it && !!it.slot && it.slot !== 'pet' && !it.potion;
 export const holesOf = (P, slot) => P.equip?.[slot]?.holes || [];
 // cộng chỉ số của mọi viên ngọc trên đồ đang mặc
-export function gemMods(equip = {}) {
+// plvl: cấp nhân vật → ngọc bị áp chế theo cấp món chứa nó (4b)
+export function gemMods(equip = {}, plvl = null) {
   const t = {};
-  for (const it of Object.values(equip))
+  for (const it of Object.values(equip)) {
+    const f = scaleOf(it, plvl);
     for (const id of it?.holes || []) {
       const g = id && parseGem(id);
-      if (g) t[g.G.stat] = (t[g.G.stat] || 0) + g.G.v[g.lv - 1];
+      if (g) t[g.G.stat] = (t[g.G.stat] || 0) + g.G.v[g.lv - 1] * f;
     }
+  }
   return t;
 }
 // tháo hết ngọc trên một món về túi (trước khi bán / vứt)

@@ -9,7 +9,17 @@ import { Player, makeEnemy, makeNPC, makeAlly } from './actors.js';
 import { Character } from './rig/rig.js';
 import { MAPS, FIRST_MAP } from './data/maps/index.js';
 import { towerDef, towerLevel, TOWER_MIN } from './data/tower.js';
-import { CLASSES, skillDef, prereq, BAR, KEYS } from './data/classes.js';
+import {
+  CLASSES,
+  skillDef,
+  prereq,
+  BAR,
+  KEYS,
+  PATHS,
+  PATH_LVL,
+  pathLocked,
+  maxLv,
+} from './data/classes.js';
 import { AFFIXES } from './data/enemies.js';
 import { POTIONS, BASES, SETS } from './data/items.js';
 import {
@@ -500,7 +510,10 @@ class Game {
     this.expT = 60;
     const keep = [];
     for (const it of this.items) {
-      if (this.time - (it.t ?? this.time) < ITEM_LIFE) keep.push(it);
+      // (4c: đồ Vàng trở lên giờ hiếm, nằm đất lâu gấp 3)
+      const life =
+        it.item && !it.item.potion && (it.item.rarity || 0) >= 2 ? ITEM_LIFE * 3 : ITEM_LIFE;
+      if (this.time - (it.t ?? this.time) < life) keep.push(it);
       else {
         this.scene.remove(it.obj);
         this.lib.release(it.obj);
@@ -1377,13 +1390,8 @@ class Game {
     const P = this.player,
       it = P.inv[i];
     if (!it || it.potion) return;
-    const B = BASES[it.base];
     if (!canWield(P.cls, it)) {
       this.say(`Chỉ ${sectFor(it)} dùng được`);
-      return;
-    }
-    if (B.lvl > P.level + 1) {
-      this.say(`Cần cấp ${B.lvl}`);
       return;
     }
     const sl = slotFor(P, it);
@@ -1804,8 +1812,7 @@ class Game {
   equipIfBetter(i) {
     const P = this.player,
       it = P.inv[i];
-    if (!it || it.potion || !it.slot || !canWield(P.cls, it) || BASES[it.base].lvl > P.level + 1)
-      return false;
+    if (!it || it.potion || !it.slot || !canWield(P.cls, it)) return false;
     if (it.pet) {
       const cur = P.equip.pet;
       if (cur && (cur.rarity > it.rarity || (cur.rarity === it.rarity && cur.level >= it.level)))
@@ -1956,8 +1963,7 @@ class Game {
   // ưu tiên đồ bộ: thử mặc cả cụm món cùng bộ trong túi một lượt (từng món lẻ chưa đủ 2 món nên không được cộng)
   trySets() {
     const P = this.player,
-      ok = (it) =>
-        it && !it.potion && it.set && canWield(P.cls, it) && BASES[it.base].lvl <= P.level + 1;
+      ok = (it) => it && !it.potion && it.set && canWield(P.cls, it); // (4b: mặc được mọi cấp, chỉ bị áp chế)
     let n = 0;
     const ids = new Set(P.inv.filter(ok).map((it) => it.set));
     for (const id of ids) {
@@ -2013,8 +2019,9 @@ class Game {
   addSkill(id) {
     const P = this.player,
       S = skillDef(P.cls, id);
-    if (!P.spoints || !S || P.level < S.req || (P.skills[id] || 0) >= 10) return;
-    const pre = prereq(P.cls, id);
+    if (!P.spoints || !S || P.level < S.req || (P.skills[id] || 0) >= maxLv(S)) return;
+    if (pathLocked(P.cls, P.route, id)) return this.say('Chiêu thuộc lộ tuyến khác');
+    const pre = prereq(P.cls, id, P.route);
     if (pre && !P.skills[pre]) return;
     P.spoints--;
     P.skills[id] = (P.skills[id] || 0) + 1;
@@ -2023,6 +2030,53 @@ class Game {
       if (i >= 0) P.bar[i] = id;
     } // a new active skill goes on the bar if there is room
     P.recalc();
+    this.ui.buildSkills();
+    this.ui.render();
+    this.save();
+  }
+  // chọn lộ tuyến (từ cấp PATH_LVL): điểm đã cộng vào chiêu của lộ kia được trả lại
+  choosePath(k, quiet = false) {
+    const P = this.player,
+      L = PATHS[P.cls];
+    if (!L || !L[k] || P.route != null || P.level < PATH_LVL) return;
+    P.route = k;
+    let back = 0;
+    for (const id of Object.keys(P.skills))
+      if (pathLocked(P.cls, k, id)) {
+        back += P.skills[id];
+        delete P.skills[id];
+        if (P.vars) delete P.vars[id];
+        P.bar = P.bar.map((b) => (b === id ? null : b));
+        if (P.main === id) P.main = null;
+      }
+    P.spoints += back;
+    P.recalc();
+    if (!quiet)
+      this.say(`Theo lộ tuyến ${L[k].name}` + (back ? ` · trả lại ${back} điểm võ học` : ''));
+    this.ui.buildSkills();
+    this.ui.render();
+    this.save();
+  }
+  // tẩy điểm võ học: trả lại mọi điểm, bỏ lộ tuyến (chọn lại). Lần đầu miễn phí, sau đó tốn bạc
+  respecCost() {
+    const P = this.player;
+    return P.respecs ? 2000 * P.level : 0;
+  }
+  respec() {
+    const P = this.player,
+      cost = this.respecCost();
+    if (P.gold < cost) return this.say(`Cần ${cost} lượng bạc`);
+    P.gold -= cost;
+    P.respecs = (P.respecs || 0) + 1;
+    const back = Object.values(P.skills).reduce((s, v) => s + v, 0);
+    P.spoints += back;
+    P.skills = {};
+    P.vars = {};
+    P.bar = P.bar.map(() => null);
+    P.main = null;
+    P.route = null;
+    P.recalc();
+    this.say(`Đã tẩy ${back} điểm võ học${cost ? ` (${cost} lượng)` : ''}`);
     this.ui.buildSkills();
     this.ui.render();
     this.save();
@@ -2388,6 +2442,9 @@ class Game {
       skills: P.skills,
       vars: P.vars || {},
       main: P.main || null,
+      route: P.route ?? null,
+      mem: P.mem || null,
+      respecs: P.respecs || 0,
       bar: P.bar,
       tree: 2,
       gold: P.gold,

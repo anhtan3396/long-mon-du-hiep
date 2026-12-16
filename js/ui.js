@@ -2,6 +2,10 @@
 // skills sheet, the shop and the smith, a person's words; tooltips, item labels on the ground, damage numbers, the
 // automap; and the screen where a new hero is made.
 import * as THREE from 'three';
+// 16/12: các loại đồ đã có icon hình
+const ITEM_ICONS = new Set(
+  'jian dao qiang anqi shan fist body head acc arms legs feet amulet ring pet'.split(' '),
+);
 import { OFFLINE, fmt, fmtDur } from './offline.js';
 import { today } from './daily.js';
 import {
@@ -37,6 +41,11 @@ import {
   skillDef,
   prereq,
   MAX_SKILL,
+  PATHS,
+  PATH_LVL,
+  pathOf,
+  pathLocked,
+  maxLv,
   isMain,
   BAT,
   swingMul,
@@ -235,10 +244,16 @@ export class UI {
       this[w](box);
     }
   }
+  // 16/12: icon hình vẽ bằng Kiln (public/icons/items/<id>.png); chữ cũ làm alt khi ảnh lỗi
+  itemIcon(it) {
+    const id = it.slot === 'weapon' ? it.kind : it.slot;
+    if (!ITEM_ICONS.has(id)) return it.icon;
+    return `<img class="iimg r${it.rarity || 0}" src="icons/items/${id}.png" alt="${it.icon}" draggable="false">`;
+  }
   // 1 ô đồ: biểu tượng, +cường hóa, số lượng thuốc, mũi tên so với đồ đang mặc, khóa
   itemCell(it, base) {
     const P = this.g.player,
-      c = el('div', 'cell', it ? `<span class="c${it.rarity}">${it.icon}</span>` : '');
+      c = el('div', 'cell', it ? `<span class="c${it.rarity}">${this.itemIcon(it)}</span>` : '');
     if (!it) return c;
     c.prepend(el('div', 'q', ''));
     c.firstChild.style.background =
@@ -263,7 +278,7 @@ export class UI {
           'div',
           'eq' + (it ? '' : ' empty'),
           it
-            ? `<b class="c${it.rarity}">${it.icon}</b>${plusOf(P, s) ? `<i class="plus">+${plusOf(P, s)}</i>` : ''}<span class="n">${it.name}</span>`
+            ? `<b class="c${it.rarity}">${this.itemIcon(it)}</b>${plusOf(P, s) ? `<i class="plus">+${plusOf(P, s)}</i>` : ''}<span class="n">${it.name}</span>`
             : `<span class="n">${SLOTS[s]}${plusOf(P, s) ? ' +' + plusOf(P, s) : ''}</span>`,
         );
       if ((this.open.R === 'forgePane' || this.open.R === 'gemPane') && this.forgeSlot === s)
@@ -1028,7 +1043,7 @@ export class UI {
         );
     }
     rows.push(
-      `<div class="hint">Cần cấp ${S.req}${prereq(this.g.player.cls, S.id) ? ` · Cần học trước "${skillDef(this.g.player.cls, prereq(this.g.player.cls, S.id)).name}"` : ''}${hint ? '<br>' + hint : ''}</div>`,
+      `<div class="hint">Cần cấp ${S.req}${prereq(this.g.player.cls, S.id, this.g.player.route) ? ` · Cần học trước "${skillDef(this.g.player.cls, prereq(this.g.player.cls, S.id, this.g.player.route)).name}"` : ''}${hint ? '<br>' + hint : ''}</div>`,
     );
     return rows.join('');
   }
@@ -1044,24 +1059,79 @@ export class UI {
         `<span>Chưởng môn ${C.leader}</span><span>Điểm võ học <b class="cg">${P.spoints}</b></span>`,
       ),
     );
+    // lộ tuyến (đợt 2)
+    const PL = PATHS[P.cls];
+    if (PL) {
+      const pb = el('div', 'paths');
+      if (P.route == null && P.level >= PATH_LVL) {
+        pb.append(
+          el('div', 'ptitle cg', 'Chọn lộ tuyến (chiêu và nội công của lộ kia sẽ bị khoá):'),
+        );
+        PL.forEach((L, k) => {
+          const b = el('button', 'pathb', `<b>${L.name}</b><br><span>${L.desc}</span>`);
+          b.onclick = () => g.choosePath(k);
+          pb.append(b);
+        });
+      } else if (P.route == null)
+        pb.append(
+          el(
+            'div',
+            'ptitle',
+            `Cấp ${PATH_LVL} chọn lộ tuyến: ${PL.map((L) => `<b>${L.name}</b>`).join(' hoặc ')}. Trước đó học tự do.`,
+          ),
+        );
+      else
+        pb.append(
+          el(
+            'div',
+            'ptitle',
+            `Lộ tuyến: <b class="cg">${PL[P.route].name}</b> · ${PL[P.route].desc}`,
+          ),
+        );
+      if (P.mem && skillDef(P.cls, P.mem.id))
+        pb.append(
+          el(
+            'div',
+            'ptitle c4',
+            `Ký ức tiền kiếp: ${skillDef(P.cls, P.mem.id).name} tầng ${P.mem.lv} (giữ từ lộ ${PL[P.mem.path]?.name || ''})`,
+          ),
+        );
+      const cost = g.respecCost(),
+        rb = el(
+          'button',
+          'respec',
+          `Tẩy điểm võ học${cost ? ` (${cost} lượng)` : ' (miễn phí lần đầu)'}`,
+        );
+      rb.onclick = () => {
+        if (confirm('Trả lại toàn bộ điểm võ học và chọn lại lộ tuyến?')) g.respec();
+      };
+      if (Object.keys(P.skills).length) pb.append(rb);
+      box.append(pb);
+    }
     const cols = el('div', 'tree');
     cols.style.gridTemplateColumns = `repeat(${C.tree.length}, 1fr)`; // (phái có nhánh thứ 4: 4 cột)
     for (const br of C.tree) {
       const col = el('div', 'branch', `<div class="bname">${br.name}</div>`);
       for (const S of br.skills) {
         const lv = P.skills[S.id] ? P.lvl(S.id) || P.skills[S.id] : 0,
+          pk = pathOf(P.cls, S.id),
+          off = pathLocked(P.cls, P.route, S.id),
           lk = P.locked(S.id) && !!P.skills[S.id],
-          pre = prereq(P.cls, S.id),
-          open = P.level >= S.req && (!pre || P.lvl(pre) > 0),
-          can = open && P.spoints > 0 && lv < MAX_SKILL;
+          pre = prereq(P.cls, S.id, P.route),
+          mx = maxLv(S),
+          open = !off && P.level >= S.req && (!pre || P.lvl(pre) > 0),
+          can = open && P.spoints > 0 && (P.skills[S.id] || 0) < mx;
         const t = el(
           'div',
           'tnode' +
             (lk ? ' locked' : lv ? ' got' : open ? '' : ' locked') +
-            (S.type === 'passive' ? ' pass' : ''),
-          `<div class="ti">${S.icon}</div><div class="tn">${S.name}</div><div class="tl">${lv}/${MAX_SKILL}</div>`,
+            (S.type === 'passive' ? ' pass' : '') +
+            (off ? ' offpath' : ''),
+          `<div class="ti">${S.icon}</div><div class="tn">${S.name}</div><div class="tl">${lv}/${mx}</div>`,
         );
-        if (!open) t.append(el('div', 'treq', `Cấp ${S.req}`));
+        if (PL && pk != null) t.append(el('div', 'tpath', PL[pk].name));
+        if (off) t.append(el('div', 'treq', 'Lộ khác'));
+        else if (!open) t.append(el('div', 'treq', `Cấp ${S.req}`));
         t.onmouseenter = () =>
           this.tip(
             this.skillTip(
@@ -1576,7 +1646,8 @@ export class UI {
         'hint',
         (kiepNow
           ? `Đã đủ ${REBIRTH.MAX} lần chuyển sinh. Chuyển kiếp: số lần chuyển sinh về 0 để chuyển sinh lại từ đầu, về cấp 1; mỗi kiếp tính bằng ${KIEP.POWER} lần chuyển sinh (+${KIEP.POWER * REBIRTH.BONUS_POINTS} điểm tiềm năng, +${KIEP.POWER * REBIRTH.DMG}% sát thương, +${KIEP.POWER * REBIRTH.LIFE}% sinh lực).`
-          : `Về cấp 1, trả lại điểm tiềm năng để cộng lại. Giữ đồ, bạc, võ học. Mỗi lần: +${REBIRTH.BONUS_POINTS} điểm tiềm năng, +${REBIRTH.DMG}% sát thương, +${REBIRTH.LIFE}% sinh lực.`) +
+          : `Về cấp 1, trả lại điểm tiềm năng để cộng lại. Giữ đồ, bạc, võ học. Mỗi lần: +${REBIRTH.BONUS_POINTS} điểm tiềm năng, +${REBIRTH.DMG}% sát thương, +${REBIRTH.LIFE}% sinh lực, +1% tốc đánh và +1% giảm hồi chiêu (vượt giới hạn), +2 điểm võ học.`) +
+          ' Chọn lại lộ tuyến; nội công mạnh nhất của lộ cũ được giữ làm "ký ức tiền kiếp" (nửa tầng).' +
           ' Sau khi về cấp 1: võ học tạm khóa tới khi đủ cấp yêu cầu, không vào được bản đồ cấp cao hơn mình.' +
           (pw
             ? ` Hiện có: +${pw * REBIRTH.DMG}% sát thương, +${pw * REBIRTH.LIFE}% sinh lực.`
@@ -2173,7 +2244,13 @@ export class UI {
       else if (compare && !it.potion && P.equip[slotFor(P, it)] && P.equip[slotFor(P, it)] !== it)
         cmp += '<br>Đang mặc: ' + P.equip[slotFor(P, it)].name + '<br>' + diffText(P, it);
       this.tip(
-        describe(it, { compare: cmp, price, equip: P.equip, plus: slot ? plusOf(P, slot) : 0 }),
+        describe(it, {
+          compare: cmp,
+          price,
+          equip: P.equip,
+          plus: slot ? plusOf(P, slot) : 0,
+          plvl: P.level,
+        }),
       );
     };
     if (this.g.touch) {

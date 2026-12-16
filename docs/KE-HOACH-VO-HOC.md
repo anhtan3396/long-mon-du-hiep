@@ -192,6 +192,14 @@ Phần này độc lập, làm được ngay cả trước đợt 1.
 5. Làm đợt 1 trước để anh chơi thử cảm giác đánh, hay làm liền cả 3 đợt?
 
 
+## 8b. Anh Tân đã chốt (13:00, 16/12)
+1. Mỗi phái **2 lộ tuyến**.
+2. Cấp tối đa **200** (thay cho 120).
+3. Chuyển kiếp **không** đổi phái.
+4. **Có** ký ức tiền kiếp.
+5. Đồ yếu theo cấp: **giảm** cả chỉ số gốc, dòng thuộc tính, ngọc, cường hóa (không sàn, giữ đúng ví dụ 0,5%).
+6. Khan hiếm ~10 món/giờ là đủ; **tạm thời không làm** Tẩy luyện / Nâng cấp đồ / Bảo hiểm thủ lĩnh.
+
 ## 9. Đợt 1 đã làm (16/12)
 - `classes.js`: `isMain(S)` = chiêu sát thương proj/line/cone/aoe, hồi chiêu gốc ≤ 2,2s. `BAT` nhịp binh khí (ám khí 0,55 · quyền 0,5 · kiếm 0,6 · quạt 0,65 · đao 0,72 · thương 0,78s), `swingMul` chiêu nặng chậm hơn, `castTime` 0,12–0,3s, tốc đánh tối đa ×3.
 - `actors.js`:
@@ -203,3 +211,28 @@ Phần này độc lập, làm được ngay cả trước đợt 1.
 - `ui.js`: nút ⚔ trong cây võ học chọn chủ lực, ô chủ lực trên thanh có viền cam + ⚔, tooltip hiện nhịp/đòn và nội lực/đòn.
 - Đo lv20 đồ trắng (quái/phút, trước → sau): Kiếm 53→76, Thương 48→88, Ám khí 31→20~38 (dao động), Đao 29→71, Quyền 56→57~63, Quạt 48→47~56. 0 lỗi JS, smoke pass.
 - Còn lệch: Thương/Đao/Kiếm giờ mạnh hơn hẳn U Minh/Ngự Yêu → cân lại ở đợt 2 khi chia lộ tuyến.
+
+## 10. Đợt 2–3 + 4b, 4c đã làm (16/12 chiều)
+
+- **4b Đồ yếu theo cấp:** `scaleOf(it, plvl) = min(1, cấp NV / cấp đồ)`, áp lên mọi chỉ số của đồ: dòng thuộc tính, chỉ số gốc, phòng thủ, set, ngọc khảm. Không có mức sàn. Pháp bảo (pet) được miễn. Bỏ giới hạn cấp khi mặc đồ; tooltip hiện "Áp chế N%".
+- **4c Đồ khan hiếm:**
+  - Tỉ lệ độ hiếm: Hoàng kim 0,3%, Bộ 0,7%, Vàng 4%, Lam 20%.
+  - Quái thường rơi tối đa 3%, tinh anh 6%.
+  - Thủ lĩnh rơi chắc 1 món Vàng+: 25% Hoàng kim, 10% Bộ. 25% có thêm món thứ hai.
+  - Mô phỏng: khoảng 10–18 món mỗi giờ.
+- **Đợt 2 lộ tuyến:**
+  - Mỗi phái 2 lộ (`PATHS` trong classes.js), chọn từ cấp 10.
+  - Chọn một lộ thì khóa chiêu của lộ kia và hoàn điểm. Chiêu dùng chung vẫn dùng được.
+  - Tẩy tủy lần đầu miễn phí, từ lần sau tốn 2000 × cấp.
+  - Thuộc tính lưu là `player.route`, không đặt tên `path` vì trùng với mảng tìm đường.
+- **Đợt 3:**
+  - Cấp tối đa 200. Từ cấp 90, XP cần ×1,5.
+  - Chuyển sinh cố định ở cấp 90, chuyển kiếp ở cấp 120.
+  - Mỗi lần chuyển sinh: +1% tốc đánh và +1% giảm hồi chiêu vượt trần (cdrX tối đa 50), +2 điểm võ học.
+  - Ký ức tiền kiếp: giữ nội công mạnh nhất của lộ cũ ở ½ cấp.
+  - Thêm 8 vùng Cửu Trùng Thiên, cấp 91 → 196.
+- **SQL:** chạy `supabase/migrations/0003_vo_hoc.sql` sau `0002`.
+- **Icon đồ:**
+  - 15 model Kiln do Codex dựng. Nguồn ở `projects/kiln-trial/my-assets/longmen/`, chạy `build.mjs` rồi `icons.mjs`.
+  - Ảnh PNG 128px nằm ở `public/icons/items/`, ảnh tổng hợp ở `docs/img/icons-items.png`.
+  - `ui.itemIcon()` dùng ảnh nếu có, chữ cũ làm alt. Ánh màu độ hiếm bằng CSS drop-shadow.

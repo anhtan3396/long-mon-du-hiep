@@ -20,10 +20,14 @@ import {
   swingMul,
   castTime,
   ASPD_MAX,
+  pathLocked,
+  pathOf,
+  PATHS,
+  PATH_LVL,
 } from './data/classes.js';
 import { ENEMIES, AFFIXES } from './data/enemies.js';
 import { profKind, profBonus } from './data/jianghu.js';
-import { totals, rollDrops, plusMul } from './items.js';
+import { totals, rollDrops, plusMul, scaleOf } from './items.js';
 import { gemMods, gemDrop } from './gems.js';
 import { rebirthMods, rbPower } from './rebirth.js';
 import { autoAlloc, kindOf } from './gear.js';
@@ -156,17 +160,20 @@ export class Player extends Actor {
   // everything added up: the school's stats and points, the items, the passive skills, the buffs running
   recalc() {
     const C = this.C,
-      items = totals(this.equip, this.plus || {}),
+      items = totals(this.equip, this.plus || {}, this.level),
       all = Math.floor(items.allSkills || 0),
       eff = {};
     for (const [k, v] of Object.entries(this.skills || {}))
       if (v && !this.locked(k)) eff[k] = v + all;
+    // ký ức tiền kiếp: 1 nội công của lộ tuyến kiếp trước, giữ ở nửa tầng
+    const M = this.mem;
+    if (M && M.id && skillDef(this.cls, M.id)) eff[M.id] = Math.max(eff[M.id] || 0, M.lv);
     const pm = passiveMods(this.cls, eff),
       bm = {};
     for (const b of Object.values(this.buffs || {}))
       for (const [k, v] of Object.entries(b.mods)) bm[k] = (bm[k] || 0) + v;
     const t = (this.t = {});
-    const gm = gemMods(this.equip); // (ngọc khảm trên đồ đang mặc)
+    const gm = gemMods(this.equip, this.level); // (ngọc khảm trên đồ đang mặc, áp chế theo cấp)
     for (const src of [items, pm, bm, rebirthMods(rbPower(this)), gm])
       for (const [k, v] of Object.entries(src)) t[k] = (t[k] || 0) + v;
     this.prof = this.prof || {};
@@ -192,17 +199,22 @@ export class Player extends Actor {
     this.speed = 5.4 * (1 + (t.move || 0) / 100);
     // Thân pháp: tốc đánh +0,2%/điểm (tối đa 40%). May mắn: chí mạng +0,15%/điểm, né +0,12%/điểm (tối đa 30%)
     this.dexAspd = Math.min(40, this.dex * 0.2);
-    this.aspd = Math.min(ASPD_MAX, 1 + ((t.aspd || 0) + this.dexAspd) / 100);
+    this.aspd = Math.min(ASPD_MAX, 1 + ((t.aspd || 0) + this.dexAspd) / 100) + (t.aspdX || 0) / 100;
     this.crit = 5 + this.luk * 0.15 + (t.crit || 0);
     this.dodge = Math.min(45, Math.min(30, this.luk * 0.12) + (t.dodge || 0));
     this.block = Math.min(40, t.block || 0);
     this.dr = Math.min(80, t.dr || 0);
-    const w = this.equip.weapon;
+    const w = this.equip.weapon,
+      wf = scaleOf(w, this.level);
     this.kind = w ? w.kind : 'none';
+    // binh khí bị áp chế theo cấp (4b), nhưng không yếu hơn tay không
+    const fist = C.fists
+      ? [Math.round(2 + this.level * 0.8), Math.round(5 + this.level * 1.4)]
+      : [1, 3];
     this.wdmg = w
       ? [
-          Math.round(w.dmg[0] * plusMul(this.plus?.weapon)),
-          Math.round(w.dmg[1] * plusMul(this.plus?.weapon)),
+          Math.max(fist[0], Math.round(w.dmg[0] * plusMul(this.plus?.weapon) * wf)),
+          Math.max(fist[1], Math.round(w.dmg[1] * plusMul(this.plus?.weapon) * wf)),
         ]
       : C.fists
         ? [Math.round(2 + this.level * 0.8), Math.round(5 + this.level * 1.4)]
@@ -273,9 +285,10 @@ export class Player extends Actor {
     return b && !this.locked(id) ? b + Math.floor((this.t && this.t.allSkills) || 0) : 0;
   } // (items can add to every learned skill)
   // võ học đã học nhưng tạm khóa: cấp nhân vật (sau chuyển sinh) chưa tới cấp yêu cầu của chiêu
+  // hoặc chiêu thuộc lộ tuyến không chọn (đợt 2)
   locked(id) {
     const S = id && skillDef(this.cls, id);
-    return !!(S && this.level < (S.req || 1));
+    return !!(S && (this.level < (S.req || 1) || pathLocked(this.cls, this.route, id)));
   }
   // chiêu đã áp kiểu biến (từ tầng VAR_REQ, xem classes.js withVar)
   skill(id) {
@@ -393,7 +406,9 @@ export class Player extends Actor {
   // (tối thiểu 2,5s), để không spam được như trước
   cdOf(S) {
     const base = isMain(S) ? Math.max(2.5, S.cd * 2) : S.cd;
-    return base * (1 - Math.min(40, this.t.cdr || 0) / 100);
+    return (
+      base * (1 - Math.min(40, this.t.cdr || 0) / 100) * (1 - Math.min(50, this.t.cdrX || 0) / 100)
+    );
   }
   // nội lực mỗi đòn chủ lực: 1–4
   mainCost(S) {
@@ -669,6 +684,18 @@ export class Player extends Actor {
       this.life = this.maxLife;
       this.mana = this.maxMana;
       this.g.say(`Lên cấp! Cấp ${this.level}`);
+      // đủ cấp chọn lộ tuyến: treo máy tự chọn lộ đã cộng nhiều điểm hơn, chơi tay thì nhắc
+      if (this.route == null && this.level >= PATH_LVL && PATHS[this.cls]) {
+        if (this.g.auto?.on) {
+          const pts = [0, 1].map((k) =>
+            Object.entries(this.skills || {}).reduce(
+              (s, [id, v]) => s + (pathOf(this.cls, id) === k ? v : 0),
+              0,
+            ),
+          );
+          this.g.choosePath?.(pts[1] > pts[0] ? 1 : 0);
+        } else if (this.level === PATH_LVL) this.g.say('Đủ cấp chọn lộ tuyến: mở Võ học (K)');
+      }
       // võ học tạm khóa (sau chuyển sinh) vừa mở lại
       const open = Object.keys(this.skills || {}).filter((id) => {
         const S = skillDef(this.cls, id);

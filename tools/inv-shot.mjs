@@ -1,0 +1,17 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist'] });
+const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
+await p.goto('http://localhost:4180/'); await p.evaluate(()=>localStorage.clear()); await p.reload();
+await p.waitForSelector('#create .cls');
+await p.evaluate(()=>{document.querySelectorAll('#create .cls')[0].click();[...document.querySelectorAll('#create button')].at(-1).click();});
+await p.waitForFunction(()=>window.__game?.player && window.__game.ready,null,{timeout:90000});
+await p.evaluate(async()=>{const G=window.__game;const {makeItem}=await import('/js/items.js');
+ ['jian2','dao2','qiang2','anqi2','shan2','fist2','body2','head2','acc1','arms2','legs2','feet2','amulet','ring','pet'].forEach((id,i)=>G.player.inv.push(makeItem(10,{rarity:i%5,base:id})));for(const it of G.player.inv.filter(Boolean).slice(0,12)){if(it.slot==='ring'||it.slot==='pet')continue;G.player.equip[it.slot==='weapon'?'weapon':it.slot]=it;}G.player.recalc&&G.player.recalc();G.ui.close();});
+await p.keyboard.press('i'); await p.waitForTimeout(1500);
+console.log(await p.evaluate(()=>{const c=document.querySelector('.grid .cell span');return c?c.outerHTML+' | '+JSON.stringify(c.getBoundingClientRect())+' | img '+JSON.stringify(c.querySelector('img')?.getBoundingClientRect())+' nat '+c.querySelector('img')?.naturalWidth:'none'}));
+console.log(await p.evaluate(()=>{const n=document.querySelector('.eq .n');const q=getComputedStyle(n);return [n.textContent,q.whiteSpace,q.width,q.fontSize,n.parentElement.className].join('/')}));
+console.log(await p.evaluate(()=>{const c=document.querySelector('.eq b');const i=c.querySelector('img'),cs=getComputedStyle(i),bs=getComputedStyle(c);console.log;return [cs.width,cs.height,cs.display,cs.maxHeight,bs.display,bs.height,bs.overflow,bs.flexShrink,getComputedStyle(c.parentElement).height,i.complete,i.naturalWidth].join(',')}));
+console.log(await p.evaluate(()=>{const c=document.querySelector('.eq b');return c?c.outerHTML+JSON.stringify(c.getBoundingClientRect()):'none'}));
+await p.evaluate(()=>(()=>{let e=document.querySelector('.eq');while(e){e.scrollTop=0;e=e.parentElement}})()); await p.waitForTimeout(300);
+await p.screenshot({path:'.shots/inv-icons.png',clip:{x:0,y:0,width:420,height:560}});
+await b.close();

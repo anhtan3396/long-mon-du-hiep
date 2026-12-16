@@ -260,11 +260,11 @@ export const CLASSES = {
             icon: 'Sen',
             type: 'cone',
             req: 14,
-            dmg: [2.4, 0.32],
+            dmg: [1.9, 0.25],
             mana: 10,
             cd: 2,
             clip: 'Sword_Heavy_Combo',
-            radius: 4.2,
+            radius: 3.6,
             angle: 130,
             fx: 'arc',
             color: 0x9fe8ff,
@@ -404,13 +404,14 @@ export const CLASSES = {
             icon: 'Hỏa',
             type: 'proj',
             req: 3,
-            dmg: [1.4, 0.2],
+            dmg: [1.8, 0.26],
             mana: 7,
             cd: 0.9,
             clip: 'Sword_Regular_A',
             speed: 13,
             range: 12,
             radius: 0.9,
+            pierce: 2,
             fx: 'fireball',
             color: 0xff6a20,
             elem: 'fire',
@@ -702,16 +703,16 @@ export const CLASSES = {
             icon: 'Chưởng',
             type: 'cone',
             req: 3,
-            dmg: [1.2, 0.18],
+            dmg: [1.6, 0.24],
             mana: 7,
             cd: 1.1,
             clip: 'Punch_Cross',
-            radius: 2.8,
+            radius: 3.4,
             angle: 100,
             fx: 'arc',
             color: 0x70e050,
             elem: 'poison',
-            poison: [3, 0.45],
+            poison: [3, 0.6],
             desc: 'Một chưởng tung ra ngũ độc, mọi kẻ địch phía trước đều trúng độc.',
           },
           {
@@ -922,7 +923,7 @@ export const CLASSES = {
             icon: 'Tung',
             type: 'proj',
             req: 3,
-            dmg: [1.3, 0.2],
+            dmg: [1.6, 0.24],
             mana: 7,
             cd: 0.9,
             clip: 'Sword_Regular_B',
@@ -1327,7 +1328,7 @@ export const CLASSES = {
             icon: 'Chỉ',
             type: 'proj',
             req: 6,
-            dmg: [2.2, 0.3],
+            dmg: [3.1, 0.42],
             mana: 8,
             cd: 0.8,
             clip: 'Punch_Jab',
@@ -1505,7 +1506,7 @@ export const CLASSES = {
             icon: 'Hỏa',
             type: 'proj',
             req: 1,
-            dmg: [1.1, 0.16],
+            dmg: [1.4, 0.2],
             mana: 5,
             cd: 0.5,
             clip: 'Spell_Simple_Shoot',
@@ -1647,7 +1648,7 @@ export const CLASSES = {
             icon: 'Châu',
             type: 'proj',
             req: 14,
-            dmg: [1.3, 0.18],
+            dmg: [1.6, 0.22],
             mana: 10,
             cd: 1.4,
             clip: 'Spell_Simple_Shoot',
@@ -1701,8 +1702,14 @@ export const LUK_BASE = 15; // (May mắn gốc mọi phái: chí mạng ~2%, n�
 // cấp 10 ≈ 6 phút, cấp 20 ≈ 15 phút, cấp 30 ≈ 26 phút, cấp 40 ≈ 37 phút, cấp 50 ≈ 48 phút.
 export const XP_CURVE = 0;
 export const XP_MUL = 5.5;
+// cấp tối đa 200 (anh Tân chốt 16/12). Từ cấp 90 kinh nghiệm cần ×1,5
+export const MAX_LEVEL = 200;
 export const xpFor = (lvl) =>
-  Math.round(80 * Math.pow(lvl, 1.6) * (1 + Math.max(0, lvl - 10) * XP_CURVE));
+  lvl >= MAX_LEVEL
+    ? Infinity
+    : Math.round(
+        80 * Math.pow(lvl, 1.6) * (1 + Math.max(0, lvl - 10) * XP_CURVE) * (lvl >= 90 ? 1.5 : 1),
+      );
 // ---------------------------------------------------------------- chiêu chủ lực (13/12, đợt 1 làm lại võ học)
 // Chiêu gây sát thương dạng phóng / đâm / quạt / vòng, hồi chiêu ngắn: là "chiêu chủ lực" — mỗi lúc chỉ 1 chiêu,
 // tự đánh lặp lại thay đòn tay, nhịp theo binh khí và TỐC ĐÁNH. Các chiêu khác là chiêu kích hoạt (hồi chiêu cố định).
@@ -1740,14 +1747,122 @@ export const KEYS = 'QWERDF';
 // every skill of a school, by id
 export const skillsOf = (cls) => CLASSES[cls].tree.flatMap((b) => b.skills);
 export const skillDef = (cls, id) => skillsOf(cls).find((s) => s.id === id);
-// the skill before this one in its branch (needed first), if any
-export const prereq = (cls, id) => {
+// the skill before this one in its branch (needed first), if any.
+// path: lộ tuyến của người chơi — chiêu đứng trước thuộc lộ kia thì không cần (bỏ qua)
+export const prereq = (cls, id, path = null) => {
   for (const b of CLASSES[cls].tree) {
     const i = b.skills.findIndex((s) => s.id === id);
-    if (i > 0) return b.skills[i - 1].id;
+    if (i > 0) {
+      const pre = b.skills[i - 1].id;
+      return path != null && pathLocked(cls, path, pre) ? null : pre;
+    }
   }
   return null;
 };
+
+// ---------------------------------------------------------------- lộ tuyến (đợt 2, 16/12)
+// Mỗi phái 2 lộ tuyến. Từ cấp PATH_LVL chọn 1 lộ; chiêu (cả nội công) của lộ kia bị khoá, chiêu chung lộ nào cũng dùng.
+// Trước khi chọn thì học tự do. Đổi lộ: tẩy điểm ở cây võ học (lần đầu miễn phí).
+export const PATH_LVL = 10;
+export const PATHS = {
+  jian: [
+    {
+      name: 'Kiếm Khí',
+      desc: 'Tầm xa, kiếm khí và băng trận. Ăn Nội lực, hàn băng.',
+      ids: ['jianqi', 'luoxue', 'wanjian', 'bingxin', 'hanshuang', 'ningbing', 'bingfeng'],
+    },
+    {
+      name: 'Khinh Kiếm',
+      desc: 'Cận chiến, thân pháp, ăn tốc đánh và liên chiêu.',
+      ids: ['sandie', 'qinggong', 'xuanfeng', 'taxue', 'guanghan', 'lianhuan', 'binglian'],
+    },
+  ],
+  qiang: [
+    {
+      name: 'Long Thương',
+      desc: 'Cận chiến Sức mạnh, đâm xa quét rộng, càng đánh càng mạnh.',
+      ids: ['tuci', 'hengsao', 'longjuan', 'chuhai', 'longnu', 'longxiao'],
+    },
+    {
+      name: 'Viêm Long',
+      desc: 'Hỏa thương, thiêu đốt và nổ lửa.',
+      ids: ['yanlong', 'huolong', 'yanquan', 'fentian', 'yanbao'],
+    },
+  ],
+  anqi: [
+    {
+      name: 'Phi Tiêu',
+      desc: 'Tầm xa, ám khí nhiều đạo, chí mạng.',
+      ids: ['feibiao', 'tougu', 'baoyu', 'yanwang', 'anying', 'qianji'],
+    },
+    {
+      name: 'Độc Công',
+      desc: 'Độc ngấm theo thời gian, độc lây lan.',
+      ids: ['dubiao', 'wudu', 'duwu', 'wanduu', 'duchuan'],
+    },
+  ],
+  dao: [
+    {
+      name: 'Cuồng Đao',
+      desc: 'Sát thương lớn, hút máu, càng đánh càng hăng.',
+      ids: ['pishan', 'lianhuan', 'kuangdao', 'shixue', 'tianxia', 'kuangxue', 'xuanfengdao'],
+    },
+    {
+      name: 'Đao Thuẫn',
+      desc: 'Thủ chắc, đỡ đòn, phản đòn, đao khí tầm xa.',
+      ids: ['dunji', 'daoqi', 'longmenzhan', 'tengpai', 'fanji', 'tiebi', 'dangge'],
+    },
+  ],
+  quan: [
+    {
+      name: 'La Hán Quyền',
+      desc: 'Cận chiến, quyền nhanh, đánh choáng.',
+      ids: ['luohan', 'xiangmo', 'tiebu', 'numu', 'longxiang'],
+    },
+    {
+      name: 'Thiền Chưởng',
+      desc: 'Chưởng tầm xa, hồi máu, nội lực dồi dào.',
+      ids: ['jingang', 'rulai', 'liaoshang', 'nianhua', 'chanding', 'cibei'],
+    },
+  ],
+  yao: [
+    {
+      name: 'Triệu Yêu',
+      desc: 'Linh yêu đánh thay, Hồ Hỏa chỉ phụ.',
+      ids: ['zhshanxiao', 'zhfox', 'zhjiangshi', 'zhbull', 'yaoli', 'tongming', 'wanyao', 'yaowei'],
+    },
+    {
+      name: 'Yêu Thuật',
+      desc: 'Tự đánh bằng yêu hỏa, quỷ hỏa liên châu.',
+      ids: ['yaofeng', 'shehun', 'baigui', 'shihun', 'guihuo'],
+    },
+  ],
+};
+// chiêu thuộc lộ nào (0/1), chiêu chung → null
+export const pathOf = (cls, id) => {
+  const L = PATHS[cls] || [];
+  for (let i = 0; i < L.length; i++) if (L[i].ids.includes(id)) return i;
+  return null;
+};
+// path null (chưa chọn) → không khoá gì
+export const pathLocked = (cls, path, id) => {
+  if (path == null) return false;
+  const k = pathOf(cls, id);
+  return k != null && k !== path;
+};
+// nội công mạnh nhất (đã học) của lộ k → ký ức tiền kiếp
+export function bestPassive(cls, skills, k) {
+  let best = null,
+    bv = 0;
+  for (const S of skillsOf(cls))
+    if (S.type === 'passive' && pathOf(cls, S.id) === k && (skills[S.id] || 0) > bv) {
+      bv = skills[S.id];
+      best = S.id;
+    }
+  return best ? { id: best, lv: Math.max(1, Math.floor(bv / 2)), path: k } : null;
+}
+// tầng tối đa: chiêu chủ lực 15, chiêu khác 10
+export const maxLv = (S) => (isMain(S) ? 15 : MAX_SKILL);
 // what passive skills add, at their levels
 export function passiveMods(cls, skills) {
   const out = {};

@@ -4,7 +4,7 @@
 // Cách tìm: thử nhiều điểm xuất phát (đồ đang mặc, và với mỗi bộ đang có món: mặc hết các món tốt nhất của bộ đó),
 // rồi leo đồi: đổi từng ô sang món khác nếu lực chiến tăng, tới khi không đổi được nữa. Lấy kết quả cao nhất.
 // Mỗi ô chỉ xét vài món mạnh nhất + mọi món đồ bộ, nên chạy nhanh dù túi đầy.
-import { BASES, SETS } from './data/items.js';
+import { SETS } from './data/items.js';
 import { pieceOf, setCount } from './items.js';
 import { canWield, slotsOf } from './gear.js';
 
@@ -22,13 +22,7 @@ export const OUTFIT_SLOTS = [
 ];
 const TOP = 4; // mỗi ô giữ bao nhiêu món thường mạnh nhất để thử
 
-const wearable = (P, it) =>
-  it &&
-  !it.potion &&
-  !it.pet &&
-  it.slot &&
-  canWield(P.cls, it) &&
-  BASES[it.base].lvl <= P.level + 1;
+const wearable = (P, it) => it && !it.potion && !it.pet && it.slot && canWield(P.cls, it); // (4b: không chặn cấp nữa, đồ cấp cao bị áp chế trong recalc)
 
 // đo lực chiến khi mặc `eq` (map ô → món), rồi trả lại đồ cũ
 function measure(P, eq, scoreFn) {

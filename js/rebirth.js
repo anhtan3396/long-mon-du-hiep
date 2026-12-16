@@ -6,6 +6,8 @@
 // - Sau chuyển sinh: võ học có yêu cầu cấp cao hơn cấp hiện tại tạm khóa tới khi đủ cấp (actors.js lvl/recalc).
 // Chuyển kiếp (13/12): đủ MAX lần chuyển sinh + cấp KIEP.LEVEL thì chuyển kiếp: số lần chuyển sinh về 0,
 // mỗi kiếp tính bằng KIEP.POWER lần chuyển sinh (lớn hơn 10 lần đã bỏ) → mạnh hơn, rồi chuyển sinh tiếp từ đầu.
+import { bestPassive } from './data/classes.js';
+
 export const REBIRTH = {
   MAX: 10,
   BONUS_POINTS: 30,
@@ -14,11 +16,11 @@ export const REBIRTH = {
 };
 export const KIEP = {
   MAX: 10,
-  LEVEL: 90, // cấp cần (sau đủ 10 lần chuyển sinh)
+  LEVEL: 120, // cấp cần (sau đủ 10 lần chuyển sinh) — 16/12: 90 → 120 (cấp tối đa 200)
   POWER: 12, // 1 kiếp = 12 lần chuyển sinh: +360 điểm tiềm năng, +60% sát thương, +60% sinh lực
 };
-// cấp cần để chuyển sinh lần thứ n+1 (n = số lần đã chuyển): 40, 45, 50, ... 85
-export const reqLevel = (n) => 40 + n * 5;
+// cấp cần để chuyển sinh: cố định cấp 90 (16/12, kế hoạch võ học: đã có chiêu trấn phái)
+export const reqLevel = () => 90;
 // bạc cần: 5.000, 10.000, ...
 export const reqGold = (n) => 5000 * (n + 1);
 // chuyển kiếp lần k+1: 200.000, 400.000, ...
@@ -45,7 +47,10 @@ export function canKiep(P) {
 // điểm tiềm năng của một nhân vật ở cấp lvl với sức mạnh chuyển sinh quy đổi pw (rbPower)
 export const pointsAt = (lvl, pw) => (lvl - 1) * 5 + pw * REBIRTH.BONUS_POINTS;
 
+// về cấp 1: ký ức tiền kiếp giữ 1 nội công mạnh nhất của lộ tuyến vừa đi, rồi được chọn lại lộ tuyến
 function reset(P) {
+  if (P.route != null) P.mem = bestPassive(P.cls, P.skills || {}, P.route) || P.mem || null;
+  P.route = null;
   P.peak = Math.max(P.peak || 0, P.level);
   P.level = 1;
   P.xp = 0;
@@ -62,6 +67,7 @@ export function doRebirth(P) {
   const n = P.rebirth || 0;
   P.gold -= reqGold(n);
   P.rebirth = n + 1;
+  P.spoints = (P.spoints || 0) + 2; // (+2 điểm võ học mỗi lần chuyển sinh)
   reset(P);
   return { ok: true, n: P.rebirth };
 }
@@ -72,13 +78,15 @@ export function doKiep(P) {
   P.gold -= kiepGold(k);
   P.kiep = k + 1;
   P.rebirth = 0;
+  P.spoints = (P.spoints || 0) + 2;
   reset(P);
   return { ok: true, k: P.kiep };
 }
 
-// cộng thêm vào totals của nhân vật (gọi trong recalc)
+// cộng thêm vào totals của nhân vật (gọi trong recalc). 16/12: thêm +1% tốc đánh, +1% giảm hồi chiêu mỗi lần
+// (aspdX / cdrX: cộng ngoài giới hạn, xem actors.js recalc)
 export const rebirthMods = (pw) =>
-  pw ? { dmgPct: pw * REBIRTH.DMG, lifePct: pw * REBIRTH.LIFE } : {};
+  pw ? { dmgPct: pw * REBIRTH.DMG, lifePct: pw * REBIRTH.LIFE, aspdX: pw, cdrX: pw } : {};
 // "2 kiếp · 3 chuyển" / "3 chuyển" / ''
 export const rbText = (s) =>
   [s.kiep ? `${s.kiep} kiếp` : '', s.rebirth ? `${s.rebirth} chuyển` : '']
