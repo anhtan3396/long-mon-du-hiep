@@ -1138,13 +1138,8 @@ export class Enemy extends Actor {
         return;
       }
       this.special -= dt;
-      if (ai === 'ranged' && d < 4.5) {
-        this.lookAt(P.p.x, P.p.z);
-        const ax = this.p.x - (P.p.x - this.p.x),
-          az = this.p.z - (P.p.z - this.p.z);
-        moving = !this.stepTo(ax, az, sp, dt);
-        this.face += Math.PI;
-      } else if (
+      // 17/12: bỏ việc quái đánh xa lùi ra giữ khoảng cách (anh Tân: khó farm). Đứng yên bắn khi trong tầm.
+      if (
         d <= rng &&
         (ai !== 'ranged' || this.g.world.clear(this.p.x, this.p.z, P.p.x, P.p.z))
       ) {
