@@ -248,7 +248,10 @@ export class UI {
   itemIcon(it) {
     const id = it.slot === 'weapon' ? it.kind : it.slot;
     if (!ITEM_ICONS.has(id)) return it.icon;
-    return `<img class="iimg r${it.rarity || 0}" src="icons/items/${id}.png" alt="${it.icon}" draggable="false">`;
+    // 17/12: icon riêng theo độ hiếm (<id>_r0..r4), @2x cho màn hình nét
+    const r = Math.min(4, Math.max(0, it.rarity | 0)),
+      f = `${id}_r${r}.png`;
+    return `<img class="iimg r${r}" src="icons/items/${f}" srcset="icons/items/${f} 1x, icons/items/@2x/${f} 2x" alt="${it.icon}" draggable="false">`;
   }
   // 1 ô đồ: biểu tượng, +cường hóa, số lượng thuốc, mũi tên so với đồ đang mặc, khóa
   itemCell(it, base) {
