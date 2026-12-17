@@ -6,6 +6,8 @@ import * as THREE from 'three';
 const ITEM_ICONS = new Set(
   'jian dao qiang anqi shan fist body head acc arms legs feet amulet ring pet'.split(' '),
 );
+// 17/12 TASK4: 106 base có icon riêng <base>_r0..r4.png (Codex vẽ bằng Kiln)
+const BASE_ICONS = new Set(["acc1", "acc18", "acc2", "acc30", "amulet", "amulet10", "amulet18", "amulet28", "amulet38", "anqi1", "anqi18", "anqi2", "anqi22b", "anqi26", "anqi3", "anqi34", "anqi38b", "anqi42", "arms1", "arms18", "arms2", "arms24b", "arms3", "arms30", "arms36b", "body1", "body16b", "body2", "body22", "body28b", "body3", "body30", "body38b", "body4", "body40", "dao1", "dao18", "dao2", "dao22b", "dao26", "dao3", "dao34", "dao38b", "dao42", "feet1", "feet18", "feet2", "feet22b", "feet3", "feet30", "feet36b", "fist1", "fist18", "fist2", "fist22b", "fist26", "fist3", "fist34", "fist38b", "fist42", "head1", "head16", "head2", "head20b", "head26", "head34b", "head38", "jian1", "jian18", "jian2", "jian22b", "jian26", "jian3", "jian34", "jian38b", "jian4", "jian42", "legs1", "legs18", "legs2", "legs3", "legs30", "pet", "qiang1", "qiang18", "qiang2", "qiang22b", "qiang26", "qiang3", "qiang34", "qiang38b", "qiang42", "ring", "ring12", "ring20", "ring30", "ring38", "shan1", "shan18", "shan2", "shan22b", "shan26", "shan3", "shan34", "shan38b", "shan42"]);
 import { OFFLINE, fmt, fmtDur } from './offline.js';
 import { today } from './daily.js';
 import {
@@ -246,8 +248,9 @@ export class UI {
   }
   // 16/12: icon hình vẽ bằng Kiln (public/icons/items/<id>.png); chữ cũ làm alt khi ảnh lỗi
   itemIcon(it) {
-    const id = it.slot === 'weapon' ? it.kind : it.slot;
-    if (!ITEM_ICONS.has(id)) return it.icon;
+    const g = it.slot === 'weapon' ? it.kind : it.slot,
+      id = BASE_ICONS.has(it.base) ? it.base : g; // 17/12: icon riêng từng món, thiếu thì dùng icon nhóm
+    if (!ITEM_ICONS.has(g) && id === g) return it.icon;
     // 17/12: icon riêng theo độ hiếm (<id>_r0..r4), @2x cho màn hình nét
     const r = Math.min(4, Math.max(0, it.rarity | 0)),
       f = `${id}_r${r}.png`;
